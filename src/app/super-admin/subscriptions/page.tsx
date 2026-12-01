@@ -14,6 +14,8 @@ import {
 } from 'lucide-react';
 import { Topbar } from '@/components/super-admin/header/Topbar';
 import { ChangePlanModal } from '@/components/super-admin/modals/ChangePlanModal';
+import { RenewGymSubscriptionModal } from '@/components/super-admin/modals/RenewGymSubscriptionModal';
+import { EditSubscriptionRecordModal } from '@/components/super-admin/modals/EditSubscriptionRecordModal';
 import { StatCard } from '@/components/shared/StatCard';
 import { StatusBadge } from '@/components/shared/StatusBadge';
 import { MotionFadeIn, MotionStagger, MotionItem } from '@/components/shared/MotionContainer';
@@ -23,13 +25,18 @@ import { plansApi, PlanData } from '@/lib/api/superadmin/plans.api';
 import { reportsApi } from '@/lib/api/superadmin/reports.api';
 import { StatCardSkeleton, TableSkeleton } from '@/components/shared/skeletons';
 import { PrimaryButton } from '@/components/shared/PrimaryButton';
+import { Edit, Trash2 } from 'lucide-react';
 
 export default function SubscriptionsPage() {
   const router = useRouter();
   const { message, modal } = App.useApp();
 
   const [selectedGymId, setSelectedGymId] = useState<string | null>(null);
+  const [selectedGymName, setSelectedGymName] = useState<string>('');
+  const [selectedGymSub, setSelectedGymSub] = useState<any>(null);
   const [changePlanModalOpen, setChangePlanModalOpen] = useState(false);
+  const [renewModalOpen, setRenewModalOpen] = useState(false);
+  const [editingSubRecord, setEditingSubRecord] = useState<SubscriptionItem | null>(null);
 
   const [subscriptions, setSubscriptions] = useState<SubscriptionItem[]>([]);
   const [plans, setPlans] = useState<PlanData[]>([]);
@@ -169,12 +176,45 @@ export default function SubscriptionsPage() {
 
   const openSubDetail = (sub: SubscriptionItem) => {
     setSelectedGymId(sub.gymId);
+    setSelectedGymName(sub.gymName);
+    setSelectedGymSub(sub);
     setDetailModalSub(sub);
+  };
+
+  const openRenewPlan = (sub: SubscriptionItem) => {
+    setSelectedGymId(sub.gymId);
+    setSelectedGymName(sub.gymName);
+    setSelectedGymSub(sub);
+    setRenewModalOpen(true);
   };
 
   const handleChangePlan = (sub: SubscriptionItem) => {
     setSelectedGymId(sub.gymId);
     setChangePlanModalOpen(true);
+  };
+
+  const handleDeleteHistoryRecord = (record: SubscriptionItem) => {
+    modal.confirm({
+      title: 'Delete Subscription Record?',
+      content: `Are you sure you want to delete this subscription record (${record.planName} - ${fmtRs(record.price)})? This will remove it from the gym ledger.`,
+      okText: 'Delete Record',
+      okType: 'danger',
+      centered: true,
+      onOk: async () => {
+        try {
+          const res = await subscriptionsApi.delete(record.id);
+          if (res.status) {
+            message.success('Subscription record deleted successfully');
+            await loadSubscriptions();
+            if (detailModalSub?.gymId) {
+              await loadHistory(detailModalSub.gymId);
+            }
+          }
+        } catch (error: any) {
+          message.error(error.message || 'Failed to delete subscription record');
+        }
+      },
+    });
   };
 
   const handleExtend = (sub: SubscriptionItem) => {
@@ -337,13 +377,22 @@ export default function SubscriptionsPage() {
       key: 'actions',
       align: 'right',
       render: (_, sub) => (
-        <Button
-          size="small"
-          onClick={() => openSubDetail(sub)}
-          className="text-xs font-semibold"
-        >
-          View
-        </Button>
+        <div className="flex items-center justify-end gap-1.5">
+          <Button
+            size="small"
+            onClick={() => openRenewPlan(sub)}
+            className="text-xs font-semibold text-emerald-700 bg-emerald-50 border-emerald-200 hover:bg-emerald-100 hover:border-emerald-300"
+          >
+            Renew
+          </Button>
+          <Button
+            size="small"
+            onClick={() => openSubDetail(sub)}
+            className="text-xs font-semibold"
+          >
+            View
+          </Button>
+        </div>
       ),
     },
   ];
@@ -561,9 +610,18 @@ export default function SubscriptionsPage() {
                     <History size={14} className="text-gyment-primary" />
                     Subscription History & Lifecycle
                   </h3>
-                  <span className="text-[11px] text-gyment-muted">
-                    {historyList.length} recorded {historyList.length === 1 ? 'cycle' : 'cycles'}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[11px] text-gyment-muted">
+                      {historyList.length} recorded {historyList.length === 1 ? 'cycle' : 'cycles'}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => openRenewPlan(detailModalSub)}
+                      className="text-[11px] font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2 py-0.5 rounded cursor-pointer transition"
+                    >
+                      + Renew
+                    </button>
+                  </div>
                 </div>
 
                 {isHistoryLoading ? (
@@ -596,6 +654,26 @@ export default function SubscriptionsPage() {
                           <div className="flex items-center gap-2">
                             <span className="font-bold text-gyment-text">{fmtRs(histSub.price)}</span>
                             <StatusBadge status={histSub.status} />
+                            
+                            {/* Action icons for each history item */}
+                            <div className="flex items-center gap-1 ml-1 pl-1 border-l border-gyment-border">
+                              <button
+                                type="button"
+                                onClick={() => setEditingSubRecord(histSub)}
+                                className="p-1 text-gyment-muted hover:text-emerald-600 rounded cursor-pointer transition"
+                                title="Edit Record"
+                              >
+                                <Edit className="w-3 h-3" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteHistoryRecord(histSub)}
+                                className="p-1 text-gyment-muted hover:text-rose-600 rounded cursor-pointer transition"
+                                title="Delete Record"
+                              >
+                                <Trash2 className="w-3 h-3" />
+                              </button>
+                            </div>
                           </div>
                         </div>
 
@@ -620,6 +698,13 @@ export default function SubscriptionsPage() {
 
               {/* Actions */}
               <div className="pt-2 border-t border-gyment-border flex gap-2 flex-wrap">
+                <button
+                  type="button"
+                  onClick={() => openRenewPlan(detailModalSub)}
+                  className="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-1.5 rounded-lg text-[12.5px] font-semibold transition-colors cursor-pointer"
+                >
+                  Renew Plan
+                </button>
                 <PrimaryButton
                   type="button"
                   size="sm"
@@ -663,6 +748,37 @@ export default function SubscriptionsPage() {
         onSuccess={() => {
           loadSubscriptions();
           setDetailModalSub(null);
+        }}
+      />
+      <RenewGymSubscriptionModal
+        open={renewModalOpen}
+        onClose={() => setRenewModalOpen(false)}
+        gymId={selectedGymId}
+        gymName={selectedGymName}
+        currentSub={selectedGymSub}
+        onSuccess={async () => {
+          await loadSubscriptions();
+          if (detailModalSub?.gymId) {
+            await loadHistory(detailModalSub.gymId);
+          }
+          setDetailModalSub(null);
+        }}
+      />
+      <EditSubscriptionRecordModal
+        open={!!editingSubRecord}
+        onClose={() => setEditingSubRecord(null)}
+        subscription={editingSubRecord}
+        onSuccess={async () => {
+          await loadSubscriptions();
+          if (detailModalSub?.gymId) {
+            await loadHistory(detailModalSub.gymId);
+          }
+          if (detailModalSub && editingSubRecord && detailModalSub.id === editingSubRecord.id) {
+            const updated = await subscriptionsApi.getById(detailModalSub.id);
+            if (updated.status && updated.data) {
+              setDetailModalSub(updated.data);
+            }
+          }
         }}
       />
     </>

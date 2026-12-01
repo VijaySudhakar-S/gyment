@@ -191,7 +191,7 @@ export default function GymAdminDashboardPage() {
         </MotionFadeIn>
 
         {/* 6. Active GYMENT Plan & Features */}
-        <MotionFadeIn delay={0.28}>
+        {/* <MotionFadeIn delay={0.28}>
           <div className="mb-3">
             <h2 className="text-base font-bold text-gyment-text">
               Your GYMENT Plan
@@ -201,7 +201,7 @@ export default function GymAdminDashboardPage() {
             </p>
           </div>
           <GymPlanComparisonCard subscription={subscription} />
-        </MotionFadeIn>
+        </MotionFadeIn> */}
 
         {/* Member Details Drawer */}
         <MemberDetailDrawer

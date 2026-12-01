@@ -47,6 +47,41 @@ export const subscriptionsApi = {
     return response.data;
   },
 
+  renew: async (payload: {
+    gymId: string;
+    planId: string;
+    billingCycle?: 'MONTHLY' | 'YEARLY';
+    startDate?: string;
+    renewalDate?: string;
+    price?: number;
+    paymentMethod?: string;
+    notes?: string;
+  }) => {
+    const response = await apiClient.post<ApiResponse<SubscriptionItem>>('/api/v1/superadmin/subscriptions/renew', payload);
+    return response.data;
+  },
+
+  updateRecord: async (
+    id: string,
+    payload: {
+      planId?: string;
+      billingCycle?: 'MONTHLY' | 'YEARLY';
+      startDate?: string;
+      renewalDate?: string;
+      price?: number;
+      status?: 'ACTIVE' | 'TRIAL' | 'PAST_DUE' | 'CANCELLED' | 'EXPIRED';
+      notes?: string;
+    }
+  ) => {
+    const response = await apiClient.put<ApiResponse<SubscriptionItem>>(`/api/v1/superadmin/subscriptions/${id}`, payload);
+    return response.data;
+  },
+
+  delete: async (id: string) => {
+    const response = await apiClient.delete<ApiResponse<{ id: string }>>(`/api/v1/superadmin/subscriptions/${id}`);
+    return response.data;
+  },
+
   updateStatus: async (id: string, payload: UpdateStatusPayload) => {
     const response = await apiClient.patch<ApiResponse<SubscriptionItem>>(`/api/v1/superadmin/subscriptions/${id}`, payload);
     return response.data;
