@@ -223,7 +223,7 @@ export default function PlansPage() {
   return (
     <>
       <Topbar
-        title="GYMENT Plans"
+        title="Gyment Plans"
         subtitle="Manage the SaaS subscription plans gyms can purchase."
         actions={
           <PrimaryButton

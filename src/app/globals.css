@@ -740,3 +740,106 @@ html.dark .g-card {
 }
 .users-table .ant-table-tbody > tr:hover > td { background: var(--table-hover-bg) !important; }
 .users-table .ant-pagination { padding-inline: 20px; }
+
+/* Large rounded select that matches the floating-label inputs */
+.auth-field-select.ant-select {
+  --ant-select-border-radius: 16px;
+  --ant-select-height: 56px;
+  min-height: 56px;
+  height: 56px;
+  border-radius: 16px !important;
+  font-size: 15px;
+  background: var(--bg) !important;
+}
+.auth-field-select.ant-select .ant-select-selector {
+  height: 56px !important;
+  border-radius: 16px !important;
+  align-items: center;
+}
+
+/* ===================================================================
+   GLASS SURFACES — frosted cards/controls that let the green backdrop through
+   (declared last so it refines .g-card and the toolbar controls)
+   =================================================================== */
+.g-card {
+  background-color: rgba(255, 255, 255, 0.58);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  backdrop-filter: blur(20px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 10px 34px -20px rgba(16, 60, 36, 0.28);
+}
+html.dark .g-card {
+  background-color: rgba(22, 28, 25, 0.5);
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 10px 34px -20px rgba(0, 0, 0, 0.8);
+}
+
+.g-glass {
+  background-color: rgba(255, 255, 255, 0.55) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
+  border-color: rgba(255, 255, 255, 0.8) !important;
+}
+html.dark .g-glass {
+  background-color: rgba(255, 255, 255, 0.05) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+/* Tables sitting on glass: let the card show through */
+.g-card .ant-table-wrapper .ant-table,
+.g-card .ant-table-thead > tr > th,
+.g-card .ant-table-tbody > tr > td,
+.g-card .ant-table-placeholder,
+.g-card .ant-table-placeholder:hover > td { background: transparent !important; }
+.g-card .ant-table-tbody > tr:hover > td { background: rgba(47, 174, 104, 0.06) !important; }
+html.dark .g-card .ant-table-tbody > tr:hover > td { background: rgba(255, 255, 255, 0.04) !important; }
+.g-card .ant-table-tbody > tr > td { border-bottom-color: rgba(22, 33, 27, 0.06) !important; }
+html.dark .g-card .ant-table-tbody > tr > td { border-bottom-color: rgba(255, 255, 255, 0.05) !important; }
+
+/* Glass pill selects */
+.auth-pill-select.ant-select,
+.auth-pill-select.ant-select .ant-select-selector {
+  background: rgba(255, 255, 255, 0.55) !important;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border-color: rgba(255, 255, 255, 0.8) !important;
+}
+html.dark .auth-pill-select.ant-select,
+html.dark .auth-pill-select.ant-select .ant-select-selector {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+.auth-pill-select.ant-select:hover,
+.auth-pill-select.ant-select-focused { border-color: var(--primary) !important; }
+
+/* Glass pagination */
+.users-page .ant-pagination .ant-pagination-item:not(.ant-pagination-item-active),
+.users-page .ant-pagination .ant-select {
+  background: rgba(255, 255, 255, 0.5) !important;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+html.dark .users-page .ant-pagination .ant-pagination-item:not(.ant-pagination-item-active),
+html.dark .users-page .ant-pagination .ant-select { background: rgba(255, 255, 255, 0.05) !important; }
+
+/* Select matching the modal's text fields (h-11, rounded-xl) */
+.modal-field-select.ant-select {
+  --ant-select-border-radius: 12px;
+  --ant-select-height: 40px;
+  height: 40px;
+  min-height: 40px;
+  border-radius: 12px !important;
+  font-size: 14px;
+}
+.modal-field-select.ant-select .ant-select-selector { height: 40px !important; border-radius: 12px !important; align-items: center; }
+.modal-field-tint.ant-select,
+.modal-field-tint.ant-select .ant-select-selector {
+  background: rgba(255, 255, 255, 0.7) !important;
+  border-color: rgba(47, 174, 104, 0.15) !important;
+}
+html.dark .modal-field-tint.ant-select,
+html.dark .modal-field-tint.ant-select .ant-select-selector { background: rgba(255, 255, 255, 0.04) !important; }

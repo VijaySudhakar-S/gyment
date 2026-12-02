@@ -52,12 +52,14 @@ export interface UpdateUserPayload {
   status?: UserStatus;
   role?: GymRole;
   gymId?: string;
+  /** The gym of the row being edited (a user can belong to several gyms) */
+  membershipGymId?: string;
 }
 
 export interface UserFilterParams {
   search?: string;
   userType?: UserTypeCategory | '';
-  role?: GymRole | 'SUPER_ADMIN' | '';
+  role?: GymRole | 'SUPER_ADMIN' | 'UNASSIGNED' | '';
   gymId?: string;
   status?: UserStatus | '';
 }

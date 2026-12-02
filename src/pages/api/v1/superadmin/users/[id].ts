@@ -2,8 +2,8 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import LoggerInstance from '@loaders/logger';
 import { adminDB } from '@loaders/prisma';
 import { USER_MANAGEMENT } from '@responseMessages/superadmin';
-import { HttpError, NotFoundError, ConflictError } from '@errors/index';
-import { UserStatus } from '@adminDB/index';
+import { HttpError, NotFoundError, ConflictError, BadRequestError } from '@errors/index';
+import { UserStatus, GymRole } from '@adminDB/index';
 import { withSuperAdminAuth } from '@helpers/withSuperAdminAuth';
 import { UserResponseDTO } from '@interface/user';
 
@@ -33,6 +33,32 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
         message: `Method ${req.method} Not Allowed`,
       });
   }
+}
+
+const GYM_ROLES: string[] = ['GYM_ADMIN', 'RECEPTIONIST', 'TRAINER'];
+const STATUSES = Object.values(UserStatus) as string[];
+
+/** Throws if removing/demoting this membership would leave its gym without an admin. */
+async function assertNotLastGymAdmin(tx: any, membership: { id: string; gymId: string; role: string }) {
+  if (membership.role !== 'GYM_ADMIN') return;
+  const others = await tx.gymUser.count({
+    where: { gymId: membership.gymId, role: 'GYM_ADMIN', id: { not: membership.id } },
+  });
+  if (others === 0) {
+    throw new ConflictError('This is the only Gym Admin of this gym. Assign another Gym Admin first.');
+  }
+}
+
+/** Maps Prisma unique-constraint errors to a readable 409. */
+function mapPrismaConflict(error: any): any {
+  if (error?.code === 'P2002') {
+    const target = String(error?.meta?.target || '');
+    if (target.includes('email')) return new ConflictError(USER_MANAGEMENT.ERROR.EMAIL_EXISTS);
+    if (target.includes('phone') || target.includes('mobile')) return new ConflictError(USER_MANAGEMENT.ERROR.PHONE_EXISTS);
+    if (target.includes('gymId')) return new ConflictError('This user is already a member of the selected gym');
+    return new ConflictError('A record with these details already exists');
+  }
+  return error;
 }
 
 async function handleGetById(id: string, res: NextApiResponse) {
@@ -170,78 +196,91 @@ async function handleUpdate(id: string, req: NextApiRequest, res: NextApiRespons
         updatedAt: updated.updatedAt,
       };
     } else {
+      // The list shows one row per gym membership; the client sends the row's
+      // gym so we edit that membership, not just the first one.
+      const { membershipGymId } = req.body || {};
+      if (role !== undefined && role !== null && !GYM_ROLES.includes(role)) throw new BadRequestError('Invalid gym role');
+      if (status !== undefined && !STATUSES.includes(status)) throw new BadRequestError('Invalid status');
+
       const user = await adminDB.user.findUnique({
         where: { id },
-        include: { gymMemberships: { include: { gym: true } } },
+        select: { id: true, email: true, phone: true, gymMemberships: { select: { id: true, gymId: true, role: true } } },
       });
       if (!user) throw new NotFoundError(USER_MANAGEMENT.ERROR.NOT_FOUND);
 
       const updateUserData: any = {};
-      if (name !== undefined) updateUserData.name = name.trim();
-      if (email !== undefined) {
+      if (typeof name === 'string' && name.trim()) updateUserData.name = name.trim();
+      if (typeof email === 'string' && email.trim()) {
         const trimmedEmail = email.trim().toLowerCase();
-        if (trimmedEmail !== user.email.toLowerCase()) {
-          const dup = await adminDB.user.findFirst({
-            where: { id: { not: id }, email: { equals: trimmedEmail, mode: 'insensitive' } },
-          });
-          if (dup) throw new ConflictError(USER_MANAGEMENT.ERROR.EMAIL_EXISTS);
-          updateUserData.email = trimmedEmail;
-        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) throw new BadRequestError('Invalid email address format');
+        if (trimmedEmail !== user.email.toLowerCase()) updateUserData.email = trimmedEmail;
       }
-      if (phone !== undefined) {
-        const trimmedPhone = phone.trim();
-        if (trimmedPhone !== user.phone) {
-          const dup = await adminDB.user.findFirst({
-            where: { id: { not: id }, phone: trimmedPhone },
-          });
-          if (dup) throw new ConflictError(USER_MANAGEMENT.ERROR.PHONE_EXISTS);
-          updateUserData.phone = trimmedPhone;
-        }
-      }
-      if (status !== undefined) {
-        updateUserData.status = status;
-      }
+      if (typeof phone === 'string' && phone.trim() && phone.trim() !== user.phone) updateUserData.phone = phone.trim();
+      if (status !== undefined) updateUserData.status = status;
 
-      const updatedUser = await adminDB.user.update({
-        where: { id },
-        data: updateUserData,
-        include: { gymMemberships: { include: { gym: true } } },
+      const target =
+        (membershipGymId && user.gymMemberships.find((m) => m.gymId === membershipGymId)) ||
+        (!membershipGymId && user.gymMemberships.length === 1 ? user.gymMemberships[0] : undefined);
+      if (membershipGymId && !target) throw new NotFoundError('This user is not a member of that gym');
+
+      const resultGymId = await adminDB.$transaction(async (tx) => {
+        if (Object.keys(updateUserData).length) {
+          await tx.user.update({ where: { id }, data: updateUserData });
+        }
+
+        if (target && (role || gymId)) {
+          const newRole = (role || target.role) as GymRole;
+          const newGymId = gymId || target.gymId;
+          if (newRole === target.role && newGymId === target.gymId) return target.gymId;
+
+          if (newGymId !== target.gymId) {
+            const gymExists = await tx.gym.findUnique({ where: { id: newGymId }, select: { id: true } });
+            if (!gymExists) throw new NotFoundError('Selected gym was not found');
+          }
+          // Demoting or moving the only admin would orphan the gym
+          if (target.role === 'GYM_ADMIN' && (newRole !== 'GYM_ADMIN' || newGymId !== target.gymId)) {
+            await assertNotLastGymAdmin(tx, target);
+          }
+          await tx.gymUser.update({ where: { id: target.id }, data: { gymId: newGymId, role: newRole } });
+          return newGymId;
+        }
+
+        // Unassigned user being given a gym
+        if (!target && user.gymMemberships.length === 0 && gymId) {
+          const gymExists = await tx.gym.findUnique({ where: { id: gymId }, select: { id: true } });
+          if (!gymExists) throw new NotFoundError('Selected gym was not found');
+          await tx.gymUser.create({
+            data: { userId: id, gymId, role: (role || 'GYM_ADMIN') as GymRole, status: UserStatus.ACTIVE },
+          });
+          return gymId as string;
+        }
+        return target?.gymId ?? null;
       });
-
-      const primaryGm = updatedUser.gymMemberships[0];
-      if (primaryGm && (role || gymId)) {
-        const newGymId = gymId || primaryGm.gymId;
-        const newRole = role || primaryGm.role;
-
-        await adminDB.gymUser.update({
-          where: { id: primaryGm.id },
-          data: {
-            gymId: newGymId,
-            role: newRole,
-          },
-        });
-      }
 
       const finalUser = await adminDB.user.findUnique({
         where: { id },
-        include: { gymMemberships: { include: { gym: true } } },
+        select: {
+          id: true, name: true, email: true, phone: true, status: true, lastLogin: true, createdAt: true, updatedAt: true,
+          gymMemberships: resultGymId
+            ? { where: { gymId: resultGymId }, select: { role: true, gymId: true, gym: { select: { name: true } } } }
+            : { take: 0, select: { role: true, gymId: true, gym: { select: { name: true } } } },
+        },
       });
-
-      const finalGm = finalUser?.gymMemberships[0];
+      const gm = finalUser!.gymMemberships[0];
 
       data = {
-        id: updatedUser.id,
-        name: updatedUser.name,
-        email: updatedUser.email,
-        phone: updatedUser.phone,
+        id: finalUser!.id,
+        name: finalUser!.name,
+        email: finalUser!.email,
+        phone: finalUser!.phone,
         userType: 'GYM_USER',
-        role: finalGm?.role || '',
-        gymId: finalGm?.gymId || null,
-        gymName: finalGm?.gym?.name || '',
-        status: updatedUser.status,
-        lastLogin: updatedUser.lastLogin,
-        createdAt: updatedUser.createdAt,
-        updatedAt: updatedUser.updatedAt,
+        role: gm?.role || 'UNASSIGNED',
+        gymId: gm?.gymId || null,
+        gymName: gm?.gym?.name || null,
+        status: finalUser!.status,
+        lastLogin: finalUser!.lastLogin,
+        createdAt: finalUser!.createdAt,
+        updatedAt: finalUser!.updatedAt,
       };
     }
 
@@ -250,7 +289,8 @@ async function handleUpdate(id: string, req: NextApiRequest, res: NextApiRespons
       message: USER_MANAGEMENT.SUCCESS.UPDATED,
       data,
     });
-  } catch (error: any) {
+  } catch (rawError: any) {
+    const error = mapPrismaConflict(rawError);
     LoggerInstance.error('SuperAdmin update user error: %o', error?.message || error);
     const statusCode = error instanceof HttpError ? error.httpCode : (error.statusCode || error.status || 500);
 
@@ -363,10 +403,31 @@ async function handleDelete(id: string, req: NextApiRequest, res: NextApiRespons
 
       await adminDB.superAdmin.delete({ where: { id } });
     } else {
-      const user = await adminDB.user.findUnique({ where: { id } });
-      if (!user) throw new NotFoundError(USER_MANAGEMENT.ERROR.NOT_FOUND);
+      // A row is one gym membership. With ?gymId the user is removed from that
+      // gym only; the login is deleted when it was their last gym (or no gymId).
+      const gymIdParam = typeof req.query.gymId === 'string' && req.query.gymId ? req.query.gymId : '';
 
-      await adminDB.user.delete({ where: { id } });
+      const message = await adminDB.$transaction(async (tx) => {
+        const user = await tx.user.findUnique({
+          where: { id },
+          select: { id: true, gymMemberships: { select: { id: true, gymId: true, role: true, gym: { select: { name: true } } } } },
+        });
+        if (!user) throw new NotFoundError(USER_MANAGEMENT.ERROR.NOT_FOUND);
+
+        if (gymIdParam && user.gymMemberships.length > 1) {
+          const membership = user.gymMemberships.find((m) => m.gymId === gymIdParam);
+          if (!membership) throw new NotFoundError('This user is not a member of that gym');
+          await assertNotLastGymAdmin(tx, membership);
+          await tx.gymUser.delete({ where: { id: membership.id } });
+          return `Removed from ${membership.gym.name}. Their login stays active for their other gyms.`;
+        }
+
+        for (const m of user.gymMemberships) await assertNotLastGymAdmin(tx, m);
+        await tx.user.delete({ where: { id } }); // memberships cascade
+        return USER_MANAGEMENT.SUCCESS.DELETED;
+      });
+
+      return res.status(200).json({ status: true, message, data: { id } });
     }
 
     return res.status(200).json({

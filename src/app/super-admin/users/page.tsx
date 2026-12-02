@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   Download,
@@ -21,7 +21,7 @@ import type { TableColumnsType } from 'antd';
 import { Topbar } from '@/components/super-admin/header/Topbar';
 import { initials } from '@/lib/formatters';
 import { AddUserModal } from '@/components/super-admin/modals/AddUserModal';
-import { usersApi, UserItem } from '@/lib/api/superadmin/users.api';
+import { usersApi, UserItem, UserRoleCounts } from '@/lib/api/superadmin/users.api';
 import { gymsApi, GymData } from '@/lib/api/superadmin/gyms.api';
 import { TableSkeleton } from '@/components/shared/skeletons';
 import { useDebounce } from '@/hooks/useDebounce';
@@ -36,6 +36,7 @@ const ROLE_META: Record<string, { label: string; cls: string }> = {
   GYM_ADMIN: { label: 'Gym Admin', cls: 'bg-primary-light text-primary-dark' },
   RECEPTIONIST: { label: 'Receptionist', cls: 'bg-info-light text-info' },
   TRAINER: { label: 'Trainer', cls: 'bg-warning-light text-warning' },
+  UNASSIGNED: { label: 'No gym', cls: 'bg-gyment-bg text-gyment-muted dark:bg-white/[0.06]' },
 };
 
 const STATUS_META: Record<string, { label: string; dot: string; text: string }> = {
@@ -79,7 +80,7 @@ function Avatar({ user, size = 'md' }: { user: UserItem; size?: 'md' | 'lg' }) {
 }
 
 const iconAction =
-  'w-8 h-8 rounded-full border transition-transform duration-150 hover:scale-110 active:scale-95 border-gyment-border dark:border-white/10 flex items-center justify-center text-gyment-muted transition-colors cursor-pointer';
+  'g-glass w-8 h-8 rounded-full border transition-transform duration-150 hover:scale-110 active:scale-95 flex items-center justify-center text-gyment-muted transition-colors cursor-pointer';
 
 const selectCls = 'auth-pill-select w-full sm:w-[130px]';
 
@@ -94,12 +95,15 @@ export default function UsersPage() {
   const { message, modal } = App.useApp();
   const [isAddUserModalOpen, setIsAddUserModalOpen] = useState(false);
 
-  const [userList, setUserList] = useState<UserItem[]>([]);
+  const [users, setUsers] = useState<UserItem[]>([]);
+  const [total, setTotal] = useState(0);
+  const [counts, setCounts] = useState<UserRoleCounts | null>(null);
   const [gymList, setGymList] = useState<GymData[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [hasLoaded, setHasLoaded] = useState(false);
 
   const [search, setSearch] = useState('');
-  const debouncedSearch = useDebounce(search, 300);
+  const debouncedSearch = useDebounce(search, 400);
   const DEFAULT_ROLE = 'GYM_ADMIN';
   const [roleFilter, setRoleFilter] = useState<string>(DEFAULT_ROLE);
   const [gymFilter, setGymFilter] = useState<string>('');
@@ -108,70 +112,74 @@ export default function UsersPage() {
 
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const [reloadKey, setReloadKey] = useState(0);
 
-  const loadUsers = useCallback(async () => {
-    try {
-      setIsLoading(true);
-      const res = await usersApi.getAll();
-      if (res.status && Array.isArray(res.data)) {
-        setUserList(res.data);
-      }
-    } catch (error: any) {
-      message.error(error.response?.data?.message || error.message || 'Failed to fetch users');
-    } finally {
-      setIsLoading(false);
-    }
-  }, [message]);
+  const filters = useMemo(
+    () => ({
+      search: debouncedSearch.trim() || undefined,
+      role: (roleFilter || undefined) as any,
+      status: (statusFilter || undefined) as any,
+      gymId: gymFilter || undefined,
+    }),
+    [debouncedSearch, roleFilter, statusFilter, gymFilter]
+  );
 
-  const loadGyms = useCallback(async () => {
-    try {
-      const res = await gymsApi.getAll();
-      if (res.status && Array.isArray(res.data)) {
-        setGymList(res.data);
-      }
-    } catch (error: any) {
-      console.error('Failed to load gyms for filter:', error?.message);
-    }
-  }, []);
-
-  useEffect(() => {
-    loadUsers();
-    loadGyms();
-  }, [loadUsers, loadGyms]);
-
-  const filteredUsers = useMemo(() => {
-    return userList.filter((u) => {
-      const q = debouncedSearch.trim().toLowerCase();
-      const matchSearch =
-        !q ||
-        u.name.toLowerCase().includes(q) ||
-        u.email.toLowerCase().includes(q) ||
-        (u.phone && u.phone.toLowerCase().includes(q));
-
-      const matchRole = !roleFilter || u.role === roleFilter;
-      const matchGym = !gymFilter || u.gymId === gymFilter;
-      const matchStatus = !statusFilter || u.status === statusFilter;
-
-      return matchSearch && matchRole && matchGym && matchStatus;
-    });
-  }, [userList, debouncedSearch, roleFilter, gymFilter, statusFilter]);
-
-  // Back to page 1 whenever the result set changes shape
+  // Any filter change starts again from page 1
   useEffect(() => {
     setPage(1);
-  }, [debouncedSearch, roleFilter, gymFilter, statusFilter]);
+  }, [filters]);
 
-  const pagedUsers = useMemo(
-    () => filteredUsers.slice((page - 1) * pageSize, page * pageSize),
-    [filteredUsers, page, pageSize]
-  );
+  // Server-side search/filter/pagination. Stale requests are aborted so a slow
+  // older response can never overwrite a newer one.
+  const abortRef = useRef<AbortController | null>(null);
+  useEffect(() => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    setIsLoading(true);
+
+    usersApi
+      .getAll({ ...filters, page, limit: pageSize }, controller.signal)
+      .then((res) => {
+        if (!res.status) return;
+        // Deleting the last row of a page: step back one page
+        if (res.data.length === 0 && page > 1 && res.pagination.total > 0) {
+          setPage(Math.max(1, res.pagination.totalPages));
+          return;
+        }
+        setUsers(res.data);
+        setTotal(res.pagination.total);
+        setCounts(res.counts);
+        setHasLoaded(true);
+      })
+      .catch((error: any) => {
+        if (controller.signal.aborted || error?.name === 'CanceledError') return;
+        message.error(error.response?.data?.message || error.message || 'Failed to fetch users');
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setIsLoading(false);
+      });
+
+    return () => controller.abort();
+  }, [filters, page, pageSize, reloadKey, message]);
+
+  const loadUsers = useCallback(() => setReloadKey((k) => k + 1), []);
+
+  useEffect(() => {
+    gymsApi
+      .getAll()
+      .then((res) => {
+        if (res.status && Array.isArray(res.data)) setGymList(res.data);
+      })
+      .catch((error: any) => console.error('Failed to load gyms for filter:', error?.message));
+  }, []);
 
   // Staggered row entrance; rows re-animate when the visible set changes
   const rowIndex = useMemo(() => {
     const m = new Map<string, number>();
-    pagedUsers.forEach((u, i) => m.set(rowKeyOf(u), i));
+    users.forEach((u, i) => m.set(rowKeyOf(u), i));
     return m;
-  }, [pagedUsers]);
+  }, [users]);
 
   const tableComponents = useMemo(
     () => ({
@@ -193,10 +201,13 @@ export default function UsersPage() {
   );
 
   const roleCounts = useMemo(() => {
-    const c: Record<string, number> = { '': userList.length };
-    userList.forEach((u) => (c[u.role] = (c[u.role] || 0) + 1));
+    const c: Record<string, number> = {};
+    if (counts) {
+      Object.entries(counts).forEach(([k, v]) => (c[k] = v));
+      c[''] = counts.ALL;
+    }
     return c;
-  }, [userList]);
+  }, [counts]);
 
   // The role tab is navigation, not a filter
   const hasFilters = !!(search || gymFilter || statusFilter);
@@ -230,14 +241,17 @@ export default function UsersPage() {
 
   const handleDeleteUser = (user: UserItem) => {
     modal.confirm({
-      title: `Delete User "${user.name}"?`,
-      content: `Are you sure you want to permanently delete user account "${user.email}"? This action cannot be undone.`,
+      title: `Delete "${user.name}"?`,
+      content:
+        user.userType === 'GYM_USER' && user.gymName
+          ? `${user.name} will be removed from ${user.gymName}. If this is their only gym, their login (${user.email}) is deleted permanently.`
+          : `The account "${user.email}" will be deleted permanently. This can't be undone.`,
       okText: 'Delete User',
       okType: 'danger',
       centered: true,
       onOk: async () => {
         try {
-          const res = await usersApi.delete(user.id, user.userType);
+          const res = await usersApi.delete(user.id, user.userType, user.gymId);
           if (res.status) {
             message.success(res.message || 'User deleted successfully');
             await loadUsers();
@@ -249,12 +263,29 @@ export default function UsersPage() {
     });
   };
 
-  /** Downloads the currently filtered list as CSV. */
-  const handleExport = () => {
-    if (filteredUsers.length === 0) {
+  /** Downloads every user matching the current tab, search and filters as CSV. */
+  const [isExporting, setIsExporting] = useState(false);
+  const handleExport = async () => {
+    if (total === 0) {
       message.info('No users to export for the current filters');
       return;
     }
+    setIsExporting(true);
+    let all: UserItem[] = [];
+    try {
+      const limit = 100;
+      for (let p = 1; p <= Math.min(Math.ceil(total / limit), 50); p++) {
+        const res = await usersApi.getAll({ ...filters, page: p, limit });
+        all = all.concat(res.data);
+        if (res.data.length < limit) break;
+      }
+    } catch (error: any) {
+      message.error(error.response?.data?.message || error.message || 'Export failed');
+      setIsExporting(false);
+      return;
+    }
+    setIsExporting(false);
+    const filteredUsers = all;
     const header = ['Name', 'Email', 'Phone', 'Account type', 'Role', 'Gym', 'Status', 'Joined'];
     const rows = filteredUsers.map((u) => [
       u.name,
@@ -262,7 +293,7 @@ export default function UsersPage() {
       u.phone || '',
       u.userType === 'SUPER_ADMIN' ? 'Super Admin' : 'Gym User',
       roleMeta(u.role).label,
-      u.gymName || '',
+      u.gymName || (u.userType === 'SUPER_ADMIN' ? 'Platform' : ''),
       statusMeta(u.status).label,
       new Date(u.createdAt).toISOString().slice(0, 10),
     ]);
@@ -424,7 +455,7 @@ export default function UsersPage() {
     </div>
   );
 
-  const showSkeleton = isLoading && userList.length === 0;
+  const showSkeleton = isLoading && !hasLoaded;
 
   return (
     <>
@@ -436,10 +467,11 @@ export default function UsersPage() {
             <button
               type="button"
               onClick={handleExport}
-              className="h-10 px-4 rounded-full border border-gyment-border dark:border-white/10 bg-white dark:bg-white/[0.04] text-[13.5px] font-semibold text-gyment-text inline-flex items-center justify-center gap-2 cursor-pointer transition-colors hover:border-primary/40"
+              disabled={isExporting}
+              className="disabled:opacity-60 g-glass h-10 px-4 rounded-full border text-[13.5px] font-semibold text-gyment-text inline-flex items-center justify-center gap-2 cursor-pointer transition-colors hover:border-primary/40"
             >
-              <Download className="w-4 h-4" />
-              Export
+              <Download className={`w-4 h-4 ${isExporting ? 'animate-bounce' : ''}`} />
+              {isExporting ? 'Exporting…' : 'Export'}
             </button>
             <button
               type="button"
@@ -463,7 +495,7 @@ export default function UsersPage() {
         <motion.section variants={dashItem} className="flex flex-col xl:flex-row xl:items-center gap-2.5">
           {/* Role tabs */}
           <div className="-mx-4 px-4 sm:mx-0 sm:px-0 overflow-x-auto [scrollbar-width:none] shrink-0">
-            <div className="inline-flex p-1 rounded-full bg-white/80 dark:bg-white/[0.04] border border-gyment-border dark:border-white/10 backdrop-blur-sm">
+            <div className="g-glass inline-flex p-1 rounded-full border">
               {roleTabs.map((t) => {
                 const active = roleFilter === t.value;
                 return (
@@ -503,7 +535,7 @@ export default function UsersPage() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search name, email or phone"
-                className="w-full h-9 pl-9 pr-8 rounded-full border border-gyment-border dark:border-white/10 bg-white dark:bg-white/[0.04] text-[16px] sm:text-[13px] text-gyment-text placeholder:text-gyment-muted outline-none transition-[border-color,box-shadow] focus:border-primary focus:shadow-[0_0_0_3px_rgba(47,174,104,0.12)]"
+                className="g-glass w-full h-9 pl-9 pr-8 rounded-full border text-[16px] sm:text-[13px] text-gyment-text placeholder:text-gyment-muted outline-none transition-[border-color,box-shadow] focus:!border-primary focus:shadow-[0_0_0_3px_rgba(47,174,104,0.14)]"
               />
               <AnimatePresence>
                 {search && (
@@ -574,13 +606,14 @@ export default function UsersPage() {
             <Table<UserItem>
               className="users-table"
               columns={columns}
-              dataSource={filteredUsers}
+              dataSource={users}
               rowKey={rowKeyOf}
               components={tableComponents}
               loading={isLoading}
               pagination={{
                 current: page,
                 pageSize,
+                total,
                 onChange: (p, s) => {
                   setPage(p);
                   setPageSize(s);
@@ -598,13 +631,13 @@ export default function UsersPage() {
         <motion.section variants={dashItem} className="lg:hidden space-y-3">
           {showSkeleton ? (
             Array.from({ length: 4 }).map((_, i) => <div key={i} className="g-card h-[170px] animate-pulse" />)
-          ) : pagedUsers.length === 0 ? (
+          ) : users.length === 0 ? (
             <div className="g-card">{emptyState}</div>
           ) : (
             <>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <AnimatePresence mode="popLayout" initial={false}>
-                {pagedUsers.map((user, i) => (
+                {users.map((user, i) => (
                   <motion.article
                     key={rowKeyOf(user)}
                     layout
@@ -656,13 +689,13 @@ export default function UsersPage() {
                 </AnimatePresence>
               </div>
 
-              {filteredUsers.length > pageSize && (
+              {total > pageSize && (
                 <div className="flex justify-center pt-1">
                   <Pagination
                     simple
                     current={page}
                     pageSize={pageSize}
-                    total={filteredUsers.length}
+                    total={total}
                     onChange={(p) => {
                       setPage(p);
                       window.scrollTo({ top: 0, behavior: 'smooth' });

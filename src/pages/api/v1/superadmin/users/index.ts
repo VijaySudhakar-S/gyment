@@ -24,149 +24,141 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
   }
 }
 
+const GYM_ROLES = ['GYM_ADMIN', 'RECEPTIONIST', 'TRAINER'] as const;
+const STATUSES = Object.values(UserStatus) as string[];
+const MAX_WINDOW = 5000; // deepest row reachable in the mixed "All" view
+
+/**
+ * GET /api/v1/superadmin/users
+ *
+ * Server-side search, filtering and pagination. A "row" is:
+ *   - a Super Admin, or
+ *   - one gym membership of a gym user (a user in 2 gyms = 2 rows), or
+ *   - a gym user with no gym ("UNASSIGNED"), shown only in the "All" view.
+ *
+ * Query: page, limit (≤100), search, role (SUPER_ADMIN | GYM_ADMIN | RECEPTIONIST |
+ * TRAINER | ''), gymId, status. Response includes per-role counts for the tabs,
+ * computed with the same search/status/gym filters.
+ */
 async function handleGetAll(req: NextApiRequest, res: NextApiResponse) {
   try {
-    const { search, userType, role, gymId, status } = req.query;
+    const q = req.query;
+    const page = Math.max(1, parseInt(String(q.page ?? '1'), 10) || 1);
+    const limit = Math.min(100, Math.max(1, parseInt(String(q.limit ?? '10'), 10) || 10));
+    const search = typeof q.search === 'string' ? q.search.trim().slice(0, 100) : '';
+    const role = typeof q.role === 'string' ? q.role : '';
+    const gymId = typeof q.gymId === 'string' && q.gymId ? q.gymId : '';
+    const status = typeof q.status === 'string' && STATUSES.includes(q.status) ? (q.status as UserStatus) : undefined;
 
-    const searchTerm = typeof search === 'string' ? search.trim() : undefined;
-    const filterUserType = typeof userType === 'string' ? userType : undefined;
-    const filterRole = typeof role === 'string' ? role : undefined;
-    const filterGymId = typeof gymId === 'string' ? gymId : undefined;
-    const filterStatus = typeof status === 'string' ? (status as UserStatus) : undefined;
-
-    let allUsers: UserResponseDTO[] = [];
-
-    // 1. Fetch SuperAdmins if userType filter allows
-    if ((!filterUserType || filterUserType === 'SUPER_ADMIN') && !filterGymId && (!filterRole || filterRole === 'SUPER_ADMIN')) {
-      const superAdminWhere: any = {};
-      if (filterStatus) {
-        superAdminWhere.isActive = filterStatus === UserStatus.ACTIVE;
-      }
-      if (searchTerm) {
-        superAdminWhere.OR = [
-          { name: { contains: searchTerm, mode: 'insensitive' } },
-          { email: { contains: searchTerm, mode: 'insensitive' } },
-          { mobile: { contains: searchTerm, mode: 'insensitive' } },
-        ];
-      }
-
-      const superAdmins = await adminDB.superAdmin.findMany({
-        where: superAdminWhere,
-        orderBy: { createdAt: 'desc' },
-      });
-
-      const formattedSuperAdmins: UserResponseDTO[] = superAdmins.map((sa) => ({
-        id: sa.id,
-        name: sa.name,
-        email: sa.email,
-        phone: sa.mobile,
-        userType: 'SUPER_ADMIN',
-        role: 'SUPER_ADMIN',
-        gymId: null,
-        gymName: 'Platform SuperAdmin',
-        status: sa.isActive ? UserStatus.ACTIVE : UserStatus.INACTIVE,
-        lastLogin: sa.lastLogin,
-        createdAt: sa.createdAt,
-        updatedAt: sa.updatedAt,
-      }));
-
-      allUsers.push(...formattedSuperAdmins);
+    if (role && role !== 'SUPER_ADMIN' && !(GYM_ROLES as readonly string[]).includes(role)) {
+      throw new BadRequestError('Invalid role filter');
+    }
+    const skip = (page - 1) * limit;
+    if (skip + limit > MAX_WINDOW) {
+      throw new BadRequestError('Page is too deep — narrow the search or filters');
     }
 
-    // 2. Fetch Gym Users if userType filter allows
-    if ((!filterUserType || filterUserType === 'GYM_USER') && filterRole !== 'SUPER_ADMIN') {
-      const gymUserWhere: any = {};
+    const contains = (v: string) => ({ contains: v, mode: 'insensitive' as const });
 
-      if (filterStatus) {
-        gymUserWhere.status = filterStatus;
-      }
+    // ---- where clauses (shared by rows + counts) ----
+    // Super admins never belong to a gym, so a gym filter excludes them.
+    const saWhere: any = {
+      ...(status ? { isActive: status === UserStatus.ACTIVE } : {}),
+      ...(search ? { OR: [{ name: contains(search) }, { email: contains(search) }, { mobile: contains(search) }] } : {}),
+    };
+    const userMatch: any = {
+      ...(status ? { status } : {}),
+      ...(search ? { OR: [{ name: contains(search) }, { email: contains(search) }, { phone: contains(search) }] } : {}),
+    };
+    const membershipWhere = (r?: string): any => ({
+      ...(r ? { role: r } : {}),
+      ...(gymId ? { gymId } : {}),
+      user: userMatch,
+    });
+    const unassignedWhere: any = { ...userMatch, gymMemberships: { none: {} } };
 
-      if (searchTerm) {
-        gymUserWhere.OR = [
-          { name: { contains: searchTerm, mode: 'insensitive' } },
-          { email: { contains: searchTerm, mode: 'insensitive' } },
-          { phone: { contains: searchTerm, mode: 'insensitive' } },
-        ];
-      }
+    const includeSA = !gymId;
+    const includeUnassigned = !gymId && !role;
 
-      if (filterRole || filterGymId) {
-        gymUserWhere.gymMemberships = {
-          some: {
-            ...(filterRole && { role: filterRole as any }),
-            ...(filterGymId && { gymId: filterGymId }),
-          },
-        };
-      }
+    // ---- counts for the tabs (3 cheap queries, run in parallel) ----
+    const [saCount, roleGroups, unassignedCount] = await Promise.all([
+      includeSA ? adminDB.superAdmin.count({ where: saWhere }) : Promise.resolve(0),
+      adminDB.gymUser.groupBy({ by: ['role'], where: membershipWhere(), _count: { _all: true } }),
+      // Tab counts don't depend on the active tab, only on search/status/gym
+      gymId ? Promise.resolve(0) : adminDB.user.count({ where: unassignedWhere }),
+    ]);
+    const counts: Record<string, number> = { SUPER_ADMIN: saCount, GYM_ADMIN: 0, RECEPTIONIST: 0, TRAINER: 0, UNASSIGNED: unassignedCount };
+    roleGroups.forEach((g) => (counts[g.role] = g._count._all));
+    counts.ALL = saCount + counts.GYM_ADMIN + counts.RECEPTIONIST + counts.TRAINER + unassignedCount;
 
-      const gymUsers = await adminDB.user.findMany({
-        where: gymUserWhere,
-        include: {
-          gymMemberships: {
-            include: {
-              gym: true,
-            },
-          },
-        },
-        orderBy: { createdAt: 'desc' },
+    // ---- row fetchers (select only what the table shows) ----
+    const saSelect = { id: true, name: true, email: true, mobile: true, isActive: true, lastLogin: true, createdAt: true, updatedAt: true };
+    const userSelect = { id: true, name: true, email: true, phone: true, status: true, lastLogin: true, createdAt: true, updatedAt: true };
+
+    const fromSA = (sa: any): UserResponseDTO => ({
+      id: sa.id, name: sa.name, email: sa.email, phone: sa.mobile,
+      userType: 'SUPER_ADMIN', role: 'SUPER_ADMIN', gymId: null, gymName: null,
+      status: sa.isActive ? UserStatus.ACTIVE : UserStatus.INACTIVE,
+      lastLogin: sa.lastLogin, createdAt: sa.createdAt, updatedAt: sa.updatedAt,
+    });
+    const fromMembership = (m: any): UserResponseDTO => ({
+      id: m.user.id, name: m.user.name, email: m.user.email, phone: m.user.phone,
+      userType: 'GYM_USER', role: m.role, gymId: m.gymId, gymName: m.gym.name,
+      status: m.user.status, lastLogin: m.user.lastLogin,
+      // Row date = when they joined this gym
+      createdAt: m.createdAt, updatedAt: m.user.updatedAt,
+    });
+    const fromUnassigned = (u: any): UserResponseDTO => ({
+      id: u.id, name: u.name, email: u.email, phone: u.phone,
+      userType: 'GYM_USER', role: 'UNASSIGNED', gymId: null, gymName: null,
+      status: u.status, lastLogin: u.lastLogin, createdAt: u.createdAt, updatedAt: u.updatedAt,
+    });
+
+    const memberships = (take: number, skipRows: number, r?: string) =>
+      adminDB.gymUser.findMany({
+        where: membershipWhere(r),
+        select: { role: true, gymId: true, createdAt: true, gym: { select: { name: true } }, user: { select: userSelect } },
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        skip: skipRows,
+        take,
       });
 
-      const formattedGymUsers: UserResponseDTO[] = [];
+    let rows: UserResponseDTO[];
+    let total: number;
 
-      gymUsers.forEach((u) => {
-        if (u.gymMemberships.length > 0) {
-          u.gymMemberships.forEach((gm) => {
-            if (
-              (!filterRole || gm.role === filterRole) &&
-              (!filterGymId || gm.gymId === filterGymId)
-            ) {
-              formattedGymUsers.push({
-                id: u.id,
-                name: u.name,
-                email: u.email,
-                phone: u.phone,
-                userType: 'GYM_USER',
-                role: gm.role,
-                gymId: gm.gymId,
-                gymName: gm.gym.name,
-                status: u.status,
-                lastLogin: u.lastLogin,
-                createdAt: u.createdAt,
-                updatedAt: u.updatedAt,
-              });
-            }
-          });
-        } else if (!filterRole && !filterGymId) {
-          formattedGymUsers.push({
-            id: u.id,
-            name: u.name,
-            email: u.email,
-            phone: u.phone,
-            userType: 'GYM_USER',
-            role: 'GYM_ADMIN',
-            gymId: null,
-            gymName: 'Unassigned',
-            status: u.status,
-            lastLogin: u.lastLogin,
-            createdAt: u.createdAt,
-            updatedAt: u.updatedAt,
-          });
-        }
-      });
-
-      allUsers.push(...formattedGymUsers);
+    if (role === 'SUPER_ADMIN') {
+      total = saCount;
+      rows = includeSA
+        ? (await adminDB.superAdmin.findMany({ where: saWhere, select: saSelect, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], skip, take: limit })).map(fromSA)
+        : [];
+    } else if (role) {
+      total = counts[role];
+      rows = (await memberships(limit, skip, role)).map(fromMembership);
+    } else {
+      // "All": merge three date-ordered sources. Each source only needs its
+      // first (skip + limit) rows for the merged page to be exact.
+      total = counts.ALL;
+      const window = skip + limit;
+      const [sas, ms, us] = await Promise.all([
+        includeSA ? adminDB.superAdmin.findMany({ where: saWhere, select: saSelect, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: window }) : Promise.resolve([]),
+        memberships(window, 0),
+        includeUnassigned ? adminDB.user.findMany({ where: unassignedWhere, select: userSelect, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: window }) : Promise.resolve([]),
+      ]);
+      rows = [...sas.map(fromSA), ...ms.map(fromMembership), ...us.map(fromUnassigned)]
+        .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+        .slice(skip, skip + limit);
     }
-
-    allUsers.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
     return res.status(200).json({
       status: true,
       message: USER_MANAGEMENT.SUCCESS.LISTED,
-      data: allUsers,
+      data: rows,
+      counts,
+      pagination: { page, limit, total, totalPages: Math.max(1, Math.ceil(total / limit)) },
     });
   } catch (error: any) {
     LoggerInstance.error('SuperAdmin getAll users error: %o', error?.message || error);
     const statusCode = error instanceof HttpError ? error.httpCode : (error.statusCode || error.status || 500);
-
     return res.status(statusCode).json({
       status: false,
       message: error.message || 'Failed to fetch users',

@@ -11,11 +11,20 @@ export type { UserItem, CreateUserPayload, UpdateUserPayload, UserFilterParams, 
 
 import { ApiResponse } from '@/types/api';
 
+export type UserRoleCounts = Record<'ALL' | 'SUPER_ADMIN' | 'GYM_ADMIN' | 'RECEPTIONIST' | 'TRAINER' | 'UNASSIGNED', number>;
+
+export interface UserListResponse {
+  status: boolean;
+  message: string;
+  data: UserItem[];
+  counts: UserRoleCounts;
+  pagination: { page: number; limit: number; total: number; totalPages: number };
+}
+
 export const usersApi = {
-  getAll: async (params?: UserFilterParams) => {
-    const response = await apiClient.get<ApiResponse<UserItem[]>>('/api/v1/superadmin/users', {
-      params,
-    });
+  /** Server-side paginated list. Rows are per gym membership for gym users. */
+  getAll: async (params?: UserFilterParams & { page?: number; limit?: number }, signal?: AbortSignal) => {
+    const response = await apiClient.get<UserListResponse>('/api/v1/superadmin/users', { params, signal });
     return response.data;
   },
 
@@ -41,9 +50,10 @@ export const usersApi = {
     return response.data;
   },
 
-  delete: async (id: string, userType: UserTypeCategory) => {
+  /** For gym users, pass the row's gymId to remove them from that gym only. */
+  delete: async (id: string, userType: UserTypeCategory, gymId?: string | null) => {
     const response = await apiClient.delete<ApiResponse<{ id: string }>>(`/api/v1/superadmin/users/${id}`, {
-      params: { userType },
+      params: { userType, ...(gymId ? { gymId } : {}) },
     });
     return response.data;
   },

@@ -18,7 +18,7 @@ interface AppTopbarProps {
 }
 
 const iconBtn =
-  'relative w-10 h-10 rounded-full flex items-center justify-center shrink-0 cursor-pointer bg-white dark:bg-white/[0.06] border border-gyment-border dark:border-white/10 text-gyment-text dark:text-white transition-all duration-200 hover:border-primary/40 hover:bg-gyment-bg dark:hover:bg-white/10 active:scale-95';
+  'g-glass relative w-10 h-10 rounded-full flex items-center justify-center shrink-0 cursor-pointer border text-gyment-text dark:text-white transition-all duration-200 hover:!border-primary/50 active:scale-95';
 
 export function AppTopbar({
   title,
