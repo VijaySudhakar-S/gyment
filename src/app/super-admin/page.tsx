@@ -2,27 +2,38 @@
 
 import React, { useEffect, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import { Table, Button } from 'antd';
-import { Plus } from 'lucide-react';
+import { Table } from 'antd';
+import { motion } from 'framer-motion';
+import {
+  Plus,
+  Building2,
+  CheckCircle2,
+  FlaskConical,
+  Ban,
+  Users,
+  CalendarClock,
+  ChevronRight,
+} from 'lucide-react';
 
 import { Topbar } from '@/components/super-admin/header/Topbar';
-import { StatCard } from '@/components/shared/StatCard';
 import { StatusBadge } from '@/components/shared/StatusBadge';
 import { Timeline } from '@/components/shared/Timeline';
 import { RevenueChart } from '@/components/charts/RevenueChart';
 import { SubscriptionDonutChart } from '@/components/charts/SubscriptionDonutChart';
 import { initials, fmtRs } from '@/lib/formatters';
-import { MotionFadeIn, MotionStagger, MotionItem } from '@/components/shared/MotionContainer';
-import { PrimaryButton } from '@/components/shared/PrimaryButton';
+import { tokenStorage } from '@/lib/auth/tokenStorage';
 import { dashboardApi, DashboardOverviewData } from '@/lib/api/superadmin/dashboard.api';
 import { GymData } from '@/lib/api/superadmin/gyms.api';
 import { AddGymModal } from '@/components/super-admin/modals/AddGymModal';
 import {
-  StatCardSkeleton,
-  ChartCardSkeleton,
-  TableSkeleton,
-  ListSkeleton,
-} from '@/components/shared/skeletons';
+  DashCard,
+  HeroPanel,
+  MetricTile,
+  MetricTileSkeleton,
+  dashStagger,
+  greetingFor,
+  todayLabel,
+} from '@/components/shared/DashboardKit';
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -87,206 +98,128 @@ export default function DashboardPage() {
     };
   });
 
+  const firstName = (tokenStorage.getUser<{ name?: string }>()?.name || 'Admin').split(' ')[0];
+  const showSkeleton = isLoading && !overview;
+
   return (
     <>
       <Topbar
-        title="Dashboard"
-        subtitle="Monitor and manage the GYMENT platform from one place."
+        title={`${greetingFor()}, ${firstName}`}
+        subtitle={`${todayLabel()} · Here's how the platform is doing.`}
         actions={
-          <PrimaryButton
+          <button
+            type="button"
             onClick={() => setIsAddGymModalOpen(true)}
-            icon={<Plus className="w-4 h-4 stroke-2" />}
+            className="group inline-flex items-center justify-center gap-2 h-10 px-4 rounded-full bg-primary hover:bg-primary-dark text-white text-[13.5px] font-semibold cursor-pointer transition-colors duration-200 active:scale-[0.98]"
           >
+            <Plus className="w-4 h-4 transition-transform duration-200 group-hover:rotate-90" />
             Add Gym
-          </PrimaryButton>
+          </button>
         }
       />
-      <main className="p-4 sm:p-5 w-full mx-auto space-y-6">
-        {isLoading && !overview ? (
-          <>
-            {/* Primary KPI Row Skeleton */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-              <StatCardSkeleton count={8} />
-            </div>
 
-            {/* Charts Section Skeleton */}
-            <div>
-              <div className="mb-3 space-y-1">
-                <div className="h-4.5 w-36 bg-black/6 dark:bg-white/8 rounded animate-pulse" />
-                <div className="h-3 w-52 bg-black/6 dark:bg-white/8 rounded animate-pulse" />
-              </div>
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
-                <ChartCardSkeleton className="lg:col-span-7" type="line" height={190} />
-                <ChartCardSkeleton className="lg:col-span-5" type="donut" height={190} />
-              </div>
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-3.5">
-                <StatCardSkeleton count={4} />
-              </div>
-            </div>
+      <motion.main
+        variants={dashStagger}
+        initial="hidden"
+        animate="show"
+        className="w-full max-w-[1600px] px-4 sm:px-6 lg:px-8 pt-1 pb-8 space-y-4 sm:space-y-5"
+      >
+        {/* Row 1 — revenue hero + platform tiles */}
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 sm:gap-5">
+          <HeroPanel
+            className="xl:col-span-5"
+            loading={showSkeleton}
+            eyebrow="Monthly recurring revenue"
+            value={fmtRs(mrr)}
+            caption={`From ${activeSubs} active subscription${activeSubs === 1 ? '' : 's'}`}
+            cta={{ label: 'Revenue', href: '/super-admin/revenue' }}
+            stats={[
+              { label: 'Annual run-rate', value: fmtRs(mrr * 12) },
+              { label: 'Lifetime revenue', value: fmtRs(totalRevenue) },
+              { label: 'Avg / active gym', value: activeGyms > 0 ? fmtRs(Math.round(mrr / activeGyms)) : fmtRs(0) },
+            ]}
+          />
 
-            {/* Recent Activity Skeleton */}
-            <div className="bg-white border border-gyment-border rounded-xl p-4 sm:p-5">
-              <ListSkeleton count={4} />
-            </div>
+          <motion.div variants={dashStagger} className="xl:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+            {showSkeleton ? (
+              Array.from({ length: 6 }).map((_, i) => <MetricTileSkeleton key={i} />)
+            ) : (
+              <>
+                <MetricTile label="Total gyms" value={totalGyms} hint="Registered on GYMENT" icon={Building2} tone="neutral" href="/super-admin/gyms" />
+                <MetricTile label="Active gyms" value={activeGyms} hint="Operational" icon={CheckCircle2} tone="green" href="/super-admin/gyms" />
+                <MetricTile label="On trial" value={trialGyms} hint="Under evaluation" icon={FlaskConical} tone="blue" href="/super-admin/gyms" />
+                <MetricTile
+                  label="Suspended"
+                  value={suspendedGyms}
+                  hint={suspendedGyms > 0 ? 'Action required' : 'All clear'}
+                  icon={Ban}
+                  tone={suspendedGyms > 0 ? 'red' : 'neutral'}
+                  href="/super-admin/gyms"
+                />
+                <MetricTile label="Platform users" value={totalMembers.toLocaleString('en-IN')} hint="Gym staff & admins" icon={Users} tone="neutral" href="/super-admin/users" />
+                <MetricTile
+                  label="Expiring soon"
+                  value={expiringSubs}
+                  hint="Subscriptions · next 30 days"
+                  icon={CalendarClock}
+                  tone={expiringSubs > 0 ? 'amber' : 'neutral'}
+                  href="/super-admin/subscriptions"
+                />
+              </>
+            )}
+          </motion.div>
+        </div>
 
-            {/* Registrations Table Skeleton */}
-            <div className="bg-white border border-gyment-border rounded-xl overflow-hidden shadow-2xs">
-              <TableSkeleton rows={4} columns={6} />
-            </div>
-          </>
-        ) : (
-          <>
-            {/* Primary KPI Row */}
-            <MotionStagger className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-              <MotionItem><StatCard label="Total Gyms" value={totalGyms} delta="Registered" deltaType="neu" /></MotionItem>
-              <MotionItem><StatCard label="Active Gyms" value={activeGyms} delta="Operational" deltaType="up" /></MotionItem>
-              <MotionItem><StatCard label="Trial Gyms" value={trialGyms} delta="Under evaluation" deltaType="neu" /></MotionItem>
-              <MotionItem><StatCard
-                label="Suspended Gyms"
-                value={suspendedGyms}
-                delta="Action required"
-                deltaType={suspendedGyms > 0 ? 'down' : 'neu'}
-              /></MotionItem>
-              <MotionItem><StatCard
-                label="Total Platform Users"
-                value={totalMembers.toLocaleString('en-IN')}
-                delta="Gym staff & admins"
-                deltaType="up"
-              /></MotionItem>
-              <MotionItem><StatCard
-                label="Monthly Recurring Revenue"
-                value={fmtRs(mrr)}
-                delta="Active subscriptions"
-                deltaType="up"
-              /></MotionItem>
-              <MotionItem><StatCard
-                label="Active Subscriptions"
-                value={activeSubs}
-                delta="Billing active"
-                deltaType="up"
-              /></MotionItem>
-              <MotionItem><StatCard
-                label="Expiring Subscriptions"
-                value={expiringSubs}
-                delta="Within 30 days"
-                deltaType={expiringSubs > 0 ? 'down' : 'neu'}
-              /></MotionItem>
-            </MotionStagger>
-
-        {/* Charts Section */}
-        <MotionFadeIn delay={0.12}>
-          <div className="flex items-baseline justify-between mb-3 flex-wrap gap-2">
-            <div>
-              <h2 className="text-base font-bold text-gyment-text m-0">Platform Overview</h2>
-              <p className="text-xs text-gyment-muted m-0">Live aggregated subscription performance</p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
-            {/* Revenue Chart Card */}
-            <div className="lg:col-span-7 bg-white border border-gyment-border rounded-xl p-4 sm:p-5">
-              <div className="flex justify-between items-baseline mb-2.5">
-                <h3 className="text-sm font-bold text-gyment-text m-0">
-                  Monthly Platform Revenue
-                </h3>
-                <span className="text-xs text-gyment-muted">Last 6 Months</span>
-              </div>
-              <RevenueChart
-                labels={overview?.revenueTrends?.labels || []}
-                data={overview?.revenueTrends?.data || []}
-              />
-            </div>
-
-            {/* Subscription Distribution Card */}
-            <div className="lg:col-span-5 bg-white border border-gyment-border rounded-xl p-4 sm:p-5">
-              <div className="flex justify-between items-baseline mb-2.5">
-                <h3 className="text-sm font-bold text-gyment-text m-0">
-                  Subscription Distribution
-                </h3>
-                <span className="text-xs text-gyment-muted">By active plan</span>
-              </div>
-              <SubscriptionDonutChart
-                data={(overview?.subscriptionDistribution || []).map((p, i) => ({
-                  name: p.name,
-                  value: p.value,
-                  color: ['#22935A', '#2FAE68', '#8FA098', '#114a2d', '#42df8a'][i % 5],
-                }))}
-              />
-            </div>
-          </div>
-
-          {/* Secondary KPI Row */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-3.5">
-            <StatCard
-              label="MRR Run-rate"
-              value={fmtRs(mrr)}
-              delta="Monthly recurring"
-              deltaType="up"
+        {/* Row 2 — charts */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+          <DashCard className="lg:col-span-8" title="Platform revenue" subtitle="Last 6 months" href="/super-admin/revenue">
+            <RevenueChart labels={overview?.revenueTrends?.labels || []} data={overview?.revenueTrends?.data || []} />
+          </DashCard>
+          <DashCard className="lg:col-span-4" title="Subscriptions by plan" subtitle="Active plans" href="/super-admin/subscriptions">
+            <SubscriptionDonutChart
+              data={(overview?.subscriptionDistribution || []).map((p, i) => ({
+                name: p.name,
+                value: p.value,
+                color: ['#2FAE68', '#0B2416', '#8ff0b8', '#1f8954', '#B9CAC0'][i % 5],
+              }))}
             />
-            <StatCard
-              label="Annual Run-rate (ARR)"
-              value={fmtRs(mrr * 12)}
-              delta="Projected annualized"
-              deltaType="neu"
-            />
-            <StatCard
-              label="Total Revenue Collected"
-              value={fmtRs(totalRevenue)}
-              delta="Lifetime subscriptions"
-              deltaType="up"
-            />
-            <StatCard
-              label="Avg Revenue / Gym"
-              value={activeGyms > 0 ? fmtRs(Math.round(mrr / activeGyms)) : '₹0'}
-              delta="Per active facility"
-              deltaType="neu"
-            />
-          </div>
-        </MotionFadeIn>
+          </DashCard>
+        </div>
 
-        {/* Recent Activity */}
-        <MotionFadeIn delay={0.2}>
-          <div className="flex items-baseline justify-between mb-3 flex-wrap gap-2">
-            <div>
-              <h2 className="text-base font-bold text-gyment-text m-0">Recent Activity</h2>
-              <p className="text-xs text-gyment-muted m-0">Platform audit logs and events</p>
-            </div>
-          </div>
-          <div className="bg-white border border-gyment-border rounded-xl p-4 sm:p-5">
-            <Timeline items={activity} />
-          </div>
-        </MotionFadeIn>
-
-        {/* New Gym Registrations Table */}
-        <MotionFadeIn delay={0.26}>
-          <div className="flex items-baseline justify-between mb-3 flex-wrap gap-2">
-            <div>
-              <h2 className="text-base font-bold text-gyment-text m-0">
-                New Gym Registrations
-              </h2>
-              <p className="text-xs text-gyment-muted m-0">Recently onboarded facilities</p>
-            </div>
-          </div>
-
-          <div className="bg-white border border-gyment-border rounded-xl overflow-hidden shadow-2xs">
+        {/* Row 3 — registrations + activity */}
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 sm:gap-5">
+          <DashCard
+            className="xl:col-span-8 overflow-hidden"
+            title="New gym registrations"
+            subtitle="Recently onboarded facilities"
+            href="/super-admin/gyms"
+            padded={false}
+          >
             <Table<GymData>
               dataSource={recentGyms}
               rowKey="id"
               loading={isLoading}
               pagination={false}
+              scroll={{ x: 640 }}
+              onRow={(gym) => ({
+                onClick: () => router.push(`/super-admin/gyms/${gym.id}`),
+                className: 'cursor-pointer',
+              })}
               columns={[
                 {
                   title: 'GYM',
                   dataIndex: 'name',
                   key: 'name',
                   render: (_, gym) => (
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-full bg-primary-light text-primary-dark flex items-center justify-center font-bold text-xs shrink-0">
+                    <div className="flex items-center gap-3">
+                      <div className="w-9 h-9 rounded-xl bg-primary-light text-primary-dark flex items-center justify-center font-bold text-xs shrink-0">
                         {initials(gym.name)}
                       </div>
-                      <div>
-                        <div className="font-bold text-gyment-text">{gym.name}</div>
-                        <div className="text-[11px] text-gyment-muted">{gym.code} • {gym.location}</div>
+                      <div className="min-w-0">
+                        <div className="font-semibold text-gyment-text truncate">{gym.name}</div>
+                        <div className="text-[11px] text-gyment-muted truncate">
+                          {gym.code} · {gym.location}
+                        </div>
                       </div>
                     </div>
                   ),
@@ -312,33 +245,31 @@ export default function DashboardPage() {
                   title: 'REGISTERED',
                   dataIndex: 'createdAt',
                   key: 'createdAt',
-                  render: (val) => new Date(val).toLocaleDateString(),
+                  render: (val) => new Date(val).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }),
                 },
                 {
                   title: '',
                   key: 'actions',
                   align: 'right',
-                  render: (_, gym) => (
-                    <Button
-                      size="small"
-                      onClick={() => router.push(`/super-admin/gyms/${gym.id}`)}
-                      className="text-xs font-semibold"
-                    >
-                      View
-                    </Button>
-                  ),
+                  width: 48,
+                  render: () => <ChevronRight className="w-4 h-4 text-gyment-muted inline" />,
                 },
               ]}
             />
-          </div>
-        </MotionFadeIn>
-          </>
-        )}
-      </main>
-      <AddGymModal 
-        open={isAddGymModalOpen} 
-        onClose={() => setIsAddGymModalOpen(false)} 
-        onSuccess={() => fetchDashboardData()} 
+          </DashCard>
+
+          <DashCard className="xl:col-span-4" title="Recent activity" subtitle="Platform audit log">
+            <div className="max-h-[420px] overflow-y-auto -mr-2 pr-2">
+              <Timeline items={activity} />
+            </div>
+          </DashCard>
+        </div>
+      </motion.main>
+
+      <AddGymModal
+        open={isAddGymModalOpen}
+        onClose={() => setIsAddGymModalOpen(false)}
+        onSuccess={() => fetchDashboardData()}
       />
     </>
   );

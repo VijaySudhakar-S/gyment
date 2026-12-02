@@ -24,16 +24,8 @@ export const ALL_GYM_FEATURES: GymFeatureName[] = [
   'Membership Expiry Alerts',
   'Trainer Management',
   'Trainer–Member Assignment',
-  'Multiple Branch Management',
-  'Branch-wise Reports',
-  'Consolidated Revenue Reports',
   'Custom Gym Branding',
-  'Automated Notifications',
-  'WhatsApp / SMS Integration',
   'CSV Export',
-  'Excel Export',
-  'Advanced Data Export',
-  'Priority Support',
 ];
 
 export const FEATURE_NAME_TO_KEY: Record<GymFeatureName, string> = {
@@ -54,16 +46,8 @@ export const FEATURE_NAME_TO_KEY: Record<GymFeatureName, string> = {
   'Membership Expiry Alerts': 'membership_expiry_alerts',
   'Trainer Management': 'trainer_management',
   'Trainer–Member Assignment': 'trainer_member_assignment',
-  'Multiple Branch Management': 'multiple_branch_management',
-  'Branch-wise Reports': 'branch_wise_reports',
-  'Consolidated Revenue Reports': 'consolidated_revenue_reports',
   'Custom Gym Branding': 'custom_gym_branding',
-  'Automated Notifications': 'automated_notifications',
-  'WhatsApp / SMS Integration': 'whatsapp_sms_integration',
   'CSV Export': 'csv_export',
-  'Excel Export': 'excel_export',
-  'Advanced Data Export': 'advanced_data_export',
-  'Priority Support': 'priority_support',
 };
 
 export function hasPlanFeature(

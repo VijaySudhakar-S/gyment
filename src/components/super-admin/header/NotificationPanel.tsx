@@ -54,7 +54,7 @@ export const NotificationPanel: React.FC<NotificationPanelProps> = ({ isOpen, on
   if (!isOpen) return null;
 
   return (
-    <div className="absolute top-13 right-0 w-85 max-w-[calc(100vw-28px)] bg-white border border-gyment-border rounded-xl shadow-[0_16px_40px_rgba(0,0,0,0.15)] z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-100">
+    <div className="fixed inset-x-3 top-[72px] sm:absolute sm:inset-x-auto sm:top-13 sm:right-0 sm:w-85 bg-white border border-gyment-border rounded-2xl shadow-[0_16px_40px_rgba(0,0,0,0.15)] z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-100">
       <div className="px-4 py-3.5 border-b border-gyment-border font-bold text-sm text-gyment-text flex justify-between items-center bg-white">
         <span>Notifications</span>
         <div className="flex items-center gap-3">

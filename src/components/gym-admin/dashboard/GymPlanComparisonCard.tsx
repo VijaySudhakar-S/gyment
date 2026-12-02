@@ -113,7 +113,7 @@ export const GymPlanComparisonCard: React.FC<GymPlanComparisonCardProps> = ({
         {/* Features checklist grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 mt-3">
           {ALL_GYM_FEATURES.filter(
-            (f) => f !== 'Multiple Branch Management' && f !== 'Branch-wise Reports' && f !== 'Consolidated Revenue Reports'
+            () => true
           ).map((f) => {
             const avail = hasPlanFeature('pro', f, dynamicFeatures);
             return (

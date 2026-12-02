@@ -14,7 +14,6 @@ const LIMIT_KEYS = [
   { key: 'Max Receptionists', label: 'Max Receptionists', placeholder: 'e.g. 2 or Unlimited' },
   { key: 'Max Admins', label: 'Max Admins', placeholder: 'e.g. 1 or Unlimited' },
   { key: 'Max Trainers', label: 'Max Trainers', placeholder: 'e.g. 5 or Unlimited' },
-  { key: 'Multiple Branch Management', label: 'Branch Limit', placeholder: 'e.g. 1 or Unlimited' },
 ];
 
 import { FeatureEditorModalProps } from '@/types/modals';

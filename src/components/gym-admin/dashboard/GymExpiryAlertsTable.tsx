@@ -20,7 +20,7 @@ export const GymExpiryAlertsTable: React.FC<GymExpiryAlertsTableProps> = ({
 }) => {
   if (!members || members.length === 0) {
     return (
-      <div className="bg-white border border-border rounded-xl overflow-hidden">
+      <div className="g-card overflow-hidden">
         <GymEmptyState
           icon={CheckCircle2}
           title="No Expiry Alerts"
@@ -111,7 +111,7 @@ export const GymExpiryAlertsTable: React.FC<GymExpiryAlertsTableProps> = ({
   ];
 
   return (
-    <div className="bg-white border border-border rounded-xl overflow-hidden shadow-xs">
+    <div className="g-card overflow-hidden">
       <Table
         dataSource={members}
         columns={columns}

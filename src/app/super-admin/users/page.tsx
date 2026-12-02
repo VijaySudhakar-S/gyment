@@ -1,19 +1,94 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { Download, Search, Users as UsersIcon, Plus, Trash2, Power, Edit3 } from 'lucide-react';
-import { App, Select, Table, Input, Button, Tag, Space } from 'antd';
+import { AnimatePresence, motion } from 'framer-motion';
+import {
+  Download,
+  Search,
+  Users as UsersIcon,
+  Plus,
+  Trash2,
+  Power,
+  Pencil,
+  Mail,
+  Phone,
+  Building2,
+  CalendarDays,
+  X,
+} from 'lucide-react';
+import { App, Select, Table, Pagination, Tooltip } from 'antd';
 import type { TableColumnsType } from 'antd';
 import { Topbar } from '@/components/super-admin/header/Topbar';
-import { StatusBadge } from '@/components/shared/StatusBadge';
-import { MotionFadeIn } from '@/components/shared/MotionContainer';
-import { PrimaryButton } from '@/components/shared/PrimaryButton';
 import { initials } from '@/lib/formatters';
 import { AddUserModal } from '@/components/super-admin/modals/AddUserModal';
 import { usersApi, UserItem } from '@/lib/api/superadmin/users.api';
 import { gymsApi, GymData } from '@/lib/api/superadmin/gyms.api';
 import { TableSkeleton } from '@/components/shared/skeletons';
 import { useDebounce } from '@/hooks/useDebounce';
+import { dashItem, dashStagger } from '@/components/shared/DashboardKit';
+
+/* ------------------------------------------------------------------ */
+/* Presentation helpers                                                */
+/* ------------------------------------------------------------------ */
+
+const ROLE_META: Record<string, { label: string; cls: string }> = {
+  SUPER_ADMIN: { label: 'Super Admin', cls: 'bg-violet-50 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300' },
+  GYM_ADMIN: { label: 'Gym Admin', cls: 'bg-primary-light text-primary-dark' },
+  RECEPTIONIST: { label: 'Receptionist', cls: 'bg-info-light text-info' },
+  TRAINER: { label: 'Trainer', cls: 'bg-warning-light text-warning' },
+};
+
+const STATUS_META: Record<string, { label: string; dot: string; text: string }> = {
+  ACTIVE: { label: 'Active', dot: 'bg-primary', text: 'text-primary-dark' },
+  INACTIVE: { label: 'Inactive', dot: 'bg-stone-400', text: 'text-gyment-muted' },
+  SUSPENDED: { label: 'Suspended', dot: 'bg-danger', text: 'text-danger' },
+};
+
+const roleMeta = (role: string) =>
+  ROLE_META[role] || { label: role.replace(/_/g, ' ').toLowerCase().replace(/^\w/, (c) => c.toUpperCase()), cls: 'bg-gyment-bg text-gyment-text' };
+const statusMeta = (status: string) => STATUS_META[status] || STATUS_META.INACTIVE;
+const fmtDate = (d: string | Date) =>
+  new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+
+function RolePill({ role }: { role: string }) {
+  const m = roleMeta(role);
+  return <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-[11.5px] font-semibold whitespace-nowrap ${m.cls}`}>{m.label}</span>;
+}
+
+function StatusLabel({ status }: { status: string }) {
+  const m = statusMeta(status);
+  return (
+    <span className={`inline-flex items-center gap-1.5 text-[12.5px] font-semibold whitespace-nowrap ${m.text}`}>
+      <span className={`w-1.5 h-1.5 rounded-full ${m.dot}`} />
+      {m.label}
+    </span>
+  );
+}
+
+function Avatar({ user, size = 'md' }: { user: UserItem; size?: 'md' | 'lg' }) {
+  const isSuper = user.userType === 'SUPER_ADMIN';
+  return (
+    <span
+      className={`${size === 'lg' ? 'w-11 h-11 text-[13px]' : 'w-10 h-10 text-[12px]'} shrink-0 rounded-full flex items-center justify-center font-bold ${
+        isSuper ? 'bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300' : 'bg-primary-light text-primary-dark'
+      }`}
+    >
+      {initials(user.name)}
+    </span>
+  );
+}
+
+const iconAction =
+  'w-8 h-8 rounded-full border transition-transform duration-150 hover:scale-110 active:scale-95 border-gyment-border dark:border-white/10 flex items-center justify-center text-gyment-muted transition-colors cursor-pointer';
+
+const selectCls = 'auth-pill-select w-full sm:w-[130px]';
+
+const EASE = [0.22, 1, 0.36, 1] as const;
+const rowKeyOf = (u: UserItem) => `${u.userType}-${u.id}-${u.gymId || 'none'}`;
+
+/* ------------------------------------------------------------------ */
+/* Page                                                                */
+/* ------------------------------------------------------------------ */
 
 export default function UsersPage() {
   const { message, modal } = App.useApp();
@@ -25,13 +100,15 @@ export default function UsersPage() {
 
   const [search, setSearch] = useState('');
   const debouncedSearch = useDebounce(search, 300);
-  const [userTypeFilter, setUserTypeFilter] = useState<string>('');
-  const [roleFilter, setRoleFilter] = useState<string>('');
+  const DEFAULT_ROLE = 'GYM_ADMIN';
+  const [roleFilter, setRoleFilter] = useState<string>(DEFAULT_ROLE);
   const [gymFilter, setGymFilter] = useState<string>('');
   const [statusFilter, setStatusFilter] = useState<string>('');
   const [userToEdit, setUserToEdit] = useState<UserItem | null>(null);
 
-  // Fetch users & gyms directly from API
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+
   const loadUsers = useCallback(async () => {
     try {
       setIsLoading(true);
@@ -71,14 +148,63 @@ export default function UsersPage() {
         u.email.toLowerCase().includes(q) ||
         (u.phone && u.phone.toLowerCase().includes(q));
 
-      const matchUserType = !userTypeFilter || u.userType === userTypeFilter;
       const matchRole = !roleFilter || u.role === roleFilter;
       const matchGym = !gymFilter || u.gymId === gymFilter;
       const matchStatus = !statusFilter || u.status === statusFilter;
 
-      return matchSearch && matchUserType && matchRole && matchGym && matchStatus;
+      return matchSearch && matchRole && matchGym && matchStatus;
     });
-  }, [userList, debouncedSearch, userTypeFilter, roleFilter, gymFilter, statusFilter]);
+  }, [userList, debouncedSearch, roleFilter, gymFilter, statusFilter]);
+
+  // Back to page 1 whenever the result set changes shape
+  useEffect(() => {
+    setPage(1);
+  }, [debouncedSearch, roleFilter, gymFilter, statusFilter]);
+
+  const pagedUsers = useMemo(
+    () => filteredUsers.slice((page - 1) * pageSize, page * pageSize),
+    [filteredUsers, page, pageSize]
+  );
+
+  // Staggered row entrance; rows re-animate when the visible set changes
+  const rowIndex = useMemo(() => {
+    const m = new Map<string, number>();
+    pagedUsers.forEach((u, i) => m.set(rowKeyOf(u), i));
+    return m;
+  }, [pagedUsers]);
+
+  const tableComponents = useMemo(
+    () => ({
+      body: {
+        row: (props: any) => {
+          const i = rowIndex.get(props['data-row-key']) ?? 0;
+          return (
+            <motion.tr
+              {...props}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.38, delay: i * 0.04, ease: EASE }}
+            />
+          );
+        },
+      },
+    }),
+    [rowIndex]
+  );
+
+  const roleCounts = useMemo(() => {
+    const c: Record<string, number> = { '': userList.length };
+    userList.forEach((u) => (c[u.role] = (c[u.role] || 0) + 1));
+    return c;
+  }, [userList]);
+
+  // The role tab is navigation, not a filter
+  const hasFilters = !!(search || gymFilter || statusFilter);
+  const clearFilters = () => {
+    setSearch('');
+    setGymFilter('');
+    setStatusFilter('');
+  };
 
   const handleCreateUser = () => {
     setUserToEdit(null);
@@ -108,7 +234,7 @@ export default function UsersPage() {
       content: `Are you sure you want to permanently delete user account "${user.email}"? This action cannot be undone.`,
       okText: 'Delete User',
       okType: 'danger',
-      centered : true,
+      centered: true,
       onOk: async () => {
         try {
           const res = await usersApi.delete(user.id, user.userType);
@@ -123,234 +249,432 @@ export default function UsersPage() {
     });
   };
 
+  /** Downloads the currently filtered list as CSV. */
   const handleExport = () => {
-    message.success('Users list exported successfully');
+    if (filteredUsers.length === 0) {
+      message.info('No users to export for the current filters');
+      return;
+    }
+    const header = ['Name', 'Email', 'Phone', 'Account type', 'Role', 'Gym', 'Status', 'Joined'];
+    const rows = filteredUsers.map((u) => [
+      u.name,
+      u.email,
+      u.phone || '',
+      u.userType === 'SUPER_ADMIN' ? 'Super Admin' : 'Gym User',
+      roleMeta(u.role).label,
+      u.gymName || '',
+      statusMeta(u.status).label,
+      new Date(u.createdAt).toISOString().slice(0, 10),
+    ]);
+    const csv = [header, ...rows]
+      .map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(','))
+      .join('\r\n');
+    const url = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `gyment-users-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    message.success(`Exported ${filteredUsers.length} user${filteredUsers.length === 1 ? '' : 's'}`);
+  };
+
+  const Actions = ({ user, compact }: { user: UserItem; compact?: boolean }) => {
+    const isActive = user.status === 'ACTIVE';
+    if (!compact) {
+      return (
+        <div className="flex items-center justify-end gap-1.5">
+          <Tooltip title="Edit">
+            <button type="button" onClick={() => handleEditUser(user)} className={`${iconAction} hover:text-gyment-text hover:border-stone-300`} aria-label="Edit user">
+              <Pencil className="w-3.5 h-3.5" />
+            </button>
+          </Tooltip>
+          <Tooltip title={isActive ? 'Deactivate' : 'Activate'}>
+            <button
+              type="button"
+              onClick={() => handleToggleUserStatus(user)}
+              className={`${iconAction} ${isActive ? 'hover:text-warning hover:border-warning/40' : 'text-primary hover:border-primary/40'}`}
+              aria-label={isActive ? 'Deactivate user' : 'Activate user'}
+            >
+              <Power className="w-3.5 h-3.5" />
+            </button>
+          </Tooltip>
+          <Tooltip title="Delete">
+            <button type="button" onClick={() => handleDeleteUser(user)} className={`${iconAction} hover:text-danger hover:border-danger/40 hover:bg-danger-light`} aria-label="Delete user">
+              <Trash2 className="w-3.5 h-3.5" />
+            </button>
+          </Tooltip>
+        </div>
+      );
+    }
+    return (
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => handleEditUser(user)}
+          className="flex-1 h-9 rounded-full border border-gyment-border dark:border-white/10 text-[12.5px] font-semibold text-gyment-text inline-flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98]"
+        >
+          <Pencil className="w-3.5 h-3.5" /> Edit
+        </button>
+        <button
+          type="button"
+          onClick={() => handleToggleUserStatus(user)}
+          className={`flex-1 h-9 rounded-full border text-[12.5px] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] ${
+            isActive ? 'border-gyment-border dark:border-white/10 text-gyment-text' : 'border-primary/40 text-primary-dark bg-primary-light'
+          }`}
+        >
+          <Power className="w-3.5 h-3.5" /> {isActive ? 'Deactivate' : 'Activate'}
+        </button>
+        <button
+          type="button"
+          onClick={() => handleDeleteUser(user)}
+          aria-label="Delete user"
+          className="w-9 h-9 shrink-0 rounded-full border border-danger/30 text-danger flex items-center justify-center cursor-pointer active:scale-[0.98]"
+        >
+          <Trash2 className="w-3.5 h-3.5" />
+        </button>
+      </div>
+    );
   };
 
   const columns: TableColumnsType<UserItem> = [
     {
-      title: 'USER',
+      title: 'User',
       dataIndex: 'name',
       key: 'name',
       render: (_, user) => (
-        <div className="flex items-center gap-2.5">
-          <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs shrink-0 ${user.userType === 'SUPER_ADMIN' ? 'bg-purple-100 text-purple-700' : 'bg-primary-light text-primary-dark'
-            }`}>
-            {initials(user.name)}
+        <div className="flex items-center gap-3 min-w-0">
+          <Avatar user={user} />
+          <div className="min-w-0">
+            <div className="font-semibold text-gyment-text truncate">{user.name}</div>
+            <div className="text-[12px] text-gyment-muted truncate">{user.email}</div>
           </div>
-          <div className="font-bold text-gyment-text">{user.name}</div>
         </div>
       ),
     },
     {
-      title: 'CONTACT DETAILS',
-      key: 'contact',
-      render: (_, user) => (
-        <div>
-          <div>{user.email}</div>
-          <div className="text-[11px] text-gyment-muted">{user.phone || '—'}</div>
-        </div>
-      ),
+      title: 'Phone',
+      key: 'phone',
+      render: (_, user) => <span className="tabular-nums text-gyment-text whitespace-nowrap">{user.phone || '—'}</span>,
     },
     {
-      title: 'ACCOUNT CATEGORY',
-      dataIndex: 'userType',
-      key: 'userType',
-      render: (userType) => (
-        <Tag color={userType === 'SUPER_ADMIN' ? 'purple' : 'blue'}>
-          {userType === 'SUPER_ADMIN' ? 'Super Admin' : 'Gym User'}
-        </Tag>
-      ),
-    },
-    {
-      title: 'ROLE',
+      title: 'Role',
       dataIndex: 'role',
       key: 'role',
-      render: (role) => <span className="font-semibold text-gyment-text">{role}</span>,
+      render: (role) => <RolePill role={role} />,
     },
     {
-      title: 'ASSIGNED GYM',
+      title: 'Gym',
       dataIndex: 'gymName',
       key: 'gymName',
-      render: (gymName) => gymName || 'Unassigned',
+      render: (gymName, user) =>
+        user.userType === 'SUPER_ADMIN' ? (
+          <span className="text-gyment-muted">Platform</span>
+        ) : gymName ? (
+          <span className="text-gyment-text">{gymName}</span>
+        ) : (
+          <span className="text-gyment-muted italic">Unassigned</span>
+        ),
     },
     {
-      title: 'STATUS',
+      title: 'Status',
       dataIndex: 'status',
       key: 'status',
-      render: (status) => <StatusBadge status={status === 'ACTIVE' ? 'Active' : 'Disabled'} />,
+      render: (status) => <StatusLabel status={status} />,
     },
     {
-      title: 'JOINED DATE',
+      title: 'Joined',
       dataIndex: 'createdAt',
       key: 'createdAt',
-      render: (createdAt) => new Date(createdAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
+      render: (createdAt) => <span className="text-gyment-muted whitespace-nowrap">{fmtDate(createdAt)}</span>,
     },
     {
-      title: 'ACTIONS',
+      title: '',
       key: 'actions',
       align: 'right',
-      render: (_, user) => (
-        <Space size="small">
-          <Button
-            size="small"
-            icon={<Edit3 className="w-3.5 h-3.5" />}
-            onClick={() => handleEditUser(user)}
-          >
-            Edit
-          </Button>
-          <Button
-            size="small"
-            icon={<Power className="w-3.5 h-3.5" />}
-            onClick={() => handleToggleUserStatus(user)}
-          >
-            {user.status === 'ACTIVE' ? 'Deactivate' : 'Activate'}
-          </Button>
-          <Button
-            size="small"
-            danger
-            icon={<Trash2 className="w-3.5 h-3.5" />}
-            onClick={() => handleDeleteUser(user)}
-          />
-        </Space>
-      ),
+      width: 130,
+      render: (_, user) => <Actions user={user} />,
     },
   ];
+
+  const roleTabs = [
+    { value: 'GYM_ADMIN', label: 'Gym admins' },
+    { value: 'TRAINER', label: 'Trainers' },
+    { value: 'RECEPTIONIST', label: 'Receptionists' },
+    { value: 'SUPER_ADMIN', label: 'Super admins' },
+    { value: '', label: 'All' },
+  ];
+
+  const emptyState = (
+    <div className="flex flex-col items-center text-center py-12 px-4">
+      <span className="w-14 h-14 rounded-2xl bg-primary-light text-primary-dark flex items-center justify-center mb-4">
+        <UsersIcon className="w-6 h-6" />
+      </span>
+      <div className="font-semibold text-[15px] text-gyment-text">No users found</div>
+      <div className="mt-1 text-[13px] text-gyment-muted max-w-sm">
+        {hasFilters ? 'Nothing matches your search or filters.' : 'Add your first user to get started.'}
+      </div>
+      <button
+        type="button"
+        onClick={hasFilters ? clearFilters : handleCreateUser}
+        className="mt-4 h-9 px-4 rounded-full bg-primary hover:bg-primary-dark text-white text-[13px] font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+      >
+        {hasFilters ? <X className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
+        {hasFilters ? 'Clear filters' : 'Add user'}
+      </button>
+    </div>
+  );
+
+  const showSkeleton = isLoading && userList.length === 0;
 
   return (
     <>
       <Topbar
-        title="User Management"
-        subtitle="Manage Super Admins and Gym Staff across all gyms."
+        title="Users"
+        subtitle="Super admins and gym staff across every gym."
         actions={
-          <div className="flex items-center gap-2">
+          <>
             <button
               type="button"
               onClick={handleExport}
-              className="border border-gyment-border bg-white hover:bg-gyment-bg px-3 py-2 rounded-[9px] text-[13px] font-semibold text-gyment-text flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
+              className="h-10 px-4 rounded-full border border-gyment-border dark:border-white/10 bg-white dark:bg-white/[0.04] text-[13.5px] font-semibold text-gyment-text inline-flex items-center justify-center gap-2 cursor-pointer transition-colors hover:border-primary/40"
             >
               <Download className="w-4 h-4" />
-              <span className="hidden sm:inline">Export</span>
+              Export
             </button>
-            <PrimaryButton
+            <button
+              type="button"
               onClick={handleCreateUser}
-              icon={<Plus className="w-4 h-4" />}
+              className="group h-10 px-4 rounded-full bg-primary hover:bg-primary-dark text-white text-[13.5px] font-semibold inline-flex items-center justify-center gap-2 cursor-pointer transition-colors active:scale-[0.98]"
             >
+              <Plus className="w-4 h-4 transition-transform duration-200 group-hover:rotate-90" />
               Add User
-            </PrimaryButton>
-          </div>
+            </button>
+          </>
         }
       />
 
-      <main className="p-4 sm:p-5 w-full mx-auto space-y-4">
-        {/* AntD Filter Toolbar: Search left, dropdowns right */}
-        <MotionFadeIn delay={0.04} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          {/* Search on left */}
-          <div className="w-full sm:w-60">
-            <Input
-              prefix={<Search className="w-3.5 h-3.5 text-gyment-muted mr-1.5" />}
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search name, email, phone..."
-              className="w-full h-[36px]"
-              allowClear
-            />
+      <motion.main
+        variants={dashStagger}
+        initial="hidden"
+        animate="show"
+        className="users-page w-full max-w-[1600px] px-4 sm:px-6 lg:px-8 pt-1 pb-8 space-y-4"
+      >
+        {/* Toolbar — one row on wide screens, stacks on smaller ones */}
+        <motion.section variants={dashItem} className="flex flex-col xl:flex-row xl:items-center gap-2.5">
+          {/* Role tabs */}
+          <div className="-mx-4 px-4 sm:mx-0 sm:px-0 overflow-x-auto [scrollbar-width:none] shrink-0">
+            <div className="inline-flex p-1 rounded-full bg-white/80 dark:bg-white/[0.04] border border-gyment-border dark:border-white/10 backdrop-blur-sm">
+              {roleTabs.map((t) => {
+                const active = roleFilter === t.value;
+                return (
+                  <motion.button
+                    key={t.label}
+                    type="button"
+                    whileTap={{ scale: 0.96 }}
+                    onClick={() => setRoleFilter(t.value)}
+                    className={`relative h-8 px-3.5 rounded-full text-[12.5px] font-semibold whitespace-nowrap cursor-pointer transition-colors ${
+                      active ? 'text-white' : 'text-gyment-muted hover:text-gyment-text'
+                    }`}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="users-role-tab"
+                        transition={{ type: 'spring', stiffness: 450, damping: 38 }}
+                        className="absolute inset-0 rounded-full bg-primary"
+                      />
+                    )}
+                    <span className="relative inline-flex items-center gap-1.5">
+                      {t.label}
+                      <span className={`text-[11px] tabular-nums ${active ? 'text-white/85' : 'text-gyment-muted/70'}`}>
+                        {roleCounts[t.value] ?? 0}
+                      </span>
+                    </span>
+                  </motion.button>
+                );
+              })}
+            </div>
           </div>
 
-          {/* Dropdown filters on right */}
-          <div className="flex flex-wrap items-center gap-2">
-            <Select
-              allowClear
-              placeholder="All Status"
-              value={statusFilter || undefined}
-              onChange={(val) => setStatusFilter(val || '')}
-              className="w-full sm:w-32 h-[36px] text-xs"
-              options={[
-                { value: 'ACTIVE', label: 'Active' },
-                { value: 'INACTIVE', label: 'Inactive' },
-                { value: 'SUSPENDED', label: 'Suspended' },
-              ]}
-            />
+          {/* Search + filters */}
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 xl:flex-1 xl:min-w-0">
+            <label className="group relative w-full sm:w-[240px] xl:w-auto xl:flex-1 xl:max-w-[280px]">
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gyment-muted group-focus-within:text-primary transition-colors" />
+              <input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search name, email or phone"
+                className="w-full h-9 pl-9 pr-8 rounded-full border border-gyment-border dark:border-white/10 bg-white dark:bg-white/[0.04] text-[16px] sm:text-[13px] text-gyment-text placeholder:text-gyment-muted outline-none transition-[border-color,box-shadow] focus:border-primary focus:shadow-[0_0_0_3px_rgba(47,174,104,0.12)]"
+              />
+              <AnimatePresence>
+                {search && (
+                  <motion.button
+                    initial={{ opacity: 0, scale: 0.6 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.6 }}
+                    type="button"
+                    onClick={() => setSearch('')}
+                    aria-label="Clear search"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-gyment-bg dark:bg-white/10 flex items-center justify-center text-gyment-muted cursor-pointer"
+                  >
+                    <X className="w-3 h-3" />
+                  </motion.button>
+                )}
+              </AnimatePresence>
+            </label>
 
-            <Select
-              allowClear
-              placeholder="User Type"
-              value={userTypeFilter || undefined}
-              onChange={(val) => setUserTypeFilter(val || '')}
-              className="w-full sm:w-32 h-[36px] text-xs"
-              options={[
-                { value: 'SUPER_ADMIN', label: 'Super Admin' },
-                { value: 'GYM_USER', label: 'Gym User' },
-              ]}
-            />
+            <div className="grid grid-cols-2 sm:flex gap-2">
+              <Select
+                allowClear
+                placeholder="Status"
+                value={statusFilter || undefined}
+                onChange={(val) => setStatusFilter(val || '')}
+                className={selectCls}
+                options={[
+                  { value: 'ACTIVE', label: 'Active' },
+                  { value: 'INACTIVE', label: 'Inactive' },
+                  { value: 'SUSPENDED', label: 'Suspended' },
+                ]}
+              />
+              <Select
+                allowClear
+                showSearch
+                placeholder="Gym"
+                optionFilterProp="label"
+                value={gymFilter || undefined}
+                onChange={(val) => setGymFilter(val || '')}
+                className={`${selectCls} sm:w-[160px]`}
+                options={gymList.map((g) => ({ value: g.id, label: g.name }))}
+              />
+            </div>
 
-            <Select
-              allowClear
-              placeholder="All Roles"
-              value={roleFilter || undefined}
-              onChange={(val) => setRoleFilter(val || '')}
-              className="w-full sm:w-36 h-[36px] text-xs"
-              options={[
-                { value: 'SUPER_ADMIN', label: 'SUPER_ADMIN' },
-                { value: 'GYM_ADMIN', label: 'GYM_ADMIN' },
-                { value: 'RECEPTIONIST', label: 'RECEPTIONIST' },
-                { value: 'TRAINER', label: 'TRAINER' },
-              ]}
-            />
-
-            <Select
-              allowClear
-              showSearch
-              placeholder="All Gyms"
-              optionFilterProp="label"
-              value={gymFilter || undefined}
-              onChange={(val) => setGymFilter(val || '')}
-              className="w-full sm:w-40 h-[36px] text-xs"
-              options={gymList.map((g) => ({
-                value: g.id,
-                label: g.name,
-              }))}
-            />
+            <div className="sm:ml-auto flex items-center justify-between sm:justify-end gap-3 px-1 shrink-0">
+              <AnimatePresence>
+                {hasFilters && (
+                  <motion.button
+                    initial={{ opacity: 0, x: 8 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: 8 }}
+                    type="button"
+                    onClick={clearFilters}
+                    className="inline-flex items-center gap-1 h-7 px-2.5 rounded-full bg-primary-light text-[12px] font-semibold text-primary-dark cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" /> Clear
+                  </motion.button>
+                )}
+              </AnimatePresence>
+            </div>
           </div>
-        </MotionFadeIn>
+        </motion.section>
 
-        {/* AntD Users Table */}
-        <MotionFadeIn delay={0.1} className="bg-white border border-gyment-border rounded-xl overflow-hidden shadow-2xs">
-          {isLoading && userList.length === 0 ? (
+        {/* Desktop table */}
+        <motion.section variants={dashItem} className="hidden lg:block g-card overflow-hidden">
+          {showSkeleton ? (
             <TableSkeleton rows={6} columns={6} />
           ) : (
             <Table<UserItem>
+              className="users-table"
               columns={columns}
               dataSource={filteredUsers}
-              rowKey={(r) => `${r.userType}-${r.id}-${r.gymId || 'none'}`}
+              rowKey={rowKeyOf}
+              components={tableComponents}
               loading={isLoading}
               pagination={{
-                pageSize: 10,
+                current: page,
+                pageSize,
+                onChange: (p, s) => {
+                  setPage(p);
+                  setPageSize(s);
+                },
                 showSizeChanger: true,
-                showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} users`,
+                showTotal: (total, range) => `${range[0]}–${range[1]} of ${total}`,
+                className: '!px-5',
               }}
-              locale={{
-                emptyText: (
-                  <div className="flex flex-col items-center py-6">
-                    <UsersIcon className="w-9 h-9 mb-2.5 opacity-40 text-gyment-muted" />
-                    <div className="font-bold text-sm text-gyment-text mb-1">
-                      No User Accounts Found
-                    </div>
-                    <div className="text-xs text-gyment-muted max-w-sm mx-auto mb-3">
-                      No users matched your active search query or filter selection. Click "Add User" to register a new user.
-                    </div>
-                    <Button type="primary" icon={<Plus className="w-3.5 h-3.5" />} onClick={handleCreateUser}>
-                      Add First User
-                    </Button>
-                  </div>
-                ),
-              }}
+              locale={{ emptyText: emptyState }}
             />
           )}
-        </MotionFadeIn>
-      </main>
+        </motion.section>
 
-      {/* Add / Edit User Modal */}
+        {/* Mobile / tablet cards */}
+        <motion.section variants={dashItem} className="lg:hidden space-y-3">
+          {showSkeleton ? (
+            Array.from({ length: 4 }).map((_, i) => <div key={i} className="g-card h-[170px] animate-pulse" />)
+          ) : pagedUsers.length === 0 ? (
+            <div className="g-card">{emptyState}</div>
+          ) : (
+            <>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <AnimatePresence mode="popLayout" initial={false}>
+                {pagedUsers.map((user, i) => (
+                  <motion.article
+                    key={rowKeyOf(user)}
+                    layout
+                    initial={{ opacity: 0, y: 14, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.97 }}
+                    transition={{ duration: 0.35, delay: i * 0.04, ease: EASE }}
+                    className="g-card p-4 flex flex-col gap-3.5"
+                  >
+                    <div className="flex items-start gap-3">
+                      <Avatar user={user} size="lg" />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-semibold text-[14.5px] text-gyment-text truncate">{user.name}</span>
+                          <StatusLabel status={user.status} />
+                        </div>
+                        <div className="mt-1.5">
+                          <RolePill role={user.role} />
+                        </div>
+                      </div>
+                    </div>
+
+                    <dl className="grid grid-cols-1 gap-1.5 text-[12.5px]">
+                      <div className="flex items-center gap-2 min-w-0 text-gyment-text">
+                        <Mail className="w-3.5 h-3.5 shrink-0 text-gyment-muted" />
+                        <span className="truncate">{user.email}</span>
+                      </div>
+                      <div className="flex items-center gap-2 text-gyment-text">
+                        <Phone className="w-3.5 h-3.5 shrink-0 text-gyment-muted" />
+                        <span className="tabular-nums">{user.phone || '—'}</span>
+                      </div>
+                      <div className="flex items-center gap-2 min-w-0 text-gyment-text">
+                        <Building2 className="w-3.5 h-3.5 shrink-0 text-gyment-muted" />
+                        <span className="truncate">
+                          {user.userType === 'SUPER_ADMIN' ? 'Platform' : user.gymName || 'Unassigned'}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2 text-gyment-muted">
+                        <CalendarDays className="w-3.5 h-3.5 shrink-0" />
+                        <span>Joined {fmtDate(user.createdAt)}</span>
+                      </div>
+                    </dl>
+
+                    <div className="pt-3 border-t border-gyment-border dark:border-white/[0.06]">
+                      <Actions user={user} compact />
+                    </div>
+                  </motion.article>
+                ))}
+                </AnimatePresence>
+              </div>
+
+              {filteredUsers.length > pageSize && (
+                <div className="flex justify-center pt-1">
+                  <Pagination
+                    simple
+                    current={page}
+                    pageSize={pageSize}
+                    total={filteredUsers.length}
+                    onChange={(p) => {
+                      setPage(p);
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                  />
+                </div>
+              )}
+            </>
+          )}
+        </motion.section>
+      </motion.main>
+
       <AddUserModal
         open={isAddUserModalOpen}
         onClose={() => {

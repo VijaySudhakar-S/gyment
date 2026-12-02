@@ -72,6 +72,10 @@ export interface PrimaryAdminData {
   phone: string | null;
 }
 
+export interface GymCreateResponse extends GymData {
+  generatedPassword?: string;
+}
+
 export interface GymData {
   id: string;
   code: string;

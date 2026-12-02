@@ -9,7 +9,7 @@ export const ComparePlansModal: React.FC = () => {
 
   // Filter out multi branch management from display list if not needed
   const displayFeatures = ALL_GYM_FEATURES.filter(
-    (f) => f !== 'Multiple Branch Management' && f !== 'Branch-wise Reports' && f !== 'Consolidated Revenue Reports'
+    () => true
   );
 
   return (

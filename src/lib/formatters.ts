@@ -8,7 +8,7 @@ export function initials(name: string): string {
     .split(" ")
     .filter(Boolean)
     .map(p => p[0])
-    .slice(0, 2)
+    .slice(0, 1)
     .join("")
     .toUpperCase();
 }

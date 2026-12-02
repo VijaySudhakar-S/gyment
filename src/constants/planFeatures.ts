@@ -3,6 +3,10 @@
  *
  * All valid feature keys for SaaS subscription plans.
  * Used for validation before saving plan configuration.
+ *
+ * MVP scope — removed: multiple_branch_management, branch_wise_reports,
+ * consolidated_revenue_reports, automated_notifications,
+ * whatsapp_sms_integration, excel_export, advanced_data_export, priority_support
  */
 
 export const VALID_FEATURE_KEYS = [
@@ -23,16 +27,8 @@ export const VALID_FEATURE_KEYS = [
   'membership_expiry_alerts',
   'trainer_management',
   'trainer_member_assignment',
-  'multiple_branch_management',
-  'branch_wise_reports',
-  'consolidated_revenue_reports',
   'custom_gym_branding',
-  'automated_notifications',
-  'whatsapp_sms_integration',
   'csv_export',
-  'excel_export',
-  'advanced_data_export',
-  'priority_support',
 ] as const;
 
 export type FeatureKey = (typeof VALID_FEATURE_KEYS)[number];
@@ -42,7 +38,6 @@ export const VALID_LIMIT_KEYS = [
   'Max Receptionists',
   'Max Admins',
   'Max Trainers',
-  'Multiple Branch Management',
 ] as const;
 
 export type LimitKey = (typeof VALID_LIMIT_KEYS)[number];

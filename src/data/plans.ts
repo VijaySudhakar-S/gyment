@@ -6,6 +6,7 @@ export interface FeatureConfig {
   description: string;
 }
 
+// MVP feature set — removed multi-branch, notifications, WhatsApp/SMS, Excel export, priority support
 export const FEATURES_CONFIG: FeatureConfig[] = [
   { key: 'member_management', label: 'Member Management', description: 'Add, edit and manage gym members.' },
   { key: 'membership_management', label: 'Membership Management', description: 'Track and manage member memberships.' },
@@ -24,16 +25,8 @@ export const FEATURES_CONFIG: FeatureConfig[] = [
   { key: 'membership_expiry_alerts', label: 'Membership Expiry Alerts', description: 'Alerts for expiring memberships.' },
   { key: 'trainer_management', label: 'Trainer Management', description: 'Add and manage trainers.' },
   { key: 'trainer_member_assignment', label: 'Trainer–Member Assignment', description: 'Assign trainers to members.' },
-  { key: 'multiple_branch_management', label: 'Multiple Branch Management', description: 'Manage more than one branch.' },
-  { key: 'branch_wise_reports', label: 'Branch-wise Reports', description: 'Reports broken down by branch.' },
-  { key: 'consolidated_revenue_reports', label: 'Consolidated Revenue Reports', description: 'Combined revenue across branches.' },
   { key: 'custom_gym_branding', label: 'Custom Gym Branding', description: 'Custom logo and brand accent.' },
-  { key: 'automated_notifications', label: 'Automated Notifications', description: 'System-triggered notifications.' },
-  { key: 'whatsapp_sms_integration', label: 'WhatsApp / SMS Integration', description: 'Send alerts via WhatsApp/SMS.' },
   { key: 'csv_export', label: 'CSV Export', description: 'Export data as CSV.' },
-  { key: 'excel_export', label: 'Excel Export', description: 'Export data as Excel.' },
-  { key: 'advanced_data_export', label: 'Advanced Data Export', description: 'Bulk / advanced export options.' },
-  { key: 'priority_support', label: 'Priority Support', description: 'Faster support response times.' }
 ];
 
 export const ALL_FEATURES = FEATURES_CONFIG.map(f => f.key);

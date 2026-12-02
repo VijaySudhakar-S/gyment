@@ -32,14 +32,44 @@ export interface GymAuthUser {
   status: 'ACTIVE' | 'INACTIVE' | 'SUSPENDED';
 }
 
+export interface GymSelectionOption {
+  gymId: string;
+  gymName: string;
+  gymCode: string;
+  location: string;
+  gymStatus: string;
+  role: GymUserRole;
+  isPrimary: boolean;
+  subscription: {
+    planName: string;
+    status: string;
+    renewalDate: string;
+  } | null;
+}
+
 export interface GymLoginResponseData {
   user: GymAuthUser;
   token: string;
   refreshtoken: string;
 }
 
+export interface GymSelectionResponseData {
+  userId: string;
+  userName: string;
+  userEmail: string;
+  gyms: GymSelectionOption[];
+}
+
+export interface GymLoginApiResponse {
+  status: boolean;
+  requiresGymSelection: boolean;
+  message: string;
+  data: GymLoginResponseData | GymSelectionResponseData;
+}
+
 export interface GymLoginRequest extends LoginRequest {
   expectedRole?: GymUserRole;
+  gymId?: string;
 }
 
 export type RoleType =

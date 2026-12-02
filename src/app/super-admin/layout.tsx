@@ -1,5 +1,6 @@
 'use client';
 
+import { AppBackdrop } from '@/components/layout/AppBackdrop';
 import React, { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { Sidebar } from '@/components/super-admin/sidebar/Sidebar';
@@ -78,18 +79,15 @@ export default function SuperAdminLayout({
   }
 
   return (
-    <div className="flex min-h-screen bg-gyment-bg text-gyment-text">
-      {/* Sidebar */}
+    <div className="relative flex min-h-dvh bg-gyment-bg text-gyment-text">
+      <AppBackdrop />
+
       <Sidebar />
 
-      {/* Main Area */}
-      <div className="flex-1 min-w-0 flex flex-col">
+      <div className="relative flex-1 min-w-0 flex flex-col pb-28 md:pb-0">
         {children}
-
         <MobileBottomNav />
       </div>
-
-
     </div>
   );
 }

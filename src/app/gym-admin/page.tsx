@@ -1,8 +1,13 @@
 'use client';
 
 import React, { useEffect, useState, useCallback } from 'react';
+import { motion } from 'framer-motion';
+import { App } from 'antd';
+import { Users, UserCheck, Clock, UserX, CheckCircle2, UserPlus } from 'lucide-react';
 import { useGymAdmin } from '@/context/GymAdminContext';
 import { gymAdminApi } from '@/lib/api/gymadmin/gymAdmin.api';
+import { tokenStorage } from '@/lib/auth/tokenStorage';
+import { fmtRs } from '@/utils/gymAdminHelpers';
 import {
   GymAdminDashboardStats,
   GymRevenuePoint,
@@ -12,20 +17,35 @@ import {
   GymPaymentRecord,
   GymSubscriptionInfo,
 } from '@/types/gymAdmin';
-import { GymKpiCards } from '@/components/gym-admin/dashboard/GymKpiCards';
 import { GymSvgLineChart } from '@/components/gym-admin/shared/GymSvgLineChart';
 import { GymSvgBarChart } from '@/components/gym-admin/shared/GymSvgBarChart';
 import { GymAdvancedAnalytics } from '@/components/gym-admin/dashboard/GymAdvancedAnalytics';
 import { GymExpiryAlertsTable } from '@/components/gym-admin/dashboard/GymExpiryAlertsTable';
 import { GymRecentPaymentsTable } from '@/components/gym-admin/dashboard/GymRecentPaymentsTable';
-import { GymPlanComparisonCard } from '@/components/gym-admin/dashboard/GymPlanComparisonCard';
 import { MemberDetailDrawer } from '@/components/gym-admin/members/MemberDetailDrawer';
 import { GymAdminTopbar } from '@/components/gym-admin/layout/GymAdminTopbar';
-import { MotionFadeIn } from '@/components/shared/MotionContainer';
-import { App } from 'antd';
+import {
+  DashCard,
+  HeroPanel,
+  MetricTile,
+  MetricTileSkeleton,
+  dashItem,
+  dashStagger,
+  greetingFor,
+  todayLabel,
+} from '@/components/shared/DashboardKit';
+
+function SectionTitle({ title, subtitle }: { title: string; subtitle: string }) {
+  return (
+    <motion.div variants={dashItem} className="pt-2">
+      <h2 className="m-0 text-[17px] font-semibold tracking-[-0.015em] text-gyment-text dark:text-white">{title}</h2>
+      <p className="m-0 mt-0.5 text-[12.5px] text-gyment-muted">{subtitle}</p>
+    </motion.div>
+  );
+}
 
 export default function GymAdminDashboardPage() {
-  const { selectedBranch } = useGymAdmin();
+  const { selectedBranch, gymName } = useGymAdmin();
   const { message } = App.useApp();
 
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -86,131 +106,108 @@ export default function GymAdminDashboardPage() {
   const attendanceValues = attendanceTrend.map((a) => a.visits);
   const attendanceLabels = attendanceTrend.map((a) => a.label);
 
+  // localStorage is only available after mount
+  const [firstName, setFirstName] = useState('');
+  useEffect(() => {
+    setFirstName((tokenStorage.getUser<{ name?: string }>()?.name || '').split(' ')[0]);
+  }, []);
+
+  const showSkeleton = isLoading && !stats;
+
   return (
     <>
       <GymAdminTopbar
-        title="Dashboard"
-        subtitle="Here's what's happening at your gym today."
+        title={firstName ? `${greetingFor()}, ${firstName}` : 'Dashboard'}
+        subtitle={`${todayLabel()}${gymName ? ` · ${gymName}` : ''}`}
       />
-      <main className="p-4 sm:p-6 lg:p-7 w-full mx-auto pb-24 md:pb-12 space-y-7">
-        {/* 1. KPI Cards */}
-        <GymKpiCards stats={stats} isLoading={isLoading} />
 
-        {/* 2. Membership Status & Operational Charts */}
-        <MotionFadeIn delay={0.08}>
-          <div className="flex items-baseline justify-between mb-3">
-            <h2 className="text-base font-bold text-gyment-text">
-              Membership Status & Trends
-            </h2>
-            <span className="text-xs text-gyment-muted">
-              Real-time analytics
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-            {/* Revenue Trend Line Chart */}
-            <div className="lg:col-span-7 bg-white border border-gyment-border rounded-xl p-4 sm:p-5 shadow-xs">
-              <div className="flex items-center justify-between mb-3">
-                <h3 className="text-sm font-bold text-gyment-text">
-                  Revenue Trend
-                </h3>
-                <span className="text-xs text-gyment-muted font-medium">
-                  Last 6 months
-                </span>
-              </div>
-              <GymSvgLineChart
-                data={revenueValues}
-                labels={revenueLabels}
-                color="#2FAE68"
-                height={190}
-                isCurrency
-              />
-            </div>
-
-            {/* Attendance Bar Chart */}
-            <div className="lg:col-span-5 bg-white border border-gyment-border rounded-xl p-4 sm:p-5 shadow-xs">
-              <div className="flex items-center justify-between mb-3">
-                <h3 className="text-sm font-bold text-gyment-text">
-                  Attendance
-                </h3>
-                <span className="text-xs text-gyment-muted font-medium">
-                  Last 7 days
-                </span>
-              </div>
-              <GymSvgBarChart
-                data={attendanceValues}
-                labels={attendanceLabels}
-                color="#2FAE68"
-                height={190}
-              />
-            </div>
-          </div>
-        </MotionFadeIn>
-
-        {/* 3. Advanced Analytics (Plan Gated) */}
-        <MotionFadeIn delay={0.14}>
-          <div className="mb-3">
-            <h2 className="text-base font-bold text-gyment-text">
-              Advanced Analytics
-            </h2>
-            <p className="text-xs text-gyment-muted">
-              Deeper insight into membership health &amp; growth
-            </p>
-          </div>
-          <GymAdvancedAnalytics stats={stats} growthTrend={growthTrend} />
-        </MotionFadeIn>
-
-        {/* 4. Expiry Alerts */}
-        <MotionFadeIn delay={0.20}>
-          <div className="mb-3">
-            <h2 className="text-base font-bold text-gyment-text">
-              Expiry Alerts
-            </h2>
-            <p className="text-xs text-gyment-muted">
-              Members needing renewal follow-up
-            </p>
-          </div>
-          <GymExpiryAlertsTable
-            members={expiringMembers}
-            onViewMember={handleViewMember}
-            onRenewMember={handleRenewMember}
+      <motion.main
+        variants={dashStagger}
+        initial="hidden"
+        animate="show"
+        className="w-full max-w-[1600px] px-4 sm:px-6 lg:px-8 pt-1 pb-8 space-y-4 sm:space-y-5"
+      >
+        {/* Row 1 — today hero + member tiles */}
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 sm:gap-5">
+          <HeroPanel
+            className="xl:col-span-5"
+            loading={showSkeleton}
+            eyebrow="Today's collections"
+            value={fmtRs(stats?.todayRevenue ?? 0)}
+            caption={`${stats?.todayAttendance ?? 0} check-in${stats?.todayAttendance === 1 ? '' : 's'} today`}
+            cta={{ label: 'Payments', href: '/gym-admin/payments' }}
+            stats={[
+              { label: 'This month', value: fmtRs(stats?.monthlyRevenue ?? 0) },
+              { label: 'Active members', value: stats?.activeMembers ?? 0 },
+              { label: 'New (30 days)', value: stats?.newMembers30d ?? 0 },
+            ]}
           />
-        </MotionFadeIn>
 
-        {/* 5. Recent Payments */}
-        <MotionFadeIn delay={0.24}>
-          <div className="mb-3">
-            <h2 className="text-base font-bold text-gyment-text">
-              Recent Payments
-            </h2>
-            <p className="text-xs text-gyment-muted">
-              Latest collections across the gym
-            </p>
-          </div>
-          <GymRecentPaymentsTable payments={recentPayments} />
-        </MotionFadeIn>
+          <motion.div variants={dashStagger} className="xl:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+            {showSkeleton || !stats ? (
+              Array.from({ length: 6 }).map((_, i) => <MetricTileSkeleton key={i} />)
+            ) : (
+              <>
+                <MetricTile label="Total members" value={stats.totalMembers} hint={stats.totalMembersDelta || 'All registered'} icon={Users} tone="neutral" href="/gym-admin/members" />
+                <MetricTile label="Active members" value={stats.activeMembers} hint={stats.activeMembersDelta || 'Subscribed now'} icon={UserCheck} tone="green" href="/gym-admin/members" />
+                <MetricTile
+                  label="Expiring soon"
+                  value={stats.expiringSoon}
+                  hint={stats.expiringSoonDelta || 'Needs follow-up'}
+                  icon={Clock}
+                  tone={stats.expiringSoon > 0 ? 'amber' : 'neutral'}
+                  href="/gym-admin/members"
+                />
+                <MetricTile
+                  label="Expired"
+                  value={stats.expired}
+                  hint={stats.expiredDelta || 'Renewal opportunity'}
+                  icon={UserX}
+                  tone={stats.expired > 0 ? 'red' : 'neutral'}
+                  href="/gym-admin/members"
+                />
+                <MetricTile label="Check-ins today" value={stats.todayAttendance} hint={stats.attendanceDelta || 'Checked in today'} icon={CheckCircle2} tone="blue" href="/gym-admin/attendance" />
+                <MetricTile label="New members" value={stats.newMembers30d} hint={stats.newMembersDelta || 'Last 30 days'} icon={UserPlus} tone="green" href="/gym-admin/members" />
+              </>
+            )}
+          </motion.div>
+        </div>
 
-        {/* 6. Active GYMENT Plan & Features */}
-        {/* <MotionFadeIn delay={0.28}>
-          <div className="mb-3">
-            <h2 className="text-base font-bold text-gyment-text">
-              Your GYMENT Plan
-            </h2>
-            <p className="text-xs text-gyment-muted">
-              Active subscription status and enabled feature breakdown
-            </p>
-          </div>
-          <GymPlanComparisonCard subscription={subscription} />
-        </MotionFadeIn> */}
+        {/* Row 2 — trends */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+          <DashCard className="lg:col-span-7" title="Revenue trend" subtitle="Last 6 months" href="/gym-admin/payments">
+            <GymSvgLineChart data={revenueValues} labels={revenueLabels} color="#2FAE68" height={200} isCurrency />
+          </DashCard>
+          <DashCard className="lg:col-span-5" title="Attendance" subtitle="Last 7 days" href="/gym-admin/attendance">
+            <GymSvgBarChart data={attendanceValues} labels={attendanceLabels} color="#2FAE68" height={200} />
+          </DashCard>
+        </div>
 
-        {/* Member Details Drawer */}
-        <MemberDetailDrawer
-          member={selectedMember}
-          isOpen={isDrawerOpen}
-          onClose={() => setIsDrawerOpen(false)}
-          onRenew={handleRenewMember}
-        />
-      </main>
+        {/* Row 3 — analytics (plan gated inside the component) */}
+        <SectionTitle title="Membership health" subtitle="Status breakdown and growth over time" />
+        <motion.div variants={dashItem}>
+          <GymAdvancedAnalytics stats={stats} growthTrend={growthTrend} />
+        </motion.div>
+
+        {/* Row 4 — follow-ups */}
+        <div className="grid grid-cols-1 2xl:grid-cols-2 gap-4 sm:gap-5">
+          <motion.div variants={dashItem} className="min-w-0 space-y-3">
+            <SectionTitle title="Expiry alerts" subtitle="Members needing renewal follow-up" />
+            <GymExpiryAlertsTable members={expiringMembers} onViewMember={handleViewMember} onRenewMember={handleRenewMember} />
+          </motion.div>
+          <motion.div variants={dashItem} className="min-w-0 space-y-3">
+            <SectionTitle title="Recent payments" subtitle="Latest collections across the gym" />
+            <GymRecentPaymentsTable payments={recentPayments} />
+          </motion.div>
+        </div>
+      </motion.main>
+
+      <MemberDetailDrawer
+        member={selectedMember}
+        isOpen={isDrawerOpen}
+        onClose={() => setIsDrawerOpen(false)}
+        onRenew={handleRenewMember}
+      />
     </>
   );
 }

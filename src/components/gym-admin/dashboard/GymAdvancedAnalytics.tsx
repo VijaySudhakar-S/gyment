@@ -45,9 +45,9 @@ export const GymAdvancedAnalytics: React.FC<GymAdvancedAnalyticsProps> = ({
   const growthLabels = growthTrend.map((g) => g.month);
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
       {/* Membership Status Breakdown */}
-      <div className="bg-white border border-gyment-border rounded-xl p-4 sm:p-5 shadow-xs">
+      <div className="g-card p-5 sm:p-6">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-sm font-bold text-gyment-text">
             Membership Status Breakdown
@@ -83,7 +83,7 @@ export const GymAdvancedAnalytics: React.FC<GymAdvancedAnalyticsProps> = ({
       </div>
 
       {/* Member Growth Trend */}
-      <div className="bg-white border border-gyment-border rounded-xl p-4 sm:p-5 shadow-xs">
+      <div className="g-card p-5 sm:p-6">
         <div className="flex items-center justify-between mb-3">
           <h3 className="text-sm font-bold text-gyment-text">
             Member Growth

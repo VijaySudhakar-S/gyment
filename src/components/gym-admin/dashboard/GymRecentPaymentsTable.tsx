@@ -12,7 +12,7 @@ interface GymRecentPaymentsTableProps {
 export const GymRecentPaymentsTable: React.FC<GymRecentPaymentsTableProps> = ({ payments }) => {
   if (!payments || payments.length === 0) {
     return (
-      <div className="bg-white border border-border rounded-xl overflow-hidden">
+      <div className="g-card overflow-hidden">
         <GymEmptyState
           icon={ReceiptIndianRupee}
           title="No Recent Payments"
@@ -70,7 +70,7 @@ export const GymRecentPaymentsTable: React.FC<GymRecentPaymentsTableProps> = ({ 
   ];
 
   return (
-    <div className="bg-white border border-border rounded-xl overflow-hidden shadow-xs">
+    <div className="g-card overflow-hidden">
       <Table
         dataSource={payments}
         columns={columns}

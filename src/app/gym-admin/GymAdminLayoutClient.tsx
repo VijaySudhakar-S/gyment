@@ -1,5 +1,6 @@
 'use client';
 
+import { AppBackdrop } from '@/components/layout/AppBackdrop';
 import React, { useEffect } from 'react';
 import { GymAdminProvider } from '@/context/GymAdminContext';
 import { GymAdminSidebar } from '@/components/gym-admin/layout/GymAdminSidebar';
@@ -17,14 +18,13 @@ export function GymAdminLayoutClient({
 
   return (
     <GymAdminProvider>
-      <div className="flex min-h-screen bg-gyment-bg text-gyment-text">
-        {/* Sidebar */}
+      <div className="relative flex min-h-dvh bg-gyment-bg text-gyment-text">
+        <AppBackdrop />
+
         <GymAdminSidebar />
 
-        {/* Main Content Area */}
-        <div className="flex-1 min-w-0 flex flex-col">
+        <div className="relative flex-1 min-w-0 flex flex-col pb-28 md:pb-0">
           {children}
-
           <GymAdminBottomNav />
         </div>
 

@@ -5,6 +5,7 @@ import { USER_MANAGEMENT } from '@responseMessages/superadmin';
 import { HttpError, BadRequestError, ConflictError, NotFoundError } from '@errors/index';
 import { GymRole, UserStatus } from '@adminDB/index';
 import { hashPassword } from '@helpers/index';
+import crypto from 'crypto';
 import { withSuperAdminAuth } from '@helpers/withSuperAdminAuth';
 import { UserResponseDTO } from '@interface/user';
 
@@ -205,8 +206,12 @@ async function handleCreate(req: NextApiRequest, res: NextApiResponse) {
       throw new BadRequestError('Invalid email address format');
     }
 
-    const defaultPassword = password && typeof password === 'string' && password.trim() ? password.trim() : 'GymentPass@123';
-    const passwordHash = await hashPassword(defaultPassword);
+    // Never fall back to a shared default password: generate a unique one and
+    // return it once so the Super Admin can hand it over.
+    const providedPassword = password && typeof password === 'string' && password.trim() ? password.trim() : '';
+    const rawPassword = providedPassword || crypto.randomBytes(8).toString('hex');
+    const passwordHash = await hashPassword(rawPassword);
+    let linkedExistingAccount = false;
 
     let data: UserResponseDTO;
 
@@ -303,6 +308,8 @@ async function handleCreate(req: NextApiRequest, res: NextApiResponse) {
         if (existingMapping) {
           throw new ConflictError('User is already registered with this gym');
         }
+        // Existing login is reused — their current password stays unchanged
+        linkedExistingAccount = true;
       }
 
       const gymUser = await adminDB.gymUser.create({
@@ -334,7 +341,12 @@ async function handleCreate(req: NextApiRequest, res: NextApiResponse) {
     return res.status(201).json({
       status: true,
       message: USER_MANAGEMENT.SUCCESS.CREATED,
-      data,
+      data: {
+        ...data,
+        // Only returned when the server generated it and a new login was created
+        generatedPassword: !providedPassword && !linkedExistingAccount ? rawPassword : null,
+        linkedToExistingAccount: linkedExistingAccount,
+      },
     });
   } catch (error: any) {
     LoggerInstance.error('SuperAdmin create user error: %o', error?.message || error);

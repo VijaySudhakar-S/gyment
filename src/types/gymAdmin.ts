@@ -28,16 +28,8 @@ export type GymFeatureName =
   | 'Membership Expiry Alerts'
   | 'Trainer Management'
   | 'Trainer–Member Assignment'
-  | 'Multiple Branch Management'
-  | 'Branch-wise Reports'
-  | 'Consolidated Revenue Reports'
   | 'Custom Gym Branding'
-  | 'Automated Notifications'
-  | 'WhatsApp / SMS Integration'
-  | 'CSV Export'
-  | 'Excel Export'
-  | 'Advanced Data Export'
-  | 'Priority Support';
+  | 'CSV Export';
 
 export interface GymentPlanConfig {
   id: GymentPlanTier;

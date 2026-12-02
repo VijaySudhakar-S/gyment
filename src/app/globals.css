@@ -507,3 +507,236 @@ html.dark textarea::placeholder {
   border-top: none !important;
 }
 
+
+/* ===================================================================
+   AUTH SCREENS (Gym portal + Super Admin login)
+   All motion is transform/opacity/background-position only and is
+   disabled for users who prefer reduced motion.
+   =================================================================== */
+.auth-panel-gradient {
+  background-image: linear-gradient(
+    125deg,
+    #07261a 0%,
+    #0e4a2c 22%,
+    #1b7f4a 45%,
+    #2fae68 60%,
+    #156b3e 78%,
+    #07261a 100%
+  );
+  background-size: 260% 260%;
+  background-position: 0% 50%;
+}
+
+.auth-blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(64px);
+  pointer-events: none;
+  will-change: transform;
+}
+
+.auth-dots {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.13) 1px, transparent 1px);
+  background-size: 22px 22px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 65%);
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 65%);
+}
+
+/* Keep browser autofill from painting inputs yellow/blue */
+.auth-input:-webkit-autofill,
+.auth-input:-webkit-autofill:hover,
+.auth-input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px var(--bg) inset;
+  -webkit-text-fill-color: var(--text);
+  caret-color: var(--text);
+  transition: background-color 9999s ease-out 0s;
+}
+
+/* Button light sweep */
+.auth-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.45) 50%, transparent 70%);
+  transform: translateX(-130%);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .auth-panel-gradient { animation: auth-gradient-shift 18s ease-in-out infinite; }
+  .auth-blob-a { animation: auth-drift-a 19s ease-in-out infinite; }
+  .auth-blob-b { animation: auth-drift-b 23s ease-in-out infinite; }
+  .auth-blob-c { animation: auth-drift-c 27s ease-in-out infinite; }
+  .auth-float { animation: auth-float 6.5s ease-in-out infinite; }
+  .auth-float-slow { animation: auth-float 8s ease-in-out -3s infinite; }
+  .auth-shadow-pulse { animation: auth-shadow-pulse 6.5s ease-in-out infinite; }
+  .auth-btn:not(:disabled):hover::after {
+    transform: translateX(130%);
+    transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+@keyframes auth-gradient-shift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+@keyframes auth-drift-a {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  33% { transform: translate3d(18%, 12%, 0) scale(1.12); }
+  66% { transform: translate3d(-8%, 20%, 0) scale(0.94); }
+}
+@keyframes auth-drift-b {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  40% { transform: translate3d(-22%, -10%, 0) scale(1.15); }
+  75% { transform: translate3d(10%, -18%, 0) scale(0.92); }
+}
+@keyframes auth-drift-c {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(14%, -16%, 0) scale(1.1); }
+}
+@keyframes auth-float {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -12px, 0); }
+}
+@keyframes auth-shadow-pulse {
+  0%, 100% { transform: translateX(-50%) scaleX(1); opacity: 0.35; }
+  50% { transform: translateX(-50%) scaleX(0.86); opacity: 0.22; }
+}
+
+/* ===================================================================
+   APP SHELL (Super Admin + Gym Admin) — matches the login design
+   =================================================================== */
+.app-sidebar-surface {
+  /* Same gradient as the login illustration panel (.auth-panel-gradient) */
+  background-image: linear-gradient(
+    125deg,
+    #07261a 0%,
+    #0e4a2c 22%,
+    #1b7f4a 45%,
+    #2fae68 60%,
+    #156b3e 78%,
+    #07261a 100%
+  );
+  background-size: 260% 260%;
+  background-position: 0% 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .app-sidebar-surface { animation: auth-gradient-shift 18s ease-in-out infinite; }
+}
+
+
+
+/* Soft premium card used across dashboards */
+.g-card {
+  background-color: var(--card-bg);
+  border: 1px solid rgba(22, 33, 27, 0.06);
+  border-radius: 22px;
+  box-shadow: 0 1px 2px rgba(16, 24, 20, 0.04), 0 10px 30px -18px rgba(16, 24, 20, 0.18);
+}
+html.dark .g-card {
+  border-color: rgba(255, 255, 255, 0.06);
+  box-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.8);
+}
+.g-card-hover {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+}
+.g-card-hover:hover {
+  transform: translateY(-2px);
+  border-color: rgba(47, 174, 104, 0.25);
+  box-shadow: 0 1px 2px rgba(16, 24, 20, 0.04), 0 18px 40px -20px rgba(31, 137, 84, 0.35);
+}
+
+/* Thin scrollbar inside the sidebar */
+.app-scroll { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.12) transparent; }
+.app-scroll::-webkit-scrollbar { width: 6px; }
+.app-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 9999px; }
+
+/* Remove ant-table outer chrome when it sits inside a g-card */
+.g-card .ant-table-wrapper .ant-table { background: transparent; }
+.g-card .ant-table-wrapper .ant-table-container { border-radius: 0 !important; }
+
+/* Sidebar illustration: hide when the free space is too small to read it */
+.sidebar-art { container-type: size; }
+@container (max-height: 64px) {
+  .sidebar-art img { display: none; }
+}
+
+/* Page backdrop orbs — radial gradients (no blur filter) so they stay cheap */
+.app-orb {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  will-change: transform;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .app-orb-1 { animation: app-orb-a 16s ease-in-out infinite; }
+  .app-orb-2 { animation: app-orb-b 19s ease-in-out infinite; }
+  .app-orb-3 { animation: app-orb-c 22s ease-in-out infinite; }
+  .app-orb-4 { animation: app-orb-b 17s ease-in-out -6s infinite; }
+  .app-orb-5 { animation: app-orb-a 24s ease-in-out -10s infinite; }
+}
+@keyframes app-orb-a {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  33% { transform: translate3d(-90px, 70px, 0) scale(1.15); }
+  66% { transform: translate3d(60px, 120px, 0) scale(0.9); }
+}
+@keyframes app-orb-b {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  40% { transform: translate3d(-120px, -80px, 0) scale(1.2); }
+  75% { transform: translate3d(50px, -40px, 0) scale(0.92); }
+}
+@keyframes app-orb-c {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(140px, -90px, 0) scale(1.18); }
+}
+
+/* Rounded "pill" selects used in toolbars.
+   antd v6 draws the border on the root and reads its radius from a CSS var. */
+.auth-pill-select.ant-select {
+  --ant-select-border-radius: 9999px;
+  --ant-select-height: 36px;
+  border-radius: 9999px !important;
+  min-height: 36px;
+  font-size: 13px;
+}
+.auth-pill-select.ant-select .ant-select-selector {
+  border-radius: 9999px !important;
+  height: 36px !important;
+}
+
+/* Rounded pagination (users page) */
+.users-page .ant-pagination .ant-pagination-item,
+.users-page .ant-pagination .ant-pagination-prev,
+.users-page .ant-pagination .ant-pagination-next { border-radius: 9999px !important; }
+.users-page .ant-pagination .ant-select {
+  --ant-select-border-radius: 9999px;
+  border-radius: 9999px !important;
+}
+.users-page .ant-pagination .ant-select .ant-select-selector { border-radius: 9999px !important; }
+.users-page .ant-pagination .ant-pagination-item-active { background: var(--primary) !important; border-color: var(--primary) !important; }
+.users-page .ant-pagination .ant-pagination-item-active a { color: #fff !important; }
+
+/* Users table polish */
+.users-table .ant-table-thead > tr > th {
+  background: transparent !important;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted) !important;
+  border-bottom: 1px solid var(--border) !important;
+  padding-top: 14px !important;
+  padding-bottom: 14px !important;
+}
+.users-table .ant-table-thead > tr > th::before { display: none !important; }
+.users-table .ant-table-thead > tr > th:first-child,
+.users-table .ant-table-tbody > tr > td:first-child { padding-left: 24px !important; }
+.users-table .ant-table-thead > tr > th:last-child,
+.users-table .ant-table-tbody > tr > td:last-child { padding-right: 24px !important; }
+.users-table .ant-table-tbody > tr > td {
+  padding-top: 14px !important;
+  padding-bottom: 14px !important;
+  border-bottom: 1px solid var(--border-subtle) !important;
+}
+.users-table .ant-table-tbody > tr:hover > td { background: var(--table-hover-bg) !important; }
+.users-table .ant-pagination { padding-inline: 20px; }

@@ -193,7 +193,7 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
 
       const maxMembers = limits['Max Members'];
       const maxStaff = limits['Max Receptionists'] || limits['Max Admins'] || limits['Max Trainers'];
-      const multipleBranches = limits['Multiple Branch Management'];
+      const multipleBranches = null; // multi-branch removed from MVP
 
       const membersText = maxMembers
         ? (String(maxMembers).toLowerCase() === 'unlimited' ? 'Unlimited members' : `Up to ${maxMembers} members`)

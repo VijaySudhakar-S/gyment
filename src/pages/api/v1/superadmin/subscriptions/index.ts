@@ -101,18 +101,22 @@ async function handleGetAll(req: NextApiRequest, res: NextApiResponse) {
       ];
     }
 
-    const records = await adminDB.gymSubscription.findMany({
-      where,
-      include: {
-        gym: true,
-        plan: true,
-      },
-      orderBy: {
-        createdAt: 'desc',
-      },
-    });
+    // Paginate only when the caller asks for it; existing screens load the full list.
+    const wantsPaging = req.query.page !== undefined || req.query.limit !== undefined;
+    const page = Math.max(1, parseInt((req.query.page as string) || '1', 10));
+    const limit = Math.min(100, Math.max(1, parseInt((req.query.limit as string) || '20', 10)));
+    const skip = (page - 1) * limit;
 
-    const kpis = await getSubscriptionKPIs();
+    const [records, total, kpis] = await Promise.all([
+      adminDB.gymSubscription.findMany({
+        where,
+        include: { gym: true, plan: true },
+        orderBy: { createdAt: 'desc' },
+        ...(wantsPaging ? { skip, take: limit } : {}),
+      }),
+      adminDB.gymSubscription.count({ where }),
+      getSubscriptionKPIs(),
+    ]);
 
     return res.status(200).json({
       status: true,
@@ -121,6 +125,14 @@ async function handleGetAll(req: NextApiRequest, res: NextApiResponse) {
         subscriptions: records.map(r => formatSubscription(r)),
         kpis,
       },
+      pagination: wantsPaging ? {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit),
+        hasNext: page * limit < total,
+        hasPrev: page > 1,
+      } : undefined,
     });
   } catch (error: any) {
     LoggerInstance.error('SuperAdmin getAll subscriptions error: %o', error?.message || error);

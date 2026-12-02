@@ -70,25 +70,48 @@ async function handler(req: SuperAdminAuthRequest, res: NextApiResponse) {
   }
 }
 
-async function handleGetAll(_req: SuperAdminAuthRequest, res: NextApiResponse) {
+async function handleGetAll(req: SuperAdminAuthRequest, res: NextApiResponse) {
   try {
-    const gyms = await adminDB.gym.findMany({
-      include: {
-        subscriptions: {
-          where: { status: { in: [GymSubscriptionStatus.ACTIVE, GymSubscriptionStatus.TRIAL] } },
-          include: { plan: true },
-          orderBy: { createdAt: 'desc' },
-          take: 1,
+    // Paginate only when the caller asks for it; existing screens load the full list.
+    const wantsPaging = req.query.page !== undefined || req.query.limit !== undefined;
+    const page = Math.max(1, parseInt((req.query.page as string) || '1', 10));
+    const limit = Math.min(100, Math.max(1, parseInt((req.query.limit as string) || '20', 10)));
+    const skip = (page - 1) * limit;
+    const search = (req.query.search as string)?.trim() || '';
+    const statusFilter = req.query.status as string | undefined;
+
+    const where: any = {};
+    if (search) {
+      where.OR = [
+        { name: { contains: search, mode: 'insensitive' } },
+        { code: { contains: search, mode: 'insensitive' } },
+        { location: { contains: search, mode: 'insensitive' } },
+      ];
+    }
+    if (statusFilter) {
+      where.status = statusFilter;
+    }
+
+    const [gyms, total] = await Promise.all([
+      adminDB.gym.findMany({
+        where,
+        include: {
+          subscriptions: {
+            where: { status: { in: [GymSubscriptionStatus.ACTIVE, GymSubscriptionStatus.TRIAL] } },
+            include: { plan: true },
+            orderBy: { createdAt: 'desc' },
+            take: 1,
+          },
+          users: {
+            where: { role: GymRole.GYM_ADMIN },
+            include: { user: true },
+          },
         },
-        users: {
-          where: { role: GymRole.GYM_ADMIN },
-          include: { user: true },
-        },
-      },
-      orderBy: {
-        createdAt: 'desc',
-      },
-    });
+        orderBy: { createdAt: 'desc' },
+        ...(wantsPaging ? { skip, take: limit } : {}),
+      }),
+      adminDB.gym.count({ where }),
+    ]);
 
     const data = gyms.map(g => formatGym(g));
 
@@ -96,6 +119,14 @@ async function handleGetAll(_req: SuperAdminAuthRequest, res: NextApiResponse) {
       status: true,
       message: GYM_TENANT.SUCCESS.LISTED,
       data,
+      pagination: wantsPaging ? {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit),
+        hasNext: page * limit < total,
+        hasPrev: page > 1,
+      } : undefined,
     });
   } catch (error: any) {
     LoggerInstance.error('SuperAdmin getAll gyms error: %o', error?.message || error);
@@ -144,6 +175,8 @@ async function handleCreate(req: SuperAdminAuthRequest, res: NextApiResponse) {
       throw new BadRequestError('Invalid email format for admin email');
     }
 
+    // Check if a user already exists with this email or phone
+    // If so, link the new gym to the existing account (multi-gym support)
     const existingUser = await adminDB.user.findFirst({
       where: {
         OR: [
@@ -151,15 +184,27 @@ async function handleCreate(req: SuperAdminAuthRequest, res: NextApiResponse) {
           { phone: trimmedAdminPhone },
         ],
       },
+      include: {
+        gymMemberships: {
+          include: { gym: true },
+        },
+      },
     });
 
-    if (existingUser) {
-      if (existingUser.email.toLowerCase() === trimmedAdminEmail) {
-        throw new ConflictError('A user with this admin email address already exists');
-      }
-      if (existingUser.phone === trimmedAdminPhone) {
-        throw new ConflictError('A user with this admin phone number already exists');
-      }
+    // Determine if we are linking to an existing account
+    const isLinkingExistingAccount = !!(
+      existingUser && existingUser.email.toLowerCase() === trimmedAdminEmail
+    );
+
+    // If email matches but phone is DIFFERENT user → conflict (different accounts)
+    if (
+      existingUser &&
+      existingUser.email.toLowerCase() !== trimmedAdminEmail &&
+      existingUser.phone === trimmedAdminPhone
+    ) {
+      throw new ConflictError(
+        'A different account already exists with this phone number. Please use a different phone number or the email associated with that account.'
+      );
     }
 
     const plan = await adminDB.plan.findFirst({
@@ -190,8 +235,17 @@ async function handleCreate(req: SuperAdminAuthRequest, res: NextApiResponse) {
       throw new ConflictError(GYM_TENANT.ERROR.CODE_EXISTS);
     }
 
-    const rawPassword = password && typeof password === 'string' && password.trim() ? password.trim() : crypto.randomBytes(8).toString('hex');
-    const passwordHash = await hashPassword(rawPassword);
+    // If linking an existing account, preserve their password; otherwise generate/use provided
+    let rawPassword: string;
+    let passwordHash: string;
+    if (isLinkingExistingAccount && existingUser) {
+      // Use existing account credentials — do NOT change the password
+      rawPassword = '(uses existing account password)';
+      passwordHash = existingUser.passwordHash;
+    } else {
+      rawPassword = password && typeof password === 'string' && password.trim() ? password.trim() : crypto.randomBytes(8).toString('hex');
+      passwordHash = await hashPassword(rawPassword);
+    }
 
     const cycle: BillingCycle = billingCycle === 'YEARLY' ? BillingCycle.YEARLY : BillingCycle.MONTHLY;
     const price = cycle === BillingCycle.YEARLY ? plan.yearlyPrice : plan.monthlyPrice;
@@ -223,23 +277,40 @@ async function handleCreate(req: SuperAdminAuthRequest, res: NextApiResponse) {
         },
       });
 
-      const newAdminUser = await tx.user.create({
-        data: {
-          name: trimmedAdminName,
-          email: trimmedAdminEmail,
-          phone: trimmedAdminPhone,
-          passwordHash,
-          status: 'ACTIVE',
-        },
-      });
+      let adminUserId: string;
+
+      if (isLinkingExistingAccount && existingUser) {
+        // Link existing account to new gym — no new user created
+        adminUserId = existingUser.id;
+        // Update name/phone in case they differ (keep email immutable)
+        await tx.user.update({
+          where: { id: existingUser.id },
+          data: {
+            name: trimmedAdminName,
+            phone: trimmedAdminPhone,
+          },
+        });
+      } else {
+        // Create a fresh user account
+        const newAdminUser = await tx.user.create({
+          data: {
+            name: trimmedAdminName,
+            email: trimmedAdminEmail,
+            phone: trimmedAdminPhone,
+            passwordHash,
+            status: 'ACTIVE',
+          },
+        });
+        adminUserId = newAdminUser.id;
+      }
 
       await tx.gymUser.create({
         data: {
           gymId: newGym.id,
-          userId: newAdminUser.id,
+          userId: adminUserId,
           role: GymRole.GYM_ADMIN,
           status: 'ACTIVE',
-          isPrimary: true,
+          isPrimary: !isLinkingExistingAccount, // new account = primary; linked = not primary
         },
       });
 
@@ -296,10 +367,20 @@ async function handleCreate(req: SuperAdminAuthRequest, res: NextApiResponse) {
 
     const data = formatGym(createdGymRecord);
 
+    const linkedGymCount = isLinkingExistingAccount && existingUser
+      ? (existingUser.gymMemberships?.length ?? 0) + 1
+      : 1;
+
     return res.status(201).json({
       status: true,
       message: GYM_TENANT.SUCCESS.CREATED,
-      data,
+      data: {
+        ...data,
+        generatedPassword: isLinkingExistingAccount ? null : rawPassword,
+        linkedToExistingAccount: isLinkingExistingAccount,
+        existingAccountEmail: isLinkingExistingAccount ? existingUser?.email : null,
+        totalGymsForAdmin: linkedGymCount,
+      },
     });
   } catch (error: any) {
     LoggerInstance.error('SuperAdmin create gym error: %o', error?.message || error);
