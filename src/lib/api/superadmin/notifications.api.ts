@@ -1,23 +1,27 @@
 import apiClient from '@/lib/api/axiosClient';
 
-import { NotificationItem, NotificationsResponseData } from '@/types/notification';
+import { NotificationItem, NotificationsQuery, NotificationsResponseData } from '@/types/notification';
 import { ApiResponse } from '@/types/api';
 
-export type { NotificationItem, NotificationsResponseData };
+export type { NotificationItem, NotificationsQuery, NotificationsResponseData };
+
+const URL = '/api/v1/superadmin/notifications';
+type MarkResult = { updated: number; unreadCount: number };
 
 export const notificationsApi = {
-  getAll: async () => {
-    const response = await apiClient.get<ApiResponse<NotificationsResponseData>>('/api/v1/superadmin/notifications');
+  list: async (q: NotificationsQuery = {}) => {
+    const response = await apiClient.get<ApiResponse<NotificationsResponseData>>(URL, { params: q });
     return response.data;
   },
 
-  markAsRead: async (id: string) => {
-    const response = await apiClient.post<ApiResponse<void>>('/api/v1/superadmin/notifications', { id });
+  unreadCount: async () => {
+    const response = await apiClient.get<ApiResponse<{ unreadCount: number }>>(URL, { params: { countOnly: 1 } });
     return response.data;
   },
 
-  markAllAsRead: async () => {
-    const response = await apiClient.post<ApiResponse<void>>('/api/v1/superadmin/notifications', { all: true });
-    return response.data;
-  },
+  markAsRead: async (id: string) => (await apiClient.post<ApiResponse<MarkResult>>(URL, { id })).data,
+
+  markAsUnread: async (id: string) => (await apiClient.post<ApiResponse<MarkResult>>(URL, { id, read: false })).data,
+
+  markAllAsRead: async () => (await apiClient.post<ApiResponse<MarkResult>>(URL, { all: true })).data,
 };

@@ -13,8 +13,8 @@ export const GymAdvancedAnalytics: React.FC<GymAdvancedAnalyticsProps> = ({
   stats,
   growthTrend,
 }) => {
-  const { hasFeature } = useGymAdmin();
-  const isEnabled = hasFeature('Advanced Dashboard & Analytics');
+  const { hasAnalytics } = useGymAdmin();
+  const isEnabled = hasAnalytics('advanced');
 
   if (!isEnabled) {
     return (

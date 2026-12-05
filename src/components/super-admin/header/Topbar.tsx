@@ -10,11 +10,8 @@ import { ProfileMenu } from './ProfileMenu';
 import { TopbarProps } from '@/types/header';
 
 export const Topbar: React.FC<TopbarProps> = ({ title, subtitle, actions }) => {
-  const { setMobileSidebarOpen } = useSuperAdmin();
+  const { setMobileSidebarOpen, unreadCount } = useSuperAdmin();
   const user = tokenStorage.getUser<{ name?: string }>();
-
-  // Unread state is owned by NotificationPanel / notifications page
-  const unreadNotifCount = 0;
 
   return (
     <AppTopbar
@@ -23,7 +20,7 @@ export const Topbar: React.FC<TopbarProps> = ({ title, subtitle, actions }) => {
       actions={actions}
       onOpenMobileNav={() => setMobileSidebarOpen(true)}
       userInitials={nameInitials(user?.name)}
-      unreadCount={unreadNotifCount}
+      unreadCount={unreadCount}
       renderNotifications={(open, close) => <NotificationPanel isOpen={open} onClose={close} />}
       renderProfileMenu={(open, close) => <ProfileMenu isOpen={open} onClose={close} />}
     />

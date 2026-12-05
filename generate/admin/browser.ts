@@ -63,6 +63,11 @@ export type Gym = Prisma.GymModel
  */
 export type GymSubscription = Prisma.GymSubscriptionModel
 /**
+ * Model SubscriptionPayment
+ * 
+ */
+export type SubscriptionPayment = Prisma.SubscriptionPaymentModel
+/**
  * Model GymFeature
  * 
  */

@@ -52,12 +52,7 @@ export function isSuperAdminRouteActive(pathname: string | null, href: string) {
   return current === target || current.startsWith(target + '/');
 }
 
-export function nameInitials(name?: string | null, fallback = 'SA') {
-  const out = (name || '')
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0]!.toUpperCase())
-    .join('');
-  return out || fallback;
-}
+import { initials2 } from '@/lib/formatters';
+
+/** Avatar initials for the signed-in admin. */
+export const nameInitials = (name?: string | null, fallback = 'SA') => initials2(name, fallback);

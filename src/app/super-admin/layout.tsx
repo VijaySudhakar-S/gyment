@@ -48,7 +48,7 @@ export default function SuperAdminLayout({
           setIsAuthenticated(true);
           setIsLoading(false);
         }
-      } catch (err) {
+      } catch {
         // Invalid or expired token
         if (isMounted) {
           tokenStorage.clearSession();

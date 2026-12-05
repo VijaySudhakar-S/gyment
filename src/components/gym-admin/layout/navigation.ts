@@ -10,6 +10,7 @@ import {
   Settings,
 } from 'lucide-react';
 import type { AppNavSection } from '@/components/layout/AppSidebar';
+import type { AnalyticsLevel, FeatureKey } from '@/constants/planFeatures';
 
 export const GYM_ADMIN_NAV: AppNavSection[] = [
   { items: [{ label: 'Dashboard', href: '/gym-admin', icon: LayoutDashboard }] },
@@ -44,6 +45,16 @@ export const GYM_ADMIN_BOTTOM_NAV = [
   { label: 'Check-in', href: '/gym-admin/attendance', icon: CheckCircle2 },
   { label: 'Payments', href: '/gym-admin/payments', icon: ReceiptIndianRupee },
 ];
+
+/** What each page needs from the gym's plan (pages not listed are always shown). */
+export const GYM_ROUTE_REQUIREMENTS: Record<string, { feature?: FeatureKey; analytics?: AnalyticsLevel }> = {
+  '/gym-admin/members': { feature: 'member_management' },
+  '/gym-admin/memberships': { feature: 'membership_management' },
+  '/gym-admin/attendance': { feature: 'attendance_front_desk' },
+  '/gym-admin/payments': { feature: 'payments' },
+  '/gym-admin/trainers': { feature: 'trainers' },
+  '/gym-admin/reports': { analytics: 'moderate' },
+};
 
 export function isGymAdminRouteActive(pathname: string | null, href: string) {
   const current = (pathname || '/gym-admin').replace(/\/$/, '') || '/gym-admin';

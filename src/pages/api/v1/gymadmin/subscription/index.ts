@@ -2,6 +2,7 @@ import type { NextApiResponse } from 'next';
 import { withGymAuth, GymAuthRequest } from '@helpers/withGymAuth';
 import LoggerInstance from '@loaders/logger';
 import { adminDB } from '@loaders/prisma';
+import { normalizePlanFeatures } from '@constants/planFeatures';
 
 async function handler(req: GymAuthRequest, res: NextApiResponse) {
   if (req.method !== 'GET') {
@@ -13,7 +14,7 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
 
     // 1. Fetch active subscription for this gym
     const activeSub = await adminDB.gymSubscription.findFirst({
-      where: { gymId, status: 'ACTIVE' },
+      where: { gymId, status: { in: ['ACTIVE', 'TRIAL', 'PAST_DUE'] }, startDate: { lte: new Date() } },
       include: { plan: true },
       orderBy: { createdAt: 'desc' },
     });
@@ -25,11 +26,13 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
     });
 
     const activePlan = activeSub?.plan || null;
-    const planFeatures = (activePlan?.features as any) || {};
-    const enabledFeatures = planFeatures.enabledFeatures || {};
-    const limits = planFeatures.limits || {};
+    // No active/trial subscription => no features (never fall back to a paid tier)
+    const normalized = normalizePlanFeatures(activePlan?.features);
+    const enabledFeatures = activePlan ? normalized.enabledFeatures : {};
+    const analyticsLevel = normalized.analyticsLevel;
+    const limits: Record<string, string> = activePlan ? (normalized.limits as Record<string, string>) : {};
 
-    const planName = activePlan?.name || 'Pro';
+    const planName = activePlan?.name || 'No plan';
     const planTier = planName.toLowerCase().includes('starter')
       ? 'starter'
       : planName.toLowerCase().includes('growth')
@@ -63,13 +66,15 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
       membersText,
       staffLimit: isNaN(staffLimitNum) ? 0 : staffLimitNum,
       staffLimitText,
+      status: activeSub?.status || 'NONE',
       enabledFeatures,
+      analyticsLevel,
       limits,
     };
 
     const formattedPlans = allPlans.map((p) => {
-      const pFeat = (p.features as any) || {};
-      const pLimits = pFeat.limits || {};
+      const pNorm = normalizePlanFeatures(p.features);
+      const pLimits: Record<string, string> = pNorm.limits as Record<string, string>;
       const pMaxStaff = pLimits['Max Receptionists'] || pLimits['Max Admins'] || pLimits['Max Trainers'];
       const pStaffNum = pMaxStaff ? parseInt(String(pMaxStaff), 10) : 0;
 
@@ -79,7 +84,8 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
         description: p.description,
         monthlyPrice: Number(p.monthlyPrice),
         yearlyPrice: Number(p.yearlyPrice),
-        features: pFeat.enabledFeatures || {},
+        features: pNorm.enabledFeatures,
+        analyticsLevel: pNorm.analyticsLevel,
         limits: pLimits,
         memberLimitText: pLimits['Max Members']
           ? String(pLimits['Max Members']).toLowerCase() === 'unlimited'

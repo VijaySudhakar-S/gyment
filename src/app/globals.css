@@ -843,3 +843,40 @@ html.dark .users-page .ant-pagination .ant-select { background: rgba(255, 255, 2
 }
 html.dark .modal-field-tint.ant-select,
 html.dark .modal-field-tint.ant-select .ant-select-selector { background: rgba(255, 255, 255, 0.04) !important; }
+
+/* ---------- Modal calendar field (DateField) ---------- */
+.ant-picker.gyment-date-field {
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 12px !important;
+  border-color: rgba(47, 174, 104, 0.15) !important;
+  background: rgba(255, 255, 255, 0.7) !important;
+  backdrop-filter: blur(4px);
+}
+.dark .ant-picker.gyment-date-field {
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+}
+.ant-picker.gyment-date-field input { font-size: 14px; cursor: pointer; }
+.ant-picker.gyment-date-field:hover { border-color: rgba(47, 174, 104, 0.45) !important; }
+.ant-picker.gyment-date-field.ant-picker-focused {
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 0 3px rgba(47, 174, 104, 0.12) !important;
+}
+.ant-picker.gyment-date-field-error { border-color: rgba(197, 67, 46, 0.6) !important; }
+.gyment-date-popup .ant-picker-panel-container { border-radius: 16px !important; overflow: hidden; }
+.gyment-date-popup .ant-picker-cell-in-view.ant-picker-cell-selected .ant-picker-cell-inner {
+  background: var(--primary) !important;
+  color: #fff !important;
+  border-radius: 999px;
+}
+.gyment-date-popup .ant-picker-cell-inner { border-radius: 999px !important; }
+.gyment-date-popup .ant-picker-cell-in-view.ant-picker-cell-today .ant-picker-cell-inner::before {
+  border-color: var(--primary) !important;
+  border-radius: 999px;
+}
+.gyment-date-popup .ant-picker-presets ul li {
+  border-radius: 999px;
+  font-weight: 500;
+}
+.gyment-date-popup .ant-picker-presets ul li:hover { background: rgba(47, 174, 104, 0.1) !important; color: var(--primary) !important; }

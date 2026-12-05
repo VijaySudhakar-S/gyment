@@ -2,6 +2,7 @@ import { PrismaClient } from "../generate/admin/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import bcrypt from "bcryptjs";
 import dotenv from "dotenv";
+import { RECOMMENDED_PLANS } from "../src/constants/planFeatures";
 dotenv.config();
 
 const connectionString =
@@ -16,7 +17,11 @@ const prisma = new PrismaClient({ adapter });
 export const seed = async () => {
   console.log("Seeding Gyment admin database...");
   const salt = await bcrypt.genSalt(12);
-  const passwordHash = await bcrypt.hash("admin@123!@#", salt);
+  const seedPassword = "admin@123!@#";
+  if (!seedPassword || seedPassword.length < 8) {
+    throw new Error("Set SEED_ADMIN_PASSWORD (min 8 characters) in .env before seeding.");
+  }
+  const passwordHash = await bcrypt.hash(seedPassword, salt);
 
   const superAdmins = [
     {
@@ -30,12 +35,7 @@ export const seed = async () => {
   for (const admin of superAdmins) {
     await prisma.superAdmin.upsert({
       where: { email: admin.email },
-      update: {
-        name: admin.name,
-        mobile: admin.mobile,
-        passwordHash: admin.passwordHash,
-        isActive: true,
-      },
+      update: {},
       create: {
         email: admin.email,
         name: admin.name,
@@ -47,151 +47,59 @@ export const seed = async () => {
     console.log(`✓ SuperAdmin seeded: ${admin.email}`);
   }
 
-  // Seed dynamic SaaS Subscription Plans
+  const resetPlans = process.argv.includes("--reset-plans");
   const plans = [
     {
       name: "Starter",
-      description: "Best for single-trainer studios and boutique fitness centers.",
+      sortOrder: 1,
+      description: "For small studios run from the front desk.",
       monthlyPrice: 499,
-      yearlyPrice: 4999,
-      features: {
-        enabledFeatures: {
-          "member_management": true,
-          "membership_management": true,
-          "custom_membership_plans": true,
-          "attendance_management": true,
-          "payment_records": true,
-          "payment_history": true,
-          "basic_dashboard": true,
-          "basic_reports": true,
-          "membership_expiry_alerts": true,
-          "csv_export": true
-        },
-        limits: {
-          "Max Members": "100",
-          "Max Receptionists": "1",
-          "Max Admins": "1",
-          "Max Trainers": "1",
-          "Multiple Branch Management": "1 branch"
-        }
-      }
+      yearlyPrice: 4990,
+      features: RECOMMENDED_PLANS.starter,
     },
     {
       name: "Growth",
-      description: "For growing gyms looking to scale operations and multiple staff members.",
+      sortOrder: 2,
+      description: "Adds the member app, QR check-in and trainer workouts.",
       monthlyPrice: 999,
-      yearlyPrice: 9999,
-      features: {
-        enabledFeatures: {
-          "member_management": true,
-          "membership_management": true,
-          "custom_membership_plans": true,
-          "attendance_management": true,
-          "multiple_attendance_methods": true,
-          "payment_records": true,
-          "payment_history": true,
-          "basic_dashboard": true,
-          "advanced_dashboard_analytics": true,
-          "basic_reports": true,
-          "advanced_reports": true,
-          "revenue_analytics": true,
-          "attendance_analytics": true,
-          "membership_analytics": true,
-          "membership_expiry_alerts": true,
-          "trainer_management": true,
-          "trainer_member_assignment": true,
-          "csv_export": true,
-          "excel_export": true,
-          "priority_support": true
-        },
-        limits: {
-          "Max Members": "500",
-          "Max Receptionists": "3",
-          "Max Admins": "2",
-          "Max Trainers": "5",
-          "Multiple Branch Management": "1 branch"
-        }
-      }
+      yearlyPrice: 9990,
+      features: RECOMMENDED_PLANS.growth,
     },
     {
       name: "Pro",
-      description: "Unlimited members and staff for large gyms and multi-floor facilities.",
-      monthlyPrice: 1999,
-      yearlyPrice: 19999,
-      features: {
-        enabledFeatures: {
-          "member_management": true,
-          "membership_management": true,
-          "custom_membership_plans": true,
-          "attendance_management": true,
-          "multiple_attendance_methods": true,
-          "payment_records": true,
-          "payment_history": true,
-          "basic_dashboard": true,
-          "advanced_dashboard_analytics": true,
-          "basic_reports": true,
-          "advanced_reports": true,
-          "revenue_analytics": true,
-          "attendance_analytics": true,
-          "membership_analytics": true,
-          "membership_expiry_alerts": true,
-          "trainer_management": true,
-          "trainer_member_assignment": true,
-          "multiple_branch_management": true,
-          "branch_wise_reports": true,
-          "consolidated_revenue_reports": true,
-          "custom_gym_branding": true,
-          "automated_notifications": true,
-          "whatsapp_sms_integration": true,
-          "csv_export": true,
-          "excel_export": true,
-          "advanced_data_export": true,
-          "priority_support": true
-        },
-        limits: {
-          "Max Members": "Unlimited",
-          "Max Receptionists": "Unlimited",
-          "Max Admins": "Unlimited",
-          "Max Trainers": "Unlimited",
-          "Multiple Branch Management": "Unlimited"
-        }
-      }
+      sortOrder: 3,
+      description: "Everything, with advanced analytics, branding and no limits.",
+      monthlyPrice: 1499,
+      yearlyPrice: 14990,
+      features: RECOMMENDED_PLANS.pro,
     },
   ];
 
   for (const plan of plans) {
-    await prisma.plan.upsert({
-      where: { name: plan.name },
-      update: {
-        description: plan.description,
-        monthlyPrice: plan.monthlyPrice,
-        yearlyPrice: plan.yearlyPrice,
-        features: plan.features,
-        isActive: true,
-      },
-      create: {
-        name: plan.name,
-        description: plan.description,
-        monthlyPrice: plan.monthlyPrice,
-        yearlyPrice: plan.yearlyPrice,
-        features: plan.features,
-        isActive: true,
-      },
-    });
-    console.log(`✓ SaaS Plan seeded: ${plan.name}`);
+    const data = {
+      description: plan.description,
+      monthlyPrice: plan.monthlyPrice,
+      yearlyPrice: plan.yearlyPrice,
+      features: plan.features as any,
+      sortOrder: plan.sortOrder,
+      isActive: true,
+    };
+    const existing = await prisma.plan.findUnique({ where: { name: plan.name }, select: { id: true } });
+    if (!existing) {
+      await prisma.plan.create({ data: { name: plan.name, ...data } });
+      console.log(`✓ Plan created: ${plan.name}`);
+    } else if (resetPlans) {
+      await prisma.plan.update({ where: { id: existing.id }, data });
+      console.log(`✓ Plan reset to defaults: ${plan.name}`);
+    } else {
+      console.log(`• Plan exists, left unchanged: ${plan.name} (use --reset-plans to overwrite)`);
+    }
   }
 
   // Seed default platform config
   await prisma.platformConfig.upsert({
     where: { key: "platform" },
-    update: {
-      platformName: "Gyment",
-      currency: "INR",
-      defaultTimezone: "Asia/Kolkata",
-      supportEmail: "vijaysudhakar434@gmail.com",
-      supportPhone: "+918667096760",
-      maintenanceMode: false,
-    },
+    update: {},
     create: {
       key: "platform",
       platformName: "Gyment",

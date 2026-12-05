@@ -217,6 +217,7 @@ export type SuperAdminWhereInput = {
   auditLogs?: Prisma.AuditLogListRelationFilter
   resetTokens?: Prisma.SuperAdminPasswordResetTokenListRelationFilter
   subscriptions?: Prisma.GymSubscriptionListRelationFilter
+  paymentsRecorded?: Prisma.SubscriptionPaymentListRelationFilter
   featureUpdates?: Prisma.GymFeatureListRelationFilter
 }
 
@@ -233,6 +234,7 @@ export type SuperAdminOrderByWithRelationInput = {
   auditLogs?: Prisma.AuditLogOrderByRelationAggregateInput
   resetTokens?: Prisma.SuperAdminPasswordResetTokenOrderByRelationAggregateInput
   subscriptions?: Prisma.GymSubscriptionOrderByRelationAggregateInput
+  paymentsRecorded?: Prisma.SubscriptionPaymentOrderByRelationAggregateInput
   featureUpdates?: Prisma.GymFeatureOrderByRelationAggregateInput
 }
 
@@ -252,6 +254,7 @@ export type SuperAdminWhereUniqueInput = Prisma.AtLeast<{
   auditLogs?: Prisma.AuditLogListRelationFilter
   resetTokens?: Prisma.SuperAdminPasswordResetTokenListRelationFilter
   subscriptions?: Prisma.GymSubscriptionListRelationFilter
+  paymentsRecorded?: Prisma.SubscriptionPaymentListRelationFilter
   featureUpdates?: Prisma.GymFeatureListRelationFilter
 }, "id" | "email" | "mobile">
 
@@ -298,6 +301,7 @@ export type SuperAdminCreateInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorAdminInput
   resetTokens?: Prisma.SuperAdminPasswordResetTokenCreateNestedManyWithoutSuperAdminInput
   subscriptions?: Prisma.GymSubscriptionCreateNestedManyWithoutCreatedByInput
+  paymentsRecorded?: Prisma.SubscriptionPaymentCreateNestedManyWithoutRecordedByInput
   featureUpdates?: Prisma.GymFeatureCreateNestedManyWithoutUpdatedByAdminInput
 }
 
@@ -314,6 +318,7 @@ export type SuperAdminUncheckedCreateInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorAdminInput
   resetTokens?: Prisma.SuperAdminPasswordResetTokenUncheckedCreateNestedManyWithoutSuperAdminInput
   subscriptions?: Prisma.GymSubscriptionUncheckedCreateNestedManyWithoutCreatedByInput
+  paymentsRecorded?: Prisma.SubscriptionPaymentUncheckedCreateNestedManyWithoutRecordedByInput
   featureUpdates?: Prisma.GymFeatureUncheckedCreateNestedManyWithoutUpdatedByAdminInput
 }
 
@@ -330,6 +335,7 @@ export type SuperAdminUpdateInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorAdminNestedInput
   resetTokens?: Prisma.SuperAdminPasswordResetTokenUpdateManyWithoutSuperAdminNestedInput
   subscriptions?: Prisma.GymSubscriptionUpdateManyWithoutCreatedByNestedInput
+  paymentsRecorded?: Prisma.SubscriptionPaymentUpdateManyWithoutRecordedByNestedInput
   featureUpdates?: Prisma.GymFeatureUpdateManyWithoutUpdatedByAdminNestedInput
 }
 
@@ -346,6 +352,7 @@ export type SuperAdminUncheckedUpdateInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorAdminNestedInput
   resetTokens?: Prisma.SuperAdminPasswordResetTokenUncheckedUpdateManyWithoutSuperAdminNestedInput
   subscriptions?: Prisma.GymSubscriptionUncheckedUpdateManyWithoutCreatedByNestedInput
+  paymentsRecorded?: Prisma.SubscriptionPaymentUncheckedUpdateManyWithoutRecordedByNestedInput
   featureUpdates?: Prisma.GymFeatureUncheckedUpdateManyWithoutUpdatedByAdminNestedInput
 }
 
@@ -477,6 +484,22 @@ export type SuperAdminUpdateOneWithoutSubscriptionsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.SuperAdminUpdateToOneWithWhereWithoutSubscriptionsInput, Prisma.SuperAdminUpdateWithoutSubscriptionsInput>, Prisma.SuperAdminUncheckedUpdateWithoutSubscriptionsInput>
 }
 
+export type SuperAdminCreateNestedOneWithoutPaymentsRecordedInput = {
+  create?: Prisma.XOR<Prisma.SuperAdminCreateWithoutPaymentsRecordedInput, Prisma.SuperAdminUncheckedCreateWithoutPaymentsRecordedInput>
+  connectOrCreate?: Prisma.SuperAdminCreateOrConnectWithoutPaymentsRecordedInput
+  connect?: Prisma.SuperAdminWhereUniqueInput
+}
+
+export type SuperAdminUpdateOneWithoutPaymentsRecordedNestedInput = {
+  create?: Prisma.XOR<Prisma.SuperAdminCreateWithoutPaymentsRecordedInput, Prisma.SuperAdminUncheckedCreateWithoutPaymentsRecordedInput>
+  connectOrCreate?: Prisma.SuperAdminCreateOrConnectWithoutPaymentsRecordedInput
+  upsert?: Prisma.SuperAdminUpsertWithoutPaymentsRecordedInput
+  disconnect?: Prisma.SuperAdminWhereInput | boolean
+  delete?: Prisma.SuperAdminWhereInput | boolean
+  connect?: Prisma.SuperAdminWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SuperAdminUpdateToOneWithWhereWithoutPaymentsRecordedInput, Prisma.SuperAdminUpdateWithoutPaymentsRecordedInput>, Prisma.SuperAdminUncheckedUpdateWithoutPaymentsRecordedInput>
+}
+
 export type SuperAdminCreateNestedOneWithoutFeatureUpdatesInput = {
   create?: Prisma.XOR<Prisma.SuperAdminCreateWithoutFeatureUpdatesInput, Prisma.SuperAdminUncheckedCreateWithoutFeatureUpdatesInput>
   connectOrCreate?: Prisma.SuperAdminCreateOrConnectWithoutFeatureUpdatesInput
@@ -521,6 +544,7 @@ export type SuperAdminCreateWithoutResetTokensInput = {
   updatedAt?: Date | string
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorAdminInput
   subscriptions?: Prisma.GymSubscriptionCreateNestedManyWithoutCreatedByInput
+  paymentsRecorded?: Prisma.SubscriptionPaymentCreateNestedManyWithoutRecordedByInput
   featureUpdates?: Prisma.GymFeatureCreateNestedManyWithoutUpdatedByAdminInput
 }
 
@@ -536,6 +560,7 @@ export type SuperAdminUncheckedCreateWithoutResetTokensInput = {
   updatedAt?: Date | string
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorAdminInput
   subscriptions?: Prisma.GymSubscriptionUncheckedCreateNestedManyWithoutCreatedByInput
+  paymentsRecorded?: Prisma.SubscriptionPaymentUncheckedCreateNestedManyWithoutRecordedByInput
   featureUpdates?: Prisma.GymFeatureUncheckedCreateNestedManyWithoutUpdatedByAdminInput
 }
 
@@ -567,6 +592,7 @@ export type SuperAdminUpdateWithoutResetTokensInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorAdminNestedInput
   subscriptions?: Prisma.GymSubscriptionUpdateManyWithoutCreatedByNestedInput
+  paymentsRecorded?: Prisma.SubscriptionPaymentUpdateManyWithoutRecordedByNestedInput
   featureUpdates?: Prisma.GymFeatureUpdateManyWithoutUpdatedByAdminNestedInput
 }
 
@@ -582,6 +608,7 @@ export type SuperAdminUncheckedUpdateWithoutResetTokensInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorAdminNestedInput
   subscriptions?: Prisma.GymSubscriptionUncheckedUpdateManyWithoutCreatedByNestedInput
+  paymentsRecorded?: Prisma.SubscriptionPaymentUncheckedUpdateManyWithoutRecordedByNestedInput
   featureUpdates?: Prisma.GymFeatureUncheckedUpdateManyWithoutUpdatedByAdminNestedInput
 }
 
@@ -597,6 +624,7 @@ export type SuperAdminCreateWithoutSubscriptionsInput = {
   updatedAt?: Date | string
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorAdminInput
   resetTokens?: Prisma.SuperAdminPasswordResetTokenCreateNestedManyWithoutSuperAdminInput
+  paymentsRecorded?: Prisma.SubscriptionPaymentCreateNestedManyWithoutRecordedByInput
   featureUpdates?: Prisma.GymFeatureCreateNestedManyWithoutUpdatedByAdminInput
 }
 
@@ -612,6 +640,7 @@ export type SuperAdminUncheckedCreateWithoutSubscriptionsInput = {
   updatedAt?: Date | string
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorAdminInput
   resetTokens?: Prisma.SuperAdminPasswordResetTokenUncheckedCreateNestedManyWithoutSuperAdminInput
+  paymentsRecorded?: Prisma.SubscriptionPaymentUncheckedCreateNestedManyWithoutRecordedByInput
   featureUpdates?: Prisma.GymFeatureUncheckedCreateNestedManyWithoutUpdatedByAdminInput
 }
 
@@ -643,6 +672,7 @@ export type SuperAdminUpdateWithoutSubscriptionsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorAdminNestedInput
   resetTokens?: Prisma.SuperAdminPasswordResetTokenUpdateManyWithoutSuperAdminNestedInput
+  paymentsRecorded?: Prisma.SubscriptionPaymentUpdateManyWithoutRecordedByNestedInput
   featureUpdates?: Prisma.GymFeatureUpdateManyWithoutUpdatedByAdminNestedInput
 }
 
@@ -658,6 +688,87 @@ export type SuperAdminUncheckedUpdateWithoutSubscriptionsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorAdminNestedInput
   resetTokens?: Prisma.SuperAdminPasswordResetTokenUncheckedUpdateManyWithoutSuperAdminNestedInput
+  paymentsRecorded?: Prisma.SubscriptionPaymentUncheckedUpdateManyWithoutRecordedByNestedInput
+  featureUpdates?: Prisma.GymFeatureUncheckedUpdateManyWithoutUpdatedByAdminNestedInput
+}
+
+export type SuperAdminCreateWithoutPaymentsRecordedInput = {
+  id?: string
+  name: string
+  email: string
+  mobile: string
+  passwordHash: string
+  lastLogin?: Date | string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorAdminInput
+  resetTokens?: Prisma.SuperAdminPasswordResetTokenCreateNestedManyWithoutSuperAdminInput
+  subscriptions?: Prisma.GymSubscriptionCreateNestedManyWithoutCreatedByInput
+  featureUpdates?: Prisma.GymFeatureCreateNestedManyWithoutUpdatedByAdminInput
+}
+
+export type SuperAdminUncheckedCreateWithoutPaymentsRecordedInput = {
+  id?: string
+  name: string
+  email: string
+  mobile: string
+  passwordHash: string
+  lastLogin?: Date | string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorAdminInput
+  resetTokens?: Prisma.SuperAdminPasswordResetTokenUncheckedCreateNestedManyWithoutSuperAdminInput
+  subscriptions?: Prisma.GymSubscriptionUncheckedCreateNestedManyWithoutCreatedByInput
+  featureUpdates?: Prisma.GymFeatureUncheckedCreateNestedManyWithoutUpdatedByAdminInput
+}
+
+export type SuperAdminCreateOrConnectWithoutPaymentsRecordedInput = {
+  where: Prisma.SuperAdminWhereUniqueInput
+  create: Prisma.XOR<Prisma.SuperAdminCreateWithoutPaymentsRecordedInput, Prisma.SuperAdminUncheckedCreateWithoutPaymentsRecordedInput>
+}
+
+export type SuperAdminUpsertWithoutPaymentsRecordedInput = {
+  update: Prisma.XOR<Prisma.SuperAdminUpdateWithoutPaymentsRecordedInput, Prisma.SuperAdminUncheckedUpdateWithoutPaymentsRecordedInput>
+  create: Prisma.XOR<Prisma.SuperAdminCreateWithoutPaymentsRecordedInput, Prisma.SuperAdminUncheckedCreateWithoutPaymentsRecordedInput>
+  where?: Prisma.SuperAdminWhereInput
+}
+
+export type SuperAdminUpdateToOneWithWhereWithoutPaymentsRecordedInput = {
+  where?: Prisma.SuperAdminWhereInput
+  data: Prisma.XOR<Prisma.SuperAdminUpdateWithoutPaymentsRecordedInput, Prisma.SuperAdminUncheckedUpdateWithoutPaymentsRecordedInput>
+}
+
+export type SuperAdminUpdateWithoutPaymentsRecordedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  mobile?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  lastLogin?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorAdminNestedInput
+  resetTokens?: Prisma.SuperAdminPasswordResetTokenUpdateManyWithoutSuperAdminNestedInput
+  subscriptions?: Prisma.GymSubscriptionUpdateManyWithoutCreatedByNestedInput
+  featureUpdates?: Prisma.GymFeatureUpdateManyWithoutUpdatedByAdminNestedInput
+}
+
+export type SuperAdminUncheckedUpdateWithoutPaymentsRecordedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  mobile?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  lastLogin?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorAdminNestedInput
+  resetTokens?: Prisma.SuperAdminPasswordResetTokenUncheckedUpdateManyWithoutSuperAdminNestedInput
+  subscriptions?: Prisma.GymSubscriptionUncheckedUpdateManyWithoutCreatedByNestedInput
   featureUpdates?: Prisma.GymFeatureUncheckedUpdateManyWithoutUpdatedByAdminNestedInput
 }
 
@@ -674,6 +785,7 @@ export type SuperAdminCreateWithoutFeatureUpdatesInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorAdminInput
   resetTokens?: Prisma.SuperAdminPasswordResetTokenCreateNestedManyWithoutSuperAdminInput
   subscriptions?: Prisma.GymSubscriptionCreateNestedManyWithoutCreatedByInput
+  paymentsRecorded?: Prisma.SubscriptionPaymentCreateNestedManyWithoutRecordedByInput
 }
 
 export type SuperAdminUncheckedCreateWithoutFeatureUpdatesInput = {
@@ -689,6 +801,7 @@ export type SuperAdminUncheckedCreateWithoutFeatureUpdatesInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorAdminInput
   resetTokens?: Prisma.SuperAdminPasswordResetTokenUncheckedCreateNestedManyWithoutSuperAdminInput
   subscriptions?: Prisma.GymSubscriptionUncheckedCreateNestedManyWithoutCreatedByInput
+  paymentsRecorded?: Prisma.SubscriptionPaymentUncheckedCreateNestedManyWithoutRecordedByInput
 }
 
 export type SuperAdminCreateOrConnectWithoutFeatureUpdatesInput = {
@@ -720,6 +833,7 @@ export type SuperAdminUpdateWithoutFeatureUpdatesInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorAdminNestedInput
   resetTokens?: Prisma.SuperAdminPasswordResetTokenUpdateManyWithoutSuperAdminNestedInput
   subscriptions?: Prisma.GymSubscriptionUpdateManyWithoutCreatedByNestedInput
+  paymentsRecorded?: Prisma.SubscriptionPaymentUpdateManyWithoutRecordedByNestedInput
 }
 
 export type SuperAdminUncheckedUpdateWithoutFeatureUpdatesInput = {
@@ -735,6 +849,7 @@ export type SuperAdminUncheckedUpdateWithoutFeatureUpdatesInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorAdminNestedInput
   resetTokens?: Prisma.SuperAdminPasswordResetTokenUncheckedUpdateManyWithoutSuperAdminNestedInput
   subscriptions?: Prisma.GymSubscriptionUncheckedUpdateManyWithoutCreatedByNestedInput
+  paymentsRecorded?: Prisma.SubscriptionPaymentUncheckedUpdateManyWithoutRecordedByNestedInput
 }
 
 export type SuperAdminCreateWithoutAuditLogsInput = {
@@ -749,6 +864,7 @@ export type SuperAdminCreateWithoutAuditLogsInput = {
   updatedAt?: Date | string
   resetTokens?: Prisma.SuperAdminPasswordResetTokenCreateNestedManyWithoutSuperAdminInput
   subscriptions?: Prisma.GymSubscriptionCreateNestedManyWithoutCreatedByInput
+  paymentsRecorded?: Prisma.SubscriptionPaymentCreateNestedManyWithoutRecordedByInput
   featureUpdates?: Prisma.GymFeatureCreateNestedManyWithoutUpdatedByAdminInput
 }
 
@@ -764,6 +880,7 @@ export type SuperAdminUncheckedCreateWithoutAuditLogsInput = {
   updatedAt?: Date | string
   resetTokens?: Prisma.SuperAdminPasswordResetTokenUncheckedCreateNestedManyWithoutSuperAdminInput
   subscriptions?: Prisma.GymSubscriptionUncheckedCreateNestedManyWithoutCreatedByInput
+  paymentsRecorded?: Prisma.SubscriptionPaymentUncheckedCreateNestedManyWithoutRecordedByInput
   featureUpdates?: Prisma.GymFeatureUncheckedCreateNestedManyWithoutUpdatedByAdminInput
 }
 
@@ -795,6 +912,7 @@ export type SuperAdminUpdateWithoutAuditLogsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   resetTokens?: Prisma.SuperAdminPasswordResetTokenUpdateManyWithoutSuperAdminNestedInput
   subscriptions?: Prisma.GymSubscriptionUpdateManyWithoutCreatedByNestedInput
+  paymentsRecorded?: Prisma.SubscriptionPaymentUpdateManyWithoutRecordedByNestedInput
   featureUpdates?: Prisma.GymFeatureUpdateManyWithoutUpdatedByAdminNestedInput
 }
 
@@ -810,6 +928,7 @@ export type SuperAdminUncheckedUpdateWithoutAuditLogsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   resetTokens?: Prisma.SuperAdminPasswordResetTokenUncheckedUpdateManyWithoutSuperAdminNestedInput
   subscriptions?: Prisma.GymSubscriptionUncheckedUpdateManyWithoutCreatedByNestedInput
+  paymentsRecorded?: Prisma.SubscriptionPaymentUncheckedUpdateManyWithoutRecordedByNestedInput
   featureUpdates?: Prisma.GymFeatureUncheckedUpdateManyWithoutUpdatedByAdminNestedInput
 }
 
@@ -822,6 +941,7 @@ export type SuperAdminCountOutputType = {
   auditLogs: number
   resetTokens: number
   subscriptions: number
+  paymentsRecorded: number
   featureUpdates: number
 }
 
@@ -829,6 +949,7 @@ export type SuperAdminCountOutputTypeSelect<ExtArgs extends runtime.Types.Extens
   auditLogs?: boolean | SuperAdminCountOutputTypeCountAuditLogsArgs
   resetTokens?: boolean | SuperAdminCountOutputTypeCountResetTokensArgs
   subscriptions?: boolean | SuperAdminCountOutputTypeCountSubscriptionsArgs
+  paymentsRecorded?: boolean | SuperAdminCountOutputTypeCountPaymentsRecordedArgs
   featureUpdates?: boolean | SuperAdminCountOutputTypeCountFeatureUpdatesArgs
 }
 
@@ -866,6 +987,13 @@ export type SuperAdminCountOutputTypeCountSubscriptionsArgs<ExtArgs extends runt
 /**
  * SuperAdminCountOutputType without action
  */
+export type SuperAdminCountOutputTypeCountPaymentsRecordedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SubscriptionPaymentWhereInput
+}
+
+/**
+ * SuperAdminCountOutputType without action
+ */
 export type SuperAdminCountOutputTypeCountFeatureUpdatesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.GymFeatureWhereInput
 }
@@ -884,6 +1012,7 @@ export type SuperAdminSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   auditLogs?: boolean | Prisma.SuperAdmin$auditLogsArgs<ExtArgs>
   resetTokens?: boolean | Prisma.SuperAdmin$resetTokensArgs<ExtArgs>
   subscriptions?: boolean | Prisma.SuperAdmin$subscriptionsArgs<ExtArgs>
+  paymentsRecorded?: boolean | Prisma.SuperAdmin$paymentsRecordedArgs<ExtArgs>
   featureUpdates?: boolean | Prisma.SuperAdmin$featureUpdatesArgs<ExtArgs>
   _count?: boolean | Prisma.SuperAdminCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["superAdmin"]>
@@ -929,6 +1058,7 @@ export type SuperAdminInclude<ExtArgs extends runtime.Types.Extensions.InternalA
   auditLogs?: boolean | Prisma.SuperAdmin$auditLogsArgs<ExtArgs>
   resetTokens?: boolean | Prisma.SuperAdmin$resetTokensArgs<ExtArgs>
   subscriptions?: boolean | Prisma.SuperAdmin$subscriptionsArgs<ExtArgs>
+  paymentsRecorded?: boolean | Prisma.SuperAdmin$paymentsRecordedArgs<ExtArgs>
   featureUpdates?: boolean | Prisma.SuperAdmin$featureUpdatesArgs<ExtArgs>
   _count?: boolean | Prisma.SuperAdminCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -941,6 +1071,7 @@ export type $SuperAdminPayload<ExtArgs extends runtime.Types.Extensions.Internal
     auditLogs: Prisma.$AuditLogPayload<ExtArgs>[]
     resetTokens: Prisma.$SuperAdminPasswordResetTokenPayload<ExtArgs>[]
     subscriptions: Prisma.$GymSubscriptionPayload<ExtArgs>[]
+    paymentsRecorded: Prisma.$SubscriptionPaymentPayload<ExtArgs>[]
     featureUpdates: Prisma.$GymFeaturePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1350,6 +1481,7 @@ export interface Prisma__SuperAdminClient<T, Null = never, ExtArgs extends runti
   auditLogs<T extends Prisma.SuperAdmin$auditLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SuperAdmin$auditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   resetTokens<T extends Prisma.SuperAdmin$resetTokensArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SuperAdmin$resetTokensArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SuperAdminPasswordResetTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   subscriptions<T extends Prisma.SuperAdmin$subscriptionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SuperAdmin$subscriptionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GymSubscriptionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  paymentsRecorded<T extends Prisma.SuperAdmin$paymentsRecordedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SuperAdmin$paymentsRecordedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SubscriptionPaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   featureUpdates<T extends Prisma.SuperAdmin$featureUpdatesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SuperAdmin$featureUpdatesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GymFeaturePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1851,6 +1983,30 @@ export type SuperAdmin$subscriptionsArgs<ExtArgs extends runtime.Types.Extension
   take?: number
   skip?: number
   distinct?: Prisma.GymSubscriptionScalarFieldEnum | Prisma.GymSubscriptionScalarFieldEnum[]
+}
+
+/**
+ * SuperAdmin.paymentsRecorded
+ */
+export type SuperAdmin$paymentsRecordedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SubscriptionPayment
+   */
+  select?: Prisma.SubscriptionPaymentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SubscriptionPayment
+   */
+  omit?: Prisma.SubscriptionPaymentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SubscriptionPaymentInclude<ExtArgs> | null
+  where?: Prisma.SubscriptionPaymentWhereInput
+  orderBy?: Prisma.SubscriptionPaymentOrderByWithRelationInput | Prisma.SubscriptionPaymentOrderByWithRelationInput[]
+  cursor?: Prisma.SubscriptionPaymentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SubscriptionPaymentScalarFieldEnum | Prisma.SubscriptionPaymentScalarFieldEnum[]
 }
 
 /**

@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { memberApi } from '@/lib/api/member/member.api';
+import { MemberWorkouts } from '@/components/member/MemberWorkouts';
 import {
   Dumbbell,
   CheckCircle2,
@@ -54,6 +55,24 @@ export default function MemberPassPage() {
       setLoading(false);
     }
   }, [message, router]);
+
+  // Opened by scanning the entrance QR with the phone camera
+  const autoQrHandled = React.useRef(false);
+  useEffect(() => {
+    if (autoQrHandled.current || typeof window === 'undefined') return;
+    const qr = new URLSearchParams(window.location.search).get('qr');
+    if (!qr) return;
+    autoQrHandled.current = true;
+    if (!memberApi.getToken()) {
+      sessionStorage.setItem('gyment_pending_qr', qr);
+      return; // login page will bring them back
+    }
+    window.history.replaceState(null, '', '/member');
+    memberApi
+      .checkIn(qr)
+      .then((res) => message.success(res.message || 'Checked in!'))
+      .catch((err: any) => message.error(err?.response?.data?.message || 'Check-in failed'));
+  }, [message]);
 
   useEffect(() => {
     const token = memberApi.getToken();
@@ -371,6 +390,8 @@ export default function MemberPassPage() {
             <p className="text-[11px] text-stone-500 mt-0.5">Verified Profile</p>
           </div>
         </div>
+
+        <MemberWorkouts />
 
         {/* Recent Attendance History */}
         <div className="bg-[#141C18] border border-stone-800 rounded-3xl p-5 shadow-lg">

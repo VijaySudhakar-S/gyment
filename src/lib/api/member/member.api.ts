@@ -6,8 +6,8 @@ const MEMBER_TOKEN_KEY = 'gyment_member_token';
 const MEMBER_DATA_KEY = 'gyment_member_data';
 
 export const memberApi = {
-  login: async (phone: string): Promise<ApiResponse<MemberLoginResponseData>> => {
-    const res = await axios.post<ApiResponse<MemberLoginResponseData>>('/api/v1/member/auth/login', { phone });
+  login: async (phone: string, pin: string): Promise<ApiResponse<MemberLoginResponseData>> => {
+    const res = await axios.post<ApiResponse<MemberLoginResponseData>>('/api/v1/member/auth/login', { phone, pin });
     if (res.data.status && res.data.data?.token) {
       if (typeof window !== 'undefined') {
         localStorage.setItem(MEMBER_TOKEN_KEY, res.data.data.token);
@@ -38,6 +38,14 @@ export const memberApi = {
         },
       }
     );
+    return res.data;
+  },
+
+  getWorkouts: async (): Promise<ApiResponse<any[]>> => {
+    const token = typeof window !== 'undefined' ? localStorage.getItem(MEMBER_TOKEN_KEY) : null;
+    const res = await axios.get<ApiResponse<any[]>>('/api/v1/member/workouts', {
+      headers: { Authorization: `Bearer ${token}` },
+    });
     return res.data;
   },
 

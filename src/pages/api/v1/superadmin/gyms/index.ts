@@ -1,18 +1,38 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- Prisma include payloads are formatted loosely here */
 import type { NextApiResponse } from 'next';
+import crypto from 'crypto';
+import { clearEntitlementsCache } from '@helpers/entitlements';
 import LoggerInstance from '@loaders/logger';
 import { adminDB, createAndMigrateNewSchema } from '@loaders/prisma';
 import { GymStatus, BillingCycle, GymRole, GymSubscriptionStatus } from '@adminDB/index';
 import { GYM_TENANT } from '@responseMessages/superadmin';
 import { HttpError, BadRequestError, ConflictError, NotFoundError } from '@errors/index';
-import { hashPassword, concatDomain } from '@helpers/index';
+import { hashPassword } from '@helpers/index';
 import { withSuperAdminAuth, SuperAdminAuthRequest } from '@helpers/withSuperAdminAuth';
 import { GymResponseDTO } from '@interface/gym';
-import crypto from 'crypto';
+import { newPeriodBilling, recordPayment, getBillingConfig } from '@/lib/billing/service';
+import { BillingRuleError, billingFlag, istDay, toPaise, validatePayment } from '@/lib/billing/rules';
+import { sendBillingError } from '@/lib/billing/http';
+import { GymInputError, gymCodeFrom, periodEnd, phoneVariants, schemaNameFor, validateCreateGym } from '@/lib/gyms/validate';
+
+const LIVE = [GymSubscriptionStatus.ACTIVE, GymSubscriptionStatus.TRIAL, GymSubscriptionStatus.PAST_DUE];
+
+/** The period the gym is on today (live + started), else the latest non-cancelled one. */
+function currentSub(subs: any[] = []) {
+  const now = Date.now();
+  const live = subs.filter((s) => LIVE.includes(s.status));
+  return (
+    live.find((s) => new Date(s.startDate).getTime() <= now) ??
+    live[0] ??
+    subs.find((s) => s.status !== GymSubscriptionStatus.CANCELLED) ??
+    null
+  );
+}
 
 function formatGym(gym: any): GymResponseDTO {
-  const activeSub = gym.subscriptions && gym.subscriptions.length > 0 ? gym.subscriptions[0] : null;
-  const primaryGymUser = gym.users && gym.users.length > 0 ? gym.users.find((u: any) => u.isPrimary) || gym.users[0] : null;
-  const primaryAdminUser = primaryGymUser?.user || null;
+  const sub = currentSub(gym.subscriptions);
+  const primaryGymUser = gym.users?.length ? gym.users.find((u: any) => u.isPrimary) || gym.users[0] : null;
+  const admin = primaryGymUser?.user || null;
 
   return {
     id: gym.id,
@@ -25,35 +45,39 @@ function formatGym(gym: any): GymResponseDTO {
     state: gym.state ?? null,
     country: gym.country ?? 'India',
     pincode: gym.pincode ?? null,
-    contactEmail: gym.contactEmail ?? primaryAdminUser?.email ?? null,
-    contactPhone: gym.contactPhone ?? primaryAdminUser?.phone ?? null,
-    ownerName: gym.ownerName ?? primaryAdminUser?.name ?? null,
-    ownerPhone: gym.ownerPhone ?? primaryAdminUser?.phone ?? null,
+    contactEmail: gym.contactEmail ?? admin?.email ?? null,
+    contactPhone: gym.contactPhone ?? admin?.phone ?? null,
+    ownerName: gym.ownerName ?? admin?.name ?? null,
+    ownerPhone: gym.ownerPhone ?? admin?.phone ?? null,
     status: gym.status,
-    activeSubscription: activeSub
+    activeSubscription: sub
       ? {
-          id: activeSub.id,
-          planId: activeSub.planId,
-          planName: activeSub.plan?.name || '',
-          billingCycle: activeSub.billingCycle,
-          status: activeSub.status,
-          price: Number(activeSub.price),
-          startDate: activeSub.startDate,
-          renewalDate: activeSub.renewalDate,
+          id: sub.id,
+          planId: sub.planId,
+          planName: sub.plan?.name || '',
+          billingCycle: sub.billingCycle,
+          status: sub.status,
+          price: Number(sub.price),
+          listPrice: Number(sub.billingCycle === 'YEARLY' ? sub.plan?.yearlyPrice ?? sub.price : sub.plan?.monthlyPrice ?? sub.price),
+          startDate: sub.startDate,
+          renewalDate: sub.renewalDate,
         }
       : null,
-    primaryAdmin: primaryAdminUser
-      ? {
-          id: primaryAdminUser.id,
-          name: primaryAdminUser.name,
-          email: primaryAdminUser.email,
-          phone: primaryAdminUser.phone ?? null,
-        }
-      : null,
+    primaryAdmin: admin ? { id: admin.id, name: admin.name, email: admin.email, phone: admin.phone ?? null } : null,
     createdAt: gym.createdAt,
     updatedAt: gym.updatedAt,
   };
 }
+
+const gymInclude = {
+  subscriptions: {
+    where: { status: { not: GymSubscriptionStatus.CANCELLED } },
+    include: { plan: true },
+    orderBy: { startDate: 'desc' as const },
+    take: 3,
+  },
+  users: { where: { role: GymRole.GYM_ADMIN }, include: { user: true } },
+};
 
 async function handler(req: SuperAdminAuthRequest, res: NextApiResponse) {
   switch (req.method) {
@@ -63,333 +87,304 @@ async function handler(req: SuperAdminAuthRequest, res: NextApiResponse) {
       return handleCreate(req, res);
     default:
       res.setHeader('Allow', ['GET', 'POST']);
-      return res.status(405).json({
-        status: false,
-        message: `Method ${req.method} Not Allowed`,
-      });
+      return res.status(405).json({ status: false, message: `Method ${req.method} Not Allowed` });
   }
 }
 
+/* ------------------------------------------------------------------ */
+/* GET — every gym with its current plan and billing state             */
+/* ------------------------------------------------------------------ */
 async function handleGetAll(req: SuperAdminAuthRequest, res: NextApiResponse) {
   try {
-    // Paginate only when the caller asks for it; existing screens load the full list.
-    const wantsPaging = req.query.page !== undefined || req.query.limit !== undefined;
-    const page = Math.max(1, parseInt((req.query.page as string) || '1', 10));
-    const limit = Math.min(100, Math.max(1, parseInt((req.query.limit as string) || '20', 10)));
-    const skip = (page - 1) * limit;
-    const search = (req.query.search as string)?.trim() || '';
-    const statusFilter = req.query.status as string | undefined;
+    const search = String(req.query.search ?? '').trim();
+    const statusQ = String(req.query.status ?? '').toUpperCase();
+    const planQ = String(req.query.planId ?? '');
+    const paymentQ = String(req.query.payment ?? '').toUpperCase();
 
     const where: any = {};
     if (search) {
+      const digits = search.replace(/\D/g, '');
       where.OR = [
         { name: { contains: search, mode: 'insensitive' } },
         { code: { contains: search, mode: 'insensitive' } },
         { location: { contains: search, mode: 'insensitive' } },
+        { city: { contains: search, mode: 'insensitive' } },
+        { ownerName: { contains: search, mode: 'insensitive' } },
+        { contactEmail: { contains: search, mode: 'insensitive' } },
+        ...(digits.length >= 4 ? [{ contactPhone: { contains: digits } }] : []),
       ];
     }
-    if (statusFilter) {
-      where.status = statusFilter;
-    }
 
-    const [gyms, total] = await Promise.all([
-      adminDB.gym.findMany({
-        where,
-        include: {
-          subscriptions: {
-            where: { status: { in: [GymSubscriptionStatus.ACTIVE, GymSubscriptionStatus.TRIAL] } },
-            include: { plan: true },
-            orderBy: { createdAt: 'desc' },
-            take: 1,
-          },
-          users: {
-            where: { role: GymRole.GYM_ADMIN },
-            include: { user: true },
-          },
-        },
-        orderBy: { createdAt: 'desc' },
-        ...(wantsPaging ? { skip, take: limit } : {}),
+    const [gyms, unpaid, cfg] = await Promise.all([
+      adminDB.gym.findMany({ where, include: gymInclude, orderBy: { createdAt: 'desc' } }),
+      (adminDB as any).gymSubscription.groupBy({
+        by: ['gymId'],
+        where: { paymentStatus: { in: ['PENDING', 'PARTIAL'] }, status: { not: 'CANCELLED' } },
+        _sum: { price: true, amountPaid: true },
+        _min: { dueDate: true },
       }),
-      adminDB.gym.count({ where }),
+      getBillingConfig(),
     ]);
+    const dueByGym = new Map<string, { due: number; oldest: Date | null }>(
+      unpaid.map((u: any) => [u.gymId, { due: Math.max(0, Number(u._sum.price ?? 0) - Number(u._sum.amountPaid ?? 0)), oldest: u._min.dueDate }]),
+    );
+    const today = istDay(new Date());
 
-    const data = gyms.map(g => formatGym(g));
+    const rows = gyms.map((g: any) => {
+      const base = formatGym(g);
+      const sub = currentSub(g.subscriptions);
+      const liveEnds = g.subscriptions.filter((s: any) => LIVE.includes(s.status)).map((s: any) => new Date(s.renewalDate).getTime());
+      const d = dueByGym.get(g.id);
+      const flag = sub
+        ? billingFlag(
+            {
+              price: Number(sub.price),
+              paymentStatus: sub.paymentStatus ?? 'PAID',
+              status: sub.status,
+              renewalDate: sub.renewalDate,
+              dueDate: sub.dueDate,
+              startDate: sub.startDate,
+              hasNextPeriod: Math.max(0, ...liveEnds) > new Date(sub.renewalDate).getTime(),
+            },
+            today,
+            cfg.dueSoonDays,
+          )
+        : null;
+      const overdue = !!d?.oldest && istDay(d.oldest) < today;
+      return {
+        ...base,
+        billing: {
+          // Money owed anywhere (e.g. a queued renewal) outranks "Paid" on the current period
+          flag: overdue ? 'OVERDUE' : d && d.due > 0 && (flag === 'PAID' || flag === 'FREE' || flag === 'WAIVED' || flag === 'DUE_SOON') ? 'PENDING' : flag,
+          amountDue: d ? Math.round(d.due * 100) / 100 : 0,
+          subscriptionId: sub?.id ?? null,
+          inGrace: sub?.status === 'PAST_DUE',
+          trialEndsOn: sub?.status === 'TRIAL' ? new Date(sub.renewalDate).toISOString() : null,
+        },
+      };
+    });
+
+    // Tab counts reflect the search, not the other filters
+    const counts = {
+      ALL: rows.length,
+      ACTIVE: rows.filter((r) => r.status === 'ACTIVE').length,
+      TRIAL: rows.filter((r) => r.status === 'TRIAL').length,
+      GRACE: rows.filter((r) => r.billing.inGrace).length,
+      SUSPENDED: rows.filter((r) => r.status === 'SUSPENDED').length,
+      INACTIVE: rows.filter((r) => r.status === 'INACTIVE').length,
+    };
+
+    const filtered = rows.filter((r) => {
+      if (statusQ === 'GRACE' ? !r.billing.inGrace : statusQ && statusQ !== 'ALL' && r.status !== statusQ) return false;
+      if (planQ && r.activeSubscription?.planId !== planQ) return false;
+      if (paymentQ === 'OVERDUE' && r.billing.flag !== 'OVERDUE') return false;
+      if (paymentQ === 'UNPAID' && !(r.billing.amountDue > 0)) return false;
+      if (paymentQ === 'PAID' && r.billing.amountDue > 0) return false;
+      return true;
+    });
+
+    const wantsPaging = req.query.page !== undefined || req.query.limit !== undefined;
+    const page = Math.max(1, parseInt(String(req.query.page || '1'), 10) || 1);
+    const limit = Math.min(100, Math.max(1, parseInt(String(req.query.limit || '20'), 10) || 20));
+    const data = wantsPaging ? filtered.slice((page - 1) * limit, page * limit) : filtered;
 
     return res.status(200).json({
       status: true,
       message: GYM_TENANT.SUCCESS.LISTED,
       data,
-      pagination: wantsPaging ? {
-        page,
-        limit,
-        total,
-        totalPages: Math.ceil(total / limit),
-        hasNext: page * limit < total,
-        hasPrev: page > 1,
-      } : undefined,
+      counts,
+      pagination: wantsPaging
+        ? { page, limit, total: filtered.length, totalPages: Math.ceil(filtered.length / limit), hasNext: page * limit < filtered.length, hasPrev: page > 1 }
+        : undefined,
     });
   } catch (error: any) {
     LoggerInstance.error('SuperAdmin getAll gyms error: %o', error?.message || error);
-    const statusCode = error instanceof HttpError ? error.httpCode : (error.statusCode || error.status || 500);
-
-    return res.status(statusCode).json({
-      status: false,
-      message: error.message || 'Failed to fetch gyms',
-    });
+    const statusCode = error instanceof HttpError ? error.httpCode : error.statusCode || error.status || 500;
+    return res.status(statusCode).json({ status: false, message: error.message || 'Failed to fetch gyms' });
   }
 }
 
+/* ------------------------------------------------------------------ */
+/* POST — create gym + owner account + first billing period            */
+/* ------------------------------------------------------------------ */
 async function handleCreate(req: SuperAdminAuthRequest, res: NextApiResponse) {
   try {
-    const { name, location, adminName, adminEmail, adminPhone, planId, billingCycle, status, password } = req.body || {};
-
-    if (!name || typeof name !== 'string' || !name.trim()) {
-      return res.status(400).json({ status: false, message: 'Gym name is required' });
-    }
-
-    if (!adminName || typeof adminName !== 'string' || !adminName.trim()) {
-      return res.status(400).json({ status: false, message: 'Admin owner name is required' });
-    }
-
-    if (!adminEmail || typeof adminEmail !== 'string' || !adminEmail.trim()) {
-      return res.status(400).json({ status: false, message: 'Admin email is required' });
-    }
-
-    if (!adminPhone || typeof adminPhone !== 'string' || !adminPhone.trim()) {
-      return res.status(400).json({ status: false, message: 'Admin phone number is required' });
-    }
-
-    if (!planId || typeof planId !== 'string' || !planId.trim()) {
-      return res.status(400).json({ status: false, message: 'Plan selection is required' });
-    }
-
-    const trimmedName = name.trim();
-    const trimmedAdminName = adminName.trim();
-    const trimmedAdminEmail = adminEmail.trim().toLowerCase();
-    const trimmedAdminPhone = adminPhone.trim();
-    const trimmedLocation = location ? String(location).trim() : 'Default Branch';
-
-    // Email validation
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(trimmedAdminEmail)) {
-      throw new BadRequestError('Invalid email format for admin email');
-    }
-
-    // Check if a user already exists with this email or phone
-    // If so, link the new gym to the existing account (multi-gym support)
-    const existingUser = await adminDB.user.findFirst({
-      where: {
-        OR: [
-          { email: { equals: trimmedAdminEmail, mode: 'insensitive' } },
-          { phone: trimmedAdminPhone },
-        ],
-      },
-      include: {
-        gymMemberships: {
-          include: { gym: true },
-        },
-      },
-    });
-
-    // Determine if we are linking to an existing account
-    const isLinkingExistingAccount = !!(
-      existingUser && existingUser.email.toLowerCase() === trimmedAdminEmail
-    );
-
-    // If email matches but phone is DIFFERENT user → conflict (different accounts)
-    if (
-      existingUser &&
-      existingUser.email.toLowerCase() !== trimmedAdminEmail &&
-      existingUser.phone === trimmedAdminPhone
-    ) {
-      throw new ConflictError(
-        'A different account already exists with this phone number. Please use a different phone number or the email associated with that account.'
-      );
-    }
+    const input = validateCreateGym(req.body || {});
+    const actorAdminId = req.user?.id ?? null;
 
     const plan = await adminDB.plan.findFirst({
-      where: {
-        OR: [
-          { id: planId },
-          { name: { equals: planId.trim(), mode: 'insensitive' } },
-        ],
-      },
+      where: { OR: [{ id: input.planId }, { name: { equals: input.planId, mode: 'insensitive' } }] },
     });
+    if (!plan) throw new NotFoundError('The selected plan was not found');
+    if (!plan.isActive) throw new BadRequestError(`The ${plan.name} plan is disabled. Enable it on the Plans page or choose another plan.`);
 
-    if (!plan) {
-      throw new NotFoundError(`Selected Plan '${planId}' was not found`);
+    const cycle = input.cycle === 'YEARLY' ? BillingCycle.YEARLY : BillingCycle.MONTHLY;
+    const listPrice = Number(cycle === BillingCycle.YEARLY ? plan.yearlyPrice : plan.monthlyPrice);
+    const price = input.mode === 'TRIAL' ? 0 : input.price ?? listPrice;
+
+    // Payment received at signup — validated before anything is written
+    const payment = input.mode === 'PAID' && req.body?.payment && typeof req.body.payment === 'object' ? req.body.payment : null;
+    if (payment) {
+      if (toPaise(price) <= 0) throw new BadRequestError('This plan is free — there is nothing to pay.');
+      const clean = validatePayment(payment, { remainingPaise: toPaise(price), invoiceStatus: 'PENDING', subStatus: 'ACTIVE' });
+      if (clean.reference) {
+        const dup = await (adminDB as any).subscriptionPayment.findFirst({ where: { method: clean.method, reference: clean.reference } });
+        if (dup) throw new ConflictError(`Reference ${clean.reference} was already recorded (${dup.receiptNo}).`);
+      }
     }
 
-    const randomSuffix = crypto.randomBytes(3).toString('hex').toUpperCase();
-    const gymCode = `GYM-${randomSuffix}`;
-    const generatedId = crypto.randomUUID();
-    const schemaName = concatDomain(gymCode, generatedId);
+    // Existing owner account? Email decides; a phone owned by someone else is a conflict.
+    const variants = phoneVariants(input.adminPhone);
+    const [byEmail, byPhone] = await Promise.all([
+      adminDB.user.findFirst({ where: { email: { equals: input.adminEmail, mode: 'insensitive' } }, include: { gymMemberships: true } }),
+      adminDB.user.findFirst({ where: { phone: { in: variants } } }),
+    ]);
+    if (byPhone && (!byEmail || byPhone.id !== byEmail.id)) {
+      throw new ConflictError(`This mobile number belongs to another account (${byPhone.email}). Use that email to link, or a different number.`);
+    }
+    if (byEmail && byEmail.status !== 'ACTIVE') {
+      throw new ConflictError(`The account ${byEmail.email} is ${String(byEmail.status).toLowerCase()}. Re-activate it on the Users page first.`);
+    }
+    const linking = !!byEmail;
 
-    const existingGym = await adminDB.gym.findFirst({
-      where: {
-        OR: [{ code: gymCode }, { schemaName }],
-      },
-    });
-
-    if (existingGym) {
-      throw new ConflictError(GYM_TENANT.ERROR.CODE_EXISTS);
+    // Unique code + schema name; retry on the (rare) collision instead of failing
+    const gymId = crypto.randomUUID();
+    let gymCode = '';
+    let schemaName = '';
+    for (let attempt = 0; attempt < 6; attempt++) {
+      gymCode = gymCodeFrom(crypto.randomBytes(6));
+      schemaName = schemaNameFor(input.name, new Date(), crypto.randomInt(0, 10000));
+      const taken = await adminDB.gym.findFirst({ where: { OR: [{ code: gymCode }, { schemaName }] }, select: { id: true } });
+      const schemaExists: { n: number }[] = await adminDB.$queryRawUnsafe(
+        `SELECT 1 AS n FROM information_schema.schemata WHERE schema_name = $1`,
+        schemaName,
+      );
+      if (!taken && schemaExists.length === 0) break;
+      if (attempt === 5) throw new ConflictError(GYM_TENANT.ERROR.CODE_EXISTS);
     }
 
-    // If linking an existing account, preserve their password; otherwise generate/use provided
-    let rawPassword: string;
-    let passwordHash: string;
-    if (isLinkingExistingAccount && existingUser) {
-      // Use existing account credentials — do NOT change the password
-      rawPassword = '(uses existing account password)';
-      passwordHash = existingUser.passwordHash;
-    } else {
-      rawPassword = password && typeof password === 'string' && password.trim() ? password.trim() : crypto.randomBytes(8).toString('hex');
-      passwordHash = await hashPassword(rawPassword);
-    }
-
-    const cycle: BillingCycle = billingCycle === 'YEARLY' ? BillingCycle.YEARLY : BillingCycle.MONTHLY;
-    const price = cycle === BillingCycle.YEARLY ? plan.yearlyPrice : plan.monthlyPrice;
+    const rawPassword = linking ? null : input.password ?? crypto.randomBytes(6).toString('base64url');
+    const passwordHash = linking ? null : await hashPassword(rawPassword!);
 
     const startDate = new Date();
-    const renewalDate = new Date();
-    if (cycle === BillingCycle.YEARLY) {
-      renewalDate.setFullYear(renewalDate.getFullYear() + 1);
-    } else {
-      renewalDate.setMonth(renewalDate.getMonth() + 1);
-    }
+    const renewalDate = periodEnd(startDate, input.mode, cycle, input.trialDays);
+    const trial = input.mode === 'TRIAL';
 
-    const gymStatus: GymStatus = status === 'TRIAL' ? GymStatus.TRIAL : (status === 'INACTIVE' ? GymStatus.INACTIVE : GymStatus.ACTIVE);
-    const actorAdminId = req.user?.id;
-
-    const result = await adminDB.$transaction(async (tx) => {
-      const newGym = await tx.gym.create({
+    const created = await adminDB.$transaction(async (tx) => {
+      const gym = await tx.gym.create({
         data: {
-          id: generatedId,
+          id: gymId,
           code: gymCode,
           schemaName,
-          name: trimmedName,
-          location: trimmedLocation,
-          contactEmail: trimmedAdminEmail,
-          contactPhone: trimmedAdminPhone,
-          ownerName: trimmedAdminName,
-          ownerPhone: trimmedAdminPhone,
-          status: gymStatus,
+          name: input.name,
+          location: input.location,
+          address: input.address,
+          city: input.city,
+          state: input.state,
+          pincode: input.pincode,
+          contactEmail: input.adminEmail,
+          contactPhone: input.adminPhone,
+          ownerName: input.adminName,
+          ownerPhone: input.adminPhone,
+          status: trial ? GymStatus.TRIAL : GymStatus.ACTIVE,
         },
       });
 
-      let adminUserId: string;
-
-      if (isLinkingExistingAccount && existingUser) {
-        // Link existing account to new gym — no new user created
-        adminUserId = existingUser.id;
-        // Update name/phone in case they differ (keep email immutable)
-        await tx.user.update({
-          where: { id: existingUser.id },
-          data: {
-            name: trimmedAdminName,
-            phone: trimmedAdminPhone,
-          },
-        });
+      let userId: string;
+      if (linking) {
+        userId = byEmail!.id;
       } else {
-        // Create a fresh user account
-        const newAdminUser = await tx.user.create({
-          data: {
-            name: trimmedAdminName,
-            email: trimmedAdminEmail,
-            phone: trimmedAdminPhone,
-            passwordHash,
-            status: 'ACTIVE',
-          },
+        const u = await tx.user.create({
+          data: { name: input.adminName, email: input.adminEmail, phone: input.adminPhone, passwordHash: passwordHash!, status: 'ACTIVE' },
         });
-        adminUserId = newAdminUser.id;
+        userId = u.id;
       }
 
       await tx.gymUser.create({
-        data: {
-          gymId: newGym.id,
-          userId: adminUserId,
-          role: GymRole.GYM_ADMIN,
-          status: 'ACTIVE',
-          isPrimary: !isLinkingExistingAccount, // new account = primary; linked = not primary
-        },
+        data: { gymId: gym.id, userId, role: GymRole.GYM_ADMIN, status: 'ACTIVE', isPrimary: !linking },
       });
 
-      await tx.gymSubscription.create({
+      const sub = await tx.gymSubscription.create({
         data: {
-          gymId: newGym.id,
+          gymId: gym.id,
           planId: plan.id,
           billingCycle: cycle,
-          status: gymStatus === GymStatus.TRIAL ? GymSubscriptionStatus.TRIAL : GymSubscriptionStatus.ACTIVE,
+          status: trial ? GymSubscriptionStatus.TRIAL : GymSubscriptionStatus.ACTIVE,
           startDate,
           renewalDate,
           price,
-          createdById: actorAdminId ?? null,
-        },
-        include: {
-          plan: true,
+          notes: trial ? `${input.trialDays}-day free trial` : input.price !== null && input.price !== listPrice ? `Custom price (list ₹${listPrice})` : null,
+          createdById: actorAdminId,
+          ...(await newPeriodBilling(tx, { price, startDate, trial })),
         },
       });
-
-      return newGym;
+      return { gym, sub, userId };
     });
 
+    // Provision the gym's own database. If this fails, undo everything — a gym without a database is unusable.
     try {
       await createAndMigrateNewSchema(schemaName);
-      LoggerInstance.info(`Successfully provisioned tenant schema '${schemaName}' for gym '${trimmedName}'`);
     } catch (schemaErr: any) {
-      LoggerInstance.error(`Error provisioning tenant schema '${schemaName}': %o`, schemaErr.message || schemaErr);
+      LoggerInstance.error(`Provisioning '${schemaName}' failed, rolling back: %o`, schemaErr?.message || schemaErr);
+      await adminDB.$executeRawUnsafe(`DROP SCHEMA IF EXISTS "${schemaName}" CASCADE;`).catch(() => undefined);
+      await adminDB.gym.delete({ where: { id: created.gym.id } }).catch(() => undefined);
+      if (!linking) await adminDB.user.delete({ where: { id: created.userId } }).catch(() => undefined);
+      return res.status(500).json({ status: false, message: 'Could not set up the gym’s database. Nothing was saved — please try again.' });
     }
 
-    const createdGymRecord = await adminDB.gym.findUnique({
-      where: { id: result.id },
-      include: {
-        subscriptions: {
-          include: { plan: true },
-          orderBy: { createdAt: 'desc' },
-          take: 1,
-        },
-        users: {
-          where: { role: GymRole.GYM_ADMIN },
-          include: { user: true },
-        },
-      },
-    });
+    let receipt: any = null;
+    let paymentWarning: string | null = null;
+    if (payment) {
+      try {
+        const r = await recordPayment({ subscriptionId: created.sub.id, input: payment, actorAdminId });
+        receipt = { receiptNo: r.payment.receiptNo, amount: Number(r.payment.amount), paymentStatus: r.state.paymentStatus };
+      } catch (e: any) {
+        // Gym is created; the invoice simply stays pending
+        paymentWarning = `Gym created, but the payment wasn’t recorded: ${e?.message || 'unknown error'}. Record it from Subscriptions.`;
+      }
+    }
 
     await adminDB.auditLog.create({
       data: {
         type: 'CREATE',
-        action: `Gym Provisioned: ${trimmedName}`,
+        action: `Gym created: ${input.name}`,
+        details: `${plan.name} · ${trial ? `${input.trialDays}-day trial` : `${cycle.toLowerCase()} ₹${price}`}${linking ? ` · linked to ${input.adminEmail}` : ''}`,
         entityType: 'Gym',
-        entityId: result.id,
+        entityId: created.gym.id,
+        gymId: created.gym.id,
+        actorAdminId,
         metadata: { schema: schemaName, planId: plan.id },
       },
     });
 
-    const data = formatGym(createdGymRecord);
-
-    const linkedGymCount = isLinkingExistingAccount && existingUser
-      ? (existingUser.gymMemberships?.length ?? 0) + 1
-      : 1;
+    const full = await adminDB.gym.findUnique({ where: { id: created.gym.id }, include: gymInclude });
+    clearEntitlementsCache();
 
     return res.status(201).json({
       status: true,
       message: GYM_TENANT.SUCCESS.CREATED,
       data: {
-        ...data,
-        generatedPassword: isLinkingExistingAccount ? null : rawPassword,
-        linkedToExistingAccount: isLinkingExistingAccount,
-        existingAccountEmail: isLinkingExistingAccount ? existingUser?.email : null,
-        totalGymsForAdmin: linkedGymCount,
+        ...formatGym(full),
+        generatedPassword: rawPassword,
+        linkedToExistingAccount: linking,
+        existingAccountEmail: linking ? byEmail!.email : null,
+        totalGymsForAdmin: linking ? (byEmail!.gymMemberships?.length ?? 0) + 1 : 1,
+        invoice: {
+          subscriptionId: created.sub.id,
+          invoiceNo: (created.sub as any).invoiceNo ?? null,
+          price,
+          trialEndsOn: trial ? renewalDate.toISOString() : null,
+        },
+        receipt,
+        paymentWarning,
       },
     });
   } catch (error: any) {
+    if (error instanceof GymInputError) return res.status(400).json({ status: false, message: error.message, field: error.field ?? null });
+    if (error instanceof BillingRuleError) return sendBillingError(res, error, 'Failed to create gym');
     LoggerInstance.error('SuperAdmin create gym error: %o', error?.message || error);
-    const statusCode = error instanceof HttpError ? error.httpCode : (error.statusCode || error.status || 500);
-
-    return res.status(statusCode).json({
-      status: false,
-      message: error.message || 'Failed to create gym',
-    });
+    const statusCode = error instanceof HttpError ? error.httpCode : error.statusCode || error.status || 500;
+    return res.status(statusCode).json({ status: false, message: error.message || 'Failed to create gym' });
   }
 }
 

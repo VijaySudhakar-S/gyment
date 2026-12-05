@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { GymAdminContextType } from '@/types/gymAdminContext';
 import { GymentPlanTier, GymFeatureName } from '@/types/gymAdmin';
+import { analyticsAtLeast, type AnalyticsLevel } from '@/constants/planFeatures';
 import { hasPlanFeature } from '@/utils/gymAdminHelpers';
 import { subscriptionApi } from '@/lib/api/gymadmin/settings.api';
 
@@ -48,6 +49,8 @@ export const GymAdminProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [membersText, setMembersText] = useState<string>('Unlimited members');
   const [staffLimitText, setStaffLimitText] = useState<string>('Unlimited staff accounts');
   const [dynamicFeatures, setDynamicFeatures] = useState<Record<string, boolean>>({});
+  const [analyticsLevel, setAnalyticsLevel] = useState<AnalyticsLevel>('basic');
+  const [planLoaded, setPlanLoaded] = useState(false);
   const [featureLimits, setFeatureLimits] = useState<Record<string, string>>({});
   const [availablePlans, setAvailablePlans] = useState<any[]>([]);
   const [isCompareModalOpen, setIsCompareModalOpen] = useState<boolean>(false);
@@ -69,6 +72,7 @@ export const GymAdminProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           if (sub.enabledFeatures && typeof sub.enabledFeatures === 'object') {
             setDynamicFeatures(sub.enabledFeatures);
           }
+          if (sub.analyticsLevel) setAnalyticsLevel(sub.analyticsLevel);
           if (sub.limits && typeof sub.limits === 'object') {
             setFeatureLimits(sub.limits);
           }
@@ -79,6 +83,8 @@ export const GymAdminProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       }
     } catch (err) {
       console.error('Failed to load subscription info in GymAdminContext:', err);
+    } finally {
+      setPlanLoaded(true);
     }
   }, []);
 
@@ -93,6 +99,7 @@ export const GymAdminProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const hasFeature = (feature: GymFeatureName) => {
     return hasPlanFeature(planTier, feature, dynamicFeatures);
   };
+  const hasAnalytics = (level: AnalyticsLevel) => analyticsAtLeast(analyticsLevel, level);
 
   return (
     <GymAdminContext.Provider
@@ -121,6 +128,9 @@ export const GymAdminProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         featureLimits,
         availablePlans,
         hasFeature,
+        analyticsLevel,
+        hasAnalytics,
+        planLoaded,
         refreshSubscription,
         isCompareModalOpen,
         openCompareModal,

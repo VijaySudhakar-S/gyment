@@ -1,4 +1,5 @@
 import type { NextApiResponse } from 'next';
+import { withPlan } from '@helpers/entitlements';
 import { withGymAuth, GymAuthRequest } from '@helpers/withGymAuth';
 import LoggerInstance from '@loaders/logger';
 
@@ -76,4 +77,4 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
   }
 }
 
-export default withGymAuth(handler);
+export default withGymAuth(withPlan({}, handler));

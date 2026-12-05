@@ -27,6 +27,7 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { GymAdminTopbar } from '@/components/gym-admin/layout/GymAdminTopbar';
+import { MemberAppAccessCard, MemberWorkoutsCard } from '@/components/gym-admin/members/MemberAppAndWorkouts';
 import { GymStatusBadge } from '@/components/gym-admin/shared/GymStatusBadge';
 import { EditMemberModal } from '@/components/gym-admin/members/EditMemberModal';
 import { gymAdminApi } from '@/lib/api/gymadmin/gymAdmin.api';
@@ -675,6 +676,12 @@ export default function GymAdminMemberDetailPage({
             </div>
           </div>
         </MotionFadeIn>
+
+        {/* Member app access + workout plans (shown only if the plan includes them) */}
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 sm:gap-5">
+          <MemberAppAccessCard memberId={String(member.id)} memberName={member.name} />
+          <MemberWorkoutsCard memberId={String(member.id)} />
+        </div>
 
         {/* Complete Subscription & Payment History (Full Width) */}
         <div>

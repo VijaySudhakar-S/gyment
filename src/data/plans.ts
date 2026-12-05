@@ -1,46 +1,38 @@
-import { PlanConfig, FeatureLimits } from '@/types/plan';
+import type { PlanConfig, FeatureLimits } from '@/types/plan';
+import type { AnalyticsLevel, FeatureKey } from '@/constants/planFeatures';
 
 export interface FeatureConfig {
-  key: string;
+  key: FeatureKey;
   label: string;
   description: string;
+  group: 'Members' | 'Attendance' | 'Payments' | 'Team' | 'Branding';
+  /** Shown when this feature needs another one */
+  requires?: FeatureKey;
 }
 
-// MVP feature set — removed multi-branch, notifications, WhatsApp/SMS, Excel export, priority support
 export const FEATURES_CONFIG: FeatureConfig[] = [
-  { key: 'member_management', label: 'Member Management', description: 'Add, edit and manage gym members.' },
-  { key: 'membership_management', label: 'Membership Management', description: 'Track and manage member memberships.' },
-  { key: 'custom_membership_plans', label: 'Custom Membership Plans', description: 'Create custom-duration membership plans.' },
-  { key: 'attendance_management', label: 'Attendance Management', description: 'Daily member check-in tracking.' },
-  { key: 'multiple_attendance_methods', label: 'Multiple Attendance Methods', description: 'Check in via phone, ID or QR code.' },
-  { key: 'payment_records', label: 'Payment Records', description: 'Log and view member payments.' },
-  { key: 'payment_history', label: 'Payment History', description: 'Full payment history per member.' },
-  { key: 'basic_dashboard', label: 'Basic Dashboard', description: 'Core KPI overview for gym owners.' },
-  { key: 'advanced_dashboard_analytics', label: 'Advanced Dashboard & Analytics', description: 'Deeper charts and breakdowns.' },
-  { key: 'basic_reports', label: 'Basic Reports', description: 'Simple member/attendance/payment reports.' },
-  { key: 'advanced_reports', label: 'Advanced Reports', description: 'Extended report detail and filters.' },
-  { key: 'revenue_analytics', label: 'Revenue Analytics', description: 'Revenue trend analysis.' },
-  { key: 'attendance_analytics', label: 'Attendance Analytics', description: 'Attendance pattern analysis.' },
-  { key: 'membership_analytics', label: 'Membership Analytics', description: 'Membership status analysis.' },
-  { key: 'membership_expiry_alerts', label: 'Membership Expiry Alerts', description: 'Alerts for expiring memberships.' },
-  { key: 'trainer_management', label: 'Trainer Management', description: 'Add and manage trainers.' },
-  { key: 'trainer_member_assignment', label: 'Trainer–Member Assignment', description: 'Assign trainers to members.' },
-  { key: 'custom_gym_branding', label: 'Custom Gym Branding', description: 'Custom logo and brand accent.' },
-  { key: 'csv_export', label: 'CSV Export', description: 'Export data as CSV.' },
+  { key: 'member_management', group: 'Members', label: 'Member management', description: 'Add, edit and search members and their profiles.' },
+  { key: 'membership_management', group: 'Members', label: 'Membership management', description: 'Membership plans, custom durations, renewals and expiry alerts.' },
+  { key: 'attendance_front_desk', group: 'Attendance', label: 'Front-desk check-in', description: 'Admin or receptionist marks attendance at the desk.' },
+  { key: 'member_app', group: 'Attendance', label: 'Member app', description: 'Members sign in on their phone to see membership, visits and workouts.' },
+  { key: 'attendance_qr', group: 'Attendance', label: 'QR self check-in', description: 'Members scan the gym QR code to mark attendance.', requires: 'member_app' },
+  { key: 'payments', group: 'Payments', label: 'Payments', description: 'Record payments and see full payment history per member.' },
+  { key: 'trainers', group: 'Team', label: 'Trainers', description: 'Add trainers and give them logins.' },
+  { key: 'trainer_workouts', group: 'Team', label: 'Trainer assignment & workouts', description: 'Assign trainers to members; trainers create workout plans.', requires: 'trainers' },
+  { key: 'custom_branding', group: 'Branding', label: 'Custom branding', description: 'Gym logo and accent colour.' },
 ];
 
-export const ALL_FEATURES = FEATURES_CONFIG.map(f => f.key);
+export const ANALYTICS_LEVEL_INFO: Record<AnalyticsLevel, { label: string; description: string }> = {
+  basic: { label: 'Basic', description: 'Dashboard numbers: members, today’s check-ins and collections.' },
+  moderate: { label: 'Moderate', description: 'Adds revenue, attendance and membership trends, monthly reports and CSV export.' },
+  advanced: { label: 'Advanced', description: 'Adds retention & churn, member growth, trainer performance and comparisons.' },
+};
 
-export const FEATURE_DESCRIPTIONS: Record<string, string> = Object.fromEntries(
-  FEATURES_CONFIG.map(f => [f.key, f.description])
-);
+export const ALL_FEATURES = FEATURES_CONFIG.map((f) => f.key);
 
-export const FEATURE_LABELS: Record<string, string> = Object.fromEntries(
-  FEATURES_CONFIG.map(f => [f.key, f.label])
-);
+export const FEATURE_DESCRIPTIONS: Record<string, string> = Object.fromEntries(FEATURES_CONFIG.map((f) => [f.key, f.description]));
+export const FEATURE_LABELS: Record<string, string> = Object.fromEntries(FEATURES_CONFIG.map((f) => [f.key, f.label]));
 
 export const INITIAL_PLANS: Record<string, PlanConfig> = {};
-
 export const INITIAL_PLAN_FEATURES: Record<string, Record<string, boolean>> = {};
-
 export const INITIAL_FEATURE_LIMITS: Record<string, FeatureLimits> = {};

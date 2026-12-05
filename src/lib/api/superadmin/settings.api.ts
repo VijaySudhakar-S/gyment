@@ -1,37 +1,19 @@
 import apiClient from '@/lib/api/axiosClient';
 
-import {
-  AdminProfile,
-  PlatformSettingsData,
-  UpdatePlatformSettingsPayload,
-  UpdateAdminProfilePayload,
-} from '@/types/settings';
+import type { AdminProfile, BusinessDetails, ChangePasswordPayload, SettingsData, UpdateProfilePayload } from '@/types/settings';
+import type { BillingSettings } from '@/types/subscription';
 import { ApiResponse } from '@/types/api';
 
-export type { AdminProfile, PlatformSettingsData, UpdatePlatformSettingsPayload, UpdateAdminProfilePayload };
+export type { AdminProfile, BusinessDetails, ChangePasswordPayload, SettingsData, UpdateProfilePayload };
+/** @deprecated use SettingsData */
+export type PlatformSettingsData = SettingsData;
+
+const URL = '/api/v1/superadmin/settings';
 
 export const settingsApi = {
-  get: async (adminId?: string) => {
-    const response = await apiClient.get<ApiResponse<PlatformSettingsData>>('/api/v1/superadmin/settings', {
-      params: adminId ? { adminId } : undefined,
-    });
-    return response.data;
-  },
-
-  updatePlatform: async (payload: UpdatePlatformSettingsPayload) => {
-    const response = await apiClient.put<ApiResponse<PlatformSettingsData>>('/api/v1/superadmin/settings', {
-      section: 'platform',
-      payload,
-    });
-    return response.data;
-  },
-
-  updateProfile: async (adminId: string, payload: UpdateAdminProfilePayload) => {
-    const response = await apiClient.put<ApiResponse<AdminProfile>>('/api/v1/superadmin/settings', {
-      section: 'profile',
-      adminId,
-      payload,
-    });
-    return response.data;
-  },
+  get: async () => (await apiClient.get<ApiResponse<SettingsData>>(URL)).data,
+  updateProfile: async (payload: UpdateProfilePayload) => (await apiClient.put<ApiResponse<SettingsData>>(URL, { section: 'profile', payload })).data,
+  changePassword: async (payload: ChangePasswordPayload) => (await apiClient.put<ApiResponse<void>>(URL, { section: 'password', payload })).data,
+  updateBusiness: async (payload: BusinessDetails) => (await apiClient.put<ApiResponse<SettingsData>>(URL, { section: 'business', payload })).data,
+  saveBilling: async (payload: BillingSettings) => (await apiClient.put<ApiResponse<BillingSettings>>('/api/v1/superadmin/billing/settings', payload)).data,
 };

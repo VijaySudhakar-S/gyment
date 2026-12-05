@@ -1,0 +1,71 @@
+import type { NextApiRequest, NextApiResponse } from 'next';
+import jwt from 'jsonwebtoken';
+import config from '@/lib/config';
+import { adminDB, getDBConnection, TenantPrismaClient } from '@/lib/db/prisma';
+import type { FeatureKey } from '@/constants/planFeatures';
+import { FEATURE_LABELS } from '@/data/plans';
+import { getGymEntitlements, GymEntitlements } from './entitlements';
+
+export interface MemberAuthRequest extends NextApiRequest {
+  member: { id: string; gymId: string; gymName: string; schemaName: string };
+  db: TenantPrismaClient;
+  entitlements: GymEntitlements;
+}
+
+type Handler = (req: MemberAuthRequest, res: NextApiResponse) => unknown | Promise<unknown>;
+
+/**
+ * Member-app endpoints: valid MEMBER token, active gym, and a plan that includes
+ * the Member app (plus `feature` when given).
+ */
+export function withMemberAuth(handler: Handler, options: { feature?: FeatureKey } = {}) {
+  return async (req: NextApiRequest, res: NextApiResponse) => {
+    try {
+      const auth = req.headers.authorization;
+      const token = auth?.startsWith('Bearer ') ? auth.substring(7) : null;
+      if (!token) return res.status(401).json({ status: false, message: 'Please sign in again.' });
+
+      const publicKey = config.adminkeys?.public_key;
+      if (!publicKey) return res.status(500).json({ status: false, message: 'Server configuration error' });
+
+      let decoded: any;
+      try {
+        decoded = jwt.verify(token, publicKey, { algorithms: ['RS256'] });
+      } catch {
+        return res.status(401).json({ status: false, message: 'Session expired. Please sign in again.' });
+      }
+      if (decoded?.role !== 'MEMBER' || !decoded.id || !decoded.domain) {
+        return res.status(401).json({ status: false, message: 'Please sign in with your member account.' });
+      }
+
+      const gym = await adminDB.gym.findUnique({
+        where: { id: decoded.domain },
+        select: { id: true, name: true, schemaName: true, status: true },
+      });
+      if (!gym || gym.status === 'SUSPENDED' || gym.status === 'INACTIVE') {
+        return res.status(403).json({ status: false, message: 'Your gym is not available right now. Please contact the front desk.' });
+      }
+
+      const ent = await getGymEntitlements(gym.id);
+      if (!ent?.enabledFeatures.member_app) {
+        return res.status(403).json({ status: false, code: 'FEATURE_NOT_IN_PLAN', message: 'The member app is not enabled for your gym.' });
+      }
+      if (options.feature && !ent.enabledFeatures[options.feature]) {
+        return res.status(403).json({
+          status: false,
+          code: 'FEATURE_NOT_IN_PLAN',
+          message: `${FEATURE_LABELS[options.feature] || 'This feature'} is not enabled for your gym.`,
+        });
+      }
+
+      const r = req as MemberAuthRequest;
+      r.member = { id: decoded.id, gymId: gym.id, gymName: gym.name, schemaName: gym.schemaName };
+      r.db = getDBConnection(gym.schemaName);
+      r.entitlements = ent;
+      return handler(r, res);
+    } catch (error: any) {
+      console.error('Member auth error:', error?.message || error);
+      return res.status(500).json({ status: false, message: 'Something went wrong. Please try again.' });
+    }
+  };
+}

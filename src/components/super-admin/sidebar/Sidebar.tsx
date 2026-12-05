@@ -10,13 +10,21 @@ import { SUPER_ADMIN_NAV, isSuperAdminRouteActive, nameInitials } from './naviga
 
 export const Sidebar: React.FC = () => {
   const pathname = usePathname();
-  const { sidebarCollapsed, toggleSidebar, mobileSidebarOpen, setMobileSidebarOpen } = useSuperAdmin();
+  const { sidebarCollapsed, toggleSidebar, mobileSidebarOpen, setMobileSidebarOpen, unreadCount } = useSuperAdmin();
+  const sections = React.useMemo(
+    () =>
+      SUPER_ADMIN_NAV.map((sec) => ({
+        ...sec,
+        items: sec.items.map((it) => (it.href === '/super-admin/notifications' ? { ...it, badge: unreadCount } : it)),
+      })),
+    [unreadCount],
+  );
   const user = tokenStorage.getUser<{ name?: string; email?: string }>();
 
   return (
     <AppSidebar
       portalId="super-admin"
-      sections={SUPER_ADMIN_NAV}
+      sections={sections}
       isActive={(href) => isSuperAdminRouteActive(pathname, href)}
       collapsed={sidebarCollapsed}
       onToggleCollapsed={toggleSidebar}

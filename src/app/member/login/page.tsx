@@ -20,6 +20,7 @@ export default function MemberLoginPage() {
   const { message } = App.useApp();
 
   const [phone, setPhone] = useState('');
+  const [pin, setPin] = useState('');
   const [loading, setLoading] = useState(false);
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -30,14 +31,20 @@ export default function MemberLoginPage() {
       message.warning('Please enter your registered phone number or Member ID');
       return;
     }
+    if (!/^\d{6}$/.test(pin)) {
+      message.warning('Enter the 6-digit app PIN from your gym front desk');
+      return;
+    }
 
     try {
       setLoading(true);
-      const res = await memberApi.login(clean);
+      const res = await memberApi.login(clean, pin);
 
       if (res.status && res.data) {
         message.success(`Welcome, ${res.data.member.firstName}!`);
-        router.push('/member');
+        const pendingQr = sessionStorage.getItem('gyment_pending_qr');
+        sessionStorage.removeItem('gyment_pending_qr');
+        router.push(pendingQr ? `/member?qr=${encodeURIComponent(pendingQr)}` : '/member');
       } else {
         message.error(res.message || 'Login failed. Please check your credentials.');
       }
@@ -112,6 +119,25 @@ export default function MemberLoginPage() {
                   className="w-full pl-11 pr-4 py-3 bg-[#0B100E] border border-stone-800 rounded-xl text-white placeholder-stone-500 text-sm font-medium outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition-all"
                 />
               </div>
+            </div>
+
+            <div className="space-y-2">
+              <label htmlFor="member-pin" className="block text-xs font-bold text-stone-300 uppercase tracking-wider">
+                App PIN
+              </label>
+              <input
+                id="member-pin"
+                type="password"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={6}
+                value={pin}
+                onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                placeholder="6-digit PIN"
+                required
+                className="w-full px-4 py-3 bg-[#0B100E] border border-stone-800 rounded-xl text-white placeholder-stone-500 text-base tracking-[0.4em] font-semibold outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition-all"
+              />
+              <p className="text-[12px] text-stone-500">Don’t have a PIN? Ask your gym front desk to set up app access.</p>
             </div>
 
             <button

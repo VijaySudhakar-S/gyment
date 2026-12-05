@@ -2,32 +2,13 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import LoggerInstance from '@loaders/logger';
 import { adminDB } from '@loaders/prisma';
 import { HttpError, NotFoundError } from '@errors/index';
+import { clearEntitlementsCache } from '@helpers/entitlements';
 import { withSuperAdminAuth } from '@helpers/withSuperAdminAuth';
 import { PlanResponseDTO, PlanFeaturesPayload } from '@interface/plan';
-import { sanitizeFeaturesPayload } from '@constants/planFeatures';
+import { sanitizeFeaturesPayload, normalizePlanFeatures } from '@constants/planFeatures';
 
 function formatPlan(plan: any): PlanResponseDTO {
-  const rawFeatures = plan.features;
-  const parsedFeatures: PlanFeaturesPayload =
-    rawFeatures && typeof rawFeatures === 'object' && !Array.isArray(rawFeatures)
-      ? {
-          enabledFeatures:
-            typeof (rawFeatures as any).enabledFeatures === 'object' &&
-            (rawFeatures as any).enabledFeatures !== null &&
-            !Array.isArray((rawFeatures as any).enabledFeatures)
-              ? (rawFeatures as any).enabledFeatures
-              : {},
-          limits:
-            typeof (rawFeatures as any).limits === 'object' &&
-            (rawFeatures as any).limits !== null &&
-            !Array.isArray((rawFeatures as any).limits)
-              ? (rawFeatures as any).limits
-              : {},
-        }
-      : {
-          enabledFeatures: {},
-          limits: {},
-        };
+  const parsedFeatures = normalizePlanFeatures(plan.features);
 
   return {
     id: plan.id,
@@ -50,9 +31,9 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
   }
 
   try {
-    const { planKey, features, limits } = req.body || {};
+    const { planKey, features, limits, analyticsLevel } = req.body || {};
     
-    if (!planKey || typeof features !== 'object' || Array.isArray(features) || typeof limits !== 'object') {
+    if (!planKey || typeof planKey !== 'string' || !features || typeof features !== 'object' || Array.isArray(features) || !limits || typeof limits !== 'object' || Array.isArray(limits)) {
       return res.status(400).json({
         status: false,
         message: 'Invalid payload: require planKey (string), features (object map), and limits (object)',
@@ -67,22 +48,20 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
       throw new NotFoundError(`Plan '${planKey}' not found`);
     }
 
-    const sanitized = sanitizeFeaturesPayload(features, limits);
+    const sanitized = sanitizeFeaturesPayload(features, limits, analyticsLevel, normalizePlanFeatures(plan.features).analyticsLevel);
 
     const updatedPlan = await adminDB.plan.update({
       where: { id: plan.id },
       data: {
-        features: {
-          enabledFeatures: sanitized.enabledFeatures,
-          limits: sanitized.limits,
-        },
+        features: sanitized as any,
       },
       include: {
         _count: {
           select: {
             subscriptions: {
               where: {
-                status: 'ACTIVE',
+                status: { in: ['ACTIVE', 'TRIAL', 'PAST_DUE'] },
+                startDate: { lte: new Date() },
               },
             },
           },
@@ -90,6 +69,22 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
       },
     });
 
+    await adminDB.auditLog.create({
+      data: {
+        actorAdminId: (req as any).user?.id ?? null,
+        type: 'UPDATE',
+        action: `Plan features updated: ${updatedPlan.name}`,
+        entityType: 'Plan',
+        entityId: updatedPlan.id,
+        metadata: {
+          enabledCount: Object.values(sanitized.enabledFeatures).filter(Boolean).length,
+          analyticsLevel: sanitized.analyticsLevel,
+          limits: sanitized.limits,
+        },
+      },
+    });
+
+    clearEntitlementsCache();
     const data = formatPlan(updatedPlan);
 
     return res.status(200).json({
@@ -99,7 +94,8 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
     });
   } catch (error: any) {
     LoggerInstance.error('SuperAdmin plan features update error: %o', error?.message || error);
-    const statusCode = error instanceof HttpError ? error.httpCode : (error.statusCode || error.status || 400);
+    const statusCode =
+      error?.code === 'P2025' ? 404 : error instanceof HttpError ? error.httpCode : error.statusCode || error.status || 500;
 
     return res.status(statusCode).json({
       status: false,

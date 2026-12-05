@@ -5,6 +5,7 @@ import {
   hasPlanFeature,
   fmtRs,
   FEATURE_NAME_TO_KEY,
+  featureLabel,
 } from '@/utils/gymAdminHelpers';
 import { GymSubscriptionInfo } from '@/types/gymAdmin';
 import { Check, Minus, ShieldCheck, Calendar, ArrowRight } from 'lucide-react';
@@ -134,7 +135,7 @@ export const GymPlanComparisonCard: React.FC<GymPlanComparisonCardProps> = ({
                 >
                   {avail ? <Check className="w-2.5 h-2.5 stroke-3" /> : <Minus className="w-2.5 h-2.5" />}
                 </span>
-                <span className="truncate">{f}</span>
+                <span className="truncate">{featureLabel(f)}</span>
               </div>
             );
           })}

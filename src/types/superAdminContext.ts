@@ -6,4 +6,8 @@ export interface SuperAdminContextType {
   toggleSidebar: () => void;
   mobileSidebarOpen: boolean;
   setMobileSidebarOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  /** Unread notifications for the signed-in admin (sidebar + bell badge) */
+  unreadCount: number;
+  setUnreadCount: React.Dispatch<React.SetStateAction<number>>;
+  refreshUnread: () => Promise<void>;
 }

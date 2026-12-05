@@ -1,32 +1,8 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import LoggerInstance from '@loaders/logger';
-import { adminDB } from '@loaders/prisma';
-import { SUBSCRIPTION } from '@responseMessages/superadmin';
-import { HttpError } from '@errors/index';
-import { GymSubscriptionStatus, ActivityType } from '@adminDB/index';
+import { runBillingCycle } from '@/lib/billing/service';
 
-function formatSubscription(sub: any) {
-  return {
-    id: sub.id,
-    gymId: sub.gymId,
-    gymName: sub.gym?.name || '',
-    gymCode: sub.gym?.code || '',
-    ownerName: sub.gym?.ownerName || null,
-    contactEmail: sub.gym?.contactEmail || null,
-    contactPhone: sub.gym?.contactPhone || null,
-    planId: sub.planId,
-    planName: sub.plan?.name || '',
-    billingCycle: sub.billingCycle,
-    status: sub.status,
-    startDate: sub.startDate ? new Date(sub.startDate).toISOString() : new Date().toISOString(),
-    renewalDate: sub.renewalDate ? new Date(sub.renewalDate).toISOString() : new Date().toISOString(),
-    price: Number(sub.price),
-    notes: sub.notes ?? null,
-    createdAt: sub.createdAt ? new Date(sub.createdAt).toISOString() : new Date().toISOString(),
-    updatedAt: sub.updatedAt ? new Date(sub.updatedAt).toISOString() : new Date().toISOString(),
-  };
-}
-
+/** Daily billing job (Vercel cron or any scheduler with CRON_SECRET). Idempotent. */
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'POST' && req.method !== 'GET') {
     res.setHeader('Allow', ['GET', 'POST']);
@@ -43,6 +19,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   
   if (!expectedSecret) {
     LoggerInstance.warn('CRON_SECRET environment variable is not configured');
+    if (process.env.NODE_ENV === 'production') {
+      return res.status(401).json({ status: false, message: 'Cron is disabled until CRON_SECRET is set' });
+    }
   }
 
   const isVercelCronAuth = authHeader === `Bearer ${expectedSecret}`;
@@ -54,97 +33,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   }
 
   try {
-    const now = new Date();
-
-    const data = await adminDB.$transaction(async (tx) => {
-      const overdueSubscriptions = await tx.gymSubscription.findMany({
-        where: {
-          renewalDate: { lte: now },
-          status: { in: [GymSubscriptionStatus.ACTIVE, GymSubscriptionStatus.TRIAL] },
-        },
-        include: {
-          gym: true,
-          plan: true,
-        },
-      });
-
-      if (overdueSubscriptions.length === 0) {
-        return {
-          processedCount: 0,
-          expiredSubscriptions: [],
-          suspendedGymCount: 0,
-          suspendedGymIds: [],
-        };
-      }
-
-      const overdueIds = overdueSubscriptions.map((s) => s.id);
-
-      await tx.gymSubscription.updateMany({
-        where: { id: { in: overdueIds } },
-        data: { status: GymSubscriptionStatus.EXPIRED },
-      });
-
-      const affectedGymIds = Array.from(new Set(overdueSubscriptions.map((s) => s.gymId)));
-      const suspendedGymIds: string[] = [];
-
-      for (const gymId of affectedGymIds) {
-        const remainingActive = await tx.gymSubscription.findFirst({
-          where: {
-            gymId,
-            id: { notIn: overdueIds },
-            status: { in: [GymSubscriptionStatus.ACTIVE, GymSubscriptionStatus.TRIAL] },
-          },
-        });
-
-        if (!remainingActive) {
-          await tx.gym.update({
-            where: { id: gymId },
-            data: { status: 'SUSPENDED' },
-          });
-          suspendedGymIds.push(gymId);
-        }
-      }
-
-      for (const sub of overdueSubscriptions) {
-        await tx.auditLog.create({
-          data: {
-            type: ActivityType.SUBSCRIPTION,
-            action: 'Subscription Auto-Expired',
-            details: `Subscription for gym "${sub.gym.name}" (${sub.gym.code}) expired on ${new Date(
-              sub.renewalDate
-            ).toLocaleDateString()}. Gym status set to: ${
-              suspendedGymIds.includes(sub.gymId) ? 'SUSPENDED' : 'ACTIVE'
-            }`,
-            entityType: 'GymSubscription',
-            entityId: sub.id,
-            gymId: sub.gymId,
-          },
-        });
-      }
-
-      return {
-        processedCount: overdueSubscriptions.length,
-        expiredSubscriptions: overdueSubscriptions.map((s) => ({
-          ...formatSubscription(s),
-          status: GymSubscriptionStatus.EXPIRED,
-        })),
-        suspendedGymCount: suspendedGymIds.length,
-        suspendedGymIds,
-      };
-    });
-
-    return res.status(200).json({
-      status: true,
-      message: SUBSCRIPTION.SUCCESS.EXPIRED_PROCESSED,
-      data,
-    });
+    const data = await runBillingCycle();
+    LoggerInstance.info('Billing cycle: %d changes, %d gyms suspended', data.processedCount, data.suspendedGymCount);
+    return res.status(200).json({ status: true, message: 'Billing cycle complete', data });
   } catch (error: any) {
-    LoggerInstance.error('CRON process expired subscriptions error: %o', error?.message || error);
-    const statusCode = error instanceof HttpError ? error.httpCode : (error.statusCode || error.status || 500);
-
-    return res.status(statusCode).json({
-      status: false,
-      message: error.message || SUBSCRIPTION.ERROR.PROCESS_FAILED,
-    });
+    LoggerInstance.error('Billing cycle (cron) error: %o', error?.message || error);
+    return res.status(500).json({ status: false, message: 'Billing cycle failed' });
   }
 }

@@ -1,451 +1,110 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import { useEffect, useState } from 'react';
+import { useApi } from '@/hooks/useApi';
 import { App } from 'antd';
+import { motion } from 'framer-motion';
+import { Building2, CreditCard, KeyRound, UserRound, type LucideIcon } from 'lucide-react';
 import { Topbar } from '@/components/super-admin/header/Topbar';
-import { MotionFadeIn } from '@/components/shared/MotionContainer';
-import { PrimaryButton } from '@/components/shared/PrimaryButton';
-import { settingsApi, PlatformSettingsData } from '@/lib/api/superadmin/settings.api';
 import { FormSkeleton } from '@/components/shared/skeletons';
+import { modalPrimaryBtn } from '@/components/shared/ModalShell';
+import { settingsApi, type SettingsData } from '@/lib/api/superadmin/settings.api';
+import type { SettingsTab } from '@/types/superAdminUi';
+import { AccountSection } from '@/components/super-admin/settings/AccountSection';
+import { PasswordSection } from '@/components/super-admin/settings/PasswordSection';
+import { BillingSection } from '@/components/super-admin/settings/BillingSection';
+import { BusinessSection } from '@/components/super-admin/settings/BusinessSection';
+
+const TABS: { key: SettingsTab; label: string; hint: string; icon: LucideIcon }[] = [
+  { key: 'account', label: 'My account', hint: 'Name, email and mobile', icon: UserRound },
+  { key: 'password', label: 'Password', hint: 'Change your password', icon: KeyRound },
+  { key: 'billing', label: 'Billing & payments', hint: 'Grace period and how gyms pay you', icon: CreditCard },
+  { key: 'business', label: 'Business details', hint: 'Shown on invoices', icon: Building2 },
+];
+
+/* ───────── small building blocks ───────── */
+
+/* ───────── sections ───────── */
+
+/* ───────── page ───────── */
 
 export default function SettingsPage() {
   const { message } = App.useApp();
-  const [activeTab, setActiveTab] = useState<
-    'platform' | 'subscription' | 'notification' | 'profile'
-  >('platform');
-
-  const [isLoading, setIsLoading] = useState(true);
-  const [isSaving, setIsSaving] = useState(false);
-
-  // Platform State
-  const [platformName, setPlatformName] = useState('');
-  const [supportEmail, setSupportEmail] = useState('');
-  const [supportPhone, setSupportPhone] = useState('');
-  const [currency, setCurrency] = useState('INR');
-  const [timezone, setTimezone] = useState('Asia/Kolkata');
-  const [maintenanceMode, setMaintenanceMode] = useState(false);
-  const [maintenanceMessage, setMaintenanceMessage] = useState('');
-
-  // Subscription Settings State
-  const [trialDuration, setTrialDuration] = useState('14 days');
-  const [renewalRules, setRenewalRules] = useState('Auto-renew enabled');
-  const [statusRules, setStatusRules] = useState('Suspend after 7 days past due');
-
-  // Notification Alerts State
-  const [emailNotif, setEmailNotif] = useState(true);
-  const [subAlerts, setSubAlerts] = useState(true);
-  const [newGymAlerts, setNewGymAlerts] = useState(true);
-
-  // Admin Profile State
-  const [adminId, setAdminId] = useState('');
-  const [adminName, setAdminName] = useState('');
-  const [adminEmail, setAdminEmail] = useState('');
-  const [adminPhone, setAdminPhone] = useState('');
-  const [adminPassword, setAdminPassword] = useState('');
-
-  const loadSettings = useCallback(async () => {
-    try {
-      setIsLoading(true);
-      const res = await settingsApi.get();
-      if (res.status && res.data) {
-        const d = res.data;
-        setPlatformName(d.platformName || 'Gyment');
-        setSupportEmail(d.supportEmail || '');
-        setSupportPhone(d.supportPhone || '');
-        setCurrency(d.currency || 'INR');
-        setTimezone(d.defaultTimezone || 'Asia/Kolkata');
-        setMaintenanceMode(d.maintenanceMode || false);
-        setMaintenanceMessage(d.maintenanceMessage || '');
-
-        if (d.adminProfile) {
-          setAdminId(d.adminProfile.id);
-          setAdminName(d.adminProfile.name);
-          setAdminEmail(d.adminProfile.email);
-          setAdminPhone(d.adminProfile.mobile);
-        }
-      }
-    } catch (error: any) {
-      message.error(error.message || 'Failed to load platform settings');
-    } finally {
-      setIsLoading(false);
-    }
-  }, [message]);
+  const [tab, setTab] = useState<SettingsTab>('account');
+  const { data, loading, error, reload, setData: patch } = useApi(() => settingsApi.get(), []);
+  const setData = (d: SettingsData) => patch(() => d);
 
   useEffect(() => {
-    loadSettings();
-  }, [loadSettings]);
+    if (error) message.error(error.message || 'Could not load settings');
+  }, [error, message]);
 
-  const tabs = [
-    { key: 'platform', label: 'Platform Settings' },
-    { key: 'subscription', label: 'Subscription Settings' },
-    { key: 'notification', label: 'Notification Settings' },
-    { key: 'profile', label: 'Admin Profile' },
-  ];
+  useEffect(() => {
+    // deep link: /super-admin/settings#billing
+    const h = window.location.hash.slice(1) as SettingsTab;
+    if (TABS.some((t) => t.key === h)) setTimeout(() => setTab(h), 0);
+  }, []);
 
-  const handleSavePlatform = async (e: React.FormEvent) => {
-    e.preventDefault();
-    try {
-      setIsSaving(true);
-      const res = await settingsApi.updatePlatform({
-        platformName,
-        supportEmail,
-        supportPhone,
-        currency,
-        defaultTimezone: timezone,
-        maintenanceMode,
-        maintenanceMessage: maintenanceMessage || null,
-      });
-
-      if (res.status) {
-        message.success('Platform settings saved successfully');
-      }
-    } catch (error: any) {
-      message.error(error.message || 'Failed to save settings');
-    } finally {
-      setIsSaving(false);
-    }
-  };
-
-  const handleSaveSub = (e: React.FormEvent) => {
-    e.preventDefault();
-    message.success('Subscription configuration saved');
-  };
-
-  const handleSaveNotif = (e: React.FormEvent) => {
-    e.preventDefault();
-    message.success('Notification preferences saved');
-  };
-
-  const handleSaveProfile = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!adminId) return;
-
-    try {
-      setIsSaving(true);
-      const res = await settingsApi.updateProfile(adminId, {
-        name: adminName,
-        email: adminEmail,
-        mobile: adminPhone,
-        password: adminPassword || undefined,
-      });
-
-      if (res.status) {
-        message.success('SuperAdmin profile updated successfully');
-        setAdminPassword('');
-      }
-    } catch (error: any) {
-      message.error(error.message || 'Failed to update profile');
-    } finally {
-      setIsSaving(false);
-    }
+  const choose = (t: SettingsTab) => {
+    setTab(t);
+    window.history.replaceState(null, '', `#${t}`);
   };
 
   return (
     <>
-      <Topbar
-        title="Settings"
-        subtitle="Configure platform-wide settings and system preferences."
-      />
-      <main className="p-4 sm:p-5 w-full mx-auto space-y-5">
-        {/* Tabs */}
-        <MotionFadeIn delay={0.02} className="flex gap-4 border-b border-gyment-border overflow-x-auto">
-          {tabs.map(tab => (
-            <button
-              key={tab.key}
-              type="button"
-              onClick={() => setActiveTab(tab.key as any)}
-              className={`py-2.5 px-1 mr-4 text-[13px] font-bold border-b-2 transition-colors whitespace-nowrap cursor-pointer ${activeTab === tab.key
-                ? 'text-gyment-text border-primary'
-                : 'text-gyment-muted border-transparent hover:text-gyment-text'
-                }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </MotionFadeIn>
+      <Topbar title="Settings" subtitle="Your account, billing rules and the details printed on invoices." />
+      <main className="w-full max-w-[1100px] px-4 sm:px-6 lg:px-8 pt-1 pb-10">
+        <div className="grid grid-cols-1 lg:grid-cols-[250px_1fr] gap-5 lg:gap-8 items-start">
+          {/* Section nav: list on desktop, scrollable pills on mobile */}
+          <nav aria-label="Settings sections" className="lg:sticky lg:top-24">
+            <ul className="m-0 p-0 list-none flex lg:flex-col gap-1.5 overflow-x-auto [scrollbar-width:none] -mx-4 px-4 lg:mx-0 lg:px-0">
+              {TABS.map((t) => {
+                const active = t.key === tab;
+                const Icon = t.icon;
+                return (
+                  <li key={t.key} className="shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => choose(t.key)}
+                      aria-current={active ? 'page' : undefined}
+                      className={`relative w-full flex items-center gap-3 text-left rounded-xl px-3 py-2.5 lg:py-3 cursor-pointer transition-colors ${active ? 'text-gyment-text' : 'text-gyment-muted hover:text-gyment-text hover:bg-primary/[0.04]'}`}
+                    >
+                      {active && <motion.span layoutId="settings-nav" transition={{ type: 'spring', stiffness: 450, damping: 38 }} className="absolute inset-0 rounded-xl g-glass border border-primary/20" />}
+                      <span className={`relative w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${active ? 'bg-primary text-white' : 'bg-primary/[0.07] text-primary-dark dark:text-primary'}`}>
+                        <Icon className="w-4 h-4" />
+                      </span>
+                      <span className="relative min-w-0">
+                        <span className="block text-[13.5px] font-semibold whitespace-nowrap">{t.label}</span>
+                        <span className="hidden lg:block text-[11.5px] text-gyment-muted truncate">{t.hint}</span>
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
 
-        {isLoading ? (
-          <div className="bg-white border border-gyment-border rounded-[14px] p-5 max-w-3xl">
-            <FormSkeleton fields={6} columns={2} />
+          <div className="min-w-0">
+            {loading && !data ? (
+              <div className="g-card p-6">
+                <FormSkeleton fields={4} columns={2} />
+              </div>
+            ) : !data ? (
+              <div className="g-card p-10 text-center">
+                <div className="text-[14px] font-medium text-gyment-text">Couldn’t load settings</div>
+                <button type="button" onClick={reload} className={`${modalPrimaryBtn} mt-3`}>
+                  Try again
+                </button>
+              </div>
+            ) : (
+              <motion.div key={tab} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.18 }}>
+                {tab === 'account' && <AccountSection data={data} onSaved={setData} />}
+                {tab === 'password' && <PasswordSection />}
+                {tab === 'billing' && <BillingSection data={data} onSaved={(b) => setData({ ...data, billing: b })} />}
+                {tab === 'business' && <BusinessSection data={data} onSaved={setData} />}
+              </motion.div>
+            )}
           </div>
-        ) : (
-          <>
-            {/* Panel 1: Platform Settings */}
-            {activeTab === 'platform' && (
-              <MotionFadeIn key="platform" delay={0.04} className="bg-white border border-gyment-border rounded-[14px] p-5 max-w-3xl">
-            <form onSubmit={handleSavePlatform} className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="flex flex-col gap-1.5">
-                  <label className="text-[12px] font-bold text-gyment-text">
-                    GYMENT Platform Name
-                  </label>
-                  <input
-                    type="text"
-                    value={platformName}
-                    onChange={e => setPlatformName(e.target.value)}
-                    className="border border-gyment-border rounded-lg px-3 py-2 text-sm outline-none focus:border-primary"
-                    required
-                  />
-                </div>
-
-                <div className="flex flex-col gap-1.5">
-                  <label className="text-[12px] font-bold text-gyment-text">
-                    Support Email
-                  </label>
-                  <input
-                    type="email"
-                    value={supportEmail}
-                    onChange={e => setSupportEmail(e.target.value)}
-                    className="border border-gyment-border rounded-lg px-3 py-2 text-sm outline-none focus:border-primary"
-                    required
-                  />
-                </div>
-
-                <div className="flex flex-col gap-1.5">
-                  <label className="text-[12px] font-bold text-gyment-text">
-                    Support Phone
-                  </label>
-                  <input
-                    type="text"
-                    value={supportPhone}
-                    onChange={e => setSupportPhone(e.target.value)}
-                    className="border border-gyment-border rounded-lg px-3 py-2 text-sm outline-none focus:border-primary"
-                    required
-                  />
-                </div>
-
-                <div className="flex flex-col gap-1.5">
-                  <label className="text-[12px] font-bold text-gyment-text">
-                    Default Currency
-                  </label>
-                  <select
-                    value={currency}
-                    onChange={e => setCurrency(e.target.value)}
-                    className="border border-gyment-border rounded-lg px-3 py-2 text-sm outline-none focus:border-primary bg-white"
-                  >
-                    <option value="INR">INR (₹)</option>
-                    <option value="USD">USD ($)</option>
-                    <option value="EUR">EUR (€)</option>
-                  </select>
-                </div>
-
-                <div className="flex flex-col gap-1.5 sm:col-span-2">
-                  <label className="text-[12px] font-bold text-gyment-text">
-                    Timezone
-                  </label>
-                  <select
-                    value={timezone}
-                    onChange={e => setTimezone(e.target.value)}
-                    className="border border-gyment-border rounded-lg px-3 py-2 text-sm outline-none focus:border-primary bg-white sm:w-1/2"
-                  >
-                    <option value="Asia/Kolkata">Asia/Kolkata (IST)</option>
-                    <option value="UTC">UTC</option>
-                    <option value="America/New_York">America/New_York (EST)</option>
-                  </select>
-                </div>
-
-                <div className="flex items-center gap-2 sm:col-span-2 pt-2">
-                  <input
-                    type="checkbox"
-                    id="maintMode"
-                    checked={maintenanceMode}
-                    onChange={e => setMaintenanceMode(e.target.checked)}
-                    className="accent-primary w-4 h-4 cursor-pointer"
-                  />
-                  <label htmlFor="maintMode" className="text-xs font-bold text-gyment-text cursor-pointer">
-                    Enable System Maintenance Mode (blocks non-superadmin access)
-                  </label>
-                </div>
-              </div>
-
-              <div className="pt-3">
-                <PrimaryButton
-                  type="submit"
-                  disabled={isSaving}
-                >
-                  {isSaving ? 'Saving...' : 'Save Changes'}
-                </PrimaryButton>
-              </div>
-            </form>
-          </MotionFadeIn>
-        )}
-
-        {/* Panel 2: Subscription Settings */}
-        {activeTab === 'subscription' && (
-          <MotionFadeIn key="subscription" delay={0.04} className="bg-white border border-gyment-border rounded-[14px] p-5 max-w-3xl">
-            <form onSubmit={handleSaveSub} className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="flex flex-col gap-1.5">
-                  <label className="text-[12px] font-bold text-gyment-text">
-                    Default Trial Duration
-                  </label>
-                  <select
-                    value={trialDuration}
-                    onChange={e => setTrialDuration(e.target.value)}
-                    className="border border-gyment-border rounded-lg px-3 py-2 text-sm outline-none focus:border-primary bg-white"
-                  >
-                    <option>7 days</option>
-                    <option>14 days</option>
-                    <option>30 days</option>
-                  </select>
-                </div>
-
-                <div className="flex flex-col gap-1.5">
-                  <label className="text-[12px] font-bold text-gyment-text">
-                    Renewal Rules
-                  </label>
-                  <select
-                    value={renewalRules}
-                    onChange={e => setRenewalRules(e.target.value)}
-                    className="border border-gyment-border rounded-lg px-3 py-2 text-sm outline-none focus:border-primary bg-white"
-                  >
-                    <option>Auto-renew enabled</option>
-                    <option>Manual renewal only</option>
-                  </select>
-                </div>
-
-                <div className="flex flex-col gap-1.5 sm:col-span-2">
-                  <label className="text-[12px] font-bold text-gyment-text">
-                    Subscription Status Rules
-                  </label>
-                  <select
-                    value={statusRules}
-                    onChange={e => setStatusRules(e.target.value)}
-                    className="border border-gyment-border rounded-lg px-3 py-2 text-sm outline-none focus:border-primary bg-white sm:w-1/2"
-                  >
-                    <option>Suspend after 7 days past due</option>
-                    <option>Suspend after 14 days past due</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="pt-3">
-                <PrimaryButton
-                  type="submit"
-                >
-                  Save Changes
-                </PrimaryButton>
-              </div>
-            </form>
-          </MotionFadeIn>
-        )}
-
-        {/* Panel 3: Notification Settings */}
-        {activeTab === 'notification' && (
-          <MotionFadeIn key="notification" delay={0.04} className="bg-white border border-gyment-border rounded-[14px] p-5 max-w-3xl">
-            <form onSubmit={handleSaveNotif} className="space-y-4">
-              <div className="space-y-1 divide-y divide-gyment-border text-[13px]">
-                <div className="flex justify-between items-center py-2.5">
-                  <span className="font-medium text-gyment-text">Email Notifications</span>
-                  <label className="cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={emailNotif}
-                      onChange={e => setEmailNotif(e.target.checked)}
-                      className="accent-primary w-4 h-4 cursor-pointer"
-                    />
-                  </label>
-                </div>
-
-                <div className="flex justify-between items-center py-2.5">
-                  <span className="font-medium text-gyment-text">Subscription Expiry Alerts</span>
-                  <label className="cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={subAlerts}
-                      onChange={e => setSubAlerts(e.target.checked)}
-                      className="accent-primary w-4 h-4 cursor-pointer"
-                    />
-                  </label>
-                </div>
-
-                <div className="flex justify-between items-center py-2.5">
-                  <span className="font-medium text-gyment-text">New Gym Onboarding Alerts</span>
-                  <label className="cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={newGymAlerts}
-                      onChange={e => setNewGymAlerts(e.target.checked)}
-                      className="accent-primary w-4 h-4 cursor-pointer"
-                    />
-                  </label>
-                </div>
-              </div>
-
-              <div className="pt-3">
-                <PrimaryButton
-                  type="submit"
-                >
-                  Save Changes
-                </PrimaryButton>
-              </div>
-            </form>
-          </MotionFadeIn>
-        )}
-
-        {/* Panel 4: Admin Profile */}
-        {activeTab === 'profile' && (
-          <MotionFadeIn key="profile" delay={0.04} className="bg-white border border-gyment-border rounded-[14px] p-5 max-w-3xl">
-            <form onSubmit={handleSaveProfile} className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="flex flex-col gap-1.5">
-                  <label className="text-[12px] font-bold text-gyment-text">Full Name</label>
-                  <input
-                    type="text"
-                    value={adminName}
-                    onChange={e => setAdminName(e.target.value)}
-                    className="border border-gyment-border rounded-lg px-3 py-2 text-sm outline-none focus:border-primary"
-                    required
-                  />
-                </div>
-
-                <div className="flex flex-col gap-1.5">
-                  <label className="text-[12px] font-bold text-gyment-text">Email Address</label>
-                  <input
-                    type="email"
-                    value={adminEmail}
-                    onChange={e => setAdminEmail(e.target.value)}
-                    className="border border-gyment-border rounded-lg px-3 py-2 text-sm outline-none focus:border-primary"
-                    required
-                  />
-                </div>
-
-                <div className="flex flex-col gap-1.5">
-                  <label className="text-[12px] font-bold text-gyment-text">Phone / Mobile</label>
-                  <input
-                    type="text"
-                    value={adminPhone}
-                    onChange={e => setAdminPhone(e.target.value)}
-                    className="border border-gyment-border rounded-lg px-3 py-2 text-sm outline-none focus:border-primary"
-                    required
-                  />
-                </div>
-
-                <div className="flex flex-col gap-1.5">
-                  <label className="text-[12px] font-bold text-gyment-text">Change Password (leave blank to keep)</label>
-                  <input
-                    type="password"
-                    value={adminPassword}
-                    onChange={e => setAdminPassword(e.target.value)}
-                    placeholder="New password (optional)"
-                    className="border border-gyment-border rounded-lg px-3 py-2 text-sm outline-none focus:border-primary"
-                  />
-                </div>
-              </div>
-
-              <div className="pt-3">
-                <PrimaryButton
-                  type="submit"
-                  disabled={isSaving}
-                >
-                  {isSaving ? 'Updating...' : 'Update Profile'}
-                </PrimaryButton>
-              </div>
-            </form>
-          </MotionFadeIn>
-        )}
-        </>
-      )}
+        </div>
       </main>
     </>
   );

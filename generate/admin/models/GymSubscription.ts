@@ -28,10 +28,12 @@ export type AggregateGymSubscription = {
 
 export type GymSubscriptionAvgAggregateOutputType = {
   price: runtime.Decimal | null
+  amountPaid: runtime.Decimal | null
 }
 
 export type GymSubscriptionSumAggregateOutputType = {
   price: runtime.Decimal | null
+  amountPaid: runtime.Decimal | null
 }
 
 export type GymSubscriptionMinAggregateOutputType = {
@@ -47,6 +49,12 @@ export type GymSubscriptionMinAggregateOutputType = {
   createdById: string | null
   createdAt: Date | null
   updatedAt: Date | null
+  invoiceNo: string | null
+  paymentStatus: $Enums.SubscriptionPaymentStatus | null
+  amountPaid: runtime.Decimal | null
+  dueDate: Date | null
+  waivedReason: string | null
+  waivedAt: Date | null
 }
 
 export type GymSubscriptionMaxAggregateOutputType = {
@@ -62,6 +70,12 @@ export type GymSubscriptionMaxAggregateOutputType = {
   createdById: string | null
   createdAt: Date | null
   updatedAt: Date | null
+  invoiceNo: string | null
+  paymentStatus: $Enums.SubscriptionPaymentStatus | null
+  amountPaid: runtime.Decimal | null
+  dueDate: Date | null
+  waivedReason: string | null
+  waivedAt: Date | null
 }
 
 export type GymSubscriptionCountAggregateOutputType = {
@@ -77,16 +91,24 @@ export type GymSubscriptionCountAggregateOutputType = {
   createdById: number
   createdAt: number
   updatedAt: number
+  invoiceNo: number
+  paymentStatus: number
+  amountPaid: number
+  dueDate: number
+  waivedReason: number
+  waivedAt: number
   _all: number
 }
 
 
 export type GymSubscriptionAvgAggregateInputType = {
   price?: true
+  amountPaid?: true
 }
 
 export type GymSubscriptionSumAggregateInputType = {
   price?: true
+  amountPaid?: true
 }
 
 export type GymSubscriptionMinAggregateInputType = {
@@ -102,6 +124,12 @@ export type GymSubscriptionMinAggregateInputType = {
   createdById?: true
   createdAt?: true
   updatedAt?: true
+  invoiceNo?: true
+  paymentStatus?: true
+  amountPaid?: true
+  dueDate?: true
+  waivedReason?: true
+  waivedAt?: true
 }
 
 export type GymSubscriptionMaxAggregateInputType = {
@@ -117,6 +145,12 @@ export type GymSubscriptionMaxAggregateInputType = {
   createdById?: true
   createdAt?: true
   updatedAt?: true
+  invoiceNo?: true
+  paymentStatus?: true
+  amountPaid?: true
+  dueDate?: true
+  waivedReason?: true
+  waivedAt?: true
 }
 
 export type GymSubscriptionCountAggregateInputType = {
@@ -132,6 +166,12 @@ export type GymSubscriptionCountAggregateInputType = {
   createdById?: true
   createdAt?: true
   updatedAt?: true
+  invoiceNo?: true
+  paymentStatus?: true
+  amountPaid?: true
+  dueDate?: true
+  waivedReason?: true
+  waivedAt?: true
   _all?: true
 }
 
@@ -234,6 +274,12 @@ export type GymSubscriptionGroupByOutputType = {
   createdById: string | null
   createdAt: Date
   updatedAt: Date
+  invoiceNo: string | null
+  paymentStatus: $Enums.SubscriptionPaymentStatus
+  amountPaid: runtime.Decimal
+  dueDate: Date | null
+  waivedReason: string | null
+  waivedAt: Date | null
   _count: GymSubscriptionCountAggregateOutputType | null
   _avg: GymSubscriptionAvgAggregateOutputType | null
   _sum: GymSubscriptionSumAggregateOutputType | null
@@ -272,9 +318,16 @@ export type GymSubscriptionWhereInput = {
   createdById?: Prisma.StringNullableFilter<"GymSubscription"> | string | null
   createdAt?: Prisma.DateTimeFilter<"GymSubscription"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"GymSubscription"> | Date | string
+  invoiceNo?: Prisma.StringNullableFilter<"GymSubscription"> | string | null
+  paymentStatus?: Prisma.EnumSubscriptionPaymentStatusFilter<"GymSubscription"> | $Enums.SubscriptionPaymentStatus
+  amountPaid?: Prisma.DecimalFilter<"GymSubscription"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Prisma.DateTimeNullableFilter<"GymSubscription"> | Date | string | null
+  waivedReason?: Prisma.StringNullableFilter<"GymSubscription"> | string | null
+  waivedAt?: Prisma.DateTimeNullableFilter<"GymSubscription"> | Date | string | null
   gym?: Prisma.XOR<Prisma.GymScalarRelationFilter, Prisma.GymWhereInput>
   plan?: Prisma.XOR<Prisma.PlanScalarRelationFilter, Prisma.PlanWhereInput>
   createdBy?: Prisma.XOR<Prisma.SuperAdminNullableScalarRelationFilter, Prisma.SuperAdminWhereInput> | null
+  payments?: Prisma.SubscriptionPaymentListRelationFilter
 }
 
 export type GymSubscriptionOrderByWithRelationInput = {
@@ -290,13 +343,21 @@ export type GymSubscriptionOrderByWithRelationInput = {
   createdById?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  invoiceNo?: Prisma.SortOrderInput | Prisma.SortOrder
+  paymentStatus?: Prisma.SortOrder
+  amountPaid?: Prisma.SortOrder
+  dueDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  waivedReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  waivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   gym?: Prisma.GymOrderByWithRelationInput
   plan?: Prisma.PlanOrderByWithRelationInput
   createdBy?: Prisma.SuperAdminOrderByWithRelationInput
+  payments?: Prisma.SubscriptionPaymentOrderByRelationAggregateInput
 }
 
 export type GymSubscriptionWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  invoiceNo?: string
   AND?: Prisma.GymSubscriptionWhereInput | Prisma.GymSubscriptionWhereInput[]
   OR?: Prisma.GymSubscriptionWhereInput[]
   NOT?: Prisma.GymSubscriptionWhereInput | Prisma.GymSubscriptionWhereInput[]
@@ -311,10 +372,16 @@ export type GymSubscriptionWhereUniqueInput = Prisma.AtLeast<{
   createdById?: Prisma.StringNullableFilter<"GymSubscription"> | string | null
   createdAt?: Prisma.DateTimeFilter<"GymSubscription"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"GymSubscription"> | Date | string
+  paymentStatus?: Prisma.EnumSubscriptionPaymentStatusFilter<"GymSubscription"> | $Enums.SubscriptionPaymentStatus
+  amountPaid?: Prisma.DecimalFilter<"GymSubscription"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Prisma.DateTimeNullableFilter<"GymSubscription"> | Date | string | null
+  waivedReason?: Prisma.StringNullableFilter<"GymSubscription"> | string | null
+  waivedAt?: Prisma.DateTimeNullableFilter<"GymSubscription"> | Date | string | null
   gym?: Prisma.XOR<Prisma.GymScalarRelationFilter, Prisma.GymWhereInput>
   plan?: Prisma.XOR<Prisma.PlanScalarRelationFilter, Prisma.PlanWhereInput>
   createdBy?: Prisma.XOR<Prisma.SuperAdminNullableScalarRelationFilter, Prisma.SuperAdminWhereInput> | null
-}, "id">
+  payments?: Prisma.SubscriptionPaymentListRelationFilter
+}, "id" | "invoiceNo">
 
 export type GymSubscriptionOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -329,6 +396,12 @@ export type GymSubscriptionOrderByWithAggregationInput = {
   createdById?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  invoiceNo?: Prisma.SortOrderInput | Prisma.SortOrder
+  paymentStatus?: Prisma.SortOrder
+  amountPaid?: Prisma.SortOrder
+  dueDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  waivedReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  waivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.GymSubscriptionCountOrderByAggregateInput
   _avg?: Prisma.GymSubscriptionAvgOrderByAggregateInput
   _max?: Prisma.GymSubscriptionMaxOrderByAggregateInput
@@ -352,6 +425,12 @@ export type GymSubscriptionScalarWhereWithAggregatesInput = {
   createdById?: Prisma.StringNullableWithAggregatesFilter<"GymSubscription"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"GymSubscription"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"GymSubscription"> | Date | string
+  invoiceNo?: Prisma.StringNullableWithAggregatesFilter<"GymSubscription"> | string | null
+  paymentStatus?: Prisma.EnumSubscriptionPaymentStatusWithAggregatesFilter<"GymSubscription"> | $Enums.SubscriptionPaymentStatus
+  amountPaid?: Prisma.DecimalWithAggregatesFilter<"GymSubscription"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Prisma.DateTimeNullableWithAggregatesFilter<"GymSubscription"> | Date | string | null
+  waivedReason?: Prisma.StringNullableWithAggregatesFilter<"GymSubscription"> | string | null
+  waivedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"GymSubscription"> | Date | string | null
 }
 
 export type GymSubscriptionCreateInput = {
@@ -364,9 +443,16 @@ export type GymSubscriptionCreateInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  invoiceNo?: string | null
+  paymentStatus?: $Enums.SubscriptionPaymentStatus
+  amountPaid?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Date | string | null
+  waivedReason?: string | null
+  waivedAt?: Date | string | null
   gym: Prisma.GymCreateNestedOneWithoutSubscriptionsInput
   plan: Prisma.PlanCreateNestedOneWithoutSubscriptionsInput
   createdBy?: Prisma.SuperAdminCreateNestedOneWithoutSubscriptionsInput
+  payments?: Prisma.SubscriptionPaymentCreateNestedManyWithoutSubscriptionInput
 }
 
 export type GymSubscriptionUncheckedCreateInput = {
@@ -382,6 +468,13 @@ export type GymSubscriptionUncheckedCreateInput = {
   createdById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  invoiceNo?: string | null
+  paymentStatus?: $Enums.SubscriptionPaymentStatus
+  amountPaid?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Date | string | null
+  waivedReason?: string | null
+  waivedAt?: Date | string | null
+  payments?: Prisma.SubscriptionPaymentUncheckedCreateNestedManyWithoutSubscriptionInput
 }
 
 export type GymSubscriptionUpdateInput = {
@@ -394,9 +487,16 @@ export type GymSubscriptionUpdateInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  invoiceNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentStatus?: Prisma.EnumSubscriptionPaymentStatusFieldUpdateOperationsInput | $Enums.SubscriptionPaymentStatus
+  amountPaid?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  waivedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gym?: Prisma.GymUpdateOneRequiredWithoutSubscriptionsNestedInput
   plan?: Prisma.PlanUpdateOneRequiredWithoutSubscriptionsNestedInput
   createdBy?: Prisma.SuperAdminUpdateOneWithoutSubscriptionsNestedInput
+  payments?: Prisma.SubscriptionPaymentUpdateManyWithoutSubscriptionNestedInput
 }
 
 export type GymSubscriptionUncheckedUpdateInput = {
@@ -412,6 +512,13 @@ export type GymSubscriptionUncheckedUpdateInput = {
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  invoiceNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentStatus?: Prisma.EnumSubscriptionPaymentStatusFieldUpdateOperationsInput | $Enums.SubscriptionPaymentStatus
+  amountPaid?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  waivedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  payments?: Prisma.SubscriptionPaymentUncheckedUpdateManyWithoutSubscriptionNestedInput
 }
 
 export type GymSubscriptionCreateManyInput = {
@@ -427,6 +534,12 @@ export type GymSubscriptionCreateManyInput = {
   createdById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  invoiceNo?: string | null
+  paymentStatus?: $Enums.SubscriptionPaymentStatus
+  amountPaid?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Date | string | null
+  waivedReason?: string | null
+  waivedAt?: Date | string | null
 }
 
 export type GymSubscriptionUpdateManyMutationInput = {
@@ -439,6 +552,12 @@ export type GymSubscriptionUpdateManyMutationInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  invoiceNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentStatus?: Prisma.EnumSubscriptionPaymentStatusFieldUpdateOperationsInput | $Enums.SubscriptionPaymentStatus
+  amountPaid?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  waivedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type GymSubscriptionUncheckedUpdateManyInput = {
@@ -454,6 +573,12 @@ export type GymSubscriptionUncheckedUpdateManyInput = {
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  invoiceNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentStatus?: Prisma.EnumSubscriptionPaymentStatusFieldUpdateOperationsInput | $Enums.SubscriptionPaymentStatus
+  amountPaid?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  waivedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type GymSubscriptionListRelationFilter = {
@@ -479,10 +604,17 @@ export type GymSubscriptionCountOrderByAggregateInput = {
   createdById?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  invoiceNo?: Prisma.SortOrder
+  paymentStatus?: Prisma.SortOrder
+  amountPaid?: Prisma.SortOrder
+  dueDate?: Prisma.SortOrder
+  waivedReason?: Prisma.SortOrder
+  waivedAt?: Prisma.SortOrder
 }
 
 export type GymSubscriptionAvgOrderByAggregateInput = {
   price?: Prisma.SortOrder
+  amountPaid?: Prisma.SortOrder
 }
 
 export type GymSubscriptionMaxOrderByAggregateInput = {
@@ -498,6 +630,12 @@ export type GymSubscriptionMaxOrderByAggregateInput = {
   createdById?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  invoiceNo?: Prisma.SortOrder
+  paymentStatus?: Prisma.SortOrder
+  amountPaid?: Prisma.SortOrder
+  dueDate?: Prisma.SortOrder
+  waivedReason?: Prisma.SortOrder
+  waivedAt?: Prisma.SortOrder
 }
 
 export type GymSubscriptionMinOrderByAggregateInput = {
@@ -513,10 +651,22 @@ export type GymSubscriptionMinOrderByAggregateInput = {
   createdById?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  invoiceNo?: Prisma.SortOrder
+  paymentStatus?: Prisma.SortOrder
+  amountPaid?: Prisma.SortOrder
+  dueDate?: Prisma.SortOrder
+  waivedReason?: Prisma.SortOrder
+  waivedAt?: Prisma.SortOrder
 }
 
 export type GymSubscriptionSumOrderByAggregateInput = {
   price?: Prisma.SortOrder
+  amountPaid?: Prisma.SortOrder
+}
+
+export type GymSubscriptionScalarRelationFilter = {
+  is?: Prisma.GymSubscriptionWhereInput
+  isNot?: Prisma.GymSubscriptionWhereInput
 }
 
 export type GymSubscriptionCreateNestedManyWithoutCreatedByInput = {
@@ -653,6 +803,24 @@ export type EnumGymSubscriptionStatusFieldUpdateOperationsInput = {
   set?: $Enums.GymSubscriptionStatus
 }
 
+export type EnumSubscriptionPaymentStatusFieldUpdateOperationsInput = {
+  set?: $Enums.SubscriptionPaymentStatus
+}
+
+export type GymSubscriptionCreateNestedOneWithoutPaymentsInput = {
+  create?: Prisma.XOR<Prisma.GymSubscriptionCreateWithoutPaymentsInput, Prisma.GymSubscriptionUncheckedCreateWithoutPaymentsInput>
+  connectOrCreate?: Prisma.GymSubscriptionCreateOrConnectWithoutPaymentsInput
+  connect?: Prisma.GymSubscriptionWhereUniqueInput
+}
+
+export type GymSubscriptionUpdateOneRequiredWithoutPaymentsNestedInput = {
+  create?: Prisma.XOR<Prisma.GymSubscriptionCreateWithoutPaymentsInput, Prisma.GymSubscriptionUncheckedCreateWithoutPaymentsInput>
+  connectOrCreate?: Prisma.GymSubscriptionCreateOrConnectWithoutPaymentsInput
+  upsert?: Prisma.GymSubscriptionUpsertWithoutPaymentsInput
+  connect?: Prisma.GymSubscriptionWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.GymSubscriptionUpdateToOneWithWhereWithoutPaymentsInput, Prisma.GymSubscriptionUpdateWithoutPaymentsInput>, Prisma.GymSubscriptionUncheckedUpdateWithoutPaymentsInput>
+}
+
 export type GymSubscriptionCreateWithoutCreatedByInput = {
   id?: string
   billingCycle?: $Enums.BillingCycle
@@ -663,8 +831,15 @@ export type GymSubscriptionCreateWithoutCreatedByInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  invoiceNo?: string | null
+  paymentStatus?: $Enums.SubscriptionPaymentStatus
+  amountPaid?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Date | string | null
+  waivedReason?: string | null
+  waivedAt?: Date | string | null
   gym: Prisma.GymCreateNestedOneWithoutSubscriptionsInput
   plan: Prisma.PlanCreateNestedOneWithoutSubscriptionsInput
+  payments?: Prisma.SubscriptionPaymentCreateNestedManyWithoutSubscriptionInput
 }
 
 export type GymSubscriptionUncheckedCreateWithoutCreatedByInput = {
@@ -679,6 +854,13 @@ export type GymSubscriptionUncheckedCreateWithoutCreatedByInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  invoiceNo?: string | null
+  paymentStatus?: $Enums.SubscriptionPaymentStatus
+  amountPaid?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Date | string | null
+  waivedReason?: string | null
+  waivedAt?: Date | string | null
+  payments?: Prisma.SubscriptionPaymentUncheckedCreateNestedManyWithoutSubscriptionInput
 }
 
 export type GymSubscriptionCreateOrConnectWithoutCreatedByInput = {
@@ -723,6 +905,12 @@ export type GymSubscriptionScalarWhereInput = {
   createdById?: Prisma.StringNullableFilter<"GymSubscription"> | string | null
   createdAt?: Prisma.DateTimeFilter<"GymSubscription"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"GymSubscription"> | Date | string
+  invoiceNo?: Prisma.StringNullableFilter<"GymSubscription"> | string | null
+  paymentStatus?: Prisma.EnumSubscriptionPaymentStatusFilter<"GymSubscription"> | $Enums.SubscriptionPaymentStatus
+  amountPaid?: Prisma.DecimalFilter<"GymSubscription"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Prisma.DateTimeNullableFilter<"GymSubscription"> | Date | string | null
+  waivedReason?: Prisma.StringNullableFilter<"GymSubscription"> | string | null
+  waivedAt?: Prisma.DateTimeNullableFilter<"GymSubscription"> | Date | string | null
 }
 
 export type GymSubscriptionCreateWithoutPlanInput = {
@@ -735,8 +923,15 @@ export type GymSubscriptionCreateWithoutPlanInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  invoiceNo?: string | null
+  paymentStatus?: $Enums.SubscriptionPaymentStatus
+  amountPaid?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Date | string | null
+  waivedReason?: string | null
+  waivedAt?: Date | string | null
   gym: Prisma.GymCreateNestedOneWithoutSubscriptionsInput
   createdBy?: Prisma.SuperAdminCreateNestedOneWithoutSubscriptionsInput
+  payments?: Prisma.SubscriptionPaymentCreateNestedManyWithoutSubscriptionInput
 }
 
 export type GymSubscriptionUncheckedCreateWithoutPlanInput = {
@@ -751,6 +946,13 @@ export type GymSubscriptionUncheckedCreateWithoutPlanInput = {
   createdById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  invoiceNo?: string | null
+  paymentStatus?: $Enums.SubscriptionPaymentStatus
+  amountPaid?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Date | string | null
+  waivedReason?: string | null
+  waivedAt?: Date | string | null
+  payments?: Prisma.SubscriptionPaymentUncheckedCreateNestedManyWithoutSubscriptionInput
 }
 
 export type GymSubscriptionCreateOrConnectWithoutPlanInput = {
@@ -789,8 +991,15 @@ export type GymSubscriptionCreateWithoutGymInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  invoiceNo?: string | null
+  paymentStatus?: $Enums.SubscriptionPaymentStatus
+  amountPaid?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Date | string | null
+  waivedReason?: string | null
+  waivedAt?: Date | string | null
   plan: Prisma.PlanCreateNestedOneWithoutSubscriptionsInput
   createdBy?: Prisma.SuperAdminCreateNestedOneWithoutSubscriptionsInput
+  payments?: Prisma.SubscriptionPaymentCreateNestedManyWithoutSubscriptionInput
 }
 
 export type GymSubscriptionUncheckedCreateWithoutGymInput = {
@@ -805,6 +1014,13 @@ export type GymSubscriptionUncheckedCreateWithoutGymInput = {
   createdById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  invoiceNo?: string | null
+  paymentStatus?: $Enums.SubscriptionPaymentStatus
+  amountPaid?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Date | string | null
+  waivedReason?: string | null
+  waivedAt?: Date | string | null
+  payments?: Prisma.SubscriptionPaymentUncheckedCreateNestedManyWithoutSubscriptionInput
 }
 
 export type GymSubscriptionCreateOrConnectWithoutGymInput = {
@@ -833,6 +1049,106 @@ export type GymSubscriptionUpdateManyWithWhereWithoutGymInput = {
   data: Prisma.XOR<Prisma.GymSubscriptionUpdateManyMutationInput, Prisma.GymSubscriptionUncheckedUpdateManyWithoutGymInput>
 }
 
+export type GymSubscriptionCreateWithoutPaymentsInput = {
+  id?: string
+  billingCycle?: $Enums.BillingCycle
+  status?: $Enums.GymSubscriptionStatus
+  startDate?: Date | string
+  renewalDate: Date | string
+  price: runtime.Decimal | runtime.DecimalJsLike | number | string
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  invoiceNo?: string | null
+  paymentStatus?: $Enums.SubscriptionPaymentStatus
+  amountPaid?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Date | string | null
+  waivedReason?: string | null
+  waivedAt?: Date | string | null
+  gym: Prisma.GymCreateNestedOneWithoutSubscriptionsInput
+  plan: Prisma.PlanCreateNestedOneWithoutSubscriptionsInput
+  createdBy?: Prisma.SuperAdminCreateNestedOneWithoutSubscriptionsInput
+}
+
+export type GymSubscriptionUncheckedCreateWithoutPaymentsInput = {
+  id?: string
+  gymId: string
+  planId: string
+  billingCycle?: $Enums.BillingCycle
+  status?: $Enums.GymSubscriptionStatus
+  startDate?: Date | string
+  renewalDate: Date | string
+  price: runtime.Decimal | runtime.DecimalJsLike | number | string
+  notes?: string | null
+  createdById?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  invoiceNo?: string | null
+  paymentStatus?: $Enums.SubscriptionPaymentStatus
+  amountPaid?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Date | string | null
+  waivedReason?: string | null
+  waivedAt?: Date | string | null
+}
+
+export type GymSubscriptionCreateOrConnectWithoutPaymentsInput = {
+  where: Prisma.GymSubscriptionWhereUniqueInput
+  create: Prisma.XOR<Prisma.GymSubscriptionCreateWithoutPaymentsInput, Prisma.GymSubscriptionUncheckedCreateWithoutPaymentsInput>
+}
+
+export type GymSubscriptionUpsertWithoutPaymentsInput = {
+  update: Prisma.XOR<Prisma.GymSubscriptionUpdateWithoutPaymentsInput, Prisma.GymSubscriptionUncheckedUpdateWithoutPaymentsInput>
+  create: Prisma.XOR<Prisma.GymSubscriptionCreateWithoutPaymentsInput, Prisma.GymSubscriptionUncheckedCreateWithoutPaymentsInput>
+  where?: Prisma.GymSubscriptionWhereInput
+}
+
+export type GymSubscriptionUpdateToOneWithWhereWithoutPaymentsInput = {
+  where?: Prisma.GymSubscriptionWhereInput
+  data: Prisma.XOR<Prisma.GymSubscriptionUpdateWithoutPaymentsInput, Prisma.GymSubscriptionUncheckedUpdateWithoutPaymentsInput>
+}
+
+export type GymSubscriptionUpdateWithoutPaymentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  billingCycle?: Prisma.EnumBillingCycleFieldUpdateOperationsInput | $Enums.BillingCycle
+  status?: Prisma.EnumGymSubscriptionStatusFieldUpdateOperationsInput | $Enums.GymSubscriptionStatus
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  renewalDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  invoiceNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentStatus?: Prisma.EnumSubscriptionPaymentStatusFieldUpdateOperationsInput | $Enums.SubscriptionPaymentStatus
+  amountPaid?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  waivedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gym?: Prisma.GymUpdateOneRequiredWithoutSubscriptionsNestedInput
+  plan?: Prisma.PlanUpdateOneRequiredWithoutSubscriptionsNestedInput
+  createdBy?: Prisma.SuperAdminUpdateOneWithoutSubscriptionsNestedInput
+}
+
+export type GymSubscriptionUncheckedUpdateWithoutPaymentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  gymId?: Prisma.StringFieldUpdateOperationsInput | string
+  planId?: Prisma.StringFieldUpdateOperationsInput | string
+  billingCycle?: Prisma.EnumBillingCycleFieldUpdateOperationsInput | $Enums.BillingCycle
+  status?: Prisma.EnumGymSubscriptionStatusFieldUpdateOperationsInput | $Enums.GymSubscriptionStatus
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  renewalDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  invoiceNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentStatus?: Prisma.EnumSubscriptionPaymentStatusFieldUpdateOperationsInput | $Enums.SubscriptionPaymentStatus
+  amountPaid?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  waivedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+}
+
 export type GymSubscriptionCreateManyCreatedByInput = {
   id?: string
   gymId: string
@@ -845,6 +1161,12 @@ export type GymSubscriptionCreateManyCreatedByInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  invoiceNo?: string | null
+  paymentStatus?: $Enums.SubscriptionPaymentStatus
+  amountPaid?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Date | string | null
+  waivedReason?: string | null
+  waivedAt?: Date | string | null
 }
 
 export type GymSubscriptionUpdateWithoutCreatedByInput = {
@@ -857,8 +1179,15 @@ export type GymSubscriptionUpdateWithoutCreatedByInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  invoiceNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentStatus?: Prisma.EnumSubscriptionPaymentStatusFieldUpdateOperationsInput | $Enums.SubscriptionPaymentStatus
+  amountPaid?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  waivedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gym?: Prisma.GymUpdateOneRequiredWithoutSubscriptionsNestedInput
   plan?: Prisma.PlanUpdateOneRequiredWithoutSubscriptionsNestedInput
+  payments?: Prisma.SubscriptionPaymentUpdateManyWithoutSubscriptionNestedInput
 }
 
 export type GymSubscriptionUncheckedUpdateWithoutCreatedByInput = {
@@ -873,6 +1202,13 @@ export type GymSubscriptionUncheckedUpdateWithoutCreatedByInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  invoiceNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentStatus?: Prisma.EnumSubscriptionPaymentStatusFieldUpdateOperationsInput | $Enums.SubscriptionPaymentStatus
+  amountPaid?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  waivedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  payments?: Prisma.SubscriptionPaymentUncheckedUpdateManyWithoutSubscriptionNestedInput
 }
 
 export type GymSubscriptionUncheckedUpdateManyWithoutCreatedByInput = {
@@ -887,6 +1223,12 @@ export type GymSubscriptionUncheckedUpdateManyWithoutCreatedByInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  invoiceNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentStatus?: Prisma.EnumSubscriptionPaymentStatusFieldUpdateOperationsInput | $Enums.SubscriptionPaymentStatus
+  amountPaid?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  waivedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type GymSubscriptionCreateManyPlanInput = {
@@ -901,6 +1243,12 @@ export type GymSubscriptionCreateManyPlanInput = {
   createdById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  invoiceNo?: string | null
+  paymentStatus?: $Enums.SubscriptionPaymentStatus
+  amountPaid?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Date | string | null
+  waivedReason?: string | null
+  waivedAt?: Date | string | null
 }
 
 export type GymSubscriptionUpdateWithoutPlanInput = {
@@ -913,8 +1261,15 @@ export type GymSubscriptionUpdateWithoutPlanInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  invoiceNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentStatus?: Prisma.EnumSubscriptionPaymentStatusFieldUpdateOperationsInput | $Enums.SubscriptionPaymentStatus
+  amountPaid?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  waivedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gym?: Prisma.GymUpdateOneRequiredWithoutSubscriptionsNestedInput
   createdBy?: Prisma.SuperAdminUpdateOneWithoutSubscriptionsNestedInput
+  payments?: Prisma.SubscriptionPaymentUpdateManyWithoutSubscriptionNestedInput
 }
 
 export type GymSubscriptionUncheckedUpdateWithoutPlanInput = {
@@ -929,6 +1284,13 @@ export type GymSubscriptionUncheckedUpdateWithoutPlanInput = {
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  invoiceNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentStatus?: Prisma.EnumSubscriptionPaymentStatusFieldUpdateOperationsInput | $Enums.SubscriptionPaymentStatus
+  amountPaid?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  waivedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  payments?: Prisma.SubscriptionPaymentUncheckedUpdateManyWithoutSubscriptionNestedInput
 }
 
 export type GymSubscriptionUncheckedUpdateManyWithoutPlanInput = {
@@ -943,6 +1305,12 @@ export type GymSubscriptionUncheckedUpdateManyWithoutPlanInput = {
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  invoiceNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentStatus?: Prisma.EnumSubscriptionPaymentStatusFieldUpdateOperationsInput | $Enums.SubscriptionPaymentStatus
+  amountPaid?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  waivedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type GymSubscriptionCreateManyGymInput = {
@@ -957,6 +1325,12 @@ export type GymSubscriptionCreateManyGymInput = {
   createdById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  invoiceNo?: string | null
+  paymentStatus?: $Enums.SubscriptionPaymentStatus
+  amountPaid?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Date | string | null
+  waivedReason?: string | null
+  waivedAt?: Date | string | null
 }
 
 export type GymSubscriptionUpdateWithoutGymInput = {
@@ -969,8 +1343,15 @@ export type GymSubscriptionUpdateWithoutGymInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  invoiceNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentStatus?: Prisma.EnumSubscriptionPaymentStatusFieldUpdateOperationsInput | $Enums.SubscriptionPaymentStatus
+  amountPaid?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  waivedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   plan?: Prisma.PlanUpdateOneRequiredWithoutSubscriptionsNestedInput
   createdBy?: Prisma.SuperAdminUpdateOneWithoutSubscriptionsNestedInput
+  payments?: Prisma.SubscriptionPaymentUpdateManyWithoutSubscriptionNestedInput
 }
 
 export type GymSubscriptionUncheckedUpdateWithoutGymInput = {
@@ -985,6 +1366,13 @@ export type GymSubscriptionUncheckedUpdateWithoutGymInput = {
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  invoiceNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentStatus?: Prisma.EnumSubscriptionPaymentStatusFieldUpdateOperationsInput | $Enums.SubscriptionPaymentStatus
+  amountPaid?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  waivedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  payments?: Prisma.SubscriptionPaymentUncheckedUpdateManyWithoutSubscriptionNestedInput
 }
 
 export type GymSubscriptionUncheckedUpdateManyWithoutGymInput = {
@@ -999,8 +1387,43 @@ export type GymSubscriptionUncheckedUpdateManyWithoutGymInput = {
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  invoiceNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentStatus?: Prisma.EnumSubscriptionPaymentStatusFieldUpdateOperationsInput | $Enums.SubscriptionPaymentStatus
+  amountPaid?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  waivedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
+
+/**
+ * Count Type GymSubscriptionCountOutputType
+ */
+
+export type GymSubscriptionCountOutputType = {
+  payments: number
+}
+
+export type GymSubscriptionCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  payments?: boolean | GymSubscriptionCountOutputTypeCountPaymentsArgs
+}
+
+/**
+ * GymSubscriptionCountOutputType without action
+ */
+export type GymSubscriptionCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the GymSubscriptionCountOutputType
+   */
+  select?: Prisma.GymSubscriptionCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * GymSubscriptionCountOutputType without action
+ */
+export type GymSubscriptionCountOutputTypeCountPaymentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SubscriptionPaymentWhereInput
+}
 
 
 export type GymSubscriptionSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1016,9 +1439,17 @@ export type GymSubscriptionSelect<ExtArgs extends runtime.Types.Extensions.Inter
   createdById?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  invoiceNo?: boolean
+  paymentStatus?: boolean
+  amountPaid?: boolean
+  dueDate?: boolean
+  waivedReason?: boolean
+  waivedAt?: boolean
   gym?: boolean | Prisma.GymDefaultArgs<ExtArgs>
   plan?: boolean | Prisma.PlanDefaultArgs<ExtArgs>
   createdBy?: boolean | Prisma.GymSubscription$createdByArgs<ExtArgs>
+  payments?: boolean | Prisma.GymSubscription$paymentsArgs<ExtArgs>
+  _count?: boolean | Prisma.GymSubscriptionCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["gymSubscription"]>
 
 export type GymSubscriptionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1034,6 +1465,12 @@ export type GymSubscriptionSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   createdById?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  invoiceNo?: boolean
+  paymentStatus?: boolean
+  amountPaid?: boolean
+  dueDate?: boolean
+  waivedReason?: boolean
+  waivedAt?: boolean
   gym?: boolean | Prisma.GymDefaultArgs<ExtArgs>
   plan?: boolean | Prisma.PlanDefaultArgs<ExtArgs>
   createdBy?: boolean | Prisma.GymSubscription$createdByArgs<ExtArgs>
@@ -1052,6 +1489,12 @@ export type GymSubscriptionSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   createdById?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  invoiceNo?: boolean
+  paymentStatus?: boolean
+  amountPaid?: boolean
+  dueDate?: boolean
+  waivedReason?: boolean
+  waivedAt?: boolean
   gym?: boolean | Prisma.GymDefaultArgs<ExtArgs>
   plan?: boolean | Prisma.PlanDefaultArgs<ExtArgs>
   createdBy?: boolean | Prisma.GymSubscription$createdByArgs<ExtArgs>
@@ -1070,13 +1513,21 @@ export type GymSubscriptionSelectScalar = {
   createdById?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  invoiceNo?: boolean
+  paymentStatus?: boolean
+  amountPaid?: boolean
+  dueDate?: boolean
+  waivedReason?: boolean
+  waivedAt?: boolean
 }
 
-export type GymSubscriptionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "gymId" | "planId" | "billingCycle" | "status" | "startDate" | "renewalDate" | "price" | "notes" | "createdById" | "createdAt" | "updatedAt", ExtArgs["result"]["gymSubscription"]>
+export type GymSubscriptionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "gymId" | "planId" | "billingCycle" | "status" | "startDate" | "renewalDate" | "price" | "notes" | "createdById" | "createdAt" | "updatedAt" | "invoiceNo" | "paymentStatus" | "amountPaid" | "dueDate" | "waivedReason" | "waivedAt", ExtArgs["result"]["gymSubscription"]>
 export type GymSubscriptionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   gym?: boolean | Prisma.GymDefaultArgs<ExtArgs>
   plan?: boolean | Prisma.PlanDefaultArgs<ExtArgs>
   createdBy?: boolean | Prisma.GymSubscription$createdByArgs<ExtArgs>
+  payments?: boolean | Prisma.GymSubscription$paymentsArgs<ExtArgs>
+  _count?: boolean | Prisma.GymSubscriptionCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type GymSubscriptionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   gym?: boolean | Prisma.GymDefaultArgs<ExtArgs>
@@ -1095,6 +1546,7 @@ export type $GymSubscriptionPayload<ExtArgs extends runtime.Types.Extensions.Int
     gym: Prisma.$GymPayload<ExtArgs>
     plan: Prisma.$PlanPayload<ExtArgs>
     createdBy: Prisma.$SuperAdminPayload<ExtArgs> | null
+    payments: Prisma.$SubscriptionPaymentPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1109,6 +1561,12 @@ export type $GymSubscriptionPayload<ExtArgs extends runtime.Types.Extensions.Int
     createdById: string | null
     createdAt: Date
     updatedAt: Date
+    invoiceNo: string | null
+    paymentStatus: $Enums.SubscriptionPaymentStatus
+    amountPaid: runtime.Decimal
+    dueDate: Date | null
+    waivedReason: string | null
+    waivedAt: Date | null
   }, ExtArgs["result"]["gymSubscription"]>
   composites: {}
 }
@@ -1506,6 +1964,7 @@ export interface Prisma__GymSubscriptionClient<T, Null = never, ExtArgs extends 
   gym<T extends Prisma.GymDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.GymDefaultArgs<ExtArgs>>): Prisma.Prisma__GymClient<runtime.Types.Result.GetResult<Prisma.$GymPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   plan<T extends Prisma.PlanDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PlanDefaultArgs<ExtArgs>>): Prisma.Prisma__PlanClient<runtime.Types.Result.GetResult<Prisma.$PlanPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   createdBy<T extends Prisma.GymSubscription$createdByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.GymSubscription$createdByArgs<ExtArgs>>): Prisma.Prisma__SuperAdminClient<runtime.Types.Result.GetResult<Prisma.$SuperAdminPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  payments<T extends Prisma.GymSubscription$paymentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.GymSubscription$paymentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SubscriptionPaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1547,6 +2006,12 @@ export interface GymSubscriptionFieldRefs {
   readonly createdById: Prisma.FieldRef<"GymSubscription", 'String'>
   readonly createdAt: Prisma.FieldRef<"GymSubscription", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"GymSubscription", 'DateTime'>
+  readonly invoiceNo: Prisma.FieldRef<"GymSubscription", 'String'>
+  readonly paymentStatus: Prisma.FieldRef<"GymSubscription", 'SubscriptionPaymentStatus'>
+  readonly amountPaid: Prisma.FieldRef<"GymSubscription", 'Decimal'>
+  readonly dueDate: Prisma.FieldRef<"GymSubscription", 'DateTime'>
+  readonly waivedReason: Prisma.FieldRef<"GymSubscription", 'String'>
+  readonly waivedAt: Prisma.FieldRef<"GymSubscription", 'DateTime'>
 }
     
 
@@ -1964,6 +2429,30 @@ export type GymSubscription$createdByArgs<ExtArgs extends runtime.Types.Extensio
    */
   include?: Prisma.SuperAdminInclude<ExtArgs> | null
   where?: Prisma.SuperAdminWhereInput
+}
+
+/**
+ * GymSubscription.payments
+ */
+export type GymSubscription$paymentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SubscriptionPayment
+   */
+  select?: Prisma.SubscriptionPaymentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SubscriptionPayment
+   */
+  omit?: Prisma.SubscriptionPaymentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SubscriptionPaymentInclude<ExtArgs> | null
+  where?: Prisma.SubscriptionPaymentWhereInput
+  orderBy?: Prisma.SubscriptionPaymentOrderByWithRelationInput | Prisma.SubscriptionPaymentOrderByWithRelationInput[]
+  cursor?: Prisma.SubscriptionPaymentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SubscriptionPaymentScalarFieldEnum | Prisma.SubscriptionPaymentScalarFieldEnum[]
 }
 
 /**

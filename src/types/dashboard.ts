@@ -1,37 +1,18 @@
-import { GymData } from './gym';
-
-export interface ActivityTimelineItem {
-  id: string;
-  type: string;
-  action: string;
-  details: string;
-  time: string;
-  gymName?: string;
-}
+import type { GymData } from './gym';
 
 export interface PlanDistributionItem {
   name: string;
   value: number;
-  color?: string;
 }
 
+/**
+ * GET /api/v1/superadmin/dashboard
+ * Only what the dashboard needs that the Revenue / Reports analytics don't already return.
+ */
 export interface DashboardOverviewDTO {
-  totalGyms: number;
-  activeGyms: number;
-  trialGyms: number;
-  suspendedGyms: number;
-  totalMembers: number;
-  activeSubscriptions: number;
-  expiringSubscriptions: number;
-  monthlyRecurringRevenue: number;
-  totalRevenue: number;
   recentGyms: GymData[];
-  recentActivity: ActivityTimelineItem[];
   subscriptionDistribution: PlanDistributionItem[];
-  revenueTrends: {
-    labels: string[];
-    data: number[];
-  };
+  revenueTrends: { labels: string[]; data: number[] };
 }
 
 export type DashboardOverviewData = DashboardOverviewDTO;

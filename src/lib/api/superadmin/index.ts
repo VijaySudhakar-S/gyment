@@ -7,5 +7,4 @@ export * from './reports.api';
 export * from './revenue.api';
 export * from './settings.api';
 export * from './subscriptions.api';
-export * from './support.api';
 export * from './users.api';

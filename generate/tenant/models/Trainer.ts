@@ -239,6 +239,7 @@ export type TrainerWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"Trainer"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Trainer"> | Date | string
   assignedMembers?: Prisma.MemberListRelationFilter
+  workoutPlans?: Prisma.WorkoutPlanListRelationFilter
 }
 
 export type TrainerOrderByWithRelationInput = {
@@ -255,6 +256,7 @@ export type TrainerOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   assignedMembers?: Prisma.MemberOrderByRelationAggregateInput
+  workoutPlans?: Prisma.WorkoutPlanOrderByRelationAggregateInput
 }
 
 export type TrainerWhereUniqueInput = Prisma.AtLeast<{
@@ -274,6 +276,7 @@ export type TrainerWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"Trainer"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Trainer"> | Date | string
   assignedMembers?: Prisma.MemberListRelationFilter
+  workoutPlans?: Prisma.WorkoutPlanListRelationFilter
 }, "id" | "userId" | "phone">
 
 export type TrainerOrderByWithAggregationInput = {
@@ -326,6 +329,7 @@ export type TrainerCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   assignedMembers?: Prisma.MemberCreateNestedManyWithoutAssignedTrainerInput
+  workoutPlans?: Prisma.WorkoutPlanCreateNestedManyWithoutTrainerInput
 }
 
 export type TrainerUncheckedCreateInput = {
@@ -342,6 +346,7 @@ export type TrainerUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   assignedMembers?: Prisma.MemberUncheckedCreateNestedManyWithoutAssignedTrainerInput
+  workoutPlans?: Prisma.WorkoutPlanUncheckedCreateNestedManyWithoutTrainerInput
 }
 
 export type TrainerUpdateInput = {
@@ -358,6 +363,7 @@ export type TrainerUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   assignedMembers?: Prisma.MemberUpdateManyWithoutAssignedTrainerNestedInput
+  workoutPlans?: Prisma.WorkoutPlanUpdateManyWithoutTrainerNestedInput
 }
 
 export type TrainerUncheckedUpdateInput = {
@@ -374,6 +380,7 @@ export type TrainerUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   assignedMembers?: Prisma.MemberUncheckedUpdateManyWithoutAssignedTrainerNestedInput
+  workoutPlans?: Prisma.WorkoutPlanUncheckedUpdateManyWithoutTrainerNestedInput
 }
 
 export type TrainerCreateManyInput = {
@@ -491,6 +498,22 @@ export type EnumTrainerStatusFieldUpdateOperationsInput = {
   set?: $Enums.TrainerStatus
 }
 
+export type TrainerCreateNestedOneWithoutWorkoutPlansInput = {
+  create?: Prisma.XOR<Prisma.TrainerCreateWithoutWorkoutPlansInput, Prisma.TrainerUncheckedCreateWithoutWorkoutPlansInput>
+  connectOrCreate?: Prisma.TrainerCreateOrConnectWithoutWorkoutPlansInput
+  connect?: Prisma.TrainerWhereUniqueInput
+}
+
+export type TrainerUpdateOneWithoutWorkoutPlansNestedInput = {
+  create?: Prisma.XOR<Prisma.TrainerCreateWithoutWorkoutPlansInput, Prisma.TrainerUncheckedCreateWithoutWorkoutPlansInput>
+  connectOrCreate?: Prisma.TrainerCreateOrConnectWithoutWorkoutPlansInput
+  upsert?: Prisma.TrainerUpsertWithoutWorkoutPlansInput
+  disconnect?: Prisma.TrainerWhereInput | boolean
+  delete?: Prisma.TrainerWhereInput | boolean
+  connect?: Prisma.TrainerWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TrainerUpdateToOneWithWhereWithoutWorkoutPlansInput, Prisma.TrainerUpdateWithoutWorkoutPlansInput>, Prisma.TrainerUncheckedUpdateWithoutWorkoutPlansInput>
+}
+
 export type TrainerCreateWithoutAssignedMembersInput = {
   id?: string
   userId?: string | null
@@ -504,6 +527,7 @@ export type TrainerCreateWithoutAssignedMembersInput = {
   joinedDate?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
+  workoutPlans?: Prisma.WorkoutPlanCreateNestedManyWithoutTrainerInput
 }
 
 export type TrainerUncheckedCreateWithoutAssignedMembersInput = {
@@ -519,6 +543,7 @@ export type TrainerUncheckedCreateWithoutAssignedMembersInput = {
   joinedDate?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
+  workoutPlans?: Prisma.WorkoutPlanUncheckedCreateNestedManyWithoutTrainerInput
 }
 
 export type TrainerCreateOrConnectWithoutAssignedMembersInput = {
@@ -550,6 +575,7 @@ export type TrainerUpdateWithoutAssignedMembersInput = {
   joinedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  workoutPlans?: Prisma.WorkoutPlanUpdateManyWithoutTrainerNestedInput
 }
 
 export type TrainerUncheckedUpdateWithoutAssignedMembersInput = {
@@ -565,6 +591,87 @@ export type TrainerUncheckedUpdateWithoutAssignedMembersInput = {
   joinedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  workoutPlans?: Prisma.WorkoutPlanUncheckedUpdateManyWithoutTrainerNestedInput
+}
+
+export type TrainerCreateWithoutWorkoutPlansInput = {
+  id?: string
+  userId?: string | null
+  name: string
+  email?: string | null
+  phone: string
+  specialization?: string | null
+  bio?: string | null
+  avatar?: string | null
+  status?: $Enums.TrainerStatus
+  joinedDate?: Date | string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  assignedMembers?: Prisma.MemberCreateNestedManyWithoutAssignedTrainerInput
+}
+
+export type TrainerUncheckedCreateWithoutWorkoutPlansInput = {
+  id?: string
+  userId?: string | null
+  name: string
+  email?: string | null
+  phone: string
+  specialization?: string | null
+  bio?: string | null
+  avatar?: string | null
+  status?: $Enums.TrainerStatus
+  joinedDate?: Date | string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  assignedMembers?: Prisma.MemberUncheckedCreateNestedManyWithoutAssignedTrainerInput
+}
+
+export type TrainerCreateOrConnectWithoutWorkoutPlansInput = {
+  where: Prisma.TrainerWhereUniqueInput
+  create: Prisma.XOR<Prisma.TrainerCreateWithoutWorkoutPlansInput, Prisma.TrainerUncheckedCreateWithoutWorkoutPlansInput>
+}
+
+export type TrainerUpsertWithoutWorkoutPlansInput = {
+  update: Prisma.XOR<Prisma.TrainerUpdateWithoutWorkoutPlansInput, Prisma.TrainerUncheckedUpdateWithoutWorkoutPlansInput>
+  create: Prisma.XOR<Prisma.TrainerCreateWithoutWorkoutPlansInput, Prisma.TrainerUncheckedCreateWithoutWorkoutPlansInput>
+  where?: Prisma.TrainerWhereInput
+}
+
+export type TrainerUpdateToOneWithWhereWithoutWorkoutPlansInput = {
+  where?: Prisma.TrainerWhereInput
+  data: Prisma.XOR<Prisma.TrainerUpdateWithoutWorkoutPlansInput, Prisma.TrainerUncheckedUpdateWithoutWorkoutPlansInput>
+}
+
+export type TrainerUpdateWithoutWorkoutPlansInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  specialization?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumTrainerStatusFieldUpdateOperationsInput | $Enums.TrainerStatus
+  joinedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  assignedMembers?: Prisma.MemberUpdateManyWithoutAssignedTrainerNestedInput
+}
+
+export type TrainerUncheckedUpdateWithoutWorkoutPlansInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  specialization?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumTrainerStatusFieldUpdateOperationsInput | $Enums.TrainerStatus
+  joinedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  assignedMembers?: Prisma.MemberUncheckedUpdateManyWithoutAssignedTrainerNestedInput
 }
 
 
@@ -574,10 +681,12 @@ export type TrainerUncheckedUpdateWithoutAssignedMembersInput = {
 
 export type TrainerCountOutputType = {
   assignedMembers: number
+  workoutPlans: number
 }
 
 export type TrainerCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   assignedMembers?: boolean | TrainerCountOutputTypeCountAssignedMembersArgs
+  workoutPlans?: boolean | TrainerCountOutputTypeCountWorkoutPlansArgs
 }
 
 /**
@@ -597,6 +706,13 @@ export type TrainerCountOutputTypeCountAssignedMembersArgs<ExtArgs extends runti
   where?: Prisma.MemberWhereInput
 }
 
+/**
+ * TrainerCountOutputType without action
+ */
+export type TrainerCountOutputTypeCountWorkoutPlansArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.WorkoutPlanWhereInput
+}
+
 
 export type TrainerSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -612,6 +728,7 @@ export type TrainerSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   createdAt?: boolean
   updatedAt?: boolean
   assignedMembers?: boolean | Prisma.Trainer$assignedMembersArgs<ExtArgs>
+  workoutPlans?: boolean | Prisma.Trainer$workoutPlansArgs<ExtArgs>
   _count?: boolean | Prisma.TrainerCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["trainer"]>
 
@@ -663,6 +780,7 @@ export type TrainerSelectScalar = {
 export type TrainerOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "name" | "email" | "phone" | "specialization" | "bio" | "avatar" | "status" | "joinedDate" | "createdAt" | "updatedAt", ExtArgs["result"]["trainer"]>
 export type TrainerInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   assignedMembers?: boolean | Prisma.Trainer$assignedMembersArgs<ExtArgs>
+  workoutPlans?: boolean | Prisma.Trainer$workoutPlansArgs<ExtArgs>
   _count?: boolean | Prisma.TrainerCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type TrainerIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -672,6 +790,7 @@ export type $TrainerPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
   name: "Trainer"
   objects: {
     assignedMembers: Prisma.$MemberPayload<ExtArgs>[]
+    workoutPlans: Prisma.$WorkoutPlanPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1081,6 +1200,7 @@ readonly fields: TrainerFieldRefs;
 export interface Prisma__TrainerClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   assignedMembers<T extends Prisma.Trainer$assignedMembersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Trainer$assignedMembersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  workoutPlans<T extends Prisma.Trainer$workoutPlansArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Trainer$workoutPlansArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WorkoutPlanPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1536,6 +1656,30 @@ export type Trainer$assignedMembersArgs<ExtArgs extends runtime.Types.Extensions
   take?: number
   skip?: number
   distinct?: Prisma.MemberScalarFieldEnum | Prisma.MemberScalarFieldEnum[]
+}
+
+/**
+ * Trainer.workoutPlans
+ */
+export type Trainer$workoutPlansArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the WorkoutPlan
+   */
+  select?: Prisma.WorkoutPlanSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the WorkoutPlan
+   */
+  omit?: Prisma.WorkoutPlanOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WorkoutPlanInclude<ExtArgs> | null
+  where?: Prisma.WorkoutPlanWhereInput
+  orderBy?: Prisma.WorkoutPlanOrderByWithRelationInput | Prisma.WorkoutPlanOrderByWithRelationInput[]
+  cursor?: Prisma.WorkoutPlanWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.WorkoutPlanScalarFieldEnum | Prisma.WorkoutPlanScalarFieldEnum[]
 }
 
 /**

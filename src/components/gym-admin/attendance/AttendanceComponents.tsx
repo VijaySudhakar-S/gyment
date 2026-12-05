@@ -1,5 +1,6 @@
 'use client';
 
+import { attendanceApi } from '@/lib/api/gymadmin/attendance.api';
 import React, { useState } from 'react';
 import {
   GymAttendanceRecord,
@@ -490,12 +491,29 @@ export const PrintGymPosterModal: React.FC<{
   const { message } = App.useApp();
   const [isDownloading, setIsDownloading] = useState(false);
 
+  // Signed per-gym code from the server; the QR opens the member app and checks in.
+  const [qrToken, setQrToken] = useState<string | null>(null);
+  const [qrError, setQrError] = useState<string | null>(null);
+  React.useEffect(() => {
+    if (!open) return;
+    setQrError(null);
+    attendanceApi
+      .getEntranceQr()
+      .then((res) => setQrToken(res.data?.token || null))
+      .catch((err: any) => setQrError(err?.response?.data?.message || 'Could not load the check-in QR.'));
+  }, [open]);
+
   const origin = typeof window !== 'undefined' ? window.location.origin : '';
-  const gymParam = gymId ? `?gym=${encodeURIComponent(gymId)}` : '';
-  const entranceCheckinUrl = origin ? `${origin}/member/login${gymParam}` : `https://gyment.internal/member/login${gymParam}`;
-  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=600x600&data=${encodeURIComponent(entranceCheckinUrl)}`;
+  const entranceCheckinUrl = qrToken ? `${origin}/member?qr=${encodeURIComponent(qrToken)}` : '';
+  const qrUrl = entranceCheckinUrl
+    ? `https://api.qrserver.com/v1/create-qr-code/?size=600x600&data=${encodeURIComponent(entranceCheckinUrl)}`
+    : '';
 
   const handleDownloadImage = async () => {
+    if (!qrUrl) {
+      message.error(qrError || 'The check-in QR is still loading.');
+      return;
+    }
     try {
       setIsDownloading(true);
 
@@ -717,11 +735,13 @@ export const PrintGymPosterModal: React.FC<{
 
             {/* QR Card Box */}
             <div className="relative z-10 my-4 sm:my-5 p-3.5 sm:p-4 bg-emerald-50/70 rounded-xl border border-emerald-100 inline-block shadow-inner max-w-[220px] w-full">
-              <img
-                src={qrUrl}
-                alt="Gym Entrance Check-in QR"
-                className="w-full aspect-square mx-auto object-contain"
-              />
+              {qrUrl ? (
+                <img src={qrUrl} alt="Gym Entrance Check-in QR" className="w-full aspect-square mx-auto object-contain" />
+              ) : (
+                <div className="w-full aspect-square flex items-center justify-center text-center text-[11px] text-stone-500 px-3">
+                  {qrError || 'Loading check-in QR…'}
+                </div>
+              )}
             </div>
 
             {/* Instructional CTA */}

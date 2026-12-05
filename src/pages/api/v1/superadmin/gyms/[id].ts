@@ -1,14 +1,20 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
+import { clearEntitlementsCache } from '@helpers/entitlements';
 import LoggerInstance from '@loaders/logger';
 import { adminDB } from '@loaders/prisma';
 import { GYM_TENANT } from '@responseMessages/superadmin';
-import { HttpError, NotFoundError } from '@errors/index';
+import { HttpError, NotFoundError, BadRequestError } from '@errors/index';
 import { GymRole, GymStatus } from '@adminDB/index';
 import { withSuperAdminAuth } from '@helpers/withSuperAdminAuth';
 import { GymResponseDTO } from '@interface/gym';
+import { GymInputError, validateUpdateGym } from '@/lib/gyms/validate';
 
 function formatGym(gym: any): GymResponseDTO {
-  const activeSub = gym.subscriptions && gym.subscriptions.length > 0 ? gym.subscriptions[0] : null;
+  // Current period: live and started, else the latest non-cancelled one
+  const subs: any[] = gym.subscriptions || [];
+  const live = subs.filter((x) => ['ACTIVE', 'TRIAL', 'PAST_DUE'].includes(x.status));
+  const activeSub =
+    live.find((x) => new Date(x.startDate).getTime() <= Date.now()) ?? live[0] ?? subs.find((x) => x.status !== 'CANCELLED') ?? null;
   const primaryGymUser = gym.users && gym.users.length > 0 ? gym.users.find((u: any) => u.isPrimary) || gym.users[0] : null;
   const primaryAdminUser = primaryGymUser?.user || null;
 
@@ -36,6 +42,7 @@ function formatGym(gym: any): GymResponseDTO {
           billingCycle: activeSub.billingCycle,
           status: activeSub.status,
           price: Number(activeSub.price),
+          listPrice: Number(activeSub.billingCycle === 'YEARLY' ? activeSub.plan?.yearlyPrice ?? activeSub.price : activeSub.plan?.monthlyPrice ?? activeSub.price),
           startDate: activeSub.startDate,
           renewalDate: activeSub.renewalDate,
         }
@@ -71,7 +78,7 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
     case 'PATCH':
       return handleToggleStatus(id, req, res);
     case 'DELETE':
-      return handleDelete(id, res);
+      return handleDelete(id, req, res);
     default:
       res.setHeader('Allow', ['GET', 'PUT', 'PATCH', 'DELETE']);
       return res.status(405).json({
@@ -87,9 +94,10 @@ async function handleGetById(id: string, res: NextApiResponse) {
       where: { id },
       include: {
         subscriptions: {
+          where: { status: { not: 'CANCELLED' } },
           include: { plan: true },
-          orderBy: { createdAt: 'desc' },
-          take: 1,
+          orderBy: { startDate: 'desc' },
+          take: 3,
         },
         users: {
           where: { role: GymRole.GYM_ADMIN },
@@ -103,6 +111,8 @@ async function handleGetById(id: string, res: NextApiResponse) {
     }
 
     const data = formatGym(gym);
+    clearEntitlementsCache();
+
     return res.status(200).json({
       status: true,
       message: GYM_TENANT.SUCCESS.FETCHED,
@@ -121,24 +131,15 @@ async function handleGetById(id: string, res: NextApiResponse) {
 
 async function handleUpdate(id: string, req: NextApiRequest, res: NextApiResponse) {
   try {
-    const { name, location, address, city, state, contactEmail, contactPhone, ownerName, ownerPhone, status } = req.body || {};
+    const updateData = validateUpdateGym(req.body || {});
 
     const existing = await adminDB.gym.findUnique({ where: { id } });
     if (!existing) {
       throw new NotFoundError(GYM_TENANT.ERROR.NOT_FOUND);
     }
-
-    const updateData: any = {};
-    if (name !== undefined) updateData.name = name.trim();
-    if (location !== undefined) updateData.location = location.trim();
-    if (address !== undefined) updateData.address = address;
-    if (city !== undefined) updateData.city = city;
-    if (state !== undefined) updateData.state = state;
-    if (contactEmail !== undefined) updateData.contactEmail = contactEmail;
-    if (contactPhone !== undefined) updateData.contactPhone = contactPhone;
-    if (ownerName !== undefined) updateData.ownerName = ownerName;
-    if (ownerPhone !== undefined) updateData.ownerPhone = ownerPhone;
-    if (status !== undefined) updateData.status = status;
+    if (Object.keys(updateData).length === 0) {
+      throw new BadRequestError('Nothing to update.');
+    }
 
     const updatedGym = await adminDB.gym.update({
       where: { id },
@@ -149,8 +150,11 @@ async function handleUpdate(id: string, req: NextApiRequest, res: NextApiRespons
       data: {
         type: 'UPDATE',
         action: `Gym updated: ${updatedGym.name}`,
+        details: `Changed: ${Object.keys(updateData).join(', ')}`,
         entityType: 'Gym',
         entityId: updatedGym.id,
+        gymId: updatedGym.id,
+        actorAdminId: (req as any).user?.id ?? null,
         metadata: { status: updatedGym.status, city: updatedGym.city }
       }
     });
@@ -159,9 +163,10 @@ async function handleUpdate(id: string, req: NextApiRequest, res: NextApiRespons
       where: { id },
       include: {
         subscriptions: {
+          where: { status: { not: 'CANCELLED' } },
           include: { plan: true },
-          orderBy: { createdAt: 'desc' },
-          take: 1,
+          orderBy: { startDate: 'desc' },
+          take: 3,
         },
         users: {
           where: { role: GymRole.GYM_ADMIN },
@@ -172,12 +177,17 @@ async function handleUpdate(id: string, req: NextApiRequest, res: NextApiRespons
 
     const data = formatGym(fullGym);
 
+    clearEntitlementsCache();
+
     return res.status(200).json({
       status: true,
       message: GYM_TENANT.SUCCESS.UPDATED,
       data,
     });
   } catch (error: any) {
+    if (error instanceof GymInputError) {
+      return res.status(400).json({ status: false, message: error.message, field: error.field ?? null });
+    }
     LoggerInstance.error('SuperAdmin update gym error: %o', error?.message || error);
     const statusCode = error instanceof HttpError ? error.httpCode : (error.statusCode || error.status || 500);
 
@@ -197,7 +207,22 @@ async function handleToggleStatus(id: string, req: NextApiRequest, res: NextApiR
       throw new NotFoundError(GYM_TENANT.ERROR.NOT_FOUND);
     }
 
+    const allowed = [GymStatus.ACTIVE, GymStatus.SUSPENDED, GymStatus.INACTIVE, GymStatus.TRIAL];
+    if (status !== undefined && !allowed.includes(status)) {
+      throw new BadRequestError('Status must be ACTIVE, TRIAL, SUSPENDED or INACTIVE.');
+    }
     const newStatus = status !== undefined ? status : (existing.status === GymStatus.ACTIVE ? GymStatus.SUSPENDED : GymStatus.ACTIVE);
+
+    // Re-activating a gym with nothing to bill against would still lock its owner out at login
+    if (newStatus === GymStatus.ACTIVE || newStatus === GymStatus.TRIAL) {
+      const live = await adminDB.gymSubscription.findFirst({
+        where: { gymId: id, status: { in: ['ACTIVE', 'TRIAL', 'PAST_DUE'] } },
+        select: { id: true },
+      });
+      if (!live) {
+        throw new BadRequestError('This gym has no active subscription. Renew it instead — renewing also re-activates the gym.');
+      }
+    }
 
     const updated = await adminDB.gym.update({
       where: { id },
@@ -208,6 +233,8 @@ async function handleToggleStatus(id: string, req: NextApiRequest, res: NextApiR
       data: {
         type: 'STATUS',
         action: `Gym status changed to ${updated.status}: ${updated.name}`,
+        gymId: updated.id,
+        actorAdminId: (req as any).user?.id ?? null,
         entityType: 'Gym',
         entityId: updated.id,
         metadata: { status: updated.status }
@@ -218,9 +245,10 @@ async function handleToggleStatus(id: string, req: NextApiRequest, res: NextApiR
       where: { id },
       include: {
         subscriptions: {
+          where: { status: { not: 'CANCELLED' } },
           include: { plan: true },
-          orderBy: { createdAt: 'desc' },
-          take: 1,
+          orderBy: { startDate: 'desc' },
+          take: 3,
         },
         users: {
           where: { role: GymRole.GYM_ADMIN },
@@ -230,6 +258,8 @@ async function handleToggleStatus(id: string, req: NextApiRequest, res: NextApiR
     });
 
     const data = formatGym(fullGym);
+
+    clearEntitlementsCache();
 
     return res.status(200).json({
       status: true,
@@ -247,25 +277,47 @@ async function handleToggleStatus(id: string, req: NextApiRequest, res: NextApiR
   }
 }
 
-async function handleDelete(id: string, res: NextApiResponse) {
+async function handleDelete(id: string, req: NextApiRequest, res: NextApiResponse) {
   try {
     const existing = await adminDB.gym.findUnique({ where: { id } });
     if (!existing) {
       throw new NotFoundError(GYM_TENANT.ERROR.NOT_FOUND);
     }
 
+    // Never erase money history: a gym that has paid us can be suspended, not deleted
+    const paid = await (adminDB as any).subscriptionPayment.count({ where: { gymId: id, status: 'CAPTURED' } });
+    if (paid > 0) {
+      throw new BadRequestError(`${existing.name} has ${paid} recorded payment${paid === 1 ? '' : 's'}, so it can’t be deleted. Suspend it instead.`);
+    }
+
+    const memberIds = (await adminDB.gymUser.findMany({ where: { gymId: id }, select: { userId: true } })).map((m) => m.userId);
+
     await adminDB.$executeRawUnsafe(`DROP SCHEMA IF EXISTS "${existing.schemaName}" CASCADE;`);
     await adminDB.gym.delete({ where: { id } });
+
+    // Staff accounts that belonged only to this gym would be orphaned logins — remove them
+    let removedUsers = 0;
+    if (memberIds.length) {
+      try {
+        const r = await adminDB.user.deleteMany({ where: { id: { in: memberIds }, gymMemberships: { none: {} } } });
+        removedUsers = r.count;
+      } catch (e: any) {
+        LoggerInstance.warn('Could not remove orphaned gym users: %o', e?.message || e); // gym is already deleted; not fatal
+      }
+    }
 
     await adminDB.auditLog.create({
       data: {
         type: 'DELETE',
         action: `Gym Deleted (Schema dropped): ${existing.name}`,
+        actorAdminId: (req as any).user?.id ?? null,
         entityType: 'Gym',
         entityId: existing.id,
-        metadata: { schema: existing.schemaName }
+        metadata: { schema: existing.schemaName, removedUsers }
       }
     });
+
+    clearEntitlementsCache();
 
     return res.status(200).json({
       status: true,

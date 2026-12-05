@@ -3,6 +3,7 @@ import { adminDB, getDBConnection } from '@/lib/db/prisma';
 import jwt from 'jsonwebtoken';
 import config from '@/lib/config';
 import LoggerInstance from '@loaders/logger';
+import { getGymEntitlements } from '@/lib/auth/entitlements';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'GET') {
@@ -37,6 +38,14 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     if (!gym) {
       return res.status(404).json({ status: false, message: 'Gym not found' });
+    }
+
+    if (decoded?.role !== 'MEMBER') {
+      return res.status(401).json({ status: false, message: 'Please sign in with your member account.' });
+    }
+    const ent = await getGymEntitlements(gym.id);
+    if (!ent?.enabledFeatures.member_app) {
+      return res.status(403).json({ status: false, code: 'FEATURE_NOT_IN_PLAN', message: 'The member app is not enabled for your gym.' });
     }
 
     const tenantDb = getDBConnection(gym.schemaName);

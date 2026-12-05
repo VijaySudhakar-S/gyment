@@ -75,6 +75,9 @@ model Member {
   joinedDate        DateTime       @default(now())
   notes             String?        @db.Text
   assignedTrainerId String?
+  appPinHash        String?
+  appPinFailedCount Int            @default(0)
+  appPinLockedUntil DateTime?
   createdAt         DateTime       @default(now())
   updatedAt         DateTime       @updatedAt
 
@@ -82,6 +85,7 @@ model Member {
   subscriptions     Subscription[]
   attendances       Attendance[]
   payments          Payment[]
+  workoutPlans      WorkoutPlan[]
 
   @@index([status])
   @@index([phone])
@@ -104,6 +108,7 @@ model Trainer {
   updatedAt      DateTime      @updatedAt
 
   assignedMembers Member[]
+  workoutPlans    WorkoutPlan[]
 
   @@index([status])
   @@index([userId])
@@ -194,4 +199,23 @@ model GymSetting {
   key       String   @id
   value     String   @db.Text
   updatedAt DateTime @updatedAt
+}
+
+
+model WorkoutPlan {
+  id        String   @id @default(uuid())
+  memberId  String
+  trainerId String?
+  title     String
+  notes     String?  @db.Text
+  exercises Json     @default("[]")
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  member  Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  trainer Trainer? @relation(fields: [trainerId], references: [id], onDelete: SetNull)
+
+  @@index([memberId, isActive])
+  @@index([trainerId])
 }

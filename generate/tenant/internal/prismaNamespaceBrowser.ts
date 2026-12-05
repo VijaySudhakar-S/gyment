@@ -57,7 +57,8 @@ export const ModelName = {
   Subscription: 'Subscription',
   Attendance: 'Attendance',
   Payment: 'Payment',
-  GymSetting: 'GymSetting'
+  GymSetting: 'GymSetting',
+  WorkoutPlan: 'WorkoutPlan'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -95,6 +96,9 @@ export const MemberScalarFieldEnum = {
   joinedDate: 'joinedDate',
   notes: 'notes',
   assignedTrainerId: 'assignedTrainerId',
+  appPinHash: 'appPinHash',
+  appPinFailedCount: 'appPinFailedCount',
+  appPinLockedUntil: 'appPinLockedUntil',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -198,6 +202,21 @@ export const GymSettingScalarFieldEnum = {
 export type GymSettingScalarFieldEnum = (typeof GymSettingScalarFieldEnum)[keyof typeof GymSettingScalarFieldEnum]
 
 
+export const WorkoutPlanScalarFieldEnum = {
+  id: 'id',
+  memberId: 'memberId',
+  trainerId: 'trainerId',
+  title: 'title',
+  notes: 'notes',
+  exercises: 'exercises',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WorkoutPlanScalarFieldEnum = (typeof WorkoutPlanScalarFieldEnum)[keyof typeof WorkoutPlanScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -212,6 +231,13 @@ export const NullableJsonNullValueInput = {
 } as const
 
 export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
 export const QueryMode = {

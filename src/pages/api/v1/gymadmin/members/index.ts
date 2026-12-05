@@ -1,4 +1,5 @@
 import type { NextApiResponse } from 'next';
+import { withPlan, getGymEntitlements } from '@helpers/entitlements';
 import { withGymAuth, GymAuthRequest } from '@helpers/withGymAuth';
 import LoggerInstance from '@loaders/logger';
 import { generateUniqueInvoiceNumber } from '@/utils/invoiceHelper';
@@ -240,6 +241,16 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
 
       let assignedTrainerId: string | null = null;
       if (trainer && trainer !== 'Not Assigned') {
+        const ent = await getGymEntitlements(req.user!.gymId);
+        if (!ent?.enabledFeatures.trainer_workouts) {
+          return res.status(403).json({
+            status: false,
+            code: 'FEATURE_NOT_IN_PLAN',
+            message: `Assigning trainers isn't included in your ${ent?.planName || 'current'} plan.`,
+          });
+        }
+      }
+      if (trainer && trainer !== 'Not Assigned') {
         const foundTrainer = await db.trainer.findFirst({
           where: { name: trainer },
         });
@@ -417,4 +428,7 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
   }
 }
 
-export default withGymAuth(handler);
+export default withGymAuth(withPlan({
+  feature: 'member_management',
+  limit: { key: 'Max Members', count: (req) => req.db!.member.count({ where: { status: { not: 'INACTIVE' } } }), noun: 'members' },
+}, handler));

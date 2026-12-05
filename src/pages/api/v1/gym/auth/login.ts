@@ -4,6 +4,18 @@ import LoggerInstance from '@loaders/logger';
 import bcrypt from 'bcryptjs';
 import { generateLoginToken } from '@helpers/index';
 import { RoleType } from '@interface/auth';
+import { getBillingConfig } from '@/lib/billing/service';
+
+/** Expired / unpaid: tell the gym how to pay instead of a dead end. */
+async function expiredMessage(gymId: string) {
+  const [cfg, last] = await Promise.all([
+    getBillingConfig(),
+    adminDB.gymSubscription.findFirst({ where: { gymId, status: { not: 'CANCELLED' } }, orderBy: { renewalDate: 'desc' }, select: { renewalDate: true } }),
+  ]);
+  const when = last ? ` on ${new Date(last.renewalDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' })}` : '';
+  const pay = cfg.upiId ? ` Pay via UPI to ${cfg.upiId}${cfg.payeeName ? ` (${cfg.payeeName})` : ''} and` : '';
+  return `Your Gyment subscription expired${when}.${pay} contact support to restore access — your data is safe.`;
+}
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'POST') {
@@ -28,7 +40,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
             gym: {
               include: {
                 subscriptions: {
-                  where: { status: { in: ['ACTIVE', 'TRIAL'] } },
+                  where: { status: { in: ['ACTIVE', 'TRIAL', 'PAST_DUE'] } },
                   include: { plan: true },
                   orderBy: { createdAt: 'desc' },
                   take: 1,
@@ -134,9 +146,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     // Validate gym status
     const gymStatus = selectedMembership.gym.status;
     if (gymStatus === 'SUSPENDED') {
+      const expired = !selectedMembership.gym.subscriptions?.[0];
       return res.status(403).json({
         status: false,
-        message: 'This gym account has been suspended. Please contact platform support.',
+        code: expired ? 'SUBSCRIPTION_EXPIRED' : 'GYM_SUSPENDED',
+        message: expired ? await expiredMessage(selectedMembership.gym.id) : 'This gym account has been suspended. Please contact platform support.',
       });
     }
     if (gymStatus === 'INACTIVE') {
@@ -151,7 +165,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     if (!activeSub) {
       return res.status(403).json({
         status: false,
-        message: 'This gym does not have an active subscription. Please contact platform support.',
+        code: 'SUBSCRIPTION_EXPIRED',
+        message: await expiredMessage(selectedMembership.gym.id),
       });
     }
 

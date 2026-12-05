@@ -1,185 +1,124 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- Prisma types are loose until `prisma generate` is re-run */
 import type { NextApiRequest, NextApiResponse } from 'next';
+import bcrypt from 'bcryptjs';
 import LoggerInstance from '@loaders/logger';
 import { adminDB } from '@loaders/prisma';
-import { ActivityType } from '@adminDB/index';
-import { SETTINGS } from '@responseMessages/superadmin';
-import { HttpError, NotFoundError } from '@errors/index';
 import { hashPassword } from '@helpers/index';
 import { withSuperAdminAuth } from '@helpers/withSuperAdminAuth';
-import { PlatformSettingsDTO, UpdatePlatformSettingsDTO, UpdateAdminProfileDTO } from '@interface/settings';
+import { actorId } from '@/lib/billing/http';
+import { getBillingConfig } from '@/lib/billing/service';
+import { normalizePhone } from '@/lib/gyms/validate';
 
-async function getSettingsData(adminId?: string): Promise<PlatformSettingsDTO> {
-  let config = await adminDB.platformConfig.findUnique({
-    where: { key: 'platform' },
-  });
+const db = adminDB as any;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-  if (!config) {
-    config = await adminDB.platformConfig.create({
-      data: {
-        key: 'platform',
-        platformName: 'Gyment',
-        currency: 'INR',
-        defaultTimezone: 'Asia/Kolkata',
-        supportEmail: 'support@gyment.app',
-        supportPhone: '+91-98765-43210',
-        maintenanceMode: false,
-      },
-    });
+class InputError extends Error {
+  constructor(message: string, public field?: string, public http = 400) {
+    super(message);
   }
+}
+const text = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
 
-  let adminProfile;
-  if (adminId) {
-    const admin = await adminDB.superAdmin.findUnique({
-      where: { id: adminId },
-      select: { id: true, name: true, email: true, mobile: true },
-    });
-    if (admin) {
-      adminProfile = admin;
-    }
-  } else {
-    const firstAdmin = await adminDB.superAdmin.findFirst({
-      select: { id: true, name: true, email: true, mobile: true },
-    });
-    if (firstAdmin) {
-      adminProfile = firstAdmin;
-    }
-  }
+/** Password rule shared with the UI: 8+ chars, at least one letter and one number. */
+export function passwordProblem(pw: string): string | null {
+  if (pw.length < 8) return 'Use at least 8 characters.';
+  if (pw.length > 72) return 'Use 72 characters or fewer.';
+  if (!/[A-Za-z]/.test(pw) || !/\d/.test(pw)) return 'Use at least one letter and one number.';
+  return null;
+}
 
+async function settingsView(adminId: string) {
+  const [me, c, billing] = await Promise.all([
+    db.superAdmin.findUnique({ where: { id: adminId }, select: { id: true, name: true, email: true, mobile: true, lastLogin: true, updatedAt: true } }),
+    db.platformConfig.findUnique({ where: { key: 'platform' } }),
+    getBillingConfig(),
+  ]);
   return {
-    platformName: config.platformName,
-    currency: config.currency,
-    defaultTimezone: config.defaultTimezone,
-    supportEmail: config.supportEmail,
-    supportPhone: config.supportPhone,
-    maintenanceMode: config.maintenanceMode,
-    maintenanceMessage: config.maintenanceMessage,
-    adminProfile,
+    me: me ? { ...me, lastLogin: me.lastLogin ? new Date(me.lastLogin).toISOString() : null } : null,
+    business: {
+      platformName: c?.platformName ?? 'Gyment',
+      supportEmail: c?.supportEmail ?? '',
+      supportPhone: c?.supportPhone ?? '',
+    },
+    billing,
   };
 }
 
 async function handler(req: NextApiRequest, res: NextApiResponse) {
-  switch (req.method) {
-    case 'GET':
-      return handleGet(req, res);
-    case 'PUT':
-      return handleUpdate(req, res);
-    default:
-      res.setHeader('Allow', ['GET', 'PUT']);
-      return res.status(405).json({
-        status: false,
-        message: `Method ${req.method} Not Allowed`,
-      });
-  }
-}
+  const adminId = actorId(req);
+  if (!adminId) return res.status(401).json({ status: false, message: 'Unauthorized' });
 
-async function handleGet(req: NextApiRequest, res: NextApiResponse) {
   try {
-    const { adminId } = req.query;
-    const data = await getSettingsData(typeof adminId === 'string' ? adminId : undefined);
-    return res.status(200).json({
-      status: true,
-      message: SETTINGS.SUCCESS.FETCHED,
-      data,
-    });
-  } catch (error: any) {
-    LoggerInstance.error('SuperAdmin get settings error: %o', error?.message || error);
-    const statusCode = error instanceof HttpError ? error.httpCode : (error.statusCode || error.status || 500);
-
-    return res.status(statusCode).json({
-      status: false,
-      message: error.message || SETTINGS.ERROR.FETCH_FAILED,
-    });
-  }
-}
-
-async function handleUpdate(req: NextApiRequest, res: NextApiResponse) {
-  try {
-    const { section, payload, adminId } = req.body || {};
-
-    if (section === 'profile' && adminId) {
-      const admin = await adminDB.superAdmin.findUnique({ where: { id: adminId } });
-      if (!admin) {
-        throw new NotFoundError('Admin profile not found');
-      }
-
-      const updatePayload: UpdateAdminProfileDTO = payload || {};
-      const dataToUpdate: any = {};
-      if (updatePayload.name) dataToUpdate.name = updatePayload.name.trim();
-      if (updatePayload.email) dataToUpdate.email = updatePayload.email.trim().toLowerCase();
-      if (updatePayload.mobile) dataToUpdate.mobile = updatePayload.mobile.trim();
-      if (updatePayload.password) {
-        dataToUpdate.passwordHash = await hashPassword(updatePayload.password);
-      }
-
-      const updated = await adminDB.superAdmin.update({
-        where: { id: adminId },
-        data: dataToUpdate,
-        select: { id: true, name: true, email: true, mobile: true },
-      });
-
-      await adminDB.auditLog.create({
-        data: {
-          type: ActivityType.SETTINGS,
-          action: 'Updated admin profile',
-          details: `Profile for ${updated.name} (${updated.email}) updated`,
-          actorAdminId: adminId,
-        },
-      });
-
-      return res.status(200).json({
-        status: true,
-        message: SETTINGS.SUCCESS.PROFILE_UPDATED,
-        data: updated,
-      });
+    if (req.method === 'GET') {
+      return res.status(200).json({ status: true, message: 'Settings fetched', data: await settingsView(adminId) });
     }
 
-    const platformPayload: UpdatePlatformSettingsDTO = payload || req.body || {};
-    await adminDB.platformConfig.upsert({
-      where: { key: 'platform' },
-      update: {
-        ...(platformPayload.platformName !== undefined && { platformName: platformPayload.platformName }),
-        ...(platformPayload.currency !== undefined && { currency: platformPayload.currency }),
-        ...(platformPayload.defaultTimezone !== undefined && { defaultTimezone: platformPayload.defaultTimezone }),
-        ...(platformPayload.supportEmail !== undefined && { supportEmail: platformPayload.supportEmail }),
-        ...(platformPayload.supportPhone !== undefined && { supportPhone: platformPayload.supportPhone }),
-        ...(platformPayload.maintenanceMode !== undefined && { maintenanceMode: platformPayload.maintenanceMode }),
-        ...(platformPayload.maintenanceMessage !== undefined && { maintenanceMessage: platformPayload.maintenanceMessage }),
-      },
-      create: {
-        key: 'platform',
-        platformName: platformPayload.platformName || 'Gyment',
-        currency: platformPayload.currency || 'INR',
-        defaultTimezone: platformPayload.defaultTimezone || 'Asia/Kolkata',
-        supportEmail: platformPayload.supportEmail || '',
-        supportPhone: platformPayload.supportPhone || '',
-        maintenanceMode: platformPayload.maintenanceMode ?? false,
-        maintenanceMessage: platformPayload.maintenanceMessage || null,
-      },
-    });
+    if (req.method !== 'PUT') {
+      res.setHeader('Allow', ['GET', 'PUT']);
+      return res.status(405).json({ status: false, message: `Method ${req.method} Not Allowed` });
+    }
 
-    await adminDB.auditLog.create({
-      data: {
-        type: ActivityType.SETTINGS,
-        action: 'Updated platform settings',
-        details: 'Platform configuration was updated by administrator',
-        actorAdminId: adminId || null,
-      },
-    });
+    const { section } = req.body || {};
+    const p = (req.body?.payload ?? {}) as Record<string, unknown>;
 
-    const data = await getSettingsData(adminId);
-    return res.status(200).json({
-      status: true,
-      message: SETTINGS.SUCCESS.UPDATED,
-      data,
-    });
+    /* ── My account (always the signed-in admin; never another admin's id from the body) ── */
+    if (section === 'profile') {
+      const name = text(p.name);
+      if (name.length < 2 || name.length > 80) throw new InputError('Enter your name (2–80 characters).', 'name');
+      const email = text(p.email).toLowerCase();
+      if (!EMAIL_RE.test(email) || email.length > 160) throw new InputError('Enter a valid email address.', 'email');
+      const mobile = normalizePhone(p.mobile);
+      if (!mobile) throw new InputError('Enter a valid 10-digit mobile number.', 'mobile');
+
+      const clash = await db.superAdmin.findFirst({ where: { id: { not: adminId }, OR: [{ email }, { mobile }] }, select: { email: true } });
+      if (clash) throw new InputError(clash.email === email ? 'Another admin already uses this email.' : 'Another admin already uses this mobile number.', clash.email === email ? 'email' : 'mobile', 409);
+
+      await db.superAdmin.update({ where: { id: adminId }, data: { name, email, mobile } });
+      await db.auditLog.create({ data: { type: 'SETTINGS', action: 'Updated own profile', details: `${name} (${email})`, actorAdminId: adminId } });
+      return res.status(200).json({ status: true, message: 'Your details were saved.', data: await settingsView(adminId) });
+    }
+
+    /* ── Password ── */
+    if (section === 'password') {
+      const current = typeof p.currentPassword === 'string' ? p.currentPassword : '';
+      const next = typeof p.newPassword === 'string' ? p.newPassword : '';
+      const confirm = typeof p.confirmPassword === 'string' ? p.confirmPassword : '';
+      if (!current) throw new InputError('Enter your current password.', 'currentPassword');
+      const problem = passwordProblem(next);
+      if (problem) throw new InputError(problem, 'newPassword');
+      if (next !== confirm) throw new InputError('The two new passwords don’t match.', 'confirmPassword');
+
+      const admin = await db.superAdmin.findUnique({ where: { id: adminId }, select: { passwordHash: true } });
+      if (!admin || !(await bcrypt.compare(current, admin.passwordHash))) throw new InputError('Current password is wrong.', 'currentPassword');
+      if (await bcrypt.compare(next, admin.passwordHash)) throw new InputError('New password must be different from the current one.', 'newPassword');
+
+      await db.superAdmin.update({ where: { id: adminId }, data: { passwordHash: await hashPassword(next) } });
+      await db.auditLog.create({ data: { type: 'SETTINGS', action: 'Changed own password', actorAdminId: adminId } });
+      return res.status(200).json({ status: true, message: 'Password changed.' });
+    }
+
+    /* ── Business details (shown on invoices and receipts) ── */
+    if (section === 'business') {
+      const platformName = text(p.platformName);
+      if (platformName.length < 2 || platformName.length > 60) throw new InputError('Enter a business name (2–60 characters).', 'platformName');
+      const supportEmail = text(p.supportEmail).toLowerCase();
+      if (supportEmail && !EMAIL_RE.test(supportEmail)) throw new InputError('Enter a valid support email.', 'supportEmail');
+      const phoneRaw = text(p.supportPhone);
+      const supportPhone = phoneRaw ? normalizePhone(phoneRaw) : '';
+      if (phoneRaw && !supportPhone) throw new InputError('Enter a valid 10-digit phone number.', 'supportPhone');
+
+      const data = { platformName, supportEmail, supportPhone: supportPhone || '' };
+      await db.platformConfig.upsert({ where: { key: 'platform' }, update: data, create: { key: 'platform', ...data } });
+      await db.auditLog.create({ data: { type: 'SETTINGS', action: 'Business details updated', details: platformName, actorAdminId: adminId } });
+      return res.status(200).json({ status: true, message: 'Business details saved.', data: await settingsView(adminId) });
+    }
+
+    return res.status(400).json({ status: false, message: 'Unknown settings section.' });
   } catch (error: any) {
-    LoggerInstance.error('SuperAdmin update settings error: %o', error?.message || error);
-    const statusCode = error instanceof HttpError ? error.httpCode : (error.statusCode || error.status || 500);
-
-    return res.status(statusCode).json({
-      status: false,
-      message: error.message || SETTINGS.ERROR.UPDATE_FAILED,
-    });
+    if (error instanceof InputError) return res.status(error.http).json({ status: false, message: error.message, field: error.field ?? null });
+    if (error?.code === 'P2002') return res.status(409).json({ status: false, message: 'That email or mobile is already in use.' });
+    LoggerInstance.error('SuperAdmin settings error: %o', error?.message || error);
+    return res.status(500).json({ status: false, message: 'Could not save settings. Please try again.' });
   }
 }
 

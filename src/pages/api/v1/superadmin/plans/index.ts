@@ -2,33 +2,14 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import LoggerInstance from '@loaders/logger';
 import { adminDB } from '@loaders/prisma';
 import { PLAN } from '@responseMessages/superadmin';
-import { HttpError, ConflictError } from '@errors/index';
+import { HttpError, ConflictError, NotFoundError } from '@errors/index';
+import { clearEntitlementsCache } from '@helpers/entitlements';
 import { withSuperAdminAuth } from '@helpers/withSuperAdminAuth';
 import { PlanResponseDTO, PlanFeaturesPayload } from '@interface/plan';
-import { sanitizeFeaturesPayload } from '@constants/planFeatures';
+import { sanitizeFeaturesPayload, parsePrice, parseBool, normalizePlanFeatures } from '@constants/planFeatures';
 
 function formatPlan(plan: any): PlanResponseDTO {
-  const rawFeatures = plan.features;
-  const parsedFeatures: PlanFeaturesPayload =
-    rawFeatures && typeof rawFeatures === 'object' && !Array.isArray(rawFeatures)
-      ? {
-          enabledFeatures:
-            typeof (rawFeatures as any).enabledFeatures === 'object' &&
-            (rawFeatures as any).enabledFeatures !== null &&
-            !Array.isArray((rawFeatures as any).enabledFeatures)
-              ? (rawFeatures as any).enabledFeatures
-              : {},
-          limits:
-            typeof (rawFeatures as any).limits === 'object' &&
-            (rawFeatures as any).limits !== null &&
-            !Array.isArray((rawFeatures as any).limits)
-              ? (rawFeatures as any).limits
-              : {},
-        }
-      : {
-          enabledFeatures: {},
-          limits: {},
-        };
+  const parsedFeatures = normalizePlanFeatures(plan.features);
 
   return {
     id: plan.id,
@@ -43,6 +24,14 @@ function formatPlan(plan: any): PlanResponseDTO {
     createdAt: new Date(plan.createdAt).toISOString(),
     updatedAt: new Date(plan.updatedAt).toISOString(),
   };
+}
+
+
+/** Unique-name race (two creates at once) → 409 instead of 500. */
+function mapPlanConflict(error: any) {
+  if (error?.code === 'P2002') return new ConflictError(PLAN.ERROR.NAME_EXISTS);
+  if (error?.code === 'P2025') return new NotFoundError(PLAN.ERROR.NOT_FOUND);
+  return error;
 }
 
 async function handler(req: NextApiRequest, res: NextApiResponse) {
@@ -67,8 +56,10 @@ async function handleGetAll(_req: NextApiRequest, res: NextApiResponse) {
         _count: {
           select: {
             subscriptions: {
+              // Gyms on this plan right now: running (incl. grace), not queued renewals
               where: {
-                status: 'ACTIVE',
+                status: { in: ['ACTIVE', 'TRIAL', 'PAST_DUE'] },
+                startDate: { lte: new Date() },
               },
             },
           },
@@ -108,19 +99,11 @@ async function handleCreate(req: NextApiRequest, res: NextApiResponse) {
       });
     }
 
-    if (monthlyPrice === undefined || isNaN(Number(monthlyPrice)) || Number(monthlyPrice) < 0) {
-      return res.status(400).json({
-        status: false,
-        message: 'Valid monthly price is required',
-      });
+    if (name.trim().length > 60) {
+      return res.status(400).json({ status: false, message: 'Plan name must be 60 characters or fewer' });
     }
-
-    if (yearlyPrice === undefined || isNaN(Number(yearlyPrice)) || Number(yearlyPrice) < 0) {
-      return res.status(400).json({
-        status: false,
-        message: 'Valid yearly price is required',
-      });
-    }
+    const monthly = parsePrice('Monthly price', monthlyPrice);
+    const yearly = parsePrice('Yearly price', yearlyPrice);
 
     const trimmedName = name.trim();
     const existing = await adminDB.plan.findFirst({
@@ -137,25 +120,28 @@ async function handleCreate(req: NextApiRequest, res: NextApiResponse) {
     }
 
     const rawFeatures = features || { enabledFeatures: {}, limits: {} };
-    const featuresPayload: PlanFeaturesPayload = {
-      ...sanitizeFeaturesPayload(rawFeatures.enabledFeatures, rawFeatures.limits),
-    };
+    const featuresPayload = sanitizeFeaturesPayload(rawFeatures.enabledFeatures, rawFeatures.limits, rawFeatures.analyticsLevel);
+    if (description !== undefined && description !== null && typeof description !== 'string') {
+      return res.status(400).json({ status: false, message: 'Description must be text' });
+    }
 
     const created = await adminDB.plan.create({
       data: {
         name: trimmedName,
-        description: description ? String(description).trim() : null,
-        monthlyPrice: Number(monthlyPrice),
-        yearlyPrice: Number(yearlyPrice),
+        description: description ? String(description).trim().slice(0, 300) : null,
+        monthlyPrice: monthly,
+        yearlyPrice: yearly,
         features: featuresPayload as any,
-        isActive: isActive !== undefined ? Boolean(isActive) : true,
+        isActive: isActive === undefined ? true : parseBool('isActive', isActive),
       },
       include: {
         _count: {
           select: {
             subscriptions: {
+              // Gyms on this plan right now: running (incl. grace), not queued renewals
               where: {
-                status: 'ACTIVE',
+                status: { in: ['ACTIVE', 'TRIAL', 'PAST_DUE'] },
+                startDate: { lte: new Date() },
               },
             },
           },
@@ -165,6 +151,7 @@ async function handleCreate(req: NextApiRequest, res: NextApiResponse) {
 
     await adminDB.auditLog.create({
       data: {
+        actorAdminId: (req as any).user?.id ?? null,
         type: 'CREATE',
         action: `Plan created: ${created.name}`,
         entityType: 'Plan',
@@ -173,6 +160,7 @@ async function handleCreate(req: NextApiRequest, res: NextApiResponse) {
       }
     });
 
+    clearEntitlementsCache();
     const data = formatPlan(created);
 
     return res.status(201).json({
@@ -180,7 +168,8 @@ async function handleCreate(req: NextApiRequest, res: NextApiResponse) {
       message: PLAN.SUCCESS.CREATED,
       data,
     });
-  } catch (error: any) {
+  } catch (rawError: any) {
+    const error = mapPlanConflict(rawError);
     LoggerInstance.error('SuperAdmin create plan error: %o', error?.message || error);
     const statusCode = error instanceof HttpError ? error.httpCode : (error.statusCode || error.status || 500);
 

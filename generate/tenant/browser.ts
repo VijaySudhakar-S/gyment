@@ -52,3 +52,8 @@ export type Payment = Prisma.PaymentModel
  * 
  */
 export type GymSetting = Prisma.GymSettingModel
+/**
+ * Model WorkoutPlan
+ * 
+ */
+export type WorkoutPlan = Prisma.WorkoutPlanModel

@@ -71,3 +71,13 @@ export type CreateSuperAdminDTO = CreateSuperAdminPayload;
 export type CreateGymUserDTO = CreateGymUserPayload;
 export type UpdateUserDTO = UpdateUserPayload;
 export type UserFilterDTO = UserFilterParams;
+
+export type UserRoleCounts = Record<'ALL' | 'SUPER_ADMIN' | 'GYM_ADMIN' | 'RECEPTIONIST' | 'TRAINER' | 'UNASSIGNED', number>;
+
+export interface UserListResponse {
+  status: boolean;
+  message: string;
+  data: UserItem[];
+  counts: UserRoleCounts;
+  pagination: { page: number; limit: number; total: number; totalPages: number };
+}

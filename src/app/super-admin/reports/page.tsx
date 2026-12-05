@@ -1,299 +1,261 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
-import { Download } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { useApi } from '@/hooks/useApi';
+import Link from 'next/link';
 import { App } from 'antd';
+import { motion } from 'framer-motion';
+import type { EChartsOption } from 'echarts';
+import { ChevronRight, Download } from 'lucide-react';
 import { Topbar } from '@/components/super-admin/header/Topbar';
-import { MotionFadeIn, MotionStagger, MotionItem } from '@/components/shared/MotionContainer';
-import { reportsApi, ReportMetricsData } from '@/lib/api/superadmin/reports.api';
-import { fmtRs } from '@/lib/formatters';
-import { ReportsCardsSkeleton, ChartCardSkeleton } from '@/components/shared/skeletons';
-import {
-  GymsReportChart,
-  SubscriptionReportChart,
-  UserDemographicsChart,
-  RevenueVelocityChart,
-} from '@/components/charts/ReportCharts';
+import { ReactEChart } from '@/components/charts/ReactEChart';
+import { useTheme } from '@/context/ThemeContext';
+import { dashItem, dashStagger } from '@/components/shared/DashboardKit';
+import { Badge, CompareText, Empty, GymStatusBar, InfoTip, Meter, PanelTabs, PeriodFilter, SectionHead, ShareBars } from '@/components/super-admin/analytics/AnalyticsKit';
+import { HELP, attentionTone } from '@/constants/superAdmin';
+import { fmtDate, pct, plural, titleCase } from '@/lib/formatters';
+import { reportsApi } from '@/lib/api/superadmin/reports.api';
+import type { GymBrief, RangeParams } from '@/types/analytics';
+import type { ReportsGymTab } from '@/types/superAdminUi';
+
+
+
+function HealthRow({ title, info, value, sentence, prev, prevLabel, goodWhenUp = true, tone }: { title: string; info: string; value: number | null | undefined; sentence: string; prev: number | null | undefined; prevLabel?: string; goodWhenUp?: boolean; tone?: 'green' | 'red' | 'amber' }) {
+  return (
+    <div className="py-4">
+      <div className="flex items-center justify-between gap-3">
+        <span className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-gyment-text">
+          {title} <InfoTip text={info} />
+        </span>
+        <span className="text-[18px] font-semibold tabular-nums text-gyment-text">{pct(value)}</span>
+      </div>
+      <div className="mt-2">
+        <Meter value={value} tone={tone} />
+      </div>
+      <div className="mt-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[12px]">
+        <span className="text-gyment-muted">{sentence}</span>
+        {value != null && <CompareText cur={value} prev={prev} label={prevLabel} fmt={(n) => `${Math.round(n * 10) / 10}`} unit=" pts" goodWhenUp={goodWhenUp} />}
+      </div>
+    </div>
+  );
+}
+
+function GymRows({ rows, empty, note }: { rows: GymBrief[]; empty: string; note: (g: GymBrief) => string }) {
+  if (!rows.length) return <Empty>{empty}</Empty>;
+  return (
+    <ul className="m-0 p-0 list-none divide-y divide-primary/10 max-h-[360px] overflow-y-auto pr-1">
+      {rows.map((g) => (
+        <li key={g.gymId} className="py-2.5 flex items-center justify-between gap-3 text-[13px]">
+          <Link href={`/super-admin/gyms/${g.gymId}`} className="min-w-0 truncate text-gyment-text hover:text-primary-dark">
+            {g.name} <span className="text-gyment-muted">· {[g.city, g.plan].filter(Boolean).join(' · ')}</span>
+          </Link>
+          <span className="text-[12px] text-gyment-muted shrink-0">{note(g)}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export default function ReportsPage() {
   const { message } = App.useApp();
+  const { isDark } = useTheme();
+  const [params, setParams] = useState<RangeParams>({ range: 'THIS_MONTH' });
+  const [tab, setTab] = useState<ReportsGymTab>('new');
 
-  const [metrics, setMetrics] = useState<ReportMetricsData | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-
-  const fetchReports = useCallback(async () => {
-    try {
-      setIsLoading(true);
-      const res = await reportsApi.getMetrics();
-      if (res.status && res.data) {
-        setMetrics(res.data);
-      }
-    } catch (error: any) {
-      message.error(error.message || 'Failed to load platform reports');
-    } finally {
-      setIsLoading(false);
-    }
-  }, [message]);
-
+  const { data, loading, error } = useApi(() => reportsApi.gyms(params), [params]);
   useEffect(() => {
-    fetchReports();
-  }, [fetchReports]);
+    if (error) message.error(error.message || 'Could not load reports');
+  }, [error, message]);
 
-  const handleExport = async (type: 'gyms' | 'subscriptions' | 'revenue' | 'users') => {
-    try {
-      const res = await reportsApi.exportData(type);
-      if (res.status && res.data) {
-        const blob = new Blob([res.data.content], { type: res.data.mimeType });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = res.data.filename;
-        a.click();
-        URL.revokeObjectURL(url);
-        message.success(`${type.toUpperCase()} report exported successfully`);
-      }
-    } catch (error: any) {
-      message.error(error.message || `Failed to export ${type} report`);
-    }
+  const k = data?.kpis;
+  const prev = data?.range.previous;
+  const muted = isDark ? 'rgba(255,255,255,0.45)' : 'rgba(22,33,27,0.45)';
+
+  const chart = useMemo<EChartsOption>(() => {
+    const t = data?.trend ?? [];
+    return {
+      backgroundColor: 'transparent',
+      grid: { top: 12, right: 8, bottom: 4, left: 4, containLabel: true },
+      tooltip: { trigger: 'axis', backgroundColor: '#16211B', borderWidth: 0, textStyle: { color: '#fff', fontSize: 12 }, valueFormatter: (v: any) => String(Math.abs(Number(v) || 0)) },
+      xAxis: { type: 'category', data: t.map((x) => x.label), axisLine: { show: false }, axisTick: { show: false }, axisLabel: { color: muted, fontSize: 11, hideOverlap: true } },
+      yAxis: { type: 'value', minInterval: 1, splitNumber: 3, splitLine: { lineStyle: { color: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(22,33,27,0.05)' } }, axisLabel: { color: muted, fontSize: 11, formatter: (v: number) => String(Math.abs(v)) } },
+      series: [
+        { name: 'New', type: 'bar', stack: 'g', data: t.map((x) => x.newGyms), barMaxWidth: 14, itemStyle: { color: '#2fae68', borderRadius: [4, 4, 0, 0] } },
+        { name: 'Lost', type: 'bar', stack: 'g', data: t.map((x) => -x.lostGyms), barMaxWidth: 14, itemStyle: { color: '#ef4444', borderRadius: [0, 0, 4, 4] } },
+      ],
+    };
+  }, [data, isDark, muted]);
+
+  const exportCsv = () => {
+    if (!data) return;
+    const rows: string[][] = [['List', 'Gym', 'Code', 'City', 'Plan', 'Note']];
+    data.newGyms.forEach((g) => rows.push(['New', g.name, g.code, g.city ?? '', g.plan ?? '', fmtDate(g.createdAt)]));
+    data.lostGyms.forEach((g) => rows.push(['Lost', g.name, g.code, g.city ?? '', g.plan ?? '', g.status]));
+    data.atRisk.forEach((g) => rows.push(['Needs attention', g.name, g.code, '', g.plan ?? '', g.reason]));
+    const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+    const url = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `gyment-gyms-${data.range.current.label.replace(/[^\w]+/g, '-').toLowerCase()}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
-  const gymData = metrics?.gyms;
-  const subData = metrics?.subscriptions;
-  const userData = metrics?.users;
+  const net = k?.netGrowth.value ?? 0;
+  const st = data?.state;
 
   return (
     <>
       <Topbar
         title="Reports"
-        subtitle="Platform-level performance and audit reports."
+        subtitle="How many gyms you have, who joined, who left, and who needs a call."
+        actions={
+          <button type="button" onClick={exportCsv} disabled={!data} className="g-glass h-10 px-4 rounded-full border text-[13.5px] font-semibold text-gyment-text inline-flex items-center gap-2 cursor-pointer hover:border-primary/40 disabled:opacity-60">
+            <Download className="w-4 h-4" /> <span className="hidden sm:inline">Export</span>
+          </button>
+        }
       />
-      <main className="p-4 sm:p-5 w-full mx-auto space-y-6">
-        {/* Reports 4-Card Grid & Visual Analytics */}
-        {isLoading && !metrics ? (
-          <>
-            <ReportsCardsSkeleton count={4} />
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5 mt-6">
-              <ChartCardSkeleton type="bar" height={210} />
-              <ChartCardSkeleton type="donut" height={210} />
-              <ChartCardSkeleton type="bar" height={210} />
-              <ChartCardSkeleton type="bar" height={210} />
+
+      <motion.main variants={dashStagger} initial="hidden" animate="show" className="w-full max-w-[1400px] px-4 sm:px-6 lg:px-8 pt-1 pb-10 space-y-5">
+        {/* 1 — Right now */}
+        <motion.section variants={dashItem} className="g-card p-5 sm:p-6">
+          <div className="flex flex-col lg:flex-row lg:items-center gap-5 lg:gap-10">
+            <div className="shrink-0">
+              <div className="text-[13px] font-medium text-gyment-muted">Your gyms right now</div>
+              <div className="mt-1 flex items-baseline gap-2">
+                <span className="text-[38px] font-semibold tracking-tight leading-none text-gyment-text tabular-nums">{st?.total ?? '—'}</span>
+                <span className="text-[14px] text-gyment-muted">gyms</span>
+              </div>
             </div>
-          </>
-        ) : (
-          <>
-            <MotionStagger className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-              {/* Gym Reports */}
-              <MotionItem className="bg-white border border-gyment-border rounded-xl p-4 sm:p-5">
-                <h3 className="text-[13px] font-bold text-gyment-text m-0 mb-2.5">
-                  Gym Reports
-                </h3>
-                <div className="space-y-1 text-[13px]">
-                  <div className="flex justify-between py-1.5 border-b border-dashed border-gyment-border">
-                    <span className="text-gyment-muted">Total gyms</span>
-                    <span className="font-semibold text-gyment-text">{gymData?.totalGyms ?? 0}</span>
-                  </div>
-                  <div className="flex justify-between py-1.5 border-b border-dashed border-gyment-border">
-                    <span className="text-gyment-muted">New this month</span>
-                    <span className="font-semibold text-gyment-text">{gymData?.newThisMonth ?? 0}</span>
-                  </div>
-                  <div className="flex justify-between py-1.5 border-b border-dashed border-gyment-border">
-                    <span className="text-gyment-muted">Active</span>
-                    <span className="font-semibold text-gyment-text">{gymData?.activeGyms ?? 0}</span>
-                  </div>
-                  <div className="flex justify-between py-1.5 border-b border-dashed border-gyment-border">
-                    <span className="text-gyment-muted">Suspended</span>
-                    <span className="font-semibold text-gyment-text">{gymData?.suspendedGyms ?? 0}</span>
-                  </div>
-                  <div className="flex justify-between py-1.5">
-                    <span className="text-gyment-muted">Inactive / Cancelled</span>
-                    <span className="font-semibold text-gyment-text">{gymData?.cancelledGyms ?? 0}</span>
-                  </div>
-                </div>
-              </MotionItem>
+            <div className="flex-1 min-w-0">
+              <GymStatusBar state={st} />
+            </div>
+          </div>
+        </motion.section>
 
-              {/* Subscription Reports */}
-              <MotionItem className="bg-white border border-gyment-border rounded-xl p-4 sm:p-5">
-                <h3 className="text-[13px] font-bold text-gyment-text m-0 mb-2.5">
-                  Subscription Reports
-                </h3>
-                <div className="space-y-1 text-[13px]">
-                  <div className="flex justify-between py-1.5 border-b border-dashed border-gyment-border">
-                    <span className="text-gyment-muted">Total Subscriptions</span>
-                    <span className="font-semibold text-gyment-text">{subData?.totalSubscriptions ?? 0}</span>
-                  </div>
-                  <div className="flex justify-between py-1.5 border-b border-dashed border-gyment-border">
-                    <span className="text-gyment-muted">Active Subscriptions</span>
-                    <span className="font-semibold text-gyment-text">{subData?.activeSubscriptions ?? 0}</span>
-                  </div>
-                  <div className="flex justify-between py-1.5 border-b border-dashed border-gyment-border">
-                    <span className="text-gyment-muted">Trial Subscriptions</span>
-                    <span className="font-semibold text-gyment-text">{subData?.trialSubscriptions ?? 0}</span>
-                  </div>
-                  <div className="flex justify-between py-1.5 border-b border-dashed border-gyment-border">
-                    <span className="text-gyment-muted">Past Due / Overdue</span>
-                    <span className="font-semibold text-gyment-text">{subData?.pastDueSubscriptions ?? 0}</span>
-                  </div>
-                  <div className="flex justify-between py-1.5">
-                    <span className="text-gyment-muted">Annual Run Rate</span>
-                    <span className="font-semibold text-gyment-text">{fmtRs(subData?.arr ?? 0)}</span>
-                  </div>
-                </div>
-              </MotionItem>
-
-              {/* Revenue Reports */}
-              <MotionItem className="bg-white border border-gyment-border rounded-xl p-4 sm:p-5">
-                <h3 className="text-[13px] font-bold text-gyment-text m-0 mb-2.5">
-                  Revenue Reports
-                </h3>
-                <div className="space-y-1 text-[13px]">
-                  <div className="flex justify-between py-1.5 border-b border-dashed border-gyment-border">
-                    <span className="text-gyment-muted">Monthly Recurring</span>
-                    <span className="font-semibold text-gyment-text">{fmtRs(subData?.mrr ?? 0)}</span>
-                  </div>
-                  <div className="flex justify-between py-1.5 border-b border-dashed border-gyment-border">
-                    <span className="text-gyment-muted">Annual Recurring</span>
-                    <span className="font-semibold text-gyment-text">{fmtRs(subData?.arr ?? 0)}</span>
-                  </div>
-                  <div className="flex justify-between py-1.5 border-b border-dashed border-gyment-border">
-                    <span className="text-gyment-muted">Active Paying Facilities</span>
-                    <span className="font-semibold text-gyment-text">{subData?.activeSubscriptions ?? 0}</span>
-                  </div>
-                  <div className="flex justify-between py-1.5">
-                    <span className="text-gyment-muted">Avg Monthly Revenue</span>
-                    <span className="font-semibold text-gyment-text">
-                      {subData?.activeSubscriptions ? fmtRs(Math.round((subData?.mrr ?? 0) / subData.activeSubscriptions)) : '₹0'}
-                    </span>
-                  </div>
-                </div>
-              </MotionItem>
-
-              {/* User Reports */}
-              <MotionItem className="bg-white border border-gyment-border rounded-xl p-4 sm:p-5">
-                <h3 className="text-[13px] font-bold text-gyment-text m-0 mb-2.5">
-                  User Reports
-                </h3>
-                <div className="space-y-1 text-[13px]">
-                  <div className="flex justify-between py-1.5 border-b border-dashed border-gyment-border">
-                    <span className="text-gyment-muted">Total platform users</span>
-                    <span className="font-semibold text-gyment-text">{userData?.totalUsers ?? 0}</span>
-                  </div>
-                  <div className="flex justify-between py-1.5 border-b border-dashed border-gyment-border">
-                    <span className="text-gyment-muted">Super Admins</span>
-                    <span className="font-semibold text-gyment-text">{userData?.superAdmins ?? 0}</span>
-                  </div>
-                  <div className="flex justify-between py-1.5 border-b border-dashed border-gyment-border">
-                    <span className="text-gyment-muted">Gym Owners / Admins</span>
-                    <span className="font-semibold text-gyment-text">{userData?.gymOwners ?? 0}</span>
-                  </div>
-                  <div className="flex justify-between py-1.5 border-b border-dashed border-gyment-border">
-                    <span className="text-gyment-muted">Staff / Receptionists</span>
-                    <span className="font-semibold text-gyment-text">{userData?.staffUsers ?? 0}</span>
-                  </div>
-                  <div className="flex justify-between py-1.5">
-                    <span className="text-gyment-muted">Trainers</span>
-                    <span className="font-semibold text-gyment-text">{userData?.trainers ?? 0}</span>
-                  </div>
-                </div>
-              </MotionItem>
-            </MotionStagger>
-
-            {/* Visual Analytics ECharts Section */}
-            <MotionFadeIn delay={0.1}>
-              <div className="flex items-baseline justify-between mb-3 mt-1">
-                <div>
-                  <h2 className="text-[15.5px] font-bold text-gyment-text m-0">Platform Analytics</h2>
-                  <p className="text-[12px] text-gyment-muted m-0">Interactive visual breakdowns and performance distributions</p>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
-                {/* Gym Status & Growth EChart */}
-                <div className="bg-white border border-gyment-border rounded-xl p-4 sm:p-5">
-                  <div className="flex justify-between items-baseline mb-2">
-                    <h3 className="text-sm font-bold text-gyment-text m-0">Gym Status & Growth</h3>
-                    <span className="text-xs text-gyment-muted">Distribution by operational status</span>
-                  </div>
-                  <GymsReportChart data={gymData} />
-                </div>
-
-                {/* Subscription Health EChart */}
-                <div className="bg-white border border-gyment-border rounded-xl p-4 sm:p-5">
-                  <div className="flex justify-between items-center mb-2">
-                    <h3 className="text-sm font-bold text-gyment-text m-0">Subscription Health</h3>
-                    <span className="text-xs text-gyment-muted">Active vs Trial vs Past Due</span>
-                  </div>
-                  <SubscriptionReportChart data={subData} />
-                </div>
-
-                {/* User Roles Demographics EChart */}
-                <div className="bg-white border border-gyment-border rounded-xl p-4 sm:p-5">
-                  <div className="flex justify-between items-baseline mb-2">
-                    <h3 className="text-sm font-bold text-gyment-text m-0">Platform Stakeholders</h3>
-                    <span className="text-xs text-gyment-muted">Distribution across user roles</span>
-                  </div>
-                  <UserDemographicsChart data={userData} />
-                </div>
-
-                {/* Revenue Velocity Run-Rate EChart */}
-                <div className="bg-white border border-gyment-border rounded-xl p-4 sm:p-5">
-                  <div className="flex justify-between items-baseline mb-2">
-                    <h3 className="text-sm font-bold text-gyment-text m-0">Financial Velocity</h3>
-                    <span className="text-xs text-gyment-muted">MRR vs Annualized Run-Rate (ARR)</span>
-                  </div>
-                  <RevenueVelocityChart data={subData} />
-                </div>
-              </div>
-            </MotionFadeIn>
-          </>
-        )}
-
-        {/* Export Section */}
-        <MotionFadeIn delay={0.15}>
-          <div className="flex items-baseline justify-between mb-3">
+        {/* 2 — Needs attention */}
+        <motion.section variants={dashItem} className="g-card p-5 sm:p-6">
+          <div className="flex items-center justify-between gap-3">
             <div>
-              <h2 className="text-[15.5px] font-bold text-gyment-text m-0">Export Platform Data</h2>
-              <p className="text-[12px] text-gyment-muted m-0">Generate live CSV data reports from PostgreSQL</p>
+              <h3 className="m-0 text-[15px] font-semibold text-gyment-text">Needs your attention</h3>
+              <p className="m-0 mt-0.5 text-[12.5px] text-gyment-muted">Gyms to call this week. Red is most urgent.</p>
             </div>
+            {!!data?.atRisk.length && <span className="text-[12.5px] text-gyment-muted shrink-0">{plural(data.atRisk.length, 'gym')}</span>}
           </div>
+          {data?.atRisk.length ? (
+            <ul className="m-0 mt-3 p-0 list-none divide-y divide-primary/10">
+              {data.atRisk.map((g) => (
+                <li key={g.gymId}>
+                  <Link href={`/super-admin/gyms/${g.gymId}`} className="group flex items-center gap-3 py-3 -mx-2 px-2 rounded-xl hover:bg-primary/[0.04]">
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[13.5px] font-medium text-gyment-text truncate">{g.name}</span>
+                      <span className="block text-[12px] text-gyment-muted truncate">{[g.code, g.plan].filter(Boolean).join(' · ')}</span>
+                    </span>
+                    <Badge tone={attentionTone(g.reason, g.severity)}>{g.reason}</Badge>
+                    <ChevronRight className="w-4 h-4 text-gyment-muted/60 group-hover:text-primary shrink-0" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <Empty>Every gym is in good standing. 🎉</Empty>
+          )}
+        </motion.section>
 
-          <div className="bg-white border border-gyment-border rounded-xl p-4 sm:p-5">
-            <div className="flex gap-2.5 flex-wrap">
-              <button
-                type="button"
-                onClick={() => handleExport('gyms')}
-                className="border border-gyment-border bg-white hover:bg-gyment-bg px-3.5 py-2 rounded-[9px] text-[13px] font-semibold text-gyment-text flex items-center gap-1.5 transition-colors cursor-pointer"
-              >
-                <Download className="w-4 h-4" />
-                <span>Export Gyms (CSV)</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleExport('subscriptions')}
-                className="border border-gyment-border bg-white hover:bg-gyment-bg px-3.5 py-2 rounded-[9px] text-[13px] font-semibold text-gyment-text flex items-center gap-1.5 transition-colors cursor-pointer"
-              >
-                <Download className="w-4 h-4" />
-                <span>Export Subscriptions (CSV)</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleExport('revenue')}
-                className="border border-gyment-border bg-white hover:bg-gyment-bg px-3.5 py-2 rounded-[9px] text-[13px] font-semibold text-gyment-text flex items-center gap-1.5 transition-colors cursor-pointer"
-              >
-                <Download className="w-4 h-4" />
-                <span>Export Revenue (CSV)</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleExport('users')}
-                className="border border-gyment-border bg-white hover:bg-gyment-bg px-3.5 py-2 rounded-[9px] text-[13px] font-semibold text-gyment-text flex items-center gap-1.5 transition-colors cursor-pointer"
-              >
-                <Download className="w-4 h-4" />
-                <span>Export Users (CSV)</span>
-              </button>
+        {/* 3 — Growth over a period */}
+        <SectionHead title="Growth" hint="Pick a period. It is compared with the period just before it." right={<PeriodFilter id="reports" value={params} onChange={setParams} />} />
+
+        <motion.section variants={dashItem} className={`g-card p-5 sm:p-6 transition-opacity ${loading ? 'opacity-60' : ''}`}>
+          <div className="text-[13px] text-gyment-muted">{data?.range.current.label ?? '…'}</div>
+          <div className="mt-2 grid grid-cols-3 max-w-[520px] gap-4">
+            <div>
+              <div className="text-[12.5px] text-gyment-muted">Joined</div>
+              <div className="text-[30px] font-semibold leading-tight tabular-nums text-primary-dark dark:text-primary">{k?.newGyms.value ?? '—'}</div>
+            </div>
+            <div>
+              <div className="text-[12.5px] text-gyment-muted">Left</div>
+              <div className="text-[30px] font-semibold leading-tight tabular-nums text-danger">{k?.lostGyms.value ?? '—'}</div>
+            </div>
+            <div>
+              <div className="text-[12.5px] text-gyment-muted inline-flex items-center gap-1.5">
+                Net change <InfoTip text={HELP.netChange} />
+              </div>
+              <div className={`text-[30px] font-semibold leading-tight tabular-nums ${net < 0 ? 'text-danger' : 'text-gyment-text'}`}>{k ? `${net > 0 ? '+' : ''}${net}` : '—'}</div>
             </div>
           </div>
-        </MotionFadeIn>
-      </main>
+          <div className="mt-2 text-[13px]">{k && <CompareText cur={net} prev={k.netGrowth.previous} label={prev?.label} fmt={(n) => plural(n, 'gym')} />}</div>
+          <div className="mt-5">{data?.trend.some((t) => t.newGyms || t.lostGyms) ? <ReactEChart option={chart} height={200} /> : <Empty>No gyms joined or left in this period.</Empty>}</div>
+          <div className="mt-2 flex items-center gap-4 text-[11.5px] text-gyment-muted">
+            <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-primary" /> Joined</span>
+            <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-red-500" /> Left</span>
+          </div>
+        </motion.section>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          {/* Health */}
+          <motion.section variants={dashItem} className="g-card p-5 sm:p-6">
+            <h3 className="m-0 text-[15px] font-semibold text-gyment-text">Are gyms staying?</h3>
+            <div className="mt-1 divide-y divide-primary/10">
+              <HealthRow
+                title="Renewed on time"
+                info={HELP.renewal}
+                value={k?.renewalRate.value}
+                prev={k?.renewalRate.previous}
+                prevLabel={prev?.label}
+                sentence={data ? (data.detail.renewalsDue ? `${data.detail.renewed} of ${plural(data.detail.renewalsDue, 'plan')} that ended were renewed` : 'No plans ended in this period') : ''}
+              />
+              <HealthRow
+                title="Trials that paid"
+                info={HELP.trialConversion}
+                value={k?.trialConversion.value}
+                prev={k?.trialConversion.previous}
+                prevLabel={prev?.label}
+                sentence={data ? (k?.trialsStarted.value ? `${data.detail.trialsConverted} of ${plural(k.trialsStarted.value, 'trial')} became paid` : 'No trials started in this period') : ''}
+              />
+              <HealthRow
+                title="Gyms lost"
+                info={HELP.churn}
+                value={k?.churnRate.value}
+                prev={k?.churnRate.previous}
+                prevLabel={prev?.label}
+                goodWhenUp={false}
+                tone="red"
+                sentence={data ? `${k?.lostGyms.value ?? 0} of ${plural(data.detail.runningAtStart, 'gym')} running at the start left` : ''}
+              />
+            </div>
+          </motion.section>
+
+          {/* Gyms */}
+          <motion.section variants={dashItem} className="g-card p-5 sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+              <h3 className="m-0 text-[15px] font-semibold text-gyment-text">Gyms</h3>
+              <PanelTabs<ReportsGymTab>
+                id="rep-gyms"
+                value={tab}
+                onChange={setTab}
+                tabs={[
+                  { value: 'new', label: `Joined (${k?.newGyms.value ?? 0})` },
+                  { value: 'lost', label: `Left (${k?.lostGyms.value ?? 0})` },
+                  { value: 'plan', label: 'By plan' },
+                  { value: 'city', label: 'By city' },
+                ]}
+              />
+            </div>
+            {tab === 'new' && <GymRows rows={data?.newGyms ?? []} empty="No new gyms in this period." note={(g) => `Joined ${fmtDate(g.createdAt, false)}`} />}
+            {tab === 'lost' && <GymRows rows={data?.lostGyms ?? []} empty="No gyms left in this period." note={(g) => titleCase(g.status)} />}
+            {tab === 'plan' &&
+              (data?.planMix.length ? (
+                <div>
+                  <ShareBars rows={data.planMix.map((x) => ({ label: x.plan, value: x.gyms }))} format={(n) => plural(n, 'gym')} />
+                  <p className="m-0 mt-3 text-[12px] text-gyment-muted">Billing: {data.cycleMix.MONTHLY} monthly · {data.cycleMix.YEARLY} yearly</p>
+                </div>
+              ) : (
+                <Empty>No gyms on a plan.</Empty>
+              ))}
+            {tab === 'city' && (data?.cities.length ? <ShareBars rows={data.cities.map((c) => ({ label: c.city, value: c.count }))} format={(n) => plural(n, 'gym')} /> : <Empty>No gyms yet.</Empty>)}
+          </motion.section>
+        </div>
+      </motion.main>
     </>
   );
 }

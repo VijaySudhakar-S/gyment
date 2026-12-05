@@ -33,6 +33,10 @@ export interface GymAdminContextType {
   featureLimits: Record<string, string>;
   availablePlans: any[];
   hasFeature: (feature: GymFeatureName) => boolean;
+  analyticsLevel: import('@/constants/planFeatures').AnalyticsLevel;
+  /** True once the gym's plan has been fetched */
+  planLoaded: boolean;
+  hasAnalytics: (level: import('@/constants/planFeatures').AnalyticsLevel) => boolean;
   refreshSubscription: () => Promise<void>;
 
   // Plan comparison modal UI state

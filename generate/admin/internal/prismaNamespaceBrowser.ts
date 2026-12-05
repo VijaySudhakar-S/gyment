@@ -60,6 +60,7 @@ export const ModelName = {
   Plan: 'Plan',
   Gym: 'Gym',
   GymSubscription: 'GymSubscription',
+  SubscriptionPayment: 'SubscriptionPayment',
   GymFeature: 'GymFeature',
   PlatformConfig: 'PlatformConfig',
   AuditLog: 'AuditLog',
@@ -224,10 +225,42 @@ export const GymSubscriptionScalarFieldEnum = {
   notes: 'notes',
   createdById: 'createdById',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  invoiceNo: 'invoiceNo',
+  paymentStatus: 'paymentStatus',
+  amountPaid: 'amountPaid',
+  dueDate: 'dueDate',
+  waivedReason: 'waivedReason',
+  waivedAt: 'waivedAt'
 } as const
 
 export type GymSubscriptionScalarFieldEnum = (typeof GymSubscriptionScalarFieldEnum)[keyof typeof GymSubscriptionScalarFieldEnum]
+
+
+export const SubscriptionPaymentScalarFieldEnum = {
+  id: 'id',
+  subscriptionId: 'subscriptionId',
+  gymId: 'gymId',
+  amount: 'amount',
+  method: 'method',
+  status: 'status',
+  reference: 'reference',
+  paidAt: 'paidAt',
+  note: 'note',
+  receiptNo: 'receiptNo',
+  provider: 'provider',
+  providerOrderId: 'providerOrderId',
+  providerPaymentId: 'providerPaymentId',
+  rawPayload: 'rawPayload',
+  recordedById: 'recordedById',
+  voidedReason: 'voidedReason',
+  voidedAt: 'voidedAt',
+  voidedById: 'voidedById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SubscriptionPaymentScalarFieldEnum = (typeof SubscriptionPaymentScalarFieldEnum)[keyof typeof SubscriptionPaymentScalarFieldEnum]
 
 
 export const GymFeatureScalarFieldEnum = {
@@ -250,6 +283,11 @@ export const PlatformConfigScalarFieldEnum = {
   supportPhone: 'supportPhone',
   maintenanceMode: 'maintenanceMode',
   maintenanceMessage: 'maintenanceMessage',
+  graceDays: 'graceDays',
+  dueSoonDays: 'dueSoonDays',
+  billingUpiId: 'billingUpiId',
+  billingPayeeName: 'billingPayeeName',
+  billingBankDetails: 'billingBankDetails',
   updatedAt: 'updatedAt'
 } as const
 

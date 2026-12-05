@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, type Variants } from 'framer-motion';
 import { Bell, Menu, Moon, Sun } from 'lucide-react';
 import { useTheme } from '@/context/ThemeContext';
 
@@ -16,6 +16,12 @@ interface AppTopbarProps {
   renderNotifications: (open: boolean, close: () => void) => React.ReactNode;
   renderProfileMenu: (open: boolean, close: () => void) => React.ReactNode;
 }
+
+const headStagger: Variants = { hidden: {}, show: { transition: { staggerChildren: 0.07 } } };
+const headItem: Variants = {
+  hidden: { opacity: 0, y: 8, filter: 'blur(4px)' },
+  show: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] } },
+};
 
 const iconBtn =
   'g-glass relative w-10 h-10 rounded-full flex items-center justify-center shrink-0 cursor-pointer border text-gyment-text dark:text-white transition-all duration-200 hover:!border-primary/50 active:scale-95';
@@ -67,29 +73,41 @@ export function AppTopbar({
           <Menu className="w-[18px] h-[18px]" />
         </button>
 
-        {/* Title */}
-        <motion.div
-          key={title}
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-          className="flex-1 min-w-0"
-        >
-          <h1 className="m-0 truncate text-[19px] sm:text-[24px] lg:text-[26px] font-semibold tracking-[-0.025em] leading-tight text-gyment-text dark:text-white" suppressHydrationWarning>
+        {/* Title — title, then subtitle, then actions glide in */}
+        <motion.div key={title} initial="hidden" animate="show" variants={headStagger} className="flex-1 min-w-0">
+          <motion.h1
+            variants={headItem}
+            className="m-0 truncate text-[19px] sm:text-[24px] lg:text-[26px] font-semibold tracking-[-0.025em] leading-tight text-gyment-text dark:text-white"
+            suppressHydrationWarning
+          >
             {title}
-          </h1>
+          </motion.h1>
           {subtitle && (
-            <p className="m-0 mt-0.5 truncate text-[13px] text-gyment-muted dark:text-stone-400 hidden sm:block" suppressHydrationWarning>
+            <motion.p variants={headItem} className="m-0 mt-0.5 truncate text-[13px] text-gyment-muted dark:text-stone-400 hidden sm:block" suppressHydrationWarning>
               {subtitle}
-            </p>
+            </motion.p>
           )}
+          {/* thin accent line that draws in under the title */}
+          <motion.span
+            aria-hidden
+            initial={{ scaleX: 0, opacity: 0 }}
+            animate={{ scaleX: 1, opacity: 1 }}
+            transition={{ delay: 0.2, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            className="hidden sm:block mt-2 h-[3px] w-10 origin-left rounded-full bg-[linear-gradient(90deg,#35c477,#1f8954)]"
+          />
         </motion.div>
 
         {/* Actions — inline on desktop, own row on phones */}
         {actions && (
-          <div className="order-last w-full sm:order-none sm:w-auto flex items-center gap-2 [&>*]:flex-1 sm:[&>*]:flex-none">
+          <motion.div
+            key={`a-${title}`}
+            initial={{ opacity: 0, x: 12 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.12, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+            className="order-last w-full sm:order-none sm:w-auto flex items-center gap-2 [&>*]:flex-1 sm:[&>*]:flex-none"
+          >
             {actions}
-          </div>
+          </motion.div>
         )}
 
         {/* Utilities */}
@@ -115,7 +133,9 @@ export function AppTopbar({
             >
               <Bell className="w-[17px] h-[17px]" />
               {unreadCount > 0 && (
-                <span className="absolute top-2 right-2.5 w-2 h-2 rounded-full bg-danger ring-2 ring-white dark:ring-[#141414]" />
+                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-danger text-white text-[10px] font-bold leading-[18px] text-center tabular-nums ring-2 ring-white dark:ring-[#141414]">
+                  {unreadCount > 99 ? '99+' : unreadCount}
+                </span>
               )}
             </button>
             {renderNotifications(notifOpen, () => setNotifOpen(false))}

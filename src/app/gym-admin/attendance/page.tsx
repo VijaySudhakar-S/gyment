@@ -17,11 +17,13 @@ import {
 import { GymAdminTopbar } from '@/components/gym-admin/layout/GymAdminTopbar';
 import { MotionFadeIn } from '@/components/shared/MotionContainer';
 import { App } from 'antd';
+import { useGymAdmin } from '@/context/GymAdminContext';
 import { CheckCircle2, UserX, ExternalLink, Download } from 'lucide-react';
 import Link from 'next/link';
 
 export default function GymAdminAttendancePage() {
   const { message } = App.useApp();
+  const { hasFeature } = useGymAdmin();
 
   const [records, setRecords] = useState<GymAttendanceRecord[]>([]);
   const [members, setMembers] = useState<GymMember[]>([]);
@@ -103,7 +105,7 @@ export default function GymAdminAttendancePage() {
             todayCount={records.length}
             peakTime={peakTime}
             absentCount={absentees.length}
-            onOpenPrintPoster={() => setIsPosterModalOpen(true)}
+            onOpenPrintPoster={hasFeature('attendance_qr') ? () => setIsPosterModalOpen(true) : undefined}
           />
         </MotionFadeIn>
 
@@ -112,7 +114,7 @@ export default function GymAdminAttendancePage() {
           <CheckInBox
             members={members}
             onCheckIn={handleCheckIn}
-            onOpenPrintPoster={() => setIsPosterModalOpen(true)}
+            onOpenPrintPoster={hasFeature('attendance_qr') ? () => setIsPosterModalOpen(true) : undefined}
           />
         </MotionFadeIn>
 

@@ -5,64 +5,25 @@ import {
   GymMemberStatus,
   GymMemberPaymentStatus,
 } from '@/types/gymAdmin';
+import { FEATURES_CONFIG, FEATURE_LABELS } from '@/data/plans';
 
-export const ALL_GYM_FEATURES: GymFeatureName[] = [
-  'Member Management',
-  'Membership Management',
-  'Custom Membership Plans',
-  'Attendance Management',
-  'Multiple Attendance Methods',
-  'Payment Records',
-  'Payment History',
-  'Basic Dashboard',
-  'Advanced Dashboard & Analytics',
-  'Basic Reports',
-  'Advanced Reports',
-  'Revenue Analytics',
-  'Attendance Analytics',
-  'Membership Analytics',
-  'Membership Expiry Alerts',
-  'Trainer Management',
-  'Trainer–Member Assignment',
-  'Custom Gym Branding',
-  'CSV Export',
-];
+export const ALL_GYM_FEATURES: GymFeatureName[] = FEATURES_CONFIG.map((f) => f.key);
 
-export const FEATURE_NAME_TO_KEY: Record<GymFeatureName, string> = {
-  'Member Management': 'member_management',
-  'Membership Management': 'membership_management',
-  'Custom Membership Plans': 'custom_membership_plans',
-  'Attendance Management': 'attendance_management',
-  'Multiple Attendance Methods': 'multiple_attendance_methods',
-  'Payment Records': 'payment_records',
-  'Payment History': 'payment_history',
-  'Basic Dashboard': 'basic_dashboard',
-  'Advanced Dashboard & Analytics': 'advanced_dashboard_analytics',
-  'Basic Reports': 'basic_reports',
-  'Advanced Reports': 'advanced_reports',
-  'Revenue Analytics': 'revenue_analytics',
-  'Attendance Analytics': 'attendance_analytics',
-  'Membership Analytics': 'membership_analytics',
-  'Membership Expiry Alerts': 'membership_expiry_alerts',
-  'Trainer Management': 'trainer_management',
-  'Trainer–Member Assignment': 'trainer_member_assignment',
-  'Custom Gym Branding': 'custom_gym_branding',
-  'CSV Export': 'csv_export',
-};
+/** Kept for existing callers: feature names are now the registry keys. */
+export const FEATURE_NAME_TO_KEY: Record<GymFeatureName, string> = Object.fromEntries(
+  FEATURES_CONFIG.map((f) => [f.key, f.key])
+) as Record<GymFeatureName, string>;
 
+/** Display label for a feature key. */
+export const featureLabel = (key: string) => FEATURE_LABELS[key] || key;
+
+/** Deny by default: a feature is available only if the plan explicitly enables it. */
 export function hasPlanFeature(
   _planTier: GymentPlanTier,
   feature: GymFeatureName,
   dynamicFeatures?: Record<string, boolean> | null
 ): boolean {
-  if (dynamicFeatures && typeof dynamicFeatures === 'object') {
-    const key = FEATURE_NAME_TO_KEY[feature];
-    if (key && key in dynamicFeatures) {
-      return Boolean(dynamicFeatures[key]);
-    }
-  }
-
-  return true;
+  return Boolean(dynamicFeatures && dynamicFeatures[feature]);
 }
 
 export function fmtRs(amount?: number | null): string {

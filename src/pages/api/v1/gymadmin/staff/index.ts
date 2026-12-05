@@ -1,4 +1,5 @@
 import type { NextApiResponse } from 'next';
+import { withPlan } from '@helpers/entitlements';
 import { withGymAuth, GymAuthRequest } from '@helpers/withGymAuth';
 import { adminDB } from '@loaders/prisma';
 import LoggerInstance from '@loaders/logger';
@@ -175,4 +176,20 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
   }
 }
 
-export default withGymAuth(handler);
+export default withGymAuth(withPlan({
+  limit: {
+    key: (req) => {
+      const r = String(req.body?.role || '').toLowerCase().trim();
+      return r === 'admin' ? 'Max Admins' : r === 'trainer' ? 'Max Trainers' : 'Max Receptionists';
+    },
+    count: (req, key) =>
+      adminDB.gymUser.count({
+        where: {
+          gymId: req.user!.gymId,
+          status: 'ACTIVE',
+          role: key === 'Max Admins' ? 'GYM_ADMIN' : key === 'Max Trainers' ? 'TRAINER' : 'RECEPTIONIST',
+        },
+      }),
+    noun: (key) => (key === 'Max Admins' ? 'admins' : key === 'Max Trainers' ? 'trainers' : 'front-desk staff'),
+  },
+}, handler));

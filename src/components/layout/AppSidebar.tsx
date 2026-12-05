@@ -9,6 +9,8 @@ export interface AppNavItem {
   label: string;
   href: string;
   icon: LucideIcon;
+  /** Count pill (e.g. unread notifications). Hidden when 0/undefined. */
+  badge?: number;
 }
 
 export interface AppNavSection {
@@ -69,17 +71,16 @@ function SidebarBody({
     'w-8 h-8 rounded-lg flex items-center justify-center text-white/60 hover:text-white hover:bg-white/[0.1] transition-colors cursor-pointer';
 
   return (
-    <div className="app-sidebar-surface relative isolate h-full flex flex-col rounded-[22px] text-white border border-white/[0.06]">
+    <div className="app-sidebar-surface relative isolate h-full flex flex-col rounded-[22px] text-white border border-white/6">
       {/* Slow drifting light — clipped here so menus and tooltips can still overflow */}
       <div aria-hidden className="absolute inset-0 -z-10 overflow-hidden rounded-[22px] pointer-events-none">
-        <div className="auth-blob auth-blob-a w-[90%] aspect-square -top-[12%] -left-[25%] bg-[#4ade80]/35" />
-        <div className="auth-blob auth-blob-b w-[80%] aspect-square top-[35%] -right-[35%] bg-[#a3e635]/20" />
-        <div className="auth-blob auth-blob-c w-[100%] aspect-square -bottom-[20%] -left-[20%] bg-[#065f46]/60" />
-        <div className="auth-dots absolute inset-0" />
+        <div className="auth-blob auth-blob-a w-[90%] aspect-square top-[-12%] left-[-25%] bg-[#4ade80]/35" />
+        <div className="auth-blob auth-blob-b w-[80%] aspect-square top-[35%] right-[-35%] bg-[#a3e635]/20" />
+        <div className="auth-blob auth-blob-c w-full aspect-square bottom-[-20%] left-[-20%] bg-[#065f46]/60" />
       </div>
       {/* Brand */}
       <div
-        className={`flex items-center shrink-0 h-[72px] [@media(max-height:720px)]:h-[62px] ${
+        className={`flex items-center shrink-0 h-18 [@media(max-height:720px)]:h-15.5 ${
           collapsed ? 'justify-center' : 'justify-between pl-5 pr-3'
         }`}
       >
@@ -100,16 +101,16 @@ function SidebarBody({
         {!collapsed &&
           (onCloseMobile ? (
             <button type="button" onClick={onCloseMobile} aria-label="Close menu" className={iconButton}>
-              <X className="w-[17px] h-[17px]" />
+              <X className="w-4.25 h-4.25" />
             </button>
           ) : (
             <button type="button" onClick={onToggleCollapsed} aria-label="Collapse sidebar" className={iconButton}>
-              <PanelLeftClose className="w-[17px] h-[17px]" />
+              <PanelLeftClose className="w-4.25 h-4.25" />
             </button>
           ))}
       </div>
 
-      <div className={`h-px shrink-0 bg-white/[0.1] ${collapsed ? 'mx-4' : 'mx-5'}`} />
+      <div className={`h-px shrink-0 bg-white/10 ${collapsed ? 'mx-4' : 'mx-5'}`} />
 
       {/* Navigation */}
       <nav
@@ -145,26 +146,40 @@ function SidebarBody({
                         <motion.span
                           layoutId={`${portalId}-nav-active`}
                           transition={{ type: 'spring', stiffness: 500, damping: 40 }}
-                          className="absolute inset-0 rounded-xl bg-white/[0.18] border border-white/[0.16] backdrop-blur-sm"
+                          className="absolute inset-0 rounded-xl bg-white/18 border border-white/16 backdrop-blur-sm"
                         />
                       )}
                       {!active && (
-                        <span className="absolute inset-0 rounded-xl bg-white/[0.1] opacity-0 transition-opacity duration-200 group-hover/nav:opacity-100" />
+                        <span className="absolute inset-0 rounded-xl bg-white/10 opacity-0 transition-opacity duration-200 group-hover/nav:opacity-100" />
                       )}
                       <Icon
-                        className={`relative w-[18px] h-[18px] shrink-0 ${
+                        className={`relative w-4.5 h-4.5 shrink-0 ${
                           active ? 'text-white stroke-[2.1]' : 'stroke-[1.8]'
                         }`}
                       />
                       {!collapsed && <span className="relative truncate">{item.label}</span>}
-                      {!collapsed && active && (
+                      {!collapsed && !!item.badge && (
+                        <span
+                          aria-label={`${item.badge} unread`}
+                          className="relative ml-auto min-w-[22px] h-[20px] px-1.5 rounded-full bg-white text-[#14633d] text-[11px] font-bold leading-[20px] text-center tabular-nums shadow-[0_1px_2px_rgba(0,0,0,0.15)]"
+                        >
+                          {item.badge > 99 ? '99+' : item.badge}
+                        </span>
+                      )}
+                      {!collapsed && active && !item.badge && (
                         <span className="relative ml-auto w-1.5 h-1.5 rounded-full bg-white" />
+                      )}
+                      {collapsed && !!item.badge && (
+                        <span className="absolute top-1 right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-[#ef4444] text-white text-[9.5px] font-bold leading-4 text-center ring-2 ring-[#1c7a4a]">
+                          {item.badge > 9 ? '9+' : item.badge}
+                        </span>
                       )}
                     </Link>
 
                     {collapsed && (
                       <span className="pointer-events-none absolute left-full top-1/2 -translate-y-1/2 ml-3 z-50 whitespace-nowrap rounded-lg bg-[#0e4a2c] border border-white/15 px-2.5 py-1.5 text-xs font-medium text-white opacity-0 -translate-x-1 transition-all duration-150 group-hover/nav:opacity-100 group-hover/nav:translate-x-0">
                         {item.label}
+                        {!!item.badge && ` · ${item.badge} unread`}
                       </span>
                     )}
                   </li>
@@ -178,13 +193,13 @@ function SidebarBody({
       {/* Brand illustration — fills only the free space under the menu, never overlaps it */}
       {!collapsed && (
         <div aria-hidden className="sidebar-art relative flex-1 min-h-0 pointer-events-none px-3">
-          <div className="auth-float-slow absolute -inset-x-2 -bottom-[76px] -top-6 flex items-end justify-center">
+          <div className="auth-float-slow absolute -inset-x-2 -bottom-19 -top-6 flex items-end justify-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/loginLeft3d.avif"
               alt=""
               draggable={false}
-              className="w-full h-full object-contain object-bottom select-none opacity-[0.28] mix-blend-luminosity [mask-image:linear-gradient(to_top,transparent_0%,#000_28%,#000_62%,transparent_100%)]"
+              className="w-full h-full object-contain object-bottom select-none opacity-[0.28] mix-blend-luminosity mask-[linear-gradient(to_top,transparent_0%,#000_28%,#000_62%,transparent_100%)]"
             />
           </div>
         </div>
@@ -195,22 +210,22 @@ function SidebarBody({
         {collapsed && (
           <div className="flex justify-center pb-1">
             <button type="button" onClick={onToggleCollapsed} aria-label="Expand sidebar" className={iconButton}>
-              <PanelLeftOpen className="w-[17px] h-[17px]" />
+              <PanelLeftOpen className="w-4.25 h-4.25" />
             </button>
           </div>
         )}
-        <div className={`h-px bg-white/[0.1] ${collapsed ? 'mx-4' : 'mx-5'}`} />
+        <div className={`h-px bg-white/10 ${collapsed ? 'mx-4' : 'mx-5'}`} />
         <div ref={profileRef} className="relative p-2.5">
           <button
             type="button"
             onClick={() => setProfileOpen((v) => !v)}
-            className={`w-full flex items-center gap-3 rounded-xl p-2 transition-colors cursor-pointer hover:bg-white/[0.08] ${
+            className={`w-full flex items-center gap-3 rounded-xl p-2 transition-colors cursor-pointer hover:bg-white/8 ${
               collapsed ? 'justify-center' : ''
             }`}
             aria-label="Open profile menu"
           >
             <span
-              className="w-9 h-9 shrink-0 rounded-full bg-white/[0.12] text-white border border-white/20 flex items-center justify-center text-[12px] font-semibold tracking-wide"
+              className="w-9 h-9 shrink-0 rounded-full bg-white/12 text-white border border-white/20 flex items-center justify-center text-[12px] font-semibold tracking-wide"
               suppressHydrationWarning
             >
               {user.initials}
@@ -260,7 +275,7 @@ export function AppSidebar(props: AppSidebarProps) {
       {/* Desktop */}
       <aside
         className={`hidden md:block sticky top-0 h-dvh shrink-0 p-3 pr-0 z-40 transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-          collapsed ? 'w-[84px]' : 'w-[260px]'
+          collapsed ? 'w-21' : 'w-65'
         }`}
       >
         <SidebarBody {...props} onNavigate={() => undefined} />
@@ -269,7 +284,7 @@ export function AppSidebar(props: AppSidebarProps) {
       {/* Mobile drawer */}
       <AnimatePresence>
         {mobileOpen && (
-          <div className="md:hidden fixed inset-0 z-[60]">
+          <div className="md:hidden fixed inset-0 z-60">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}

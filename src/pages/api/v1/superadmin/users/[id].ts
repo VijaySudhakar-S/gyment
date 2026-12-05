@@ -167,6 +167,9 @@ async function handleUpdate(id: string, req: NextApiRequest, res: NextApiRespons
       }
       if (status !== undefined) {
         const settingToInactive = status !== UserStatus.ACTIVE;
+        if (sa.isActive && settingToInactive && (req as any).user?.id === id) {
+          throw new ConflictError('You can’t deactivate your own account. Ask another Super Admin.');
+        }
         if (sa.isActive && settingToInactive) {
           const activeCount = await adminDB.superAdmin.count({ where: { isActive: true } });
           if (activeCount <= 1) {
@@ -311,6 +314,9 @@ async function handleToggleStatus(id: string, req: NextApiRequest, res: NextApiR
     if (type === 'SUPER_ADMIN') {
       const sa = await adminDB.superAdmin.findUnique({ where: { id } });
       if (!sa) throw new NotFoundError(USER_MANAGEMENT.ERROR.NOT_FOUND);
+      if (sa.isActive && (req as any).user?.id === id) {
+        throw new ConflictError('You can’t deactivate your own account. Ask another Super Admin.');
+      }
 
       if (sa.isActive) {
         const activeCount = await adminDB.superAdmin.count({ where: { isActive: true } });
@@ -395,6 +401,9 @@ async function handleDelete(id: string, req: NextApiRequest, res: NextApiRespons
     if (userType === 'SUPER_ADMIN') {
       const sa = await adminDB.superAdmin.findUnique({ where: { id } });
       if (!sa) throw new NotFoundError(USER_MANAGEMENT.ERROR.NOT_FOUND);
+      if ((req as any).user?.id === id) {
+        throw new ConflictError('You can’t delete your own account. Ask another Super Admin.');
+      }
 
       const count = await adminDB.superAdmin.count();
       if (count <= 1) {

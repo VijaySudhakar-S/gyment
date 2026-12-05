@@ -1,112 +1,110 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
-import { Bell } from 'lucide-react';
+import React, { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
+import { BellOff, CheckCheck } from 'lucide-react';
 import { NotificationItem, notificationsApi } from '@/lib/api/superadmin/notifications.api';
 import { ListSkeleton } from '@/components/shared/skeletons';
-
+import { useSuperAdmin } from '@/context/SuperAdminContext';
+import { NotificationRow } from '@/components/super-admin/notifications/NotificationKit';
 import { NotificationPanelProps } from '@/types/header';
 
+/** Bell dropdown: newest unread first (falls back to latest), mark all, link to the full page. */
 export const NotificationPanel: React.FC<NotificationPanelProps> = ({ isOpen, onClose }) => {
-  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
-  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const { unreadCount, setUnreadCount } = useSuperAdmin();
+  const [items, setItems] = useState<NotificationItem[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [onlyUnread, setOnlyUnread] = useState(true);
 
-  const loadNotifications = useCallback(async () => {
+  const load = useCallback(async () => {
     try {
-      setIsLoading(true);
-      const res = await notificationsApi.getAll();
-      if (res.status && res.data) {
-        setNotifications(res.data.notifications || []);
+      setLoading(true);
+      let r = await notificationsApi.list({ status: 'unread', pageSize: 6 });
+      let unread = true;
+      if (r.status && r.data && r.data.total === 0) {
+        r = await notificationsApi.list({ status: 'all', pageSize: 6 });
+        unread = false;
       }
-    } catch (error) {
-      console.error('Failed to load notifications:', error);
+      if (r.status && r.data) {
+        setItems(r.data.items);
+        setUnreadCount(r.data.unreadCount);
+        setOnlyUnread(unread);
+      }
+    } catch {
+      setItems([]);
     } finally {
-      setIsLoading(false);
+      setLoading(false);
     }
-  }, []);
+  }, [setUnreadCount]);
 
   useEffect(() => {
-    if (isOpen) {
-      loadNotifications();
-    }
-  }, [isOpen, loadNotifications]);
+    if (!isOpen) return;
+    const t = setTimeout(load, 0);
+    return () => clearTimeout(t);
+  }, [isOpen, load]);
 
-  const handleMarkRead = async (id: string) => {
+  const open = async (n: NotificationItem) => {
+    onClose();
+    if (n.read) return;
+    setItems((prev) => prev.map((x) => (x.id === n.id ? { ...x, read: true } : x)));
     try {
-      await notificationsApi.markAsRead(id);
-      setNotifications(prev =>
-        prev.map(n => (n.id === id ? { ...n, read: true } : n))
-      );
-    } catch (error) {
-      console.error('Failed to mark notification read:', error);
+      const r = await notificationsApi.markAsRead(n.id);
+      if (r.status && r.data) setUnreadCount(r.data.unreadCount);
+    } catch {
+      /* ignore */
     }
   };
 
-  const handleMarkAllRead = async () => {
+  const markAll = async () => {
+    setItems((prev) => prev.map((x) => ({ ...x, read: true })));
     try {
-      await notificationsApi.markAllAsRead();
-      setNotifications(prev => prev.map(n => ({ ...n, read: true })));
-    } catch (error) {
-      console.error('Failed to mark all notifications read:', error);
+      const r = await notificationsApi.markAllAsRead();
+      if (r.status && r.data) setUnreadCount(r.data.unreadCount);
+    } catch {
+      /* ignore */
     }
   };
 
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-x-3 top-[72px] sm:absolute sm:inset-x-auto sm:top-13 sm:right-0 sm:w-85 bg-white border border-gyment-border rounded-2xl shadow-[0_16px_40px_rgba(0,0,0,0.15)] z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-100">
-      <div className="px-4 py-3.5 border-b border-gyment-border font-bold text-sm text-gyment-text flex justify-between items-center bg-white">
-        <span>Notifications</span>
-        <div className="flex items-center gap-3">
-          <button
-            onClick={handleMarkAllRead}
-            className="text-xs font-semibold text-primary-dark hover:underline cursor-pointer"
-          >
-            Mark all read
-          </button>
-          <button
-            onClick={onClose}
-            className="text-xs font-semibold text-gyment-muted hover:text-gyment-text cursor-pointer"
-          >
-            Close
-          </button>
+    <div className="g-glass fixed inset-x-3 top-[72px] sm:absolute sm:inset-x-auto sm:top-13 sm:right-0 sm:w-[380px] border rounded-2xl shadow-[0_16px_40px_rgba(0,0,0,0.15)] z-50 overflow-hidden bg-white/95 dark:bg-[#141414]/95">
+      <div className="px-4 py-3 border-b border-primary/10 flex items-center justify-between">
+        <div>
+          <div className="text-[14px] font-semibold text-gyment-text">Notifications</div>
+          <div className="text-[11.5px] text-gyment-muted">{unreadCount > 0 ? `${unreadCount} unread` : 'You’re all caught up'}</div>
         </div>
+        {unreadCount > 0 && (
+          <button type="button" onClick={markAll} className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full text-[12px] font-semibold text-primary-dark dark:text-primary hover:bg-primary/10 cursor-pointer">
+            <CheckCheck className="w-4 h-4" /> Mark all read
+          </button>
+        )}
       </div>
 
-      <div className="max-h-95 overflow-y-auto divide-y divide-gyment-border">
-        {isLoading ? (
+      <div className="max-h-[420px] overflow-y-auto divide-y divide-primary/10">
+        {loading ? (
           <div className="p-3">
             <ListSkeleton count={4} />
           </div>
-        ) : notifications.length === 0 ? (
-          <div className="p-6 text-center text-gyment-muted text-xs">
-            No notifications
+        ) : items.length === 0 ? (
+          <div className="py-10 px-6 text-center">
+            <BellOff className="w-7 h-7 mx-auto text-gyment-muted/60" />
+            <div className="mt-2 text-[13px] font-medium text-gyment-text">No notifications yet</div>
+            <div className="text-[12px] text-gyment-muted">Overdue payments, renewals and new gyms will show up here.</div>
           </div>
         ) : (
-          notifications.map(item => (
-            <div
-              key={item.id}
-              onClick={() => handleMarkRead(item.id)}
-              className={`px-4 py-3 flex gap-2.5 cursor-pointer transition-colors ${item.read ? 'bg-white hover:bg-gyment-bg' : 'bg-primary-light/70 hover:bg-primary-light'
-                }`}
-            >
-              <div className="w-8 h-8 rounded-lg bg-primary-light text-primary-dark flex items-center justify-center shrink-0">
-                <Bell className="w-4 h-4" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="text-xs font-bold text-gyment-text leading-tight flex items-center justify-between">
-                  <span>{item.title}</span>
-                  {!item.read && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-danger shrink-0" />
-                  )}
-                </div>
-                <div className="text-xs text-gyment-muted mt-1 leading-snug">{item.description}</div>
-                <div className="text-[11px] text-gyment-muted mt-1">{item.timestamp}</div>
-              </div>
-            </div>
-          ))
+          <>
+            {!onlyUnread && <div className="px-4 pt-2.5 pb-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-gyment-muted">Recent</div>}
+            {items.map((n) => (
+              <NotificationRow key={n.id} item={n} compact onOpen={open} />
+            ))}
+          </>
         )}
       </div>
+
+      <Link href="/super-admin/notifications" onClick={onClose} className="block text-center py-3 border-t border-primary/10 text-[12.5px] font-semibold text-primary-dark dark:text-primary hover:bg-primary/[0.05]">
+        View all notifications
+      </Link>
     </div>
   );
 };

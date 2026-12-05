@@ -2,82 +2,24 @@
 
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import {
-  Download,
-  Search,
-  Users as UsersIcon,
-  Plus,
-  Trash2,
-  Power,
-  Pencil,
-  Mail,
-  Phone,
-  Building2,
-  CalendarDays,
-  X,
-} from 'lucide-react';
+import { Download, Search, Users as UsersIcon, Plus, Trash2, Power, Pencil, Mail, Phone, Building2, CalendarDays, X } from 'lucide-react';
 import { App, Select, Table, Pagination, Tooltip } from 'antd';
 import type { TableColumnsType } from 'antd';
 import { Topbar } from '@/components/super-admin/header/Topbar';
-import { initials } from '@/lib/formatters';
-import { AddUserModal } from '@/components/super-admin/modals/AddUserModal';
+import { AddUserModal } from '@/components/super-admin/users/AddUserModal';
 import { usersApi, UserItem, UserRoleCounts } from '@/lib/api/superadmin/users.api';
 import { gymsApi, GymData } from '@/lib/api/superadmin/gyms.api';
 import { TableSkeleton } from '@/components/shared/skeletons';
 import { useDebounce } from '@/hooks/useDebounce';
 import { dashItem, dashStagger } from '@/components/shared/DashboardKit';
+import { roleMeta, statusMeta, RolePill, StatusLabel, Avatar } from '@/components/super-admin/users/UserParts';
 
 /* ------------------------------------------------------------------ */
 /* Presentation helpers                                                */
 /* ------------------------------------------------------------------ */
 
-const ROLE_META: Record<string, { label: string; cls: string }> = {
-  SUPER_ADMIN: { label: 'Super Admin', cls: 'bg-violet-50 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300' },
-  GYM_ADMIN: { label: 'Gym Admin', cls: 'bg-primary-light text-primary-dark' },
-  RECEPTIONIST: { label: 'Receptionist', cls: 'bg-info-light text-info' },
-  TRAINER: { label: 'Trainer', cls: 'bg-warning-light text-warning' },
-  UNASSIGNED: { label: 'No gym', cls: 'bg-gyment-bg text-gyment-muted dark:bg-white/[0.06]' },
-};
-
-const STATUS_META: Record<string, { label: string; dot: string; text: string }> = {
-  ACTIVE: { label: 'Active', dot: 'bg-primary', text: 'text-primary-dark' },
-  INACTIVE: { label: 'Inactive', dot: 'bg-stone-400', text: 'text-gyment-muted' },
-  SUSPENDED: { label: 'Suspended', dot: 'bg-danger', text: 'text-danger' },
-};
-
-const roleMeta = (role: string) =>
-  ROLE_META[role] || { label: role.replace(/_/g, ' ').toLowerCase().replace(/^\w/, (c) => c.toUpperCase()), cls: 'bg-gyment-bg text-gyment-text' };
-const statusMeta = (status: string) => STATUS_META[status] || STATUS_META.INACTIVE;
 const fmtDate = (d: string | Date) =>
   new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
-
-function RolePill({ role }: { role: string }) {
-  const m = roleMeta(role);
-  return <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-[11.5px] font-semibold whitespace-nowrap ${m.cls}`}>{m.label}</span>;
-}
-
-function StatusLabel({ status }: { status: string }) {
-  const m = statusMeta(status);
-  return (
-    <span className={`inline-flex items-center gap-1.5 text-[12.5px] font-semibold whitespace-nowrap ${m.text}`}>
-      <span className={`w-1.5 h-1.5 rounded-full ${m.dot}`} />
-      {m.label}
-    </span>
-  );
-}
-
-function Avatar({ user, size = 'md' }: { user: UserItem; size?: 'md' | 'lg' }) {
-  const isSuper = user.userType === 'SUPER_ADMIN';
-  return (
-    <span
-      className={`${size === 'lg' ? 'w-11 h-11 text-[13px]' : 'w-10 h-10 text-[12px]'} shrink-0 rounded-full flex items-center justify-center font-bold ${
-        isSuper ? 'bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300' : 'bg-primary-light text-primary-dark'
-      }`}
-    >
-      {initials(user.name)}
-    </span>
-  );
-}
 
 const iconAction =
   'g-glass w-8 h-8 rounded-full border transition-transform duration-150 hover:scale-110 active:scale-95 flex items-center justify-center text-gyment-muted transition-colors cursor-pointer';
@@ -91,7 +33,21 @@ const rowKeyOf = (u: UserItem) => `${u.userType}-${u.id}-${u.gymId || 'none'}`;
 /* Page                                                                */
 /* ------------------------------------------------------------------ */
 
+/** Signed-in Super Admin's id (rows render only after data loads on the client, so no hydration mismatch). */
+function useMyId() {
+  const [id] = React.useState<string | null>(() => {
+    if (typeof window === 'undefined') return null;
+    try {
+      return JSON.parse(localStorage.getItem('gyment_user') || 'null')?.id ?? null;
+    } catch {
+      return null;
+    }
+  });
+  return id;
+}
+
 export default function UsersPage() {
+  const meId = useMyId();
   const { message, modal } = App.useApp();
   const [isAddUserModalOpen, setIsAddUserModalOpen] = useState(false);
 
@@ -311,6 +267,9 @@ export default function UsersPage() {
 
   const Actions = ({ user, compact }: { user: UserItem; compact?: boolean }) => {
     const isActive = user.status === 'ACTIVE';
+    // The signed-in Super Admin can't deactivate or delete themselves
+    const isSelf = user.userType === 'SUPER_ADMIN' && user.id === meId;
+    const selfTip = 'This is you — another Super Admin must do this';
     if (!compact) {
       return (
         <div className="flex items-center justify-end gap-1.5">
@@ -319,18 +278,19 @@ export default function UsersPage() {
               <Pencil className="w-3.5 h-3.5" />
             </button>
           </Tooltip>
-          <Tooltip title={isActive ? 'Deactivate' : 'Activate'}>
+          <Tooltip title={isSelf ? selfTip : isActive ? 'Deactivate' : 'Activate'}>
             <button
               type="button"
+              disabled={isSelf}
               onClick={() => handleToggleUserStatus(user)}
-              className={`${iconAction} ${isActive ? 'hover:text-warning hover:border-warning/40' : 'text-primary hover:border-primary/40'}`}
+              className={`${iconAction} disabled:opacity-35 disabled:cursor-not-allowed disabled:hover:text-gyment-muted ${isActive ? 'hover:text-warning hover:border-warning/40' : 'text-primary hover:border-primary/40'}`}
               aria-label={isActive ? 'Deactivate user' : 'Activate user'}
             >
               <Power className="w-3.5 h-3.5" />
             </button>
           </Tooltip>
-          <Tooltip title="Delete">
-            <button type="button" onClick={() => handleDeleteUser(user)} className={`${iconAction} hover:text-danger hover:border-danger/40 hover:bg-danger-light`} aria-label="Delete user">
+          <Tooltip title={isSelf ? selfTip : 'Delete'}>
+            <button type="button" disabled={isSelf} onClick={() => handleDeleteUser(user)} className={`${iconAction} disabled:opacity-35 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gyment-muted hover:text-danger hover:border-danger/40 hover:bg-danger-light`} aria-label="Delete user">
               <Trash2 className="w-3.5 h-3.5" />
             </button>
           </Tooltip>
@@ -348,8 +308,9 @@ export default function UsersPage() {
         </button>
         <button
           type="button"
+          disabled={isSelf}
           onClick={() => handleToggleUserStatus(user)}
-          className={`flex-1 h-9 rounded-full border text-[12.5px] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] ${
+          className={`disabled:opacity-40 flex-1 h-9 rounded-full border text-[12.5px] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] ${
             isActive ? 'border-gyment-border dark:border-white/10 text-gyment-text' : 'border-primary/40 text-primary-dark bg-primary-light'
           }`}
         >
@@ -357,9 +318,10 @@ export default function UsersPage() {
         </button>
         <button
           type="button"
+          disabled={isSelf}
           onClick={() => handleDeleteUser(user)}
           aria-label="Delete user"
-          className="w-9 h-9 shrink-0 rounded-full border border-danger/30 text-danger flex items-center justify-center cursor-pointer active:scale-[0.98]"
+          className="disabled:opacity-40 w-9 h-9 shrink-0 rounded-full border border-danger/30 text-danger flex items-center justify-center cursor-pointer active:scale-[0.98]"
         >
           <Trash2 className="w-3.5 h-3.5" />
         </button>

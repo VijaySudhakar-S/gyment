@@ -19,6 +19,8 @@ export interface PlanHistoryItem {
 
 export interface PlanFeaturesPayload {
   enabledFeatures: Record<string, boolean>;
+  /** 'basic' | 'moderate' | 'advanced' */
+  analyticsLevel?: 'basic' | 'moderate' | 'advanced';
   limits: FeatureLimits;
 }
 
@@ -57,6 +59,7 @@ export interface UpdatePlanRequest {
 export interface UpdatePlanFeaturesRequest {
   planKey: string;
   features: Record<string, boolean>;
+  analyticsLevel: 'basic' | 'moderate' | 'advanced';
   limits: FeatureLimits;
 }
 

@@ -1,14 +1,8 @@
 import apiClient from '@/lib/api/axiosClient';
+import type { ApiResponse } from '@/types/api';
+import type { DashboardOverviewData, PlanDistributionItem } from '@/types/dashboard';
 
-
-import {
-  ActivityTimelineItem,
-  PlanDistributionItem,
-  DashboardOverviewData,
-} from '@/types/dashboard';
-import { ApiResponse } from '@/types/api';
-
-export type { ActivityTimelineItem, PlanDistributionItem, DashboardOverviewData };
+export type { DashboardOverviewData, PlanDistributionItem };
 
 export const dashboardApi = {
   getOverview: async () => {

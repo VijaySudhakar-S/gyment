@@ -1,4 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
+import { clearEntitlementsCache } from '@helpers/entitlements';
 import LoggerInstance from '@loaders/logger';
 import { adminDB } from '@loaders/prisma';
 import { SUBSCRIPTION } from '@responseMessages/superadmin';
@@ -6,6 +7,8 @@ import { HttpError, NotFoundError, BadRequestError } from '@errors/index';
 import { GymSubscriptionStatus, ActivityType } from '@adminDB/index';
 import { withSuperAdminAuth } from '@helpers/withSuperAdminAuth';
 import { GymSubscriptionResponseDTO } from '@interface/subscription';
+import { invoiceView, extendPeriod, cancelPeriod } from '@/lib/billing/service';
+import { sendBillingError, actorId } from '@/lib/billing/http';
 
 function formatSubscription(sub: any): GymSubscriptionResponseDTO {
   return {
@@ -26,354 +29,114 @@ function formatSubscription(sub: any): GymSubscriptionResponseDTO {
     notes: sub.notes ?? null,
     createdAt: sub.createdAt ? new Date(sub.createdAt).toISOString() : new Date().toISOString(),
     updatedAt: sub.updatedAt ? new Date(sub.updatedAt).toISOString() : new Date().toISOString(),
+    ...invoiceView(sub),
   };
 }
 
+/**
+ * GET    — one billing period
+ * PATCH  — { action: 'EXTEND', days, reason } | { action: 'CANCEL', reason }
+ * DELETE — remove a record entered by mistake (only when it has no payment history)
+ *
+ * Periods are never edited in place: renew, upgrade, extend, waive and void cover every change
+ * and each leaves an audit trail.
+ */
 async function handler(req: NextApiRequest, res: NextApiResponse) {
-  const { id } = req.query;
-
-  if (!id || typeof id !== 'string') {
-    return res.status(400).json({
-      status: false,
-      message: 'Subscription ID is required in URL parameter',
-    });
-  }
+  const id = typeof req.query.id === 'string' ? req.query.id : '';
+  if (!id) return res.status(400).json({ status: false, message: 'Subscription id is required' });
 
   switch (req.method) {
     case 'GET':
       return handleGetById(id, res);
-    case 'PUT':
-      return handleEditRecord(id, req, res);
     case 'PATCH':
-      return handleUpdate(id, req, res);
+      return handleAction(id, req, res);
     case 'DELETE':
-      return handleDeleteRecord(id, res);
+      return handleDeleteRecord(id, req, res);
     default:
-      res.setHeader('Allow', ['GET', 'PUT', 'PATCH', 'DELETE']);
-      return res.status(405).json({
-        status: false,
-        message: `Method ${req.method} Not Allowed`,
-      });
+      res.setHeader('Allow', ['GET', 'PATCH', 'DELETE']);
+      return res.status(405).json({ status: false, message: `Method ${req.method} Not Allowed` });
   }
 }
 
 async function handleGetById(id: string, res: NextApiResponse) {
   try {
-    const record = await adminDB.gymSubscription.findUnique({
-      where: { id },
-      include: { gym: true, plan: true },
-    });
-
-    if (!record) {
-      throw new NotFoundError(SUBSCRIPTION.ERROR.NOT_FOUND);
-    }
-
-    const data = formatSubscription(record);
-    return res.status(200).json({
-      status: true,
-      message: SUBSCRIPTION.SUCCESS.FETCHED,
-      data,
-    });
+    const record = await adminDB.gymSubscription.findUnique({ where: { id }, include: { gym: true, plan: true } });
+    if (!record) throw new NotFoundError(SUBSCRIPTION.ERROR.NOT_FOUND);
+    return res.status(200).json({ status: true, message: SUBSCRIPTION.SUCCESS.FETCHED, data: formatSubscription(record) });
   } catch (error: any) {
-    LoggerInstance.error('SuperAdmin get subscription by ID error: %o', error?.message || error);
-    const statusCode = error instanceof HttpError ? error.httpCode : (error.statusCode || error.status || 500);
-
-    return res.status(statusCode).json({
-      status: false,
-      message: error.message || SUBSCRIPTION.ERROR.NOT_FOUND,
-    });
+    const statusCode = error instanceof HttpError ? error.httpCode : 500;
+    if (statusCode === 500) LoggerInstance.error('SuperAdmin get subscription error: %o', error?.message || error);
+    return res.status(statusCode).json({ status: false, message: error.message || SUBSCRIPTION.ERROR.NOT_FOUND });
   }
 }
 
-async function handleUpdate(id: string, req: NextApiRequest, res: NextApiResponse) {
+async function handleAction(id: string, req: NextApiRequest, res: NextApiResponse) {
+  const { action, days, reason } = req.body || {};
   try {
-    const { action, days, status, notes } = req.body || {};
-
     if (action === 'EXTEND') {
-      const daysToAdd = days !== undefined ? Number(days) : 30;
-      if (daysToAdd <= 0) {
-        throw new BadRequestError('Days to extend must be greater than 0');
-      }
-
-      const data = await adminDB.$transaction(async (tx) => {
-        const sub = await tx.gymSubscription.findUnique({
-          where: { id },
-          include: { gym: true, plan: true },
-        });
-
-        if (!sub) {
-          throw new NotFoundError(SUBSCRIPTION.ERROR.NOT_FOUND);
-        }
-
-        const baseDate = sub.renewalDate && new Date(sub.renewalDate) > new Date() ? new Date(sub.renewalDate) : new Date();
-        const newRenewalDate = new Date(baseDate.getTime() + daysToAdd * 24 * 60 * 60 * 1000);
-
-        const updated = await tx.gymSubscription.update({
-          where: { id },
-          data: {
-            renewalDate: newRenewalDate,
-            status: GymSubscriptionStatus.ACTIVE,
-            notes: notes ? `${sub.notes ? sub.notes + ' | ' : ''}${notes}` : sub.notes,
-          },
-          include: { gym: true, plan: true },
-        });
-
-        await tx.auditLog.create({
-          data: {
-            type: ActivityType.SUBSCRIPTION,
-            action: `Extended subscription by ${daysToAdd} days`,
-            details: `Subscription for ${sub.gym.name} extended until ${newRenewalDate.toLocaleDateString()}`,
-            entityType: 'GymSubscription',
-            entityId: id,
-            gymId: sub.gymId,
-          },
-        });
-
-        return formatSubscription(updated);
-      });
-
-      return res.status(200).json({
-        status: true,
-        message: SUBSCRIPTION.SUCCESS.EXTENDED,
-        data,
-      });
+      const data = await extendPeriod({ subscriptionId: id, days, reason, actorAdminId: actorId(req) });
+      return res.status(200).json({ status: true, message: `Extended by ${Number(days)} days`, data });
     }
-
-    if (status) {
-      const data = await adminDB.$transaction(async (tx) => {
-        const sub = await tx.gymSubscription.findUnique({
-          where: { id },
-          include: { gym: true, plan: true },
-        });
-
-        if (!sub) {
-          throw new NotFoundError(SUBSCRIPTION.ERROR.NOT_FOUND);
-        }
-
-        const updated = await tx.gymSubscription.update({
-          where: { id },
-          data: {
-            status,
-            notes: notes ? `${sub.notes ? sub.notes + ' | ' : ''}${notes}` : sub.notes,
-          },
-          include: { gym: true, plan: true },
-        });
-
-        if (
-          status === GymSubscriptionStatus.CANCELLED ||
-          status === GymSubscriptionStatus.PAST_DUE ||
-          status === GymSubscriptionStatus.EXPIRED
-        ) {
-          await tx.gym.update({
-            where: { id: sub.gymId },
-            data: { status: 'SUSPENDED' },
-          });
-        } else if (status === GymSubscriptionStatus.ACTIVE || status === GymSubscriptionStatus.TRIAL) {
-          if (sub.gym.status === 'SUSPENDED') {
-            await tx.gym.update({
-              where: { id: sub.gymId },
-              data: { status: 'ACTIVE' },
-            });
-          }
-        }
-
-        await tx.auditLog.create({
-          data: {
-            type: ActivityType.SUBSCRIPTION,
-            action: `Updated subscription status to ${status}`,
-            details: `Subscription status for ${sub.gym.name} changed to ${status}`,
-            entityType: 'GymSubscription',
-            entityId: id,
-            gymId: sub.gymId,
-          },
-        });
-
-        return formatSubscription(updated);
-      });
-
-      return res.status(200).json({
-        status: true,
-        message: SUBSCRIPTION.SUCCESS.STATUS_CHANGED,
-        data,
-      });
+    if (action === 'CANCEL') {
+      const data = await cancelPeriod({ subscriptionId: id, reason, actorAdminId: actorId(req) });
+      return res.status(200).json({ status: true, message: data.suspended ? 'Cancelled — gym suspended' : 'Cancelled', data });
     }
-
-    return res.status(400).json({
-      status: false,
-      message: 'Please provide action="EXTEND" or a valid "status"',
-    });
-  } catch (error: any) {
-    LoggerInstance.error('SuperAdmin update subscription error: %o', error?.message || error);
-    const statusCode = error instanceof HttpError ? error.httpCode : (error.statusCode || error.status || 500);
-
-    return res.status(statusCode).json({
-      status: false,
-      message: error.message || SUBSCRIPTION.ERROR.UPDATE_FAILED,
-    });
+    return res.status(400).json({ status: false, message: 'action must be EXTEND or CANCEL' });
+  } catch (error) {
+    return sendBillingError(res, error, 'Failed to update subscription');
   }
 }
 
-async function handleEditRecord(id: string, req: NextApiRequest, res: NextApiResponse) {
+async function handleDeleteRecord(id: string, req: NextApiRequest, res: NextApiResponse) {
   try {
-    const { planId, billingCycle, startDate, renewalDate, price, status, notes } = req.body || {};
+    const existing = await adminDB.gymSubscription.findUnique({ where: { id }, include: { gym: true, plan: true } });
+    if (!existing) throw new NotFoundError(SUBSCRIPTION.ERROR.NOT_FOUND);
 
-    const existing = await adminDB.gymSubscription.findUnique({
-      where: { id },
-      include: { gym: true, plan: true },
-    });
-
-    if (!existing) {
-      throw new NotFoundError(SUBSCRIPTION.ERROR.NOT_FOUND);
+    // The money trail must never disappear
+    const paymentCount = await (adminDB as any).subscriptionPayment.count({ where: { subscriptionId: id } });
+    if (paymentCount > 0) {
+      throw new BadRequestError('This record has payment history, so it can’t be deleted — cancel it instead.');
     }
 
-    const updateData: any = {};
-    if (planId) {
-      const planExists = await adminDB.plan.findUnique({ where: { id: planId } });
-      if (!planExists) throw new BadRequestError('Selected plan does not exist');
-      updateData.planId = planId;
-    }
-    if (billingCycle) {
-      updateData.billingCycle = billingCycle === 'YEARLY' ? 'YEARLY' : 'MONTHLY';
-    }
-    if (startDate) {
-      updateData.startDate = new Date(startDate);
-    }
-    if (renewalDate) {
-      updateData.renewalDate = new Date(renewalDate);
-    }
-    if (price !== undefined && price !== null && price !== '') {
-      updateData.price = Number(price);
-    }
-    if (status) {
-      updateData.status = status;
-    }
-    if (notes !== undefined) {
-      updateData.notes = notes ? String(notes).trim() : null;
-    }
-
-    const updated = await adminDB.$transaction(async (tx) => {
-      const record = await tx.gymSubscription.update({
-        where: { id },
-        data: updateData,
-        include: { gym: true, plan: true },
+    if (existing.startDate <= new Date()) {
+      const queuedAfter = await adminDB.gymSubscription.findFirst({
+        where: { gymId: existing.gymId, id: { not: id }, status: { in: [GymSubscriptionStatus.ACTIVE, GymSubscriptionStatus.TRIAL] }, startDate: { gt: new Date() } },
+        select: { id: true },
       });
-
-      // If status changed to CANCELLED/PAST_DUE/EXPIRED, check if this was the only active sub
-      if (status && (status === GymSubscriptionStatus.CANCELLED || status === GymSubscriptionStatus.PAST_DUE || status === GymSubscriptionStatus.EXPIRED)) {
-        const remainingActive = await tx.gymSubscription.findFirst({
-          where: {
-            gymId: existing.gymId,
-            id: { not: id },
-            status: { in: [GymSubscriptionStatus.ACTIVE, GymSubscriptionStatus.TRIAL] },
-          },
-        });
-        if (!remainingActive) {
-          await tx.gym.update({
-            where: { id: existing.gymId },
-            data: { status: 'SUSPENDED' },
-          });
-        }
-      } else if (status === GymSubscriptionStatus.ACTIVE || status === GymSubscriptionStatus.TRIAL) {
-        if (existing.gym.status === 'SUSPENDED' || existing.gym.status === 'INACTIVE') {
-          await tx.gym.update({
-            where: { id: existing.gymId },
-            data: { status: 'ACTIVE' },
-          });
-        }
-      }
-
-      await tx.auditLog.create({
-        data: {
-          type: ActivityType.SUBSCRIPTION,
-          action: `Edited subscription record for ${existing.gym.name}`,
-          details: `Updated subscription record (${record.plan.name}, ₹${record.price})`,
-          entityType: 'GymSubscription',
-          entityId: id,
-          gymId: existing.gymId,
-        },
-      });
-
-      return formatSubscription(record);
-    });
-
-    return res.status(200).json({
-      status: true,
-      message: 'Subscription record updated successfully',
-      data: updated,
-    });
-  } catch (error: any) {
-    LoggerInstance.error('SuperAdmin edit subscription record error: %o', error?.message || error);
-    const statusCode = error instanceof HttpError ? error.httpCode : (error.statusCode || error.status || 500);
-
-    return res.status(statusCode).json({
-      status: false,
-      message: error.message || 'Failed to update subscription record',
-    });
-  }
-}
-
-async function handleDeleteRecord(id: string, res: NextApiResponse) {
-  try {
-    const existing = await adminDB.gymSubscription.findUnique({
-      where: { id },
-      include: { gym: true, plan: true },
-    });
-
-    if (!existing) {
-      throw new NotFoundError(SUBSCRIPTION.ERROR.NOT_FOUND);
+      if (queuedAfter) throw new BadRequestError('A renewal is queued after this period. Delete or cancel that one first.');
     }
 
+    let suspended = false;
     await adminDB.$transaction(async (tx) => {
-      await tx.gymSubscription.delete({
-        where: { id },
+      await tx.gymSubscription.delete({ where: { id } });
+      // Nothing running today any more → the gym can't operate
+      const running = await tx.gymSubscription.findFirst({
+        where: { gymId: existing.gymId, status: { in: [GymSubscriptionStatus.ACTIVE, GymSubscriptionStatus.TRIAL, GymSubscriptionStatus.PAST_DUE] }, startDate: { lte: new Date() } },
+        select: { id: true },
       });
-
-      // Check if gym has any remaining active subscriptions
-      const remainingActive = await tx.gymSubscription.findFirst({
-        where: {
-          gymId: existing.gymId,
-          status: { in: [GymSubscriptionStatus.ACTIVE, GymSubscriptionStatus.TRIAL] },
-        },
-      });
-
-      if (!remainingActive) {
-        // Fallback: If no active subscriptions remain, check if any subscription exists at all
-        const anySub = await tx.gymSubscription.findFirst({
-          where: { gymId: existing.gymId },
-        });
-        if (!anySub) {
-          await tx.gym.update({
-            where: { id: existing.gymId },
-            data: { status: 'SUSPENDED' },
-          });
-        }
+      if (!running && existing.gym.status !== 'SUSPENDED') {
+        await tx.gym.update({ where: { id: existing.gymId }, data: { status: 'SUSPENDED' } });
+        suspended = true;
       }
-
       await tx.auditLog.create({
         data: {
           type: ActivityType.SUBSCRIPTION,
-          action: `Deleted subscription record for ${existing.gym.name}`,
-          details: `Deleted subscription record ${id} (${existing.plan.name})`,
+          action: 'Billing record deleted',
+          details: `${existing.gym.name}: ${existing.plan.name} ${existing.startDate.toISOString().slice(0, 10)} → ${existing.renewalDate.toISOString().slice(0, 10)}${(existing as any).invoiceNo ? ` (${(existing as any).invoiceNo})` : ''}${suspended ? ' · gym suspended' : ''}`,
           entityType: 'GymSubscription',
           entityId: id,
           gymId: existing.gymId,
+          actorAdminId: actorId(req),
         },
       });
     });
 
-    return res.status(200).json({
-      status: true,
-      message: 'Subscription record deleted successfully',
-      data: { id },
-    });
+    clearEntitlementsCache();
+    return res.status(200).json({ status: true, message: suspended ? 'Record deleted — gym suspended (nothing running)' : 'Record deleted', data: { id, suspended } });
   } catch (error: any) {
-    LoggerInstance.error('SuperAdmin delete subscription error: %o', error?.message || error);
-    const statusCode = error instanceof HttpError ? error.httpCode : (error.statusCode || error.status || 500);
-
-    return res.status(statusCode).json({
-      status: false,
-      message: error.message || 'Failed to delete subscription record',
-    });
+    const statusCode = error instanceof HttpError ? error.httpCode : 500;
+    if (statusCode === 500) LoggerInstance.error('SuperAdmin delete subscription error: %o', error?.message || error);
+    return res.status(statusCode).json({ status: false, message: error.message || 'Failed to delete record' });
   }
 }
 

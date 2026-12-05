@@ -1,7 +1,7 @@
 import React from 'react';
 import { Check, Minus, MessageCircle, Phone, Info } from 'lucide-react';
 import { useGymAdmin } from '@/context/GymAdminContext';
-import { ALL_GYM_FEATURES, fmtRs, FEATURE_NAME_TO_KEY } from '@/utils/gymAdminHelpers';
+import { ALL_GYM_FEATURES, fmtRs, FEATURE_NAME_TO_KEY, featureLabel } from '@/utils/gymAdminHelpers';
 import { Modal } from 'antd';
 
 export const ComparePlansModal: React.FC = () => {
@@ -116,7 +116,7 @@ export const ComparePlansModal: React.FC = () => {
               const featKey = FEATURE_NAME_TO_KEY[feature];
               return (
                 <tr key={feature} className="hover:bg-gyment-bg/30 transition-colors">
-                  <td className="py-2.5 px-3 text-gyment-text font-medium">{feature}</td>
+                  <td className="py-2.5 px-3 text-gyment-text font-medium">{featureLabel(feature)}</td>
                   {availablePlans.map((p) => {
                     const isEnabled = p.features && featKey ? Boolean(p.features[featKey]) : false;
                     const isCurrent =

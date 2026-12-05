@@ -10,16 +10,9 @@ import {
 export type { UserItem, CreateUserPayload, UpdateUserPayload, UserFilterParams, UserTypeCategory };
 
 import { ApiResponse } from '@/types/api';
+import type { UserRoleCounts, UserListResponse } from '@/types/user';
+export type { UserRoleCounts, UserListResponse };
 
-export type UserRoleCounts = Record<'ALL' | 'SUPER_ADMIN' | 'GYM_ADMIN' | 'RECEPTIONIST' | 'TRAINER' | 'UNASSIGNED', number>;
-
-export interface UserListResponse {
-  status: boolean;
-  message: string;
-  data: UserItem[];
-  counts: UserRoleCounts;
-  pagination: { page: number; limit: number; total: number; totalPages: number };
-}
 
 export const usersApi = {
   /** Server-side paginated list. Rows are per gym membership for gym users. */

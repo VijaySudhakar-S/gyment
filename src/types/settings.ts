@@ -1,39 +1,42 @@
+import type { BillingSettings } from './subscription';
+
 export interface AdminProfile {
   id: string;
   name: string;
   email: string;
   mobile: string;
+  lastLogin: string | null;
+  updatedAt?: string;
 }
 
-export interface PlatformSettingsDTO {
+export interface BusinessDetails {
   platformName: string;
-  currency: string;
-  defaultTimezone: string;
   supportEmail: string;
   supportPhone: string;
-  maintenanceMode: boolean;
-  maintenanceMessage: string | null;
-  adminProfile?: AdminProfile;
 }
 
-export interface UpdatePlatformSettingsDTO {
-  platformName?: string;
-  currency?: string;
-  defaultTimezone?: string;
-  supportEmail?: string;
-  supportPhone?: string;
-  maintenanceMode?: boolean;
-  maintenanceMessage?: string | null;
+export interface SettingsData {
+  me: AdminProfile | null;
+  business: BusinessDetails;
+  billing: BillingSettings;
 }
 
-export interface UpdateAdminProfileDTO {
-  name?: string;
-  email?: string;
-  mobile?: string;
-  password?: string;
+export interface UpdateProfilePayload {
+  name: string;
+  email: string;
+  mobile: string;
 }
 
-// Aliases
-export type PlatformSettingsData = PlatformSettingsDTO;
-export type UpdatePlatformSettingsPayload = UpdatePlatformSettingsDTO;
-export type UpdateAdminProfilePayload = UpdateAdminProfileDTO;
+export interface ChangePasswordPayload {
+  currentPassword: string;
+  newPassword: string;
+  confirmPassword: string;
+}
+
+// Back-compat aliases (older imports)
+export type PlatformSettingsData = SettingsData;
+export type PlatformSettingsDTO = SettingsData;
+export type UpdateAdminProfileDTO = UpdateProfilePayload;
+export type UpdateAdminProfilePayload = UpdateProfilePayload;
+export type UpdatePlatformSettingsDTO = BusinessDetails;
+export type UpdatePlatformSettingsPayload = BusinessDetails;

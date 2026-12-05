@@ -39,6 +39,34 @@ enum GymSubscriptionStatus {
   EXPIRED
 }
 
+enum SubscriptionPaymentStatus {
+  PENDING
+  PARTIAL
+  PAID
+  WAIVED
+}
+
+enum PaymentMethod {
+  UPI
+  BANK_TRANSFER
+  CASH
+  CHEQUE
+  CARD
+  RAZORPAY
+  OTHER
+}
+
+enum PaymentRecordStatus {
+  CAPTURED
+  VOIDED
+  REFUNDED
+}
+
+enum PaymentProvider {
+  MANUAL
+  RAZORPAY
+}
+
 enum ActivityType {
   CREATE
   UPDATE
@@ -63,6 +91,7 @@ model SuperAdmin {
   auditLogs      AuditLog[]                     @relation("AdminAuditActor")
   resetTokens    SuperAdminPasswordResetToken[]
   subscriptions  GymSubscription[]              @relation("SubscriptionCreatedBy")
+  paymentsRecorded SubscriptionPayment[]        @relation("PaymentRecordedBy")
   featureUpdates GymFeature[]                   @relation("FeatureUpdatedBy")
 }
 
@@ -201,12 +230,55 @@ model GymSubscription {
   createdAt    DateTime              @default(now())
   updatedAt    DateTime              @updatedAt
 
+  // Billing (manual today, Razorpay later — both go through lib/billing)
+  invoiceNo     String?                   @unique
+  paymentStatus SubscriptionPaymentStatus @default(PENDING)
+  amountPaid    Decimal                   @default(0) @db.Decimal(10, 2)
+  dueDate       DateTime?
+  waivedReason  String?
+  waivedAt      DateTime?
+
   gym          Gym                   @relation(fields: [gymId], references: [id], onDelete: Cascade)
   plan         Plan                  @relation(fields: [planId], references: [id])
   createdBy    SuperAdmin?           @relation("SubscriptionCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  payments     SubscriptionPayment[]
 
   @@index([gymId, status])
+  @@index([gymId, startDate])
+  @@index([status, renewalDate])
   @@index([renewalDate])
+  @@index([paymentStatus])
+}
+
+model SubscriptionPayment {
+  id                String              @id @default(uuid())
+  subscriptionId    String
+  gymId             String
+  amount            Decimal             @db.Decimal(10, 2)
+  method            PaymentMethod
+  status            PaymentRecordStatus @default(CAPTURED)
+  reference         String?
+  paidAt            DateTime
+  note              String?
+  receiptNo         String              @unique
+  provider          PaymentProvider     @default(MANUAL)
+  providerOrderId   String?
+  providerPaymentId String?             @unique
+  rawPayload        Json?
+  recordedById      String?
+  voidedReason      String?
+  voidedAt          DateTime?
+  voidedById        String?
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  subscription      GymSubscription     @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  recordedBy        SuperAdmin?         @relation("PaymentRecordedBy", fields: [recordedById], references: [id], onDelete: SetNull)
+
+  @@unique([method, reference])
+  @@index([subscriptionId])
+  @@index([gymId, paidAt])
+  @@index([status, paidAt])
 }
 
 model GymFeature {
@@ -231,6 +303,11 @@ model PlatformConfig {
   supportPhone       String   @default("+91-98765-43210")
   maintenanceMode    Boolean  @default(false)
   maintenanceMessage String?  @db.Text
+  graceDays          Int      @default(7)
+  dueSoonDays        Int      @default(7)
+  billingUpiId       String?
+  billingPayeeName   String?
+  billingBankDetails String?  @db.Text
   updatedAt          DateTime @updatedAt
 }
 
@@ -251,6 +328,7 @@ model AuditLog {
 
   @@index([gymId, createdAt])
   @@index([actorAdminId])
+  @@index([createdAt])
 }
 
 model ReadNotification {

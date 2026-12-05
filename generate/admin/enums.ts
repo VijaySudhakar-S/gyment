@@ -56,6 +56,46 @@ export const GymSubscriptionStatus = {
 export type GymSubscriptionStatus = (typeof GymSubscriptionStatus)[keyof typeof GymSubscriptionStatus]
 
 
+export const SubscriptionPaymentStatus = {
+  PENDING: 'PENDING',
+  PARTIAL: 'PARTIAL',
+  PAID: 'PAID',
+  WAIVED: 'WAIVED'
+} as const
+
+export type SubscriptionPaymentStatus = (typeof SubscriptionPaymentStatus)[keyof typeof SubscriptionPaymentStatus]
+
+
+export const PaymentMethod = {
+  UPI: 'UPI',
+  BANK_TRANSFER: 'BANK_TRANSFER',
+  CASH: 'CASH',
+  CHEQUE: 'CHEQUE',
+  CARD: 'CARD',
+  RAZORPAY: 'RAZORPAY',
+  OTHER: 'OTHER'
+} as const
+
+export type PaymentMethod = (typeof PaymentMethod)[keyof typeof PaymentMethod]
+
+
+export const PaymentRecordStatus = {
+  CAPTURED: 'CAPTURED',
+  VOIDED: 'VOIDED',
+  REFUNDED: 'REFUNDED'
+} as const
+
+export type PaymentRecordStatus = (typeof PaymentRecordStatus)[keyof typeof PaymentRecordStatus]
+
+
+export const PaymentProvider = {
+  MANUAL: 'MANUAL',
+  RAZORPAY: 'RAZORPAY'
+} as const
+
+export type PaymentProvider = (typeof PaymentProvider)[keyof typeof PaymentProvider]
+
+
 export const ActivityType = {
   CREATE: 'CREATE',
   UPDATE: 'UPDATE',

@@ -17,8 +17,8 @@ export const TrainersView: React.FC<{
   onDeleteTrainerClick?: (trainer: GymTrainer) => void;
 }> = ({ trainers, isLoading, onAddTrainerClick, onEditTrainerClick, onDeleteTrainerClick }) => {
   const { hasFeature } = useGymAdmin();
-  const canManageTrainers = hasFeature('Trainer Management');
-  const canAssignTrainers = hasFeature('Trainer–Member Assignment');
+  const canManageTrainers = hasFeature('trainers');
+  const canAssignTrainers = hasFeature('trainer_workouts');
 
   if (!canManageTrainers) {
     return (

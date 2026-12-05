@@ -2,6 +2,8 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import { adminDB, getDBConnection } from '@/lib/db/prisma';
 import LoggerInstance from '@loaders/logger';
 import { generateLoginToken } from '@/lib/auth/jwt';
+import bcrypt from 'bcryptjs';
+import { getGymEntitlements } from '@/lib/auth/entitlements';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'POST') {
@@ -61,10 +63,41 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     }
 
     if (!foundMember || !foundGym) {
-      return res.status(404).json({
+      return res.status(401).json({ status: false, message: 'Incorrect phone number or PIN.' });
+    }
+
+    // ---- PIN check (phone alone is not proof of identity) ----
+    const { pin } = req.body || {};
+    const tenant = getDBConnection(foundGym.schemaName);
+    const generic = 'Incorrect phone number or PIN.';
+
+    if (!foundMember.appPinHash) {
+      return res.status(403).json({
         status: false,
-        message: 'No member found with this phone number or ID. Please check with your gym front desk.',
+        message: 'App access is not set up for you yet. Ask your gym front desk for your app PIN.',
       });
+    }
+    if (foundMember.appPinLockedUntil && new Date(foundMember.appPinLockedUntil) > new Date()) {
+      return res.status(429).json({ status: false, message: 'Too many attempts. Please try again in 15 minutes.' });
+    }
+    const pinOk = typeof pin === 'string' && /^\d{6}$/.test(pin) && (await bcrypt.compare(pin, foundMember.appPinHash));
+    if (!pinOk) {
+      const fails = (foundMember.appPinFailedCount || 0) + 1;
+      await tenant.member.update({
+        where: { id: foundMember.id },
+        data: fails >= 5
+          ? { appPinFailedCount: 0, appPinLockedUntil: new Date(Date.now() + 15 * 60 * 1000) }
+          : { appPinFailedCount: fails },
+      } as any);
+      return res.status(401).json({ status: false, message: generic });
+    }
+    if (foundMember.appPinFailedCount || foundMember.appPinLockedUntil) {
+      await tenant.member.update({ where: { id: foundMember.id }, data: { appPinFailedCount: 0, appPinLockedUntil: null } } as any);
+    }
+
+    const ent = await getGymEntitlements(foundGym.id);
+    if (!ent?.enabledFeatures.member_app) {
+      return res.status(403).json({ status: false, message: 'The member app is not enabled for your gym.' });
     }
 
     const activeSub = foundMember.subscriptions[0];

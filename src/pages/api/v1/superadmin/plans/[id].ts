@@ -3,32 +3,13 @@ import LoggerInstance from '@loaders/logger';
 import { adminDB } from '@loaders/prisma';
  import { PLAN } from '@responseMessages/superadmin';
 import { HttpError, NotFoundError, BadRequestError, ConflictError } from '@errors/index';
+import { clearEntitlementsCache } from '@helpers/entitlements';
 import { withSuperAdminAuth } from '@helpers/withSuperAdminAuth';
 import { PlanResponseDTO, PlanFeaturesPayload } from '@interface/plan';
-import { sanitizeFeaturesPayload } from '@constants/planFeatures';
+import { sanitizeFeaturesPayload, parsePrice, parseBool, normalizePlanFeatures } from '@constants/planFeatures';
 
 function formatPlan(plan: any): PlanResponseDTO {
-  const rawFeatures = plan.features;
-  const parsedFeatures: PlanFeaturesPayload =
-    rawFeatures && typeof rawFeatures === 'object' && !Array.isArray(rawFeatures)
-      ? {
-          enabledFeatures:
-            typeof (rawFeatures as any).enabledFeatures === 'object' &&
-            (rawFeatures as any).enabledFeatures !== null &&
-            !Array.isArray((rawFeatures as any).enabledFeatures)
-              ? (rawFeatures as any).enabledFeatures
-              : {},
-          limits:
-            typeof (rawFeatures as any).limits === 'object' &&
-            (rawFeatures as any).limits !== null &&
-            !Array.isArray((rawFeatures as any).limits)
-              ? (rawFeatures as any).limits
-              : {},
-        }
-      : {
-          enabledFeatures: {},
-          limits: {},
-        };
+  const parsedFeatures = normalizePlanFeatures(plan.features);
 
   return {
     id: plan.id,
@@ -43,6 +24,14 @@ function formatPlan(plan: any): PlanResponseDTO {
     createdAt: new Date(plan.createdAt).toISOString(),
     updatedAt: new Date(plan.updatedAt).toISOString(),
   };
+}
+
+
+/** Unique-name race (two creates at once) → 409 instead of 500. */
+function mapPlanConflict(error: any) {
+  if (error?.code === 'P2002') return new ConflictError(PLAN.ERROR.NAME_EXISTS);
+  if (error?.code === 'P2025') return new NotFoundError(PLAN.ERROR.NOT_FOUND);
+  return error;
 }
 
 async function handler(req: NextApiRequest, res: NextApiResponse) {
@@ -63,7 +52,7 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
     case 'PATCH':
       return handleToggleStatus(id, req, res);
     case 'DELETE':
-      return handleDelete(id, res);
+      return handleDelete(id, req, res);
     default:
       res.setHeader('Allow', ['GET', 'PUT', 'PATCH', 'DELETE']);
       return res.status(405).json({
@@ -81,8 +70,10 @@ async function handleGetById(id: string, res: NextApiResponse) {
         _count: {
           select: {
             subscriptions: {
+              // Gyms on this plan right now: running (incl. grace), not queued renewals
               where: {
-                status: 'ACTIVE',
+                status: { in: ['ACTIVE', 'TRIAL', 'PAST_DUE'] },
+                startDate: { lte: new Date() },
               },
             },
           },
@@ -130,6 +121,9 @@ async function handleUpdate(id: string, req: NextApiRequest, res: NextApiRespons
         return res.status(400).json({ status: false, message: 'Plan name cannot be empty' });
       }
       const trimmed = name.trim();
+      if (trimmed.length > 60) {
+        return res.status(400).json({ status: false, message: 'Plan name must be 60 characters or fewer' });
+      }
       if (trimmed.toLowerCase() !== existing.name.toLowerCase()) {
         const nameDuplicate = await adminDB.plan.findFirst({
           where: {
@@ -147,23 +141,15 @@ async function handleUpdate(id: string, req: NextApiRequest, res: NextApiRespons
       updateData.name = trimmed;
     }
 
+    if (description !== undefined && description !== null && typeof description !== 'string') {
+      return res.status(400).json({ status: false, message: 'Description must be text' });
+    }
     if (description !== undefined) {
-      updateData.description = description ? String(description).trim() : null;
+      updateData.description = description ? String(description).trim().slice(0, 300) : null;
     }
 
-    if (monthlyPrice !== undefined) {
-      if (isNaN(Number(monthlyPrice)) || Number(monthlyPrice) < 0) {
-        return res.status(400).json({ status: false, message: 'Invalid monthly price' });
-      }
-      updateData.monthlyPrice = Number(monthlyPrice);
-    }
-
-    if (yearlyPrice !== undefined) {
-      if (isNaN(Number(yearlyPrice)) || Number(yearlyPrice) < 0) {
-        return res.status(400).json({ status: false, message: 'Invalid yearly price' });
-      }
-      updateData.yearlyPrice = Number(yearlyPrice);
-    }
+    if (monthlyPrice !== undefined) updateData.monthlyPrice = parsePrice('Monthly price', monthlyPrice);
+    if (yearlyPrice !== undefined) updateData.yearlyPrice = parsePrice('Yearly price', yearlyPrice);
 
     if (features !== undefined) {
       if (typeof features !== 'object' || features === null) {
@@ -171,12 +157,14 @@ async function handleUpdate(id: string, req: NextApiRequest, res: NextApiRespons
       }
       updateData.features = sanitizeFeaturesPayload(
         features.enabledFeatures,
-        features.limits
+        features.limits,
+        features.analyticsLevel,
+        normalizePlanFeatures(existing.features).analyticsLevel
       );
     }
 
     if (isActive !== undefined) {
-      updateData.isActive = Boolean(isActive);
+      updateData.isActive = parseBool('isActive', isActive);
     }
 
     const updated = await adminDB.plan.update({
@@ -186,8 +174,10 @@ async function handleUpdate(id: string, req: NextApiRequest, res: NextApiRespons
         _count: {
           select: {
             subscriptions: {
+              // Gyms on this plan right now: running (incl. grace), not queued renewals
               where: {
-                status: 'ACTIVE',
+                status: { in: ['ACTIVE', 'TRIAL', 'PAST_DUE'] },
+                startDate: { lte: new Date() },
               },
             },
           },
@@ -197,6 +187,7 @@ async function handleUpdate(id: string, req: NextApiRequest, res: NextApiRespons
 
     await adminDB.auditLog.create({
       data: {
+        actorAdminId: (req as any).user?.id ?? null,
         type: 'UPDATE',
         action: `Plan updated: ${updated.name}`,
         entityType: 'Plan',
@@ -209,6 +200,7 @@ async function handleUpdate(id: string, req: NextApiRequest, res: NextApiRespons
       }
     });
 
+    clearEntitlementsCache();
     const data = formatPlan(updated);
 
     return res.status(200).json({
@@ -216,7 +208,8 @@ async function handleUpdate(id: string, req: NextApiRequest, res: NextApiRespons
       message: PLAN.SUCCESS.UPDATED,
       data,
     });
-  } catch (error: any) {
+  } catch (rawError: any) {
+    const error = mapPlanConflict(rawError);
     LoggerInstance.error('SuperAdmin update plan error: %o', error?.message || error);
     const statusCode = error instanceof HttpError ? error.httpCode : (error.statusCode || error.status || 500);
 
@@ -239,7 +232,7 @@ async function handleToggleStatus(id: string, req: NextApiRequest, res: NextApiR
       throw new NotFoundError(PLAN.ERROR.NOT_FOUND);
     }
 
-    const newIsActive = isActive !== undefined ? Boolean(isActive) : !plan.isActive;
+    const newIsActive = isActive !== undefined ? parseBool('isActive', isActive) : !plan.isActive;
 
     const updated = await adminDB.plan.update({
       where: { id },
@@ -250,8 +243,10 @@ async function handleToggleStatus(id: string, req: NextApiRequest, res: NextApiR
         _count: {
           select: {
             subscriptions: {
+              // Gyms on this plan right now: running (incl. grace), not queued renewals
               where: {
-                status: 'ACTIVE',
+                status: { in: ['ACTIVE', 'TRIAL', 'PAST_DUE'] },
+                startDate: { lte: new Date() },
               },
             },
           },
@@ -261,6 +256,7 @@ async function handleToggleStatus(id: string, req: NextApiRequest, res: NextApiR
 
     await adminDB.auditLog.create({
       data: {
+        actorAdminId: (req as any).user?.id ?? null,
         type: 'STATUS',
         action: `Plan status toggled: ${updated.name} (Active: ${updated.isActive})`,
         entityType: 'Plan',
@@ -269,6 +265,7 @@ async function handleToggleStatus(id: string, req: NextApiRequest, res: NextApiR
       }
     });
 
+    clearEntitlementsCache();
     const data = formatPlan(updated);
 
     return res.status(200).json({
@@ -276,7 +273,8 @@ async function handleToggleStatus(id: string, req: NextApiRequest, res: NextApiR
       message: PLAN.SUCCESS.STATUS_TOGGLED,
       data,
     });
-  } catch (error: any) {
+  } catch (rawError: any) {
+    const error = mapPlanConflict(rawError);
     LoggerInstance.error('SuperAdmin toggle plan status error: %o', error?.message || error);
     const statusCode = error instanceof HttpError ? error.httpCode : (error.statusCode || error.status || 500);
 
@@ -287,20 +285,14 @@ async function handleToggleStatus(id: string, req: NextApiRequest, res: NextApiR
   }
 }
 
-async function handleDelete(id: string, res: NextApiResponse) {
+async function handleDelete(id: string, req: NextApiRequest, res: NextApiResponse) {
   try {
     const plan = await adminDB.plan.findUnique({
       where: { id },
       include: {
         _count: {
           select: {
-            subscriptions: {
-              where: {
-                status: {
-                  in: ['ACTIVE', 'TRIAL', 'PAST_DUE']
-                }
-              }
-            },
+            subscriptions: true, // any history blocks deletion (FK)
           },
         },
       },
@@ -310,8 +302,12 @@ async function handleDelete(id: string, res: NextApiResponse) {
       throw new NotFoundError(PLAN.ERROR.NOT_FOUND);
     }
 
+    // Subscriptions (including expired/cancelled history) reference the plan,
+    // so it can't be removed without losing billing history.
     if (plan._count.subscriptions > 0) {
-      throw new BadRequestError(PLAN.ERROR.HAS_ACTIVE_SUBSCRIPTIONS);
+      throw new BadRequestError(
+        'This plan has subscription history, so it can\'t be deleted. Disable it instead to stop new sign-ups.'
+      );
     }
 
     await adminDB.plan.delete({
@@ -320,6 +316,7 @@ async function handleDelete(id: string, res: NextApiResponse) {
 
     await adminDB.auditLog.create({
       data: {
+        actorAdminId: (req as any).user?.id ?? null,
         type: 'DELETE',
         action: `Plan deleted: ${plan.name}`,
         entityType: 'Plan',
@@ -328,12 +325,14 @@ async function handleDelete(id: string, res: NextApiResponse) {
       }
     });
 
+    clearEntitlementsCache();
     return res.status(200).json({
       status: true,
       message: PLAN.SUCCESS.DELETED,
       data: { id },
     });
-  } catch (error: any) {
+  } catch (rawError: any) {
+    const error = mapPlanConflict(rawError);
     LoggerInstance.error('SuperAdmin delete plan error: %o', error?.message || error);
     const statusCode = error instanceof HttpError ? error.httpCode : (error.statusCode || error.status || 500);
 

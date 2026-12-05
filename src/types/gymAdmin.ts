@@ -10,26 +10,8 @@ export type AttendanceCheckinMethod = 'name' | 'phone' | 'qr';
 
 export type StaffRole = 'Frontdesk' | 'Admin' | 'Trainer';
 
-export type GymFeatureName =
-  | 'Member Management'
-  | 'Membership Management'
-  | 'Custom Membership Plans'
-  | 'Attendance Management'
-  | 'Multiple Attendance Methods'
-  | 'Payment Records'
-  | 'Payment History'
-  | 'Basic Dashboard'
-  | 'Advanced Dashboard & Analytics'
-  | 'Basic Reports'
-  | 'Advanced Reports'
-  | 'Revenue Analytics'
-  | 'Attendance Analytics'
-  | 'Membership Analytics'
-  | 'Membership Expiry Alerts'
-  | 'Trainer Management'
-  | 'Trainer–Member Assignment'
-  | 'Custom Gym Branding'
-  | 'CSV Export';
+/** Feature keys from the plan registry (see constants/planFeatures) */
+export type GymFeatureName = import('@/constants/planFeatures').FeatureKey;
 
 export interface GymentPlanConfig {
   id: GymentPlanTier;
