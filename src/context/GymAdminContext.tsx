@@ -13,17 +13,17 @@ export const GymAdminProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState<boolean>(false);
   const [selectedBranch, setSelectedBranch] = useState<string>('all');
-  const [gymName, setGymNameState] = useState<string>(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        const u = JSON.parse(localStorage.getItem('gyment_user') || '{}');
-        return u.gymName || u.gym?.name || 'Gyment Gym';
-      } catch {
-        return 'Gyment Gym';
-      }
+  // Same value on server and first client render (avoids a hydration mismatch); filled in after mount.
+  const [gymName, setGymNameState] = useState<string>('');
+  useEffect(() => {
+    try {
+      const u = JSON.parse(localStorage.getItem('gyment_user') || '{}');
+      const n = u.gymName || u.gym?.name;
+      if (n) setGymNameState(n);
+    } catch {
+      /* ignore */
     }
-    return 'Gyment Gym';
-  });
+  }, []);
 
   const setGymName = (name: string) => {
     setGymNameState(name);
@@ -59,6 +59,8 @@ export const GymAdminProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     try {
       const res = await subscriptionApi.getSubscriptionInfo();
       if (res?.status && res?.data) {
+        const gn = (res.data as { gymName?: string | null }).gymName;
+        if (gn) setGymName(gn);
         const sub = res.data.subscription;
         if (sub) {
           setPlanTier(sub.planTier || 'pro');

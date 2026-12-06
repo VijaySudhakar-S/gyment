@@ -1,525 +1,438 @@
-import React, { useState, useEffect } from 'react';
-import { Modal, Input, Select, DatePicker, Button, Alert } from 'antd';
-import { CreateMemberDto, GymMembershipPlan, GymTrainer } from '@/types/gymAdmin';
-import { PrimaryButton } from '@/components/shared/PrimaryButton';
-import { AlertCircle, User, CreditCard, ArrowRight, ArrowLeft, Check } from 'lucide-react';
+'use client';
+
+import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
-import dayjs from 'dayjs';
+import { App, Select } from 'antd';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ChevronDown, Loader2 } from 'lucide-react';
+import { ModalShell, Segmented, modalCancelBtn, modalField, modalFieldError, modalLabel, modalPrimaryBtn } from '@/components/shared/ModalShell';
+import { DateField } from '@/components/shared/DateField';
+import { GENDER_OPTIONS, PAY_METHODS, durationLabel } from '@/constants/members';
+import { membersApi } from '@/lib/api/gymadmin/members.api';
+import { fmtDate, fmtMoney, todayIST } from '@/lib/formatters';
+import type { GenderKey, MemberPayMethod } from '@/types/memberships';
+import type { FormErrors } from '@/types/listUi';
+import type { AddMemberModalProps } from '@/types/membershipsUi';
 
-const { TextArea } = Input;
+type Field = 'name' | 'phone' | 'email' | 'dateOfBirth' | 'planId' | 'startDate' | 'joinDate' | 'discount' | 'paidAmount' | 'paymentRef' | 'emergencyPhone' | 'trainerId';
+type PaidMode = 'full' | 'part' | 'none';
 
-interface AddMemberModalProps {
-    isOpen: boolean;
-    onClose: () => void;
-    onSubmit: (dto: CreateMemberDto) => Promise<void>;
-    membershipPlans?: GymMembershipPlan[];
-    trainers?: GymTrainer[];
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const phoneOk = (v: string) => /^(?:\+?91[\s-]?|0)?[6-9]\d{9}$/.test(v.replace(/[\s-]/g, ''));
+const num = (v: string) => (v === '' ? 0 : Number(v));
+
+function addMonthsDay(day: string, months: number) {
+  const [y, m, d] = day.split('-').map(Number);
+  const last = new Date(Date.UTC(y, m - 1 + months + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(y, m - 1 + months, Math.min(d, last))).toISOString().slice(0, 10);
 }
 
-export const AddMemberModal: React.FC<AddMemberModalProps> = ({
-    isOpen,
-    onClose,
-    onSubmit,
-    membershipPlans = [],
-    trainers = [],
-}) => {
-    const activePlans = membershipPlans.filter((p) => p.status === 'Active');
+const blank = () => ({
+  name: '',
+  phone: '',
+  gender: 'MALE' as GenderKey,
+  email: '',
+  dateOfBirth: '',
+  address: '',
+  emergencyName: '',
+  emergencyPhone: '',
+  notes: '',
+  joinDate: todayIST(),
+  planId: '',
+  startDate: todayIST(),
+  trainerId: '',
+  discount: '',
+  paidMode: 'full' as PaidMode,
+  paidAmount: '',
+  method: 'CASH' as MemberPayMethod,
+  paymentRef: '',
+});
 
-    const [currentStep, setCurrentStep] = useState<number>(0);
-    const [step1Error, setStep1Error] = useState<string>('');
+/** Add a member with their first plan and payment — one screen, live bill on the right/bottom. */
+export function AddMemberModal({ open, plans, trainers, canAssignTrainer, onClose, onSaved }: AddMemberModalProps) {
+  const { message } = App.useApp();
+  const [f, setF] = useState(blank);
+  const [errors, setErrors] = useState<FormErrors<Field>>({});
+  const [busy, setBusy] = useState(false);
+  const [more, setMore] = useState(false);
+  const [step, setStep] = useState<1 | 2>(1);
+  const [wasOpen, setWasOpen] = useState(false);
 
-    const [formData, setFormData] = useState<CreateMemberDto>({
-        name: '',
-        phone: '',
-        email: '',
-        dateOfBirth: '',
-        gender: 'Male',
-        joinDate: new Date().toISOString().split('T')[0],
-        plan: '',
-        startDate: new Date().toISOString().split('T')[0],
-        trainer: 'Not Assigned',
-        address: '',
-        notes: '',
-        paymentStatus: 'Paid',
-        paymentMethod: 'Cash',
-        paidAmount: 0,
-    });
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) {
+      setF({ ...blank(), planId: plans[0]?.id ?? '' });
+      setErrors({});
+      setMore(false);
+      setStep(1);
+    }
+  }
 
-    useEffect(() => {
-        if (isOpen) {
-            const todayStr = new Date().toISOString().split('T')[0];
-            const defaultPlan = activePlans[0];
-            setCurrentStep(0);
-            setStep1Error('');
-            setFormData({
-                name: '',
-                phone: '',
-                email: '',
-                dateOfBirth: '',
-                gender: 'Male',
-                joinDate: todayStr,
-                plan: defaultPlan?.name || '',
-                startDate: todayStr,
-                trainer: 'Not Assigned',
-                address: '',
-                notes: '',
-                paymentStatus: 'Paid',
-                paymentMethod: 'Cash',
-                paidAmount: defaultPlan ? defaultPlan.price : 0,
-            });
-        }
-    }, [isOpen, activePlans.length]);
+  const set = <K extends keyof ReturnType<typeof blank>>(k: K, v: ReturnType<typeof blank>[K]) => {
+    setF((s) => ({ ...s, [k]: v }));
+    if (errors[k as Field]) setErrors((e) => ({ ...e, [k]: undefined }));
+  };
 
-    const [isSubmitting, setIsSubmitting] = useState(false);
+  const plan = plans.find((p) => p.id === f.planId) ?? null;
+  const bill = useMemo(() => {
+    const price = plan?.price ?? 0;
+    const fee = plan?.admissionFee ?? 0;
+    const discount = Math.min(num(f.discount), price + fee);
+    const total = Math.max(0, price + fee - discount);
+    const paid = f.paidMode === 'full' ? total : f.paidMode === 'none' ? 0 : Math.min(num(f.paidAmount), total);
+    return { price, fee, discount, total, paid, due: Math.max(0, total - paid) };
+  }, [plan, f.discount, f.paidMode, f.paidAmount]);
+  const endsOn = plan && f.startDate ? addMonthsDay(f.startDate, plan.durationMonths) : null;
+  const needsRef = PAY_METHODS.find((m) => m.value === f.method)?.needsRef && bill.paid > 0;
 
-    const handleNextStep = () => {
-        setStep1Error('');
-        if (!formData.name.trim()) {
-            setStep1Error('Full Name is required');
-            return;
-        }
-        if (!formData.phone.trim()) {
-            setStep1Error('Phone Number is required');
-            return;
-        }
-        if (!formData.joinDate) {
-            setStep1Error('Join Date is required');
-            return;
-        }
+  const STEP1: Field[] = ['name', 'phone', 'email', 'dateOfBirth', 'emergencyPhone'];
+  const validate1 = () => {
+    const e: FormErrors<Field> = {};
+    if (f.name.trim().length < 2) e.name = 'Enter the member’s name.';
+    if (!phoneOk(f.phone)) e.phone = 'Enter a valid 10-digit mobile number.';
+    if (f.email.trim() && !EMAIL_RE.test(f.email.trim())) e.email = 'Enter a valid email or leave it empty.';
+    if (f.emergencyPhone.trim() && !phoneOk(f.emergencyPhone)) e.emergencyPhone = 'Enter a valid number.';
+    setErrors(e);
+    if (e.emergencyPhone) setMore(true);
+    return !Object.keys(e).length;
+  };
 
-        if (!formData.startDate || dayjs(formData.startDate).isBefore(dayjs(formData.joinDate), 'day')) {
-            setFormData((prev) => ({
-                ...prev,
-                startDate: prev.joinDate,
-            }));
-        }
+  const validate = () => {
+    const e: FormErrors<Field> = {};
+    if (f.name.trim().length < 2) e.name = 'Enter the member’s name.';
+    if (!phoneOk(f.phone)) e.phone = 'Enter a valid 10-digit mobile number.';
+    if (f.email.trim() && !EMAIL_RE.test(f.email.trim())) e.email = 'Enter a valid email or leave it empty.';
+    if (f.emergencyPhone.trim() && !phoneOk(f.emergencyPhone)) e.emergencyPhone = 'Enter a valid number.';
+    if (!plan) e.planId = 'Choose a plan.';
+    if (f.startDate && f.joinDate && f.startDate < f.joinDate) e.startDate = 'Can’t start before the join date.';
+    if (num(f.discount) < 0 || num(f.discount) > bill.price + bill.fee) e.discount = `Up to ${fmtMoney(bill.price + bill.fee)}.`;
+    if (f.paidMode === 'part' && (num(f.paidAmount) <= 0 || num(f.paidAmount) >= bill.total)) e.paidAmount = `Enter an amount between ₹1 and ${fmtMoney(Math.max(0, bill.total - 1))}.`;
+    setErrors(e);
+    if (e.emergencyPhone) setMore(true);
+    if (STEP1.some((k) => e[k])) setStep(1);
+    return !Object.keys(e).length;
+  };
 
-        setCurrentStep(1);
-    };
+  const submit = async (ev: React.FormEvent) => {
+    ev.preventDefault();
+    if (step === 1) {
+      if (validate1()) setStep(2);
+      return;
+    }
+    if (!validate()) return;
+    try {
+      setBusy(true);
+      const r = await membersApi.createMember({
+        name: f.name.trim(),
+        phone: f.phone.trim(),
+        gender: f.gender,
+        email: f.email.trim() || undefined,
+        dateOfBirth: f.dateOfBirth || undefined,
+        address: f.address.trim() || undefined,
+        emergencyName: f.emergencyName.trim() || undefined,
+        emergencyPhone: f.emergencyPhone.trim() || undefined,
+        notes: f.notes.trim() || undefined,
+        joinDate: f.joinDate,
+        planId: f.planId,
+        startDate: f.startDate,
+        trainerId: f.trainerId || null,
+        discount: num(f.discount),
+        paidAmount: bill.paid,
+        paymentMethod: f.method,
+        paymentRef: f.paymentRef.trim() || undefined,
+      });
+      if (r.status && r.data) {
+        message.success(r.message || 'Member added');
+        onSaved({ id: r.data.id, name: r.data.name });
+        onClose();
+      }
+    } catch (err) {
+      const x = err as { field?: Field | null; message?: string };
+      if (x.field) {
+        setErrors({ [x.field]: x.message });
+        if (STEP1.includes(x.field)) setStep(1);
+        if (x.field === 'emergencyPhone') setMore(true);
+      } else message.error(x.message || 'Could not add the member');
+    } finally {
+      setBusy(false);
+    }
+  };
 
-    const handlePrevStep = () => {
-        setCurrentStep(0);
-    };
+  const err = (k: Field) => errors[k] && <p className="m-0 mt-1.5 text-[12px] text-danger">{errors[k]}</p>;
+  const cls = (k: Field) => `${modalField} ${errors[k] ? modalFieldError : ''}`;
+  const section = 'text-[11.5px] font-semibold uppercase tracking-[0.1em] text-gyment-muted mb-3';
 
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        if (!formData.name.trim() || !formData.phone.trim()) return;
-        if (!formData.plan) return;
-
-        if (formData.startDate && formData.joinDate) {
-            if (dayjs(formData.startDate).isBefore(dayjs(formData.joinDate), 'day')) {
-                setStep1Error('Membership start date cannot be earlier than the member join date');
-                return;
-            }
-        }
-
-        try {
-            setIsSubmitting(true);
-            await onSubmit(formData);
-            onClose();
-        } finally {
-            setIsSubmitting(false);
-        }
-    };
-
-    const hasNoPlans = activePlans.length === 0;
-
-    const calculatedAge = formData.dateOfBirth
-        ? (() => {
-              const dob = dayjs(formData.dateOfBirth);
-              return dob.isValid() ? dayjs().diff(dob, 'year') : null;
-          })()
-        : null;
-
-    return (
-        <Modal
-            open={isOpen}
-            onCancel={onClose}
-            footer={null}
-            width={580}
-            centered
-            className="clean-member-modal"
-            title={
-                <div className="pt-1">
-                    <h2 className="text-base font-bold text-gyment-text m-0">Add Member</h2>
-                    <p className="text-xs text-gyment-muted mt-0.5">
-                        Follow the 2-step process to enroll a new member into your gym
-                    </p>
-                </div>
-            }
-        >
-            {/* Minimal Modern Segmented Pill Step Indicator (No heavy lines/borders) */}
-            <div className="grid grid-cols-2 gap-2 p-1 bg-neutral-100 dark:bg-neutral-800/80 rounded-xl my-3">
-                <button
-                    type="button"
-                    onClick={() => setCurrentStep(0)}
-                    className={`flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                        currentStep === 0
-                            ? 'bg-white dark:bg-neutral-900 text-gyment-text shadow-xs'
-                            : 'text-gyment-muted hover:text-gyment-text'
-                    }`}
-                >
-                    <User className={`w-3.5 h-3.5 ${currentStep === 0 ? 'text-emerald-600' : ''}`} />
-                    <span>1. Member Details</span>
-                </button>
-                <button
-                    type="button"
-                    onClick={handleNextStep}
-                    className={`flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                        currentStep === 1
-                            ? 'bg-white dark:bg-neutral-900 text-gyment-text shadow-xs'
-                            : 'text-gyment-muted hover:text-gyment-text'
-                    }`}
-                >
-                    <CreditCard className={`w-3.5 h-3.5 ${currentStep === 1 ? 'text-emerald-600' : ''}`} />
-                    <span>2. Membership Plan</span>
-                </button>
+  return (
+    <ModalShell
+      open={open}
+      onClose={busy ? () => undefined : onClose}
+      title="Add member"
+      subtitle={step === 1 ? 'Step 1 of 2 — who they are' : 'Step 2 of 2 — plan and payment today'}
+      width={step === 1 ? 600 : 680}
+      footer={
+        <div className="flex items-center gap-3">
+          <div className={`mr-auto min-w-0 text-[13px] ${step === 1 ? 'invisible' : ''}`}>
+            {plan ? (
+              <>
+                <span className="text-gyment-muted">Total </span>
+                <b className="text-gyment-text tabular-nums">{fmtMoney(bill.total)}</b>
+                <span className="text-gyment-muted"> · </span>
+                {bill.due > 0 ? <b className="text-danger tabular-nums">{fmtMoney(bill.due)} due</b> : <b className="text-primary-dark dark:text-primary">Fully paid</b>}
+              </>
+            ) : (
+              <span className="text-gyment-muted">Pick a plan</span>
+            )}
+          </div>
+          <button type="button" className={modalCancelBtn} onClick={step === 1 ? onClose : () => setStep(1)} disabled={busy}>
+            {step === 1 ? 'Cancel' : 'Back'}
+          </button>
+          <button type="submit" form="add-member-form" className={modalPrimaryBtn} disabled={busy || (step === 2 && !plans.length)}>
+            {busy && <Loader2 className="w-4 h-4 animate-spin" />} {step === 1 ? 'Next: plan' : 'Add member'}
+          </button>
+        </div>
+      }
+    >
+      <form id="add-member-form" onSubmit={submit} noValidate className="space-y-6">
+        <div className="flex gap-1.5" aria-hidden>
+          <span className="h-1 flex-1 rounded-full bg-primary" />
+          <span className={`h-1 flex-1 rounded-full transition-colors ${step === 2 ? 'bg-primary' : 'bg-primary/15'}`} />
+        </div>
+        {/* 1 — Person */}
+        {step === 1 && (
+        <section>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label htmlFor="am-name" className={modalLabel}>
+                Full name
+              </label>
+              <input id="am-name" autoFocus value={f.name} onChange={(e) => set('name', e.target.value)} className={cls('name')} placeholder="Ravi Kumar" />
+              {err('name')}
             </div>
+            <div>
+              <label htmlFor="am-phone" className={modalLabel}>
+                Mobile <span className="text-gyment-muted font-normal">(app login)</span>
+              </label>
+              <input id="am-phone" type="tel" inputMode="tel" value={f.phone} onChange={(e) => set('phone', e.target.value)} className={cls('phone')} placeholder="98765 43210" />
+              {err('phone')}
+            </div>
+            <div>
+              <span className={modalLabel}>Gender</span>
+              <Segmented<GenderKey> id="am-gender" value={f.gender} onChange={(v) => set('gender', v)} options={GENDER_OPTIONS} />
+            </div>
+            <div>
+              <label htmlFor="am-dob" className={modalLabel}>
+                Date of birth <span className="text-gyment-muted font-normal">(optional)</span>
+              </label>
+              <DateField id="am-dob" value={f.dateOfBirth} onChange={(v) => set('dateOfBirth', v)} max={todayIST()} error={!!errors.dateOfBirth} placeholder="Pick a date" />
+              {err('dateOfBirth')}
+            </div>
+            <div className="sm:col-span-2">
+              <label htmlFor="am-email" className={modalLabel}>
+                Email <span className="text-gyment-muted font-normal">(optional)</span>
+              </label>
+              <input id="am-email" type="email" value={f.email} onChange={(e) => set('email', e.target.value)} className={cls('email')} placeholder="ravi@example.com" />
+              {err('email')}
+            </div>
+          </div>
 
-            {hasNoPlans && currentStep === 1 && (
-                <div className="mb-4">
-                    <Alert
-                        type="warning"
-                        showIcon
-                        icon={<AlertCircle className="w-4 h-4 text-amber-500" />}
-                        title={
-                            <div className="text-xs text-gyment-text">
-                                <span className="font-bold">No active membership plans found.</span> You must create a membership plan first.
-                            </div>
-                        }
-                        description={
-                            <div className="mt-2">
-                                <Link
-                                    href="/gym-admin/memberships"
-                                    onClick={onClose}
-                                    className="inline-flex items-center text-xs font-semibold text-emerald-600 hover:text-emerald-700 underline"
-                                >
-                                    Go to Memberships & Create a Plan &rarr;
-                                </Link>
-                            </div>
-                        }
+          <button type="button" onClick={() => setMore((v) => !v)} className="mt-3 inline-flex items-center gap-1 text-[12.5px] font-semibold text-primary-dark dark:text-primary cursor-pointer">
+            <ChevronDown className={`w-4 h-4 transition-transform ${more ? 'rotate-180' : ''}`} /> {more ? 'Fewer details' : 'Address, emergency contact & notes'}
+          </button>
+          <AnimatePresence initial={false}>
+            {more && (
+              <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.22 }} className="overflow-hidden">
+                <div className="pt-3 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="sm:col-span-2">
+                    <label htmlFor="am-address" className={modalLabel}>
+                      Address
+                    </label>
+                    <input id="am-address" value={f.address} onChange={(e) => set('address', e.target.value)} className={modalField} placeholder="Street, area, city" />
+                  </div>
+                  <div>
+                    <label htmlFor="am-ename" className={modalLabel}>
+                      Emergency contact
+                    </label>
+                    <input id="am-ename" value={f.emergencyName} onChange={(e) => set('emergencyName', e.target.value)} className={modalField} placeholder="Name" />
+                  </div>
+                  <div>
+                    <label htmlFor="am-ephone" className={modalLabel}>
+                      Emergency mobile
+                    </label>
+                    <input id="am-ephone" type="tel" value={f.emergencyPhone} onChange={(e) => set('emergencyPhone', e.target.value)} className={cls('emergencyPhone')} placeholder="98765 43210" />
+                    {err('emergencyPhone')}
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label htmlFor="am-notes" className={modalLabel}>
+                      Notes
+                    </label>
+                    <textarea id="am-notes" rows={2} value={f.notes} onChange={(e) => set('notes', e.target.value)} className={`${modalField} !h-auto py-2.5 resize-none`} placeholder="Injuries, goals, preferred timing…" />
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </section>
+
+        )}
+        {step === 2 && (
+        <div className="space-y-6 min-w-0">
+        {/* 2 — Plan */}
+        <section>
+          {plans.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-primary/30 p-5 text-center text-[13px] text-gyment-muted">
+              You don’t have an active plan yet.{' '}
+              <Link href="/gym-admin/memberships" className="font-semibold text-primary-dark dark:text-primary">
+                Create a plan
+              </Link>{' '}
+              first.
+            </div>
+          ) : (
+            <>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label htmlFor="am-plan" className={modalLabel}>Plan</label>
+                  <Select
+                    id="am-plan"
+                    value={f.planId || undefined}
+                    onChange={(v) => set('planId', v)}
+                    placeholder="Choose a plan"
+                    className="w-full gyment-select"
+                    style={{ height: 40 }}
+                    status={errors.planId ? 'error' : undefined}
+                    options={plans.map((p) => ({ value: p.id, label: `${p.name} — ${fmtMoney(p.price)} · ${durationLabel(p.durationMonths)}${p.admissionFee > 0 ? ` + ${fmtMoney(p.admissionFee)} joining` : ''}` }))}
+                  />
+                </div>
+                {canAssignTrainer && (
+                  <div>
+                    <label htmlFor="am-trainer" className={modalLabel}>
+                      Trainer <span className="text-gyment-muted font-normal">(optional)</span>
+                    </label>
+                    <Select
+                      id="am-trainer"
+                      value={f.trainerId || undefined}
+                      onChange={(v) => set('trainerId', v ?? '')}
+                      allowClear
+                      placeholder="Not assigned"
+                      className="w-full gyment-select"
+                      style={{ height: 40 }}
+                      options={trainers.map((t) => ({ value: t.id, label: t.status === 'ON_LEAVE' ? `${t.name} (on leave)` : t.name }))}
                     />
-                </div>
-            )}
-
-            {step1Error && (
-                <div className="mb-3 p-2.5 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 rounded-lg text-xs font-semibold text-rose-600 dark:text-rose-400">
-                    {step1Error}
-                </div>
-            )}
-
-            <form onSubmit={handleSubmit} className="pt-1">
-                {/* ================= STEP 1: MEMBER DETAILS ================= */}
-                {currentStep === 0 && (
-                    <div className="space-y-4">
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                            <div className="flex flex-col gap-1.5">
-                                <label className="text-xs font-bold text-gyment-text">
-                                    Full Name <span className="text-rose-500">*</span>
-                                </label>
-                                <Input
-                                    required
-                                    value={formData.name}
-                                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                                    placeholder="e.g. Santhosh Kumar"
-                                    className="h-10 text-sm font-medium"
-                                />
-                            </div>
-
-                            <div className="flex flex-col gap-1.5">
-                                <label className="text-xs font-bold text-gyment-text">
-                                    Phone Number <span className="text-rose-500">*</span>
-                                </label>
-                                <Input
-                                    required
-                                    value={formData.phone}
-                                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                                    placeholder="+91 98765 43210"
-                                    className="h-10 text-sm font-medium"
-                                />
-                            </div>
-
-                            <div className="flex flex-col gap-1.5">
-                                <label className="text-xs font-bold text-gyment-text">Email Address</label>
-                                <Input
-                                    type="email"
-                                    value={formData.email}
-                                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                                    placeholder="name@email.com"
-                                    className="h-10 text-sm font-medium"
-                                />
-                            </div>
-
-                            <div className="flex flex-col gap-1.5">
-                                <label className="text-xs font-bold text-gyment-text">Gender</label>
-                                <Select
-                                    value={formData.gender}
-                                    onChange={(val) => setFormData({ ...formData, gender: val })}
-                                    className="h-10"
-                                    options={[
-                                        { value: 'Male', label: 'Male' },
-                                        { value: 'Female', label: 'Female' },
-                                        { value: 'Other', label: 'Other' },
-                                    ]}
-                                />
-                            </div>
-
-                            <div className="flex flex-col gap-1.5">
-                                <div className="flex items-center justify-between">
-                                    <label className="text-xs font-bold text-gyment-text">Date of Birth</label>
-                                    {calculatedAge !== null && (
-                                        <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
-                                            Age: {calculatedAge} yrs
-                                        </span>
-                                    )}
-                                </div>
-                                <DatePicker
-                                    className="w-full h-10"
-                                    placeholder="Select date of birth"
-                                    value={formData.dateOfBirth ? dayjs(formData.dateOfBirth) : null}
-                                    onChange={(d) =>
-                                        setFormData({
-                                            ...formData,
-                                            dateOfBirth: d ? d.format('YYYY-MM-DD') : '',
-                                        })
-                                    }
-                                />
-                            </div>
-
-                            <div className="flex flex-col gap-1.5">
-                                <label className="text-xs font-bold text-gyment-text">
-                                    Join Date <span className="text-rose-500">*</span>
-                                </label>
-                                <DatePicker
-                                    className="w-full h-10"
-                                    value={formData.joinDate ? dayjs(formData.joinDate) : null}
-                                    onChange={(d) => {
-                                        const newJoin = d ? d.format('YYYY-MM-DD') : '';
-                                        setFormData((prev) => {
-                                            const updatedStart =
-                                                prev.startDate && dayjs(prev.startDate).isBefore(dayjs(newJoin), 'day')
-                                                    ? newJoin
-                                                    : prev.startDate || newJoin;
-                                            return {
-                                                ...prev,
-                                                joinDate: newJoin,
-                                                startDate: updatedStart,
-                                            };
-                                        });
-                                    }}
-                                />
-                            </div>
-
-                            <div className="sm:col-span-2 flex flex-col gap-1.5">
-                                <label className="text-xs font-bold text-gyment-text">Address</label>
-                                <Input
-                                    value={formData.address}
-                                    onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                                    placeholder="Street, City, Area"
-                                    className="h-10"
-                                />
-                            </div>
-
-                            <div className="sm:col-span-2 flex flex-col gap-1.5">
-                                <label className="text-xs font-bold text-gyment-text">Notes / Health Goals</label>
-                                <TextArea
-                                    rows={2}
-                                    value={formData.notes}
-                                    onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                                    placeholder="Any health goals, preferences, or medical notes"
-                                />
-                            </div>
-                        </div>
-
-                        {/* Step 1 Actions */}
-                        <div className="flex items-center justify-end gap-2.5 pt-4 mt-2">
-                            <Button onClick={onClose}>Cancel</Button>
-                            <PrimaryButton type="button" onClick={handleNextStep}>
-                                <span className="flex items-center gap-1.5">
-                                    <span>Continue to Plan</span>
-                                    <ArrowRight className="w-4 h-4" />
-                                </span>
-                            </PrimaryButton>
-                        </div>
-                    </div>
+                    {err('trainerId')}
+                  </div>
                 )}
+              </div>
+              {err('planId')}
+              <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label htmlFor="am-join" className={modalLabel}>
+                    Joined on
+                  </label>
+                  <DateField id="am-join" value={f.joinDate} onChange={(v) => setF((s) => ({ ...s, joinDate: v, startDate: s.startDate < v ? v : s.startDate }))} max={todayIST()} error={!!errors.joinDate} presets={[{ label: 'Today', value: todayIST() }]} />
+                  {err('joinDate')}
+                </div>
+                <div>
+                  <label htmlFor="am-start" className={modalLabel}>
+                    Plan starts
+                  </label>
+                  <DateField id="am-start" value={f.startDate} onChange={(v) => set('startDate', v)} min={f.joinDate} error={!!errors.startDate} presets={[{ label: 'Today', value: todayIST() }]} />
+                  {errors.startDate ? err('startDate') : endsOn && <p className="m-0 mt-1.5 text-[12px] text-gyment-muted">Ends {fmtDate(`${endsOn}T00:00:00+05:30`)}</p>}
+                </div>
+              </div>
 
-                {/* ================= STEP 2: MEMBERSHIP PLAN & PAYMENT ================= */}
-                {currentStep === 1 && (
-                    <div className="space-y-4">
-                        {/* Clean Subtle Header Banner without heavy borders */}
-                        <div className="px-3.5 py-2.5 bg-neutral-100/70 dark:bg-neutral-800/50 rounded-xl text-xs flex items-center justify-between">
-                            <div className="flex items-center gap-1.5">
-                                <span className="text-gyment-muted">Member:</span>
-                                <strong className="font-semibold text-gyment-text">{formData.name}</strong>
-                            </div>
-                            <div className="flex items-center gap-1.5">
-                                <span className="text-gyment-muted">Join Date:</span>
-                                <strong className="font-semibold text-gyment-text">{formData.joinDate}</strong>
-                            </div>
-                        </div>
+            </>
+          )}
+        </section>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                            <div className="flex flex-col gap-1.5">
-                                <label className="text-xs font-bold text-gyment-text">
-                                    Membership Plan <span className="text-rose-500">*</span>
-                                </label>
-                                <Select
-                                    value={formData.plan || undefined}
-                                    onChange={(val) => {
-                                        const selectedPlanObj = activePlans.find((p) => p.name === val);
-                                        const fullPrice = selectedPlanObj ? selectedPlanObj.price : 0;
-                                        setFormData({
-                                            ...formData,
-                                            plan: val,
-                                            paidAmount: formData.paymentStatus === 'Paid' ? fullPrice : formData.paidAmount,
-                                        });
-                                    }}
-                                    placeholder={hasNoPlans ? 'No plans available' : 'Select a plan'}
-                                    disabled={hasNoPlans}
-                                    className="h-10"
-                                    options={activePlans.map((p) => ({
-                                        value: p.name,
-                                        label: `${p.name} — ₹${p.price}`,
-                                    }))}
-                                />
-                            </div>
-
-                            <div className="flex flex-col gap-1.5">
-                                <label className="text-xs font-bold text-gyment-text">Assigned Trainer</label>
-                                <Select
-                                    value={formData.trainer}
-                                    onChange={(val) => setFormData({ ...formData, trainer: val })}
-                                    className="h-10"
-                                    options={[
-                                        { value: 'Not Assigned', label: 'Not Assigned' },
-                                        ...trainers.map((t) => ({ value: t.name, label: t.name })),
-                                    ]}
-                                />
-                            </div>
-
-                            {/* Membership Start Date */}
-                            <div className="sm:col-span-2 flex flex-col gap-1.5">
-                                <div className="flex items-center justify-between">
-                                    <label className="text-xs font-bold text-gyment-text">
-                                        Membership Start Date <span className="text-rose-500">*</span>
-                                    </label>
-                                    <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">
-                                        Must be on or after {formData.joinDate}
-                                    </span>
-                                </div>
-                                <DatePicker
-                                    className="w-full h-10"
-                                    value={formData.startDate ? dayjs(formData.startDate) : null}
-                                    disabledDate={(current) => {
-                                        if (!formData.joinDate) return false;
-                                        return current && current.isBefore(dayjs(formData.joinDate), 'day');
-                                    }}
-                                    onChange={(d) =>
-                                        setFormData({
-                                            ...formData,
-                                            startDate: d ? d.format('YYYY-MM-DD') : '',
-                                        })
-                                    }
-                                />
-                            </div>
-
-                            {/* Payment Section */}
-                            <div className="flex flex-col gap-1.5">
-                                <label className="text-xs font-bold text-gyment-text">
-                                    Payment Status <span className="text-rose-500">*</span>
-                                </label>
-                                <Select
-                                    className="h-10"
-                                    value={formData.paymentStatus}
-                                    onChange={(val) => {
-                                        const selectedPlanObj = activePlans.find((p) => p.name === formData.plan);
-                                        const fullPrice = selectedPlanObj ? selectedPlanObj.price : 0;
-                                        setFormData({
-                                            ...formData,
-                                            paymentStatus: val,
-                                            paidAmount: val === 'Paid' ? fullPrice : 0,
-                                        });
-                                    }}
-                                    options={[
-                                        { value: 'Paid', label: 'Paid (Full Amount)' },
-                                        { value: 'Pending', label: 'Pending / Partial' },
-                                    ]}
-                                />
-                            </div>
-
-                            <div className="flex flex-col gap-1.5">
-                                <label className="text-xs font-bold text-gyment-text">Payment Method</label>
-                                <Select
-                                    value={formData.paymentMethod}
-                                    onChange={(val) => setFormData({ ...formData, paymentMethod: val })}
-                                    className="h-10"
-                                    options={[
-                                        { value: 'Cash', label: '💵 Cash' },
-                                        { value: 'UPI', label: '📱 UPI / QR Code' },
-                                        { value: 'Card', label: '💳 Debit / Credit Card' },
-                                        { value: 'Bank Transfer', label: '🏦 Bank Transfer' },
-                                    ]}
-                                />
-                            </div>
-
-                            {formData.paymentStatus === 'Pending' && (
-                                <div className="sm:col-span-2 flex flex-col gap-1.5">
-                                    <div className="flex items-center justify-between">
-                                        <label className="text-xs font-bold text-gyment-text">Amount Paid (₹)</label>
-                                        {(() => {
-                                            const selectedPlanObj = activePlans.find((p) => p.name === formData.plan);
-                                            const planPrice = selectedPlanObj ? Number(selectedPlanObj.price) : 0;
-                                            const paid = Number(formData.paidAmount) || 0;
-                                            const balance = Math.max(0, planPrice - paid);
-                                            return (
-                                                <span className="text-[11px] text-amber-600 dark:text-amber-400 font-semibold">
-                                                    Max: ₹{planPrice} • Due: ₹{balance}
-                                                </span>
-                                            );
-                                        })()}
-                                    </div>
-                                    <Input
-                                        type="number"
-                                        min="0"
-                                        max={(() => {
-                                            const selectedPlanObj = activePlans.find((p) => p.name === formData.plan);
-                                            return selectedPlanObj ? Number(selectedPlanObj.price) : undefined;
-                                        })()}
-                                        value={formData.paidAmount}
-                                        onChange={(e) => {
-                                            const selectedPlanObj = activePlans.find((p) => p.name === formData.plan);
-                                            const maxPrice = selectedPlanObj ? Number(selectedPlanObj.price) : Infinity;
-                                            const enteredVal = Number(e.target.value) || 0;
-                                            const clampedVal = Math.min(Math.max(0, enteredVal), maxPrice);
-                                            setFormData({ ...formData, paidAmount: clampedVal });
-                                        }}
-                                        className="h-10"
-                                        placeholder="0"
-                                    />
-                                </div>
-                            )}
-                        </div>
-
-                        {/* Step 2 Actions */}
-                        <div className="flex items-center justify-between pt-4 mt-2">
-                            <Button onClick={handlePrevStep} className="flex items-center gap-1.5">
-                                <ArrowLeft className="w-4 h-4" />
-                                <span>Back</span>
-                            </Button>
-                            <PrimaryButton
-                                type="submit"
-                                disabled={isSubmitting || hasNoPlans || !formData.plan || !formData.startDate}
-                            >
-                                <span className="flex items-center gap-1.5">
-                                    <span>{isSubmitting ? 'Adding...' : 'Add Member'}</span>
-                                    <Check className="w-4 h-4" />
-                                </span>
-                            </PrimaryButton>
-                        </div>
+        {/* 3 — Payment */}
+        {plan && (
+          <section>
+            <div className={section}>Payment today</div>
+            <div className="grid grid-cols-1 sm:grid-cols-[1fr_210px] gap-4">
+              <div className="space-y-4">
+                <div>
+                  <span className={modalLabel}>How much did they pay?</span>
+                  <Segmented<PaidMode>
+                    id="am-paid"
+                    value={f.paidMode}
+                    onChange={(v) => set('paidMode', v)}
+                    options={[
+                      { value: 'full', label: 'Full amount' },
+                      { value: 'part', label: 'Part' },
+                      { value: 'none', label: 'Not yet' },
+                    ]}
+                  />
+                </div>
+                {f.paidMode === 'part' && (
+                  <div>
+                    <label htmlFor="am-paidamt" className={modalLabel}>
+                      Amount received
+                    </label>
+                    <div className="relative">
+                      <span className="absolute z-10 left-3.5 top-1/2 -translate-y-1/2 text-gyment-muted pointer-events-none">₹</span>
+                      <input id="am-paidamt" inputMode="decimal" value={f.paidAmount} onChange={(e) => set('paidAmount', e.target.value.replace(/[^\d.]/g, ''))} className={`${cls('paidAmount')} pl-8!`} />
                     </div>
+                    {err('paidAmount')}
+                  </div>
                 )}
-            </form>
-        </Modal>
-    );
-};
+                {bill.paid > 0 && (
+                  <div className="space-y-4">
+                    <div>
+                      <span className={modalLabel}>Method</span>
+                      <Segmented<MemberPayMethod> id="am-method" value={f.method} onChange={(v) => set('method', v)} options={PAY_METHODS.map((m) => ({ value: m.value, label: m.label }))} />
+                    </div>
+                    {needsRef && (
+                      <div>
+                        <label htmlFor="am-ref" className={modalLabel}>
+                          Reference <span className="text-gyment-muted font-normal">(optional)</span>
+                        </label>
+                        <input id="am-ref" value={f.paymentRef} onChange={(e) => set('paymentRef', e.target.value)} className={modalField} placeholder={f.method === 'UPI' ? 'UPI transaction ID' : 'UTR number'} />
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {/* bill */}
+              <div className="rounded-2xl bg-primary/[0.05] dark:bg-white/[0.03] p-4 text-[13px] space-y-2 self-start">
+                <div className="flex justify-between">
+                  <span className="text-gyment-muted">{plan.name}</span>
+                  <span className="tabular-nums">{fmtMoney(bill.price)}</span>
+                </div>
+                {bill.fee > 0 && (
+                  <div className="flex justify-between">
+                    <span className="text-gyment-muted">Joining fee</span>
+                    <span className="tabular-nums">{fmtMoney(bill.fee)}</span>
+                  </div>
+                )}
+                <div className="flex justify-between items-center gap-2">
+                  <label htmlFor="am-discount" className="text-gyment-muted">
+                    Discount
+                  </label>
+                  <div className="relative w-[96px]">
+                    <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gyment-muted text-[12px]">−₹</span>
+                    <input id="am-discount" inputMode="decimal" value={f.discount} onChange={(e) => set('discount', e.target.value.replace(/[^\d.]/g, ''))} placeholder="0" className={`w-full h-8 pl-7 pr-2 rounded-lg border text-right text-[13px] bg-white/80 dark:bg-white/[0.04] outline-none focus:border-primary ${errors.discount ? 'border-danger' : 'border-primary/15'}`} />
+                  </div>
+                </div>
+                {errors.discount && <p className="m-0 text-[11.5px] text-danger text-right">{errors.discount}</p>}
+                <div className="pt-2 border-t border-primary/10 flex justify-between font-semibold">
+                  <span>Total</span>
+                  <span className="tabular-nums">{fmtMoney(bill.total)}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-gyment-muted">Paid now</span>
+                  <span className="tabular-nums">{fmtMoney(bill.paid)}</span>
+                </div>
+                <div className={`flex justify-between font-semibold ${bill.due > 0 ? 'text-danger' : 'text-primary-dark dark:text-primary'}`}>
+                  <span>{bill.due > 0 ? 'Due' : 'Balance'}</span>
+                  <span className="tabular-nums">{fmtMoney(bill.due)}</span>
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
+        </div>
+        )}
+      </form>
+    </ModalShell>
+  );
+}

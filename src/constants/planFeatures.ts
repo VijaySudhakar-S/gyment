@@ -160,7 +160,7 @@ export function sanitizeFeaturesPayload(
   ) as Record<FeatureKey, boolean>;
 
   if (analyticsLevel !== undefined && analyticsLevel !== null && !(ANALYTICS_LEVELS as readonly unknown[]).includes(analyticsLevel)) {
-    throw badRequest('Analytics level must be basic, moderate or advanced');
+    throw badRequest('Analytics level must be Basic, Standard or Advanced');
   }
 
   const cleanLimits: Partial<Record<LimitKey, string>> = {};

@@ -1,33 +1,23 @@
 import { apiClient } from '@/lib/api/axiosClient';
-import { ApiResponse } from '@/types/api';
-import { GymTrainer, CreateTrainerDto, UpdateTrainerDto } from '@/types/gymAdmin';
+import type { ApiResponse } from '@/types/api';
+import type { CreateTrainerPayload, ResetPasswordPayload, TrainerItem, TrainerList, TrainerListQuery, TrainerOption, UpdateTrainerPayload } from '@/types/team';
+
+const BASE = '/api/v1/gymadmin/trainers';
 
 export const trainersApi = {
-  getTrainers: async (): Promise<ApiResponse<GymTrainer[]>> => {
-    const res = await apiClient.get<ApiResponse<GymTrainer[]>>('/api/v1/gymadmin/trainers');
-    return res.data;
-  },
+  /** Paged list with search + status filter (Trainers page). */
+  listTrainers: async (q: TrainerListQuery) => (await apiClient.get<ApiResponse<TrainerList>>(BASE, { params: q })).data,
 
-  getTrainerById: async (id: string | number): Promise<ApiResponse<GymTrainer>> => {
-    const res = await apiClient.get<ApiResponse<GymTrainer>>(`/api/v1/gymadmin/trainers/${id}`);
-    return res.data;
-  },
+  /** Active / on-leave trainers for dropdowns (members). */
+  getTrainers: async () => (await apiClient.get<ApiResponse<TrainerOption[]>>(BASE, { params: { view: 'options' } })).data,
 
-  createTrainer: async (data: CreateTrainerDto): Promise<ApiResponse<GymTrainer>> => {
-    const res = await apiClient.post<ApiResponse<GymTrainer>>('/api/v1/gymadmin/trainers', data);
-    return res.data;
-  },
+  getTrainerById: async (id: string) => (await apiClient.get<ApiResponse<TrainerItem>>(`${BASE}/${id}`)).data,
 
-  updateTrainer: async (
-    id: string | number,
-    data: UpdateTrainerDto
-  ): Promise<ApiResponse<GymTrainer>> => {
-    const res = await apiClient.put<ApiResponse<GymTrainer>>(`/api/v1/gymadmin/trainers/${id}`, data);
-    return res.data;
-  },
+  createTrainer: async (data: CreateTrainerPayload) => (await apiClient.post<ApiResponse<TrainerItem>>(BASE, data)).data,
 
-  deleteTrainer: async (id: string | number): Promise<ApiResponse<void>> => {
-    const res = await apiClient.delete<ApiResponse<void>>(`/api/v1/gymadmin/trainers/${id}`);
-    return res.data;
-  },
+  updateTrainer: async (id: string, data: UpdateTrainerPayload) => (await apiClient.put<ApiResponse<TrainerItem>>(`${BASE}/${id}`, data)).data,
+
+  deleteTrainer: async (id: string) => (await apiClient.delete<ApiResponse<{ id: string; name: string; unassignedMembers: number }>>(`${BASE}/${id}`)).data,
+
+  resetTrainerPassword: async (id: string, data: ResetPasswordPayload) => (await apiClient.post<ApiResponse<{ id: string }>>(`${BASE}/${id}/password`, data)).data,
 };

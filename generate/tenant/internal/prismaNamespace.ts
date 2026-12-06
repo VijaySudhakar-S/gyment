@@ -80,12 +80,12 @@ export type PrismaVersion = {
 }
 
 /**
- * Prisma Client JS version: 7.10.0
- * Query Engine version: 0edf323efd1d98336f3f0a68684b56f689b900d3
+ * Prisma Client JS version: 7.10.1
+ * Query Engine version: d1b3f377ca835d73fd50954a5e22128b9ebdd6b8
  */
 export const prismaVersion: PrismaVersion = {
-  client: "7.10.0",
-  engine: "0edf323efd1d98336f3f0a68684b56f689b900d3"
+  client: "7.10.1",
+  engine: "d1b3f377ca835d73fd50954a5e22128b9ebdd6b8"
 }
 
 /**
@@ -404,7 +404,11 @@ export const ModelName = {
   Attendance: 'Attendance',
   Payment: 'Payment',
   GymSetting: 'GymSetting',
-  WorkoutPlan: 'WorkoutPlan'
+  WorkoutPlan: 'WorkoutPlan',
+  MembershipFreeze: 'MembershipFreeze',
+  MemberNote: 'MemberNote',
+  MemberMeasurement: 'MemberMeasurement',
+  MemberActivity: 'MemberActivity'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -420,7 +424,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "member" | "trainer" | "membershipPlan" | "subscription" | "attendance" | "payment" | "gymSetting" | "workoutPlan"
+    modelProps: "member" | "trainer" | "membershipPlan" | "subscription" | "attendance" | "payment" | "gymSetting" | "workoutPlan" | "membershipFreeze" | "memberNote" | "memberMeasurement" | "memberActivity"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1016,6 +1020,302 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    MembershipFreeze: {
+      payload: Prisma.$MembershipFreezePayload<ExtArgs>
+      fields: Prisma.MembershipFreezeFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MembershipFreezeFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MembershipFreezePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MembershipFreezeFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MembershipFreezePayload>
+        }
+        findFirst: {
+          args: Prisma.MembershipFreezeFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MembershipFreezePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MembershipFreezeFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MembershipFreezePayload>
+        }
+        findMany: {
+          args: Prisma.MembershipFreezeFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MembershipFreezePayload>[]
+        }
+        create: {
+          args: Prisma.MembershipFreezeCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MembershipFreezePayload>
+        }
+        createMany: {
+          args: Prisma.MembershipFreezeCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.MembershipFreezeCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MembershipFreezePayload>[]
+        }
+        delete: {
+          args: Prisma.MembershipFreezeDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MembershipFreezePayload>
+        }
+        update: {
+          args: Prisma.MembershipFreezeUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MembershipFreezePayload>
+        }
+        deleteMany: {
+          args: Prisma.MembershipFreezeDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MembershipFreezeUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.MembershipFreezeUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MembershipFreezePayload>[]
+        }
+        upsert: {
+          args: Prisma.MembershipFreezeUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MembershipFreezePayload>
+        }
+        aggregate: {
+          args: Prisma.MembershipFreezeAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMembershipFreeze>
+        }
+        groupBy: {
+          args: Prisma.MembershipFreezeGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MembershipFreezeGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MembershipFreezeCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MembershipFreezeCountAggregateOutputType> | number
+        }
+      }
+    }
+    MemberNote: {
+      payload: Prisma.$MemberNotePayload<ExtArgs>
+      fields: Prisma.MemberNoteFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MemberNoteFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberNotePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MemberNoteFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberNotePayload>
+        }
+        findFirst: {
+          args: Prisma.MemberNoteFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberNotePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MemberNoteFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberNotePayload>
+        }
+        findMany: {
+          args: Prisma.MemberNoteFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberNotePayload>[]
+        }
+        create: {
+          args: Prisma.MemberNoteCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberNotePayload>
+        }
+        createMany: {
+          args: Prisma.MemberNoteCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.MemberNoteCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberNotePayload>[]
+        }
+        delete: {
+          args: Prisma.MemberNoteDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberNotePayload>
+        }
+        update: {
+          args: Prisma.MemberNoteUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberNotePayload>
+        }
+        deleteMany: {
+          args: Prisma.MemberNoteDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MemberNoteUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.MemberNoteUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberNotePayload>[]
+        }
+        upsert: {
+          args: Prisma.MemberNoteUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberNotePayload>
+        }
+        aggregate: {
+          args: Prisma.MemberNoteAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMemberNote>
+        }
+        groupBy: {
+          args: Prisma.MemberNoteGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MemberNoteGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MemberNoteCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MemberNoteCountAggregateOutputType> | number
+        }
+      }
+    }
+    MemberMeasurement: {
+      payload: Prisma.$MemberMeasurementPayload<ExtArgs>
+      fields: Prisma.MemberMeasurementFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MemberMeasurementFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberMeasurementPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MemberMeasurementFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberMeasurementPayload>
+        }
+        findFirst: {
+          args: Prisma.MemberMeasurementFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberMeasurementPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MemberMeasurementFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberMeasurementPayload>
+        }
+        findMany: {
+          args: Prisma.MemberMeasurementFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberMeasurementPayload>[]
+        }
+        create: {
+          args: Prisma.MemberMeasurementCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberMeasurementPayload>
+        }
+        createMany: {
+          args: Prisma.MemberMeasurementCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.MemberMeasurementCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberMeasurementPayload>[]
+        }
+        delete: {
+          args: Prisma.MemberMeasurementDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberMeasurementPayload>
+        }
+        update: {
+          args: Prisma.MemberMeasurementUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberMeasurementPayload>
+        }
+        deleteMany: {
+          args: Prisma.MemberMeasurementDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MemberMeasurementUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.MemberMeasurementUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberMeasurementPayload>[]
+        }
+        upsert: {
+          args: Prisma.MemberMeasurementUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberMeasurementPayload>
+        }
+        aggregate: {
+          args: Prisma.MemberMeasurementAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMemberMeasurement>
+        }
+        groupBy: {
+          args: Prisma.MemberMeasurementGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MemberMeasurementGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MemberMeasurementCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MemberMeasurementCountAggregateOutputType> | number
+        }
+      }
+    }
+    MemberActivity: {
+      payload: Prisma.$MemberActivityPayload<ExtArgs>
+      fields: Prisma.MemberActivityFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MemberActivityFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberActivityPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MemberActivityFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberActivityPayload>
+        }
+        findFirst: {
+          args: Prisma.MemberActivityFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberActivityPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MemberActivityFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberActivityPayload>
+        }
+        findMany: {
+          args: Prisma.MemberActivityFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberActivityPayload>[]
+        }
+        create: {
+          args: Prisma.MemberActivityCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberActivityPayload>
+        }
+        createMany: {
+          args: Prisma.MemberActivityCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.MemberActivityCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberActivityPayload>[]
+        }
+        delete: {
+          args: Prisma.MemberActivityDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberActivityPayload>
+        }
+        update: {
+          args: Prisma.MemberActivityUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberActivityPayload>
+        }
+        deleteMany: {
+          args: Prisma.MemberActivityDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MemberActivityUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.MemberActivityUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberActivityPayload>[]
+        }
+        upsert: {
+          args: Prisma.MemberActivityUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberActivityPayload>
+        }
+        aggregate: {
+          args: Prisma.MemberActivityAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMemberActivity>
+        }
+        groupBy: {
+          args: Prisma.MemberActivityGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MemberActivityGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MemberActivityCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MemberActivityCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1073,6 +1373,8 @@ export const MemberScalarFieldEnum = {
   status: 'status',
   joinedDate: 'joinedDate',
   notes: 'notes',
+  goal: 'goal',
+  medicalNotes: 'medicalNotes',
   assignedTrainerId: 'assignedTrainerId',
   appPinHash: 'appPinHash',
   appPinFailedCount: 'appPinFailedCount',
@@ -1193,6 +1495,61 @@ export const WorkoutPlanScalarFieldEnum = {
 } as const
 
 export type WorkoutPlanScalarFieldEnum = (typeof WorkoutPlanScalarFieldEnum)[keyof typeof WorkoutPlanScalarFieldEnum]
+
+
+export const MembershipFreezeScalarFieldEnum = {
+  id: 'id',
+  memberId: 'memberId',
+  subscriptionId: 'subscriptionId',
+  startDate: 'startDate',
+  endDate: 'endDate',
+  days: 'days',
+  reason: 'reason',
+  createdBy: 'createdBy',
+  createdAt: 'createdAt'
+} as const
+
+export type MembershipFreezeScalarFieldEnum = (typeof MembershipFreezeScalarFieldEnum)[keyof typeof MembershipFreezeScalarFieldEnum]
+
+
+export const MemberNoteScalarFieldEnum = {
+  id: 'id',
+  memberId: 'memberId',
+  body: 'body',
+  authorName: 'authorName',
+  createdAt: 'createdAt'
+} as const
+
+export type MemberNoteScalarFieldEnum = (typeof MemberNoteScalarFieldEnum)[keyof typeof MemberNoteScalarFieldEnum]
+
+
+export const MemberMeasurementScalarFieldEnum = {
+  id: 'id',
+  memberId: 'memberId',
+  date: 'date',
+  weightKg: 'weightKg',
+  bodyFat: 'bodyFat',
+  chestCm: 'chestCm',
+  waistCm: 'waistCm',
+  hipsCm: 'hipsCm',
+  armsCm: 'armsCm',
+  note: 'note',
+  createdAt: 'createdAt'
+} as const
+
+export type MemberMeasurementScalarFieldEnum = (typeof MemberMeasurementScalarFieldEnum)[keyof typeof MemberMeasurementScalarFieldEnum]
+
+
+export const MemberActivityScalarFieldEnum = {
+  id: 'id',
+  memberId: 'memberId',
+  type: 'type',
+  text: 'text',
+  actorName: 'actorName',
+  createdAt: 'createdAt'
+} as const
+
+export type MemberActivityScalarFieldEnum = (typeof MemberActivityScalarFieldEnum)[keyof typeof MemberActivityScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1610,6 +1967,10 @@ export type GlobalOmitConfig = {
   payment?: Prisma.PaymentOmit
   gymSetting?: Prisma.GymSettingOmit
   workoutPlan?: Prisma.WorkoutPlanOmit
+  membershipFreeze?: Prisma.MembershipFreezeOmit
+  memberNote?: Prisma.MemberNoteOmit
+  memberMeasurement?: Prisma.MemberMeasurementOmit
+  memberActivity?: Prisma.MemberActivityOmit
 }
 
 /* Types for Logging */

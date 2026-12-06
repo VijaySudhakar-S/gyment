@@ -10,7 +10,8 @@ export const AntdProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const { theme } = useTheme();
 
   return (
-    <AntdRegistry>
+    // antd styles go in their own CSS layer so Tailwind classes win over them (see globals.css)
+    <AntdRegistry layer>
       <ConfigProvider theme={theme === 'dark' ? gymentDarkTheme : gymentTheme}>
         <App>{children}</App>
       </ConfigProvider>

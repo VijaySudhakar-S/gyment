@@ -1,3 +1,5 @@
+/* Layer order: antd sits between Tailwind base and utilities, so a class like text-white beats antd. */
+@layer theme, base, antd, components, utilities;
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, [data-theme="dark"], .dark *));
@@ -80,9 +82,12 @@ html, body {
   -webkit-font-smoothing: antialiased;
 }
 
-a {
-  color: inherit !important;
-  text-decoration: none;
+/* Links take the surrounding colour unless a class sets one (above antd, below utilities). */
+@layer components {
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
 }
 
 /* Custom scrollbar */
@@ -880,3 +885,8 @@ html.dark .modal-field-tint.ant-select .ant-select-selector { background: rgba(2
   font-weight: 500;
 }
 .gyment-date-popup .ant-picker-presets ul li:hover { background: rgba(47, 174, 104, 0.1) !important; color: var(--primary) !important; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}

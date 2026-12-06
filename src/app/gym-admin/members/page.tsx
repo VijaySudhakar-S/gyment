@@ -1,255 +1,209 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { gymAdminApi } from '@/lib/api/gymadmin/gymAdmin.api';
-import { GymMember, GymMembershipPlan, GymTrainer, CreateMemberDto } from '@/types/gymAdmin';
-import { MembersFilterBar } from '@/components/gym-admin/members/MembersFilterBar';
+import { App, Select } from 'antd';
+import { motion } from 'framer-motion';
+import { Plus, RefreshCw, UsersRound } from 'lucide-react';
+import { GymAdminTopbar } from '@/components/gym-admin/layout/GymAdminTopbar';
+import { dashItem, dashStagger } from '@/components/shared/DashboardKit';
+import { Toggle } from '@/components/shared/ModalShell';
+import { ListToolbar } from '@/components/gym-admin/shared/list/ListToolbar';
+import { EmptyState, ListPagination, PillButton, SkeletonRows } from '@/components/gym-admin/shared/list/ListKit';
+import { ConfirmDialog } from '@/components/gym-admin/shared/list/ConfirmDialog';
 import { MembersTable } from '@/components/gym-admin/members/MembersTable';
 import { AddMemberModal } from '@/components/gym-admin/members/AddMemberModal';
 import { EditMemberModal } from '@/components/gym-admin/members/EditMemberModal';
-import { GymAdminTopbar } from '@/components/gym-admin/layout/GymAdminTopbar';
-import { MotionFadeIn } from '@/components/shared/MotionContainer';
-import { PrimaryButton } from '@/components/shared/PrimaryButton';
-import { useDebounce } from '@/hooks/useDebounce';
-import { Plus, Download } from 'lucide-react';
-import { App } from 'antd';
-import type { TablePaginationConfig } from 'antd';
+import { useGymAdmin } from '@/context/GymAdminContext';
+import { useApi } from '@/hooks/useApi';
+import { useGymRole } from '@/hooks/useGymRole';
+import { usePagedQuery } from '@/hooks/usePagedQuery';
+import { membersApi } from '@/lib/api/gymadmin/members.api';
+import { membershipPlansApi } from '@/lib/api/gymadmin/membershipPlans.api';
+import { trainersApi } from '@/lib/api/gymadmin/trainers.api';
+import type { MemberList, MemberListItem } from '@/types/memberships';
+import type { MemberStateFilter } from '@/types/membershipsUi';
 
-export default function GymAdminMembersPage() {
+type Filters = { state: MemberStateFilter; planId: string; trainerId: string; dues: 'all' | 'yes' };
+type Confirm = { kind: 'toggle' | 'delete'; member: MemberListItem } | null;
+
+export default function MembersPage() {
   const router = useRouter();
   const { message } = App.useApp();
+  const { hasFeature, openCompareModal } = useGymAdmin();
+  const { isAdmin } = useGymRole();
+  const canAssignTrainer = hasFeature('trainer_workouts');
 
-  const [members, setMembers] = useState<GymMember[]>([]);
-  const [plans, setPlans] = useState<GymMembershipPlan[]>([]);
-  const [trainers, setTrainers] = useState<GymTrainer[]>([]);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const list = usePagedQuery<MemberList, Filters>((q) => membersApi.listMembers(q), { state: 'all', planId: '', trainerId: '', dues: 'all' });
+  const plans = useApi(() => membershipPlansApi.planOptions(), []);
+  const trainers = useApi(() => (canAssignTrainer ? trainersApi.getTrainers() : Promise.resolve({ status: true, data: [] })), [canAssignTrainer]);
 
-  // Filters & Search
-  const [searchQuery, setSearchQuery] = useState('');
-  const debouncedSearch = useDebounce(searchQuery, 350);
-  const [selectedPlan, setSelectedPlan] = useState('');
-  const [selectedTrainer, setSelectedTrainer] = useState('');
-  const [selectedStatus, setSelectedStatus] = useState('');
-
-  // Pagination state
-  const [pagination, setPagination] = useState({
-    current: 1,
-    pageSize: 10,
-    total: 0,
-  });
-
-  // Modals
-  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-  const [memberToEdit, setMemberToEdit] = useState<GymMember | null>(null);
-
-  // Fetch filter dropdown options once
+  const [addOpen, setAddOpen] = useState(false);
+  // dashboard quick action: ?add=1 opens the modal straight away
   useEffect(() => {
-    const fetchOptions = async () => {
-      try {
-        const [plansRes, trainersRes] = await Promise.allSettled([
-          gymAdminApi.getMembershipPlans(),
-          gymAdminApi.getTrainers(),
-        ]);
-        if (plansRes.status === 'fulfilled' && Array.isArray(plansRes.value?.data)) {
-          setPlans(plansRes.value.data);
-        }
-        if (trainersRes.status === 'fulfilled' && Array.isArray(trainersRes.value?.data)) {
-          setTrainers(trainersRes.value.data);
-        }
-      } catch (e) {
-        console.error('Failed to load filter options', e);
-      }
-    };
-    fetchOptions();
+    const q = new URLSearchParams(window.location.search);
+    if (q.get('add') === '1') {
+      setAddOpen(true);
+      window.history.replaceState(null, '', window.location.pathname);
+    }
   }, []);
+  const [editing, setEditing] = useState<MemberListItem | null>(null);
+  const [confirm, setConfirm] = useState<Confirm>(null);
 
-  // Fetch members with debounced search and pagination from API
-  const fetchMembers = useCallback(async (page: number = 1, pageSize: number = 10) => {
+  const data = list.data;
+  const c = data?.counts;
+  const items = data?.items ?? [];
+  const filtered = !!list.search || list.filters.state !== 'all' || !!list.filters.planId || !!list.filters.trainerId || list.filters.dues === 'yes';
+  const open = (m: MemberListItem) => router.push(`/gym-admin/members/${m.id}`);
+  const openAdd = () => setAddOpen(true);
+
+  const runConfirm = async () => {
+    if (!confirm) return;
+    const m = confirm.member;
     try {
-      setIsLoading(true);
-      const res = await gymAdminApi.getMembers({
-        search: debouncedSearch.trim() || undefined,
-        plan: selectedPlan || undefined,
-        trainer: selectedTrainer || undefined,
-        status: selectedStatus || undefined,
-        page,
-        limit: pageSize,
-      });
-
-      if (res && res.data) {
-        setMembers(res.data);
-        if (res.pagination) {
-          setPagination({
-            current: res.pagination.page,
-            pageSize: res.pagination.limit,
-            total: res.pagination.total,
-          });
-        } else {
-          setPagination((prev) => ({
-            ...prev,
-            current: page,
-            total: res.data.length,
-          }));
-        }
-      }
-    } catch (err) {
-      console.error('Failed to load members:', err);
-    } finally {
-      setIsLoading(false);
+      const r = confirm.kind === 'delete' ? await membersApi.deleteMember(m.id) : await membersApi.updateMember(m.id, { status: m.state === 'inactive' ? 'ACTIVE' : 'INACTIVE' });
+      message.success(r.message || 'Done');
+      list.reload();
+    } catch (e) {
+      const x = e as { code?: string; message?: string };
+      if (x.code === 'PLAN_LIMIT_REACHED') openCompareModal();
+      message.error(x.message || 'Something went wrong');
+      throw e;
     }
-  }, [debouncedSearch, selectedPlan, selectedTrainer, selectedStatus]);
-
-  // When filters or debounced search change, reset to page 1
-  useEffect(() => {
-    fetchMembers(1, pagination.pageSize);
-  }, [fetchMembers]);
-
-  const handleTableChange = (newPagination: TablePaginationConfig) => {
-    const nextCurrent = newPagination.current || 1;
-    const nextSize = newPagination.pageSize || 10;
-    fetchMembers(nextCurrent, nextSize);
-  };
-
-  const handleAddMember = async (dto: CreateMemberDto) => {
-    try {
-      await gymAdminApi.createMember(dto);
-      message.success('Member created successfully');
-      fetchMembers(pagination.current, pagination.pageSize);
-    } catch (err: any) {
-      const errMsg = err?.response?.data?.message || err?.message || 'Failed to create member';
-      message.error(errMsg);
-      throw err;
-    }
-  };
-
-  const handleUpdateMember = async (id: string | number, dto: Partial<CreateMemberDto> & { status?: string }) => {
-    try {
-      await gymAdminApi.updateMember(id, dto);
-      message.success('Member updated successfully');
-      fetchMembers(pagination.current, pagination.pageSize);
-    } catch (err: any) {
-      const errMsg = err?.response?.data?.message || err?.message || 'Failed to update member';
-      message.error(errMsg);
-      throw err;
-    }
-  };
-
-  const handleDeleteMember = async (member: GymMember) => {
-    try {
-      await gymAdminApi.deleteMember(member.id);
-      message.success(`${member.name} deleted successfully`);
-      fetchMembers(pagination.current, pagination.pageSize);
-    } catch (err: any) {
-      const errMsg = err?.response?.data?.message || err?.message || 'Failed to delete member';
-      message.error(errMsg);
-    }
-  };
-
-  const handleRenewMember = async (id: string | number) => {
-    try {
-      await gymAdminApi.quickRenewMember(id);
-      message.success('Member renewed successfully');
-      fetchMembers(pagination.current, pagination.pageSize);
-    } catch (err) {
-      message.error('Failed to renew member');
-    }
-  };
-
-  const handleExportCSV = () => {
-    message.success('Exporting members as CSV...');
   };
 
   return (
     <>
       <GymAdminTopbar
         title="Members"
-        subtitle="Manage your gym members and membership information."
+        subtitle="Everyone who trains at your gym — plans, dues and visits."
         actions={
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={handleExportCSV}
-              className="border border-gyment-border bg-white hover:bg-gyment-bg text-gyment-text px-3 py-2 rounded-lg text-sm font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
-            >
-              <Download className="w-3.5 h-3.5" />
-              <span>Export</span>
-            </button>
-            <PrimaryButton
-              onClick={() => setIsAddModalOpen(true)}
-              icon={<Plus className="w-4 h-4 stroke-[2.4]" />}
-            >
-              Add Member
-            </PrimaryButton>
-          </div>
+          <PillButton onClick={openAdd} icon={Plus}>
+            Add member
+          </PillButton>
         }
       />
 
-      <main className="p-4 sm:p-6 lg:p-7 w-full mx-auto space-y-4 pb-24 md:pb-12">
-        {/* Filter Bar with Debounced Search */}
-        <MotionFadeIn delay={0.04}>
-          <MembersFilterBar
-            searchQuery={searchQuery}
-            onSearchChange={setSearchQuery}
-            selectedPlan={selectedPlan}
-            onPlanChange={setSelectedPlan}
-            selectedTrainer={selectedTrainer}
-            onTrainerChange={setSelectedTrainer}
-            selectedStatus={selectedStatus}
-            onStatusChange={setSelectedStatus}
-            membershipPlans={plans}
-            trainers={trainers}
+      <motion.main variants={dashStagger} initial="hidden" animate="show" className="w-full px-4 sm:px-6 lg:px-8 pt-1 pb-24 md:pb-12 space-y-4">
+        <motion.div variants={dashItem} className="space-y-3">
+          <ListToolbar
+            id="members"
+            search={list.search}
+            onSearch={list.setSearch}
+            searching={list.searching}
+            placeholder="Search name, mobile, code or email"
+            filter={list.filters.state}
+            onFilter={(v) => list.setFilter('state', v)}
+            filters={[]}
+            right={
+              <div className="flex flex-wrap items-center gap-2.5">
+                <Select
+                  aria-label="Status"
+                  value={list.filters.state}
+                  onChange={(v) => list.setFilter('state', v ?? 'all')}
+                  className="auth-pill-select w-[calc(50%-5px)] sm:w-[170px]"
+                  options={[
+                    { value: 'all', label: `All statuses${c ? ` (${c.all})` : ''}` },
+                    { value: 'active', label: `Active${c ? ` (${c.active})` : ''}` },
+                    { value: 'expiring', label: `Expiring${c ? ` (${c.expiring})` : ''}` },
+                    { value: 'expired', label: `Expired${c ? ` (${c.expired})` : ''}` },
+                    { value: 'frozen', label: 'Frozen' },
+                    { value: 'no_plan', label: `No plan${c ? ` (${c.no_plan})` : ''}` },
+                    { value: 'inactive', label: `Inactive${c ? ` (${c.inactive})` : ''}` },
+                  ]}
+                />
+                <Select
+                  aria-label="Plan"
+                  value={list.filters.planId || undefined}
+                  onChange={(v) => list.setFilter('planId', v ?? '')}
+                  allowClear
+                  placeholder="All plans"
+                  className="auth-pill-select w-[calc(50%-5px)] sm:w-[160px]"
+                  options={(plans.data ?? []).map((p) => ({ value: p.id, label: p.name }))}
+                />
+                {canAssignTrainer && (
+                  <Select
+                    aria-label="Trainer"
+                    value={list.filters.trainerId || undefined}
+                    onChange={(v) => list.setFilter('trainerId', v ?? '')}
+                    allowClear
+                    placeholder="All trainers"
+                    className="auth-pill-select w-[calc(50%-5px)] sm:w-[160px]"
+                    options={[{ value: 'none', label: 'Not assigned' }, ...(trainers.data ?? []).map((t) => ({ value: t.id, label: t.name }))]}
+                  />
+                )}
+                <label className="inline-flex items-center gap-2 h-10 px-3.5 rounded-full g-glass border text-[13px] text-gyment-text cursor-pointer whitespace-nowrap">
+                  <Toggle checked={list.filters.dues === 'yes'} onChange={(v) => list.setFilter('dues', v ? 'yes' : 'all')} label="Only with dues" />
+                  Only with dues {c ? <span className="text-gyment-muted tabular-nums">{c.withDues}</span> : null}
+                </label>
+              </div>
+            }
           />
-        </MotionFadeIn>
+        </motion.div>
 
-        {/* AntD Members Table with API pagination */}
-        <MotionFadeIn delay={0.1}>
-          <MembersTable
-            members={members}
-            isLoading={isLoading}
-            pagination={{
-              current: pagination.current,
-              pageSize: pagination.pageSize,
-              total: pagination.total,
-              showSizeChanger: true,
-              showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} members`,
-            }}
-            onChange={handleTableChange}
-            onViewMember={(m) => {
-              router.push(`/gym-admin/members/${m.id}`);
-            }}
-            onEditMember={(m) => {
-              setMemberToEdit(m);
-              setIsEditModalOpen(true);
-            }}
-            onDeleteMember={handleDeleteMember}
-            onAddMember={() => setIsAddModalOpen(true)}
-          />
-        </MotionFadeIn>
+        <motion.section variants={dashItem} className={`g-card p-0 overflow-hidden transition-opacity ${list.loading && data ? 'opacity-60' : ''}`}>
+          {list.loading && !data ? (
+            <SkeletonRows rows={6} />
+          ) : list.error && !data ? (
+            <EmptyState icon={RefreshCw} title="Couldn’t load members" body={list.error.message} action={<PillButton onClick={list.reload} icon={RefreshCw} variant="ghost">Try again</PillButton>} />
+          ) : items.length === 0 ? (
+            filtered ? (
+              <EmptyState icon={UsersRound} title="No members match" body="Try a different search or clear some filters." />
+            ) : (
+              <EmptyState icon={UsersRound} title="No members yet" body="Add your first member with their plan and payment — it takes under a minute." action={<PillButton onClick={openAdd} icon={Plus}>Add member</PillButton>} />
+            )
+          ) : (
+            <>
+              <MembersTable
+                items={items}
+                canDelete={isAdmin}
+                onOpen={open}
+                onEdit={setEditing}
+                onToggleActive={(m) => setConfirm({ kind: 'toggle', member: m })}
+                onDelete={(m) => setConfirm({ kind: 'delete', member: m })}
+              />
+              <ListPagination page={data!.page} pageSize={data!.pageSize} total={data!.total} noun="members" onChange={list.setPage} />
+            </>
+          )}
+        </motion.section>
+      </motion.main>
 
-        {/* Add Member Modal */}
-        <AddMemberModal
-          isOpen={isAddModalOpen}
-          onClose={() => setIsAddModalOpen(false)}
-          onSubmit={handleAddMember}
-          membershipPlans={plans}
-          trainers={trainers}
-        />
+      <AddMemberModal
+        open={addOpen}
+        plans={plans.data ?? []}
+        trainers={trainers.data ?? []}
+        canAssignTrainer={canAssignTrainer}
+        onClose={() => setAddOpen(false)}
+        onSaved={() => {
+          list.reload();
+          plans.reload();
+        }}
+      />
 
-        {/* Edit Member Modal */}
-        <EditMemberModal
-          isOpen={isEditModalOpen}
-          onClose={() => {
-            setIsEditModalOpen(false);
-            setMemberToEdit(null);
-          }}
-          onSubmit={handleUpdateMember}
-          member={memberToEdit}
-          membershipPlans={plans}
-          trainers={trainers}
-        />
-      </main>
+      <EditMemberModal
+        open={!!editing}
+        member={editing ? { id: editing.id, name: editing.name, phone: editing.phone, email: editing.email, gender: editing.gender, trainerId: editing.trainer?.id ?? null } : null}
+        trainers={trainers.data ?? []}
+        canAssignTrainer={canAssignTrainer}
+        onClose={() => setEditing(null)}
+        onSaved={() => list.reload()}
+      />
+
+      <ConfirmDialog
+        open={!!confirm}
+        danger={confirm?.kind === 'delete' || confirm?.member.state !== 'inactive'}
+        title={confirm?.kind === 'delete' ? `Delete ${confirm.member.name}?` : confirm?.member.state === 'inactive' ? `Mark ${confirm?.member.name} active?` : `Mark ${confirm?.member.name} inactive?`}
+        body={
+          confirm?.kind === 'delete'
+            ? 'Their profile, plan history and attendance are removed for good. Members with payments can’t be deleted — mark them inactive instead.'
+            : confirm?.member.state === 'inactive'
+              ? 'They’ll show in your active lists again and can check in.'
+              : 'They’ll be hidden from active lists and can’t check in. Their history and payments stay.'
+        }
+        confirmLabel={confirm?.kind === 'delete' ? 'Delete member' : confirm?.member.state === 'inactive' ? 'Mark active' : 'Mark inactive'}
+        onClose={() => setConfirm(null)}
+        onConfirm={runConfirm}
+      />
     </>
   );
 }

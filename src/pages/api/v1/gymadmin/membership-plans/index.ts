@@ -2,12 +2,21 @@ import type { NextApiResponse } from 'next';
 import { withPlan } from '@helpers/entitlements';
 import { withGymAuth, GymAuthRequest } from '@helpers/withGymAuth';
 import LoggerInstance from '@loaders/logger';
+import { createPlan, listPlans, planOptions } from '@/lib/gymadmin/plans/service';
+import { ok, parsePaging, pick, sendTeamError } from '@/lib/gymadmin/http';
 
 async function handler(req: GymAuthRequest, res: NextApiResponse) {
   try {
     const db = req.db!;
 
     if (req.method === 'GET') {
+      // New screens: options for pickers, or a paged list for the plans page
+      if (req.query.view === 'options') return ok(res, await planOptions(db));
+      if (req.query.page !== undefined) {
+        const p = parsePaging(req.query, 12);
+        return ok(res, await listPlans(db, { ...p, status: pick(req.query.status, ['all', 'active', 'disabled'] as const, 'all') }));
+      }
+      // Legacy array (members detail / payments screens)
       const { status } = req.query;
       const whereClause: any = {};
       if (status === 'Active') {
@@ -46,6 +55,8 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
           status: p.isActive ? ('Active' as const) : ('Disabled' as const),
           features: Array.isArray(p.features) ? (p.features as string[]) : [],
           activeMembers: p._count?.subscriptions ?? 0,
+          durationMonths: p.durationMonths,
+          admissionFee: Number(p.admissionFee ?? 0),
         };
       });
 
@@ -57,40 +68,13 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
     }
 
     if (req.method === 'POST') {
-      const { name, price, durationDays, desc, status, features } = req.body;
-
-      if (!name || price === undefined) {
-        return res.status(400).json({ status: false, message: 'Plan name and price are required' });
+      if (req.user!.role !== 'GYM_ADMIN') return res.status(403).json({ status: false, message: 'Only a gym admin can create plans.' });
+      try {
+        const plan = await createPlan(db, req.body || {});
+        return res.status(201).json({ status: true, message: `“${plan.name}” was created.`, data: plan });
+      } catch (e) {
+        return sendTeamError(res, e, 'Could not create the plan.');
       }
-
-      const durationMonths = Math.max(1, Math.round((durationDays || 30) / 30));
-
-      const newPlan = await db.membershipPlan.create({
-        data: {
-          name: name.trim(),
-          price: Number(price),
-          durationMonths,
-          description: desc || null,
-          isActive: status !== 'Disabled',
-          features: Array.isArray(features) ? features : [],
-        },
-      });
-
-      return res.status(201).json({
-        status: true,
-        message: 'Membership plan created successfully',
-        data: {
-          id: newPlan.id,
-          name: newPlan.name,
-          price: Number(newPlan.price),
-          duration: `${durationMonths} Month${durationMonths > 1 ? 's' : ''}`,
-          durationDays: durationMonths * 30,
-          desc: newPlan.description || '',
-          status: newPlan.isActive ? 'Active' : 'Disabled',
-          features: Array.isArray(newPlan.features) ? (newPlan.features as string[]) : [],
-          activeMembers: 0,
-        },
-      });
     }
 
     return res.status(405).json({ status: false, message: 'Method Not Allowed' });

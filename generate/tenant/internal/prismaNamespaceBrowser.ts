@@ -58,7 +58,11 @@ export const ModelName = {
   Attendance: 'Attendance',
   Payment: 'Payment',
   GymSetting: 'GymSetting',
-  WorkoutPlan: 'WorkoutPlan'
+  WorkoutPlan: 'WorkoutPlan',
+  MembershipFreeze: 'MembershipFreeze',
+  MemberNote: 'MemberNote',
+  MemberMeasurement: 'MemberMeasurement',
+  MemberActivity: 'MemberActivity'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -95,6 +99,8 @@ export const MemberScalarFieldEnum = {
   status: 'status',
   joinedDate: 'joinedDate',
   notes: 'notes',
+  goal: 'goal',
+  medicalNotes: 'medicalNotes',
   assignedTrainerId: 'assignedTrainerId',
   appPinHash: 'appPinHash',
   appPinFailedCount: 'appPinFailedCount',
@@ -215,6 +221,61 @@ export const WorkoutPlanScalarFieldEnum = {
 } as const
 
 export type WorkoutPlanScalarFieldEnum = (typeof WorkoutPlanScalarFieldEnum)[keyof typeof WorkoutPlanScalarFieldEnum]
+
+
+export const MembershipFreezeScalarFieldEnum = {
+  id: 'id',
+  memberId: 'memberId',
+  subscriptionId: 'subscriptionId',
+  startDate: 'startDate',
+  endDate: 'endDate',
+  days: 'days',
+  reason: 'reason',
+  createdBy: 'createdBy',
+  createdAt: 'createdAt'
+} as const
+
+export type MembershipFreezeScalarFieldEnum = (typeof MembershipFreezeScalarFieldEnum)[keyof typeof MembershipFreezeScalarFieldEnum]
+
+
+export const MemberNoteScalarFieldEnum = {
+  id: 'id',
+  memberId: 'memberId',
+  body: 'body',
+  authorName: 'authorName',
+  createdAt: 'createdAt'
+} as const
+
+export type MemberNoteScalarFieldEnum = (typeof MemberNoteScalarFieldEnum)[keyof typeof MemberNoteScalarFieldEnum]
+
+
+export const MemberMeasurementScalarFieldEnum = {
+  id: 'id',
+  memberId: 'memberId',
+  date: 'date',
+  weightKg: 'weightKg',
+  bodyFat: 'bodyFat',
+  chestCm: 'chestCm',
+  waistCm: 'waistCm',
+  hipsCm: 'hipsCm',
+  armsCm: 'armsCm',
+  note: 'note',
+  createdAt: 'createdAt'
+} as const
+
+export type MemberMeasurementScalarFieldEnum = (typeof MemberMeasurementScalarFieldEnum)[keyof typeof MemberMeasurementScalarFieldEnum]
+
+
+export const MemberActivityScalarFieldEnum = {
+  id: 'id',
+  memberId: 'memberId',
+  type: 'type',
+  text: 'text',
+  actorName: 'actorName',
+  createdAt: 'createdAt'
+} as const
+
+export type MemberActivityScalarFieldEnum = (typeof MemberActivityScalarFieldEnum)[keyof typeof MemberActivityScalarFieldEnum]
 
 
 export const SortOrder = {

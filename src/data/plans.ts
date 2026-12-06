@@ -24,7 +24,7 @@ export const FEATURES_CONFIG: FeatureConfig[] = [
 
 export const ANALYTICS_LEVEL_INFO: Record<AnalyticsLevel, { label: string; description: string }> = {
   basic: { label: 'Basic', description: 'Dashboard numbers: members, today’s check-ins and collections.' },
-  moderate: { label: 'Moderate', description: 'Adds revenue, attendance and membership trends, monthly reports and CSV export.' },
+  moderate: { label: 'Standard', description: 'Adds revenue, attendance and membership trends, monthly reports and CSV export.' },
   advanced: { label: 'Advanced', description: 'Adds retention & churn, member growth, trainer performance and comparisons.' },
 };
 

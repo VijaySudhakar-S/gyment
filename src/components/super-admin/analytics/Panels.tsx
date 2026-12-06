@@ -72,7 +72,7 @@ export function ShareBars({ rows, format }: { rows: { label: string; value: numb
 /** Small pill tabs inside a panel. */
 export function PanelTabs<T extends string>({ id, value, onChange, tabs }: { id: string; value: T; onChange: (v: T) => void; tabs: { value: T; label: string }[] }) {
   return (
-    <div className="inline-flex p-0.5 rounded-full bg-primary/[0.07] dark:bg-white/[0.05]">
+    <div className="inline-flex p-0.5 rounded-full bg-primary/[0.07] mb-3">
       {tabs.map((t) => {
         const active = t.value === value;
         return (
@@ -80,7 +80,7 @@ export function PanelTabs<T extends string>({ id, value, onChange, tabs }: { id:
             key={t.value}
             type="button"
             onClick={() => onChange(t.value)}
-            className={`relative h-7 px-3 rounded-full text-[12px] font-semibold cursor-pointer transition-colors ${active ? 'text-gyment-text' : 'text-gyment-muted hover:text-gyment-text'}`}
+            className={`relative h-7 px-3 rounded-full whitespace-nowrap shrink-0 text-[12px] font-semibold cursor-pointer transition-colors ${active ? 'text-gyment-text' : 'text-gyment-muted hover:text-gyment-text'}`}
           >
             {active && <motion.span layoutId={`${id}-tab`} transition={{ type: 'spring', stiffness: 450, damping: 38 }} className="absolute inset-0 rounded-full bg-white dark:bg-white/10 shadow-[0_1px_2px_rgba(0,0,0,0.06)]" />}
             <span className="relative">{t.label}</span>

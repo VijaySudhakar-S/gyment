@@ -17,10 +17,10 @@ export const GYM_ADMIN_NAV: AppNavSection[] = [
   {
     title: 'Members',
     items: [
+      { label: 'Check-in', href: '/gym-admin/attendance', icon: CheckCircle2 },
       { label: 'Members', href: '/gym-admin/members', icon: Users },
-      { label: 'Membership Plans', href: '/gym-admin/memberships', icon: CreditCard },
-      { label: 'Attendance', href: '/gym-admin/attendance', icon: CheckCircle2 },
       { label: 'Payments', href: '/gym-admin/payments', icon: ReceiptIndianRupee },
+      { label: 'Membership Plans', href: '/gym-admin/memberships', icon: CreditCard }
     ],
   },
   {
@@ -33,7 +33,7 @@ export const GYM_ADMIN_NAV: AppNavSection[] = [
   {
     title: 'Insights',
     items: [
-      { label: 'Reports', href: '/gym-admin/reports', icon: BarChart3 },
+      { label: 'Analytics', href: '/gym-admin/reports', icon: BarChart3 },
       { label: 'Settings', href: '/gym-admin/settings', icon: Settings },
     ],
   },
@@ -53,7 +53,7 @@ export const GYM_ROUTE_REQUIREMENTS: Record<string, { feature?: FeatureKey; anal
   '/gym-admin/attendance': { feature: 'attendance_front_desk' },
   '/gym-admin/payments': { feature: 'payments' },
   '/gym-admin/trainers': { feature: 'trainers' },
-  '/gym-admin/reports': { analytics: 'moderate' },
+  '/gym-admin/reports': { analytics: 'basic' },
 };
 
 export function isGymAdminRouteActive(pathname: string | null, href: string) {

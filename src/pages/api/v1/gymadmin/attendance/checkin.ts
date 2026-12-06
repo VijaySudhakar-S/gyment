@@ -2,6 +2,9 @@ import type { NextApiResponse } from 'next';
 import { withPlan } from '@helpers/entitlements';
 import { withGymAuth, GymAuthRequest } from '@helpers/withGymAuth';
 import LoggerInstance from '@loaders/logger';
+import { readMemberQr } from '@/lib/auth/memberQr';
+import { getGymEntitlements } from '@/lib/auth/entitlements';
+import { checkInBlock, logActivity } from '@/lib/gymadmin/members/actions';
 
 async function handler(req: GymAuthRequest, res: NextApiResponse) {
   if (req.method !== 'POST') {
@@ -27,7 +30,13 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
         },
       });
     } else if (phoneOrId) {
-      const q = phoneOrId.trim();
+      const raw = String(phoneOrId).trim();
+      if (raw.startsWith('GYMENT-MQ:') && !(await getGymEntitlements(req.user!.gymId))?.enabledFeatures.attendance_qr) {
+        return res.status(403).json({ status: false, code: 'FEATURE_NOT_IN_PLAN', message: 'QR check-in isn’t included in your plan.' });
+      }
+      // a scanned member card (QR) resolves to the member id
+      const q = raw.startsWith('GYMENT-MQ:') ? readMemberQr(raw, req.user!.gymId) : raw;
+      if (!q) return res.status(400).json({ status: false, message: 'This QR code isn’t valid for this gym. Search the member by name instead.' });
       targetMember = await db.member.findFirst({
         where: {
           OR: [{ phone: q }, { memberCode: q }, { id: q }],
@@ -71,13 +80,16 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
       });
     }
 
+    const block = await checkInBlock(db, targetMember.id);
+    if (block) return res.status(400).json({ status: false, message: `${targetMember.firstName}: ${block}` });
+
     const now = new Date();
-    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+    const startOfToday = new Date(`${new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(now)}T00:00:00+05:30`);
 
     const existingCheckin = await db.attendance.findFirst({
       where: {
         memberId: targetMember.id,
-        date: { gte: startOfToday },
+        checkIn: { gte: startOfToday },
       },
     });
 
@@ -99,6 +111,8 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
         status: 'PRESENT',
       },
     });
+
+    await logActivity(db, targetMember.id, 'checkin', attMethod === 'QR_CODE' ? 'Checked in (QR)' : 'Checked in at the front desk', req.user!.name);
 
     const activeSub = targetMember.subscriptions[0];
     const planName = activeSub?.plan?.name || 'General';

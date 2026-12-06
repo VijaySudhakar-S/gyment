@@ -1,65 +1,26 @@
+/**
+ * GET /api/v1/gymadmin/staff/check-user?email=…|phone=…
+ * Tells the Add forms whether a Gyment account already exists (so no password is needed).
+ * Never reveals which other gyms the person works at.
+ */
 import type { NextApiResponse } from 'next';
-import { withGymAuth, GymAuthRequest } from '@helpers/withGymAuth';
-import { adminDB } from '@loaders/prisma';
-import LoggerInstance from '@loaders/logger';
+import { withGymAuth, withGymRole, type GymAuthRequest } from '@helpers/withGymAuth';
+import { checkAccount } from '@/lib/gymadmin/team/accounts';
+import { normalizePhone } from '@/lib/gyms/validate';
+import { ok, sendTeamError } from '@/lib/gymadmin/team/http';
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 async function handler(req: GymAuthRequest, res: NextApiResponse) {
+  if (req.method !== 'GET') return res.status(405).json({ status: false, message: 'Method Not Allowed' });
   try {
-    if (req.method !== 'GET') {
-      return res.status(405).json({ status: false, message: 'Method Not Allowed' });
-    }
-
-    const { email } = req.query;
-    if (!email || typeof email !== 'string' || !email.trim()) {
-      return res.status(400).json({ status: false, message: 'Email is required' });
-    }
-
-    const cleanEmail = email.trim().toLowerCase();
-
-    // Check if user exists in adminDB.user
-    const user = await adminDB.user.findUnique({
-      where: { email: cleanEmail },
-      include: {
-        gymMemberships: {
-          include: {
-            gym: {
-              select: { id: true, name: true },
-            },
-          },
-        },
-      },
-    });
-
-    if (!user) {
-      return res.status(200).json({
-        status: true,
-        data: {
-          exists: false,
-        },
-      });
-    }
-
-    const currentGymId = req.user?.gymId;
-    const registeredGyms = user.gymMemberships.map((gm) => gm.gym.name);
-    const isInCurrentGym = user.gymMemberships.some((gm) => gm.gymId === currentGymId);
-
-    return res.status(200).json({
-      status: true,
-      data: {
-        exists: true,
-        isInCurrentGym,
-        userName: user.name,
-        phone: user.phone || '',
-        registeredGyms,
-      },
-    });
-  } catch (error: any) {
-    LoggerInstance.error('Check user API Error: %o', error?.message || error);
-    return res.status(500).json({
-      status: false,
-      message: error.message || 'Internal server error',
-    });
+    const email = String(req.query.email || '').trim().toLowerCase();
+    const phone = normalizePhone(req.query.phone);
+    if (!EMAIL_RE.test(email) && !phone) return res.status(400).json({ status: false, message: 'Send a valid email or mobile number.' });
+    return ok(res, await checkAccount(req.user!.gymId, EMAIL_RE.test(email) ? email : null, phone));
+  } catch (e) {
+    return sendTeamError(res, e, 'Could not check the account.');
   }
 }
 
-export default withGymAuth(handler);
+export default withGymAuth(withGymRole(['GYM_ADMIN'], handler));

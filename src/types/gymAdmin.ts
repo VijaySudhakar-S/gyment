@@ -8,7 +8,6 @@ export type PaymentMethod = 'Cash' | 'UPI' | 'Card' | 'Bank Transfer';
 
 export type AttendanceCheckinMethod = 'name' | 'phone' | 'qr';
 
-export type StaffRole = 'Frontdesk' | 'Admin' | 'Trainer';
 
 /** Feature keys from the plan registry (see constants/planFeatures) */
 export type GymFeatureName = import('@/constants/planFeatures').FeatureKey;
@@ -156,56 +155,6 @@ export interface RecordPaymentDto {
   notes?: string;
 }
 
-export interface GymTrainer {
-  id: string | number;
-  name: string;
-  phone: string;
-  email: string;
-  specialization: string;
-  assignedMembersCount: number;
-  status: 'Active' | 'Inactive';
-  avatarUrl?: string;
-}
-
-export interface CreateTrainerDto {
-  name: string;
-  specialization?: string;
-  email?: string;
-  phone: string;
-  password?: string;
-  confirmPassword?: string;
-}
-
-export interface UpdateTrainerDto {
-  name?: string;
-  specialization?: string;
-  email?: string;
-  phone?: string;
-  status?: 'Active' | 'Inactive';
-  password?: string;
-  confirmPassword?: string;
-}
-
-export interface GymStaff {
-  id: string | number;
-  name: string;
-  email: string;
-  phone: string;
-  role: StaffRole;
-  status: 'Active' | 'Inactive';
-  lastActive: string;
-  avatarUrl?: string;
-}
-
-export interface CreateStaffDto {
-  name: string;
-  role: StaffRole;
-  email: string;
-  phone: string;
-  password?: string;
-  confirmPassword?: string;
-}
-
 export interface GymBranch {
   id: string;
   name: string;
@@ -315,3 +264,12 @@ export interface GymAdminOverviewResponse {
   recentPayments: GymPaymentRecord[];
   subscription: GymSubscriptionInfo | null;
 }
+
+/* Team (staff + trainers) types live in ./team — aliases kept for older imports. */
+import type { CreateStaffPayload, CreateTrainerPayload, StaffMember, StaffRoleKey, TrainerOption, UpdateTrainerPayload } from './team';
+export type GymTrainer = TrainerOption;
+export type CreateTrainerDto = CreateTrainerPayload;
+export type UpdateTrainerDto = UpdateTrainerPayload;
+export type GymStaff = StaffMember;
+export type CreateStaffDto = CreateStaffPayload;
+export type StaffRole = StaffRoleKey;

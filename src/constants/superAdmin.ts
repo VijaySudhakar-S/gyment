@@ -12,7 +12,7 @@ export const attentionTone = (reason: string, severity: 'high' | 'medium'): Badg
 
 /** Segments of the gym status bar (dashboard + reports) */
 export const GYM_STATE_SEGMENTS = [
-  { key: 'active', label: 'Active', color: '#2fae68', info: 'Paid up and using the app.' },
+  { key: 'active', label: 'Active', color: '#2fae68', info: 'Paid and using the app.' },
   { key: 'trial', label: 'On trial', color: '#38bdf8', info: 'Trying the app for free. Not paying yet.' },
   { key: 'grace', label: 'In grace period', color: '#f59e0b', info: 'Plan has ended but they can still log in for a few days. Collect payment before they are suspended.' },
   { key: 'suspended', label: 'Suspended', color: '#ef4444', info: 'Plan ended and grace period is over. They cannot log in until they renew.' },

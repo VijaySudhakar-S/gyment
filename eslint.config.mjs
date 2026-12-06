@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Old files parked for deletion — not part of the app
+    "_removed/**",
   ]),
 ]);
 

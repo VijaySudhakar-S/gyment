@@ -27,8 +27,8 @@ const PAGE_HEADERS: Record<string, { title: string; subtitle: string }> = {
  subtitle: 'Configure packages, durations, and pricing you sell to members.',
  },
  '/gym-admin/attendance': {
- title: 'Attendance',
- subtitle: 'Check members in and track daily visits.',
+ title: 'Check-in',
+ subtitle: 'Find a member and let them in — or let them scan the entrance QR.',
  },
  '/gym-admin/payments': {
  title: 'Payments',
@@ -43,7 +43,7 @@ const PAGE_HEADERS: Record<string, { title: string; subtitle: string }> = {
  subtitle: 'Manage staff accounts for your gym.',
  },
  '/gym-admin/reports': {
- title: 'Reports',
+ title: 'Analytics',
  subtitle: 'Understand how your gym is performing.',
  },
  '/gym-admin/settings': {
@@ -87,12 +87,12 @@ export const GymAdminTopbar: React.FC<GymAdminTopbarProps> = ({ title, subtitle,
       subtitle={displaySubtitle}
       actions={actions}
       onOpenMobileNav={() => setMobileSidebarOpen(true)}
-      userInitials={user?.name ? getInitials(user.name) : 'GO'}
+      userInitials={user?.name ? getInitials(user.name) : ''}
       unreadCount={notifications.length}
       renderProfileMenu={(open, close) => <GymAdminProfileMenu isOpen={open} onClose={close} />}
       renderNotifications={(open, close) =>
         open ? (
-          <div className="fixed inset-x-3 top-[72px] sm:absolute sm:inset-x-auto sm:top-13 sm:right-0 sm:w-92 bg-white border border-gyment-border rounded-2xl shadow-[0_16px_40px_rgba(0,0,0,0.15)] z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-100">
+          <div className="fixed inset-x-3 top-18 sm:absolute sm:inset-x-auto sm:top-13 sm:right-0 sm:w-92 bg-white border border-gyment-border rounded-2xl shadow-[0_16px_40px_rgba(0,0,0,0.15)] z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-100">
             <div className="flex items-center justify-between px-4 py-3 border-b border-gyment-border bg-gyment-bg/50 font-bold text-sm text-gyment-text">
               <span>Notifications</span>
               <button

@@ -1,283 +1,192 @@
-import React, { useState, useEffect } from 'react';
-import { Modal, Input, Select, DatePicker, Button } from 'antd';
-import { GymMember, CreateMemberDto, GymTrainer, GymMembershipPlan } from '@/types/gymAdmin';
-import { PrimaryButton } from '@/components/shared/PrimaryButton';
-import { Check } from 'lucide-react';
-import dayjs from 'dayjs';
+'use client';
 
-const { TextArea } = Input;
+import React, { useState } from 'react';
+import { App, Select } from 'antd';
+import { Loader2 } from 'lucide-react';
+import { ModalShell, Segmented, modalCancelBtn, modalField, modalFieldError, modalLabel, modalPrimaryBtn } from '@/components/shared/ModalShell';
+import { DateField } from '@/components/shared/DateField';
+import { GENDER_OPTIONS } from '@/constants/members';
+import { membersApi } from '@/lib/api/gymadmin/members.api';
+import { todayIST } from '@/lib/formatters';
+import type { GenderKey, MemberEditable } from '@/types/memberships';
+import type { FormErrors } from '@/types/listUi';
+import type { EditMemberModalProps } from '@/types/membershipsUi';
 
-interface EditMemberModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  onSubmit: (id: string | number, dto: Partial<CreateMemberDto> & { status?: string }) => Promise<void>;
-  member: GymMember | null;
-  trainers?: GymTrainer[];
-  membershipPlans?: GymMembershipPlan[];
-}
+type Field = 'name' | 'phone' | 'email' | 'dateOfBirth' | 'emergencyPhone' | 'trainerId';
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const phoneOk = (v: string) => /^(?:\+?91[\s-]?|0)?[6-9]\d{9}$/.test(v.replace(/[\s-]/g, ''));
+const toGender = (g: MemberEditable['gender']): GenderKey => (String(g ?? '').toUpperCase() === 'FEMALE' ? 'FEMALE' : String(g ?? '').toUpperCase() === 'OTHER' ? 'OTHER' : 'MALE');
 
-export const EditMemberModal: React.FC<EditMemberModalProps> = ({
-  isOpen,
-  onClose,
-  onSubmit,
-  member,
-  trainers = [],
-}) => {
-  const [errorMsg, setErrorMsg] = useState<string>('');
+const fromMember = (m: MemberEditable | null) => ({
+  name: m?.name ?? '',
+  phone: m?.phone ?? '',
+  email: m?.email ?? '',
+  gender: toGender(m?.gender),
+  dateOfBirth: (m?.dateOfBirth ?? '').slice(0, 10),
+  address: m?.address ?? '',
+  emergencyName: m?.emergencyName ?? '',
+  emergencyPhone: m?.emergencyPhone ?? '',
+  notes: m?.notes ?? '',
+  trainerId: m?.trainerId ? String(m.trainerId) : '',
+});
 
-  const [formData, setFormData] = useState({
-    name: '',
-    phone: '',
-    email: '',
-    gender: 'Male',
-    dateOfBirth: '',
-    joinDate: '',
-    trainer: 'Not Assigned',
-    address: '',
-    notes: '',
-    status: 'Active',
-  });
+/** Edit a member's profile. Plans and payments are changed from the member page (Renew / Settle). */
+export function EditMemberModal({ open, member, trainers, canAssignTrainer = true, onClose, onSaved }: EditMemberModalProps) {
+  const { message } = App.useApp();
+  const [f, setF] = useState(() => fromMember(member));
+  const [errors, setErrors] = useState<FormErrors<Field>>({});
+  const [busy, setBusy] = useState(false);
+  const [wasOpen, setWasOpen] = useState(false);
 
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
-  useEffect(() => {
-    if (member && isOpen) {
-      setErrorMsg('');
-      setFormData({
-        name: member.name || '',
-        phone: member.phone || '',
-        email: member.email || '',
-        gender: member.gender || 'Male',
-        dateOfBirth: member.dateOfBirth || '',
-        joinDate: member.joinDate || '',
-        trainer: member.trainer || 'Not Assigned',
-        address: member.address || '',
-        notes: member.notes || '',
-        status: member.status === 'Inactive' ? 'Inactive' : 'Active',
-      });
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) {
+      setF(fromMember(member));
+      setErrors({});
     }
-  }, [member, isOpen]);
+  }
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setErrorMsg('');
+  const set = <K extends keyof ReturnType<typeof fromMember>>(k: K, v: ReturnType<typeof fromMember>[K]) => {
+    setF((s) => ({ ...s, [k]: v }));
+    if (errors[k as Field]) setErrors((e) => ({ ...e, [k]: undefined }));
+  };
 
+  const submit = async (ev: React.FormEvent) => {
+    ev.preventDefault();
     if (!member) return;
-    if (!formData.name.trim()) {
-      setErrorMsg('Full Name is required');
-      return;
-    }
-    if (!formData.phone.trim()) {
-      setErrorMsg('Phone Number is required');
-      return;
-    }
-    if (!formData.joinDate) {
-      setErrorMsg('Join Date is required');
-      return;
-    }
-
+    const e: FormErrors<Field> = {};
+    if (f.name.trim().length < 2) e.name = 'Enter the member’s name.';
+    if (!phoneOk(f.phone)) e.phone = 'Enter a valid 10-digit mobile number.';
+    if (f.email.trim() && !EMAIL_RE.test(f.email.trim())) e.email = 'Enter a valid email or leave it empty.';
+    if (f.emergencyPhone.trim() && !phoneOk(f.emergencyPhone)) e.emergencyPhone = 'Enter a valid number.';
+    setErrors(e);
+    if (Object.keys(e).length) return;
     try {
-      setIsSubmitting(true);
-      await onSubmit(member.id, formData);
-      onClose();
+      setBusy(true);
+      const r = await membersApi.updateMember(member.id, {
+        name: f.name.trim(),
+        phone: f.phone.trim(),
+        email: f.email.trim() || null,
+        gender: f.gender,
+        dateOfBirth: f.dateOfBirth || null,
+        address: f.address.trim() || null,
+        emergencyName: f.emergencyName.trim() || null,
+        emergencyPhone: f.emergencyPhone.trim() || null,
+        notes: f.notes.trim() || null,
+        ...(canAssignTrainer ? { trainerId: f.trainerId || null } : {}),
+      });
+      if (r.status) {
+        message.success(r.message || 'Saved');
+        onSaved();
+        onClose();
+      }
+    } catch (err) {
+      const x = err as { field?: Field | null; message?: string };
+      if (x.field) setErrors({ [x.field]: x.message });
+      else message.error(x.message || 'Could not save');
     } finally {
-      setIsSubmitting(false);
+      setBusy(false);
     }
   };
 
-  const calculatedAge = formData.dateOfBirth
-    ? (() => {
-        const dob = dayjs(formData.dateOfBirth);
-        return dob.isValid() ? dayjs().diff(dob, 'year') : null;
-      })()
-    : null;
+  const err = (k: Field) => errors[k] && <p className="m-0 mt-1.5 text-[12px] text-danger">{errors[k]}</p>;
+  const cls = (k: Field) => `${modalField} ${errors[k] ? modalFieldError : ''}`;
 
   return (
-    <Modal
-      open={isOpen}
-      onCancel={onClose}
-      footer={null}
-      width={540}
-      centered
-      className="clean-member-modal"
-      title={
-        <div className="pt-1">
-          <h3 className="text-base font-bold text-gyment-text m-0">Edit Member Details</h3>
-          <p className="text-xs text-gyment-muted mt-0.5">
-            Update personal information, contact info, and assigned trainer
-          </p>
+    <ModalShell
+      open={open}
+      onClose={busy ? () => undefined : onClose}
+      title={`Edit ${member?.name ?? 'member'}`}
+      subtitle="Contact and personal details. To change the plan, use Renew on the member page."
+      width={720}
+      footer={
+        <div className="flex justify-end gap-2">
+          <button type="button" className={modalCancelBtn} onClick={onClose} disabled={busy}>
+            Cancel
+          </button>
+          <button type="submit" form="edit-member-form" className={modalPrimaryBtn} disabled={busy}>
+            {busy && <Loader2 className="w-4 h-4 animate-spin" />} Save changes
+          </button>
         </div>
       }
     >
-      {errorMsg && (
-        <div className="mb-3 p-2.5 bg-rose-50 dark:bg-rose-950/30 rounded-lg text-xs font-semibold text-rose-600 dark:text-rose-400">
-          {errorMsg}
+      <form id="edit-member-form" onSubmit={submit} noValidate className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-3.5">
+        <div>
+          <label htmlFor="em-name" className={modalLabel}>
+            Full name
+          </label>
+          <input id="em-name" value={f.name} onChange={(e) => set('name', e.target.value)} className={cls('name')} />
+          {err('name')}
         </div>
-      )}
-
-      {member && (
-        <form onSubmit={handleSubmit} className="pt-2 space-y-3">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-2.5">
-            {/* Full Name */}
-            <div className="flex flex-col gap-1">
-              <label className="text-xs font-semibold text-gyment-text">
-                Full Name <span className="text-rose-500">*</span>
-              </label>
-              <Input
-                required
-                value={formData.name}
-                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                placeholder="e.g. Santhosh Kumar"
-                className="h-9 text-sm"
-              />
-            </div>
-
-            {/* Phone Number */}
-            <div className="flex flex-col gap-1">
-              <label className="text-xs font-semibold text-gyment-text">
-                Phone Number <span className="text-rose-500">*</span>
-              </label>
-              <Input
-                required
-                value={formData.phone}
-                onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                placeholder="+91 98765 43210"
-                className="h-9 text-sm"
-              />
-            </div>
-
-            {/* Email Address */}
-            <div className="flex flex-col gap-1">
-              <label className="text-xs font-semibold text-gyment-text">Email Address</label>
-              <Input
-                type="email"
-                value={formData.email}
-                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                placeholder="name@email.com"
-                className="h-9 text-sm"
-              />
-            </div>
-
-            {/* Gender */}
-            <div className="flex flex-col gap-1">
-              <label className="text-xs font-semibold text-gyment-text">Gender</label>
-              <Select
-                value={formData.gender}
-                onChange={(val) => setFormData({ ...formData, gender: val })}
-                className="h-9 w-full"
-                options={[
-                  { value: 'Male', label: 'Male' },
-                  { value: 'Female', label: 'Female' },
-                  { value: 'Other', label: 'Other' },
-                ]}
-              />
-            </div>
-
-            {/* Date of Birth */}
-            <div className="flex flex-col gap-1">
-              <div className="flex items-center justify-between">
-                <label className="text-xs font-semibold text-gyment-text">Date of Birth</label>
-                {calculatedAge !== null && (
-                  <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
-                    {calculatedAge} yrs
-                  </span>
-                )}
-              </div>
-              <DatePicker
-                className="w-full h-9"
-                placeholder="Select date"
-                value={formData.dateOfBirth ? dayjs(formData.dateOfBirth) : null}
-                onChange={(d) =>
-                  setFormData({
-                    ...formData,
-                    dateOfBirth: d ? d.format('YYYY-MM-DD') : '',
-                  })
-                }
-              />
-            </div>
-
-            {/* Join Date */}
-            <div className="flex flex-col gap-1">
-              <label className="text-xs font-semibold text-gyment-text">
-                Join Date <span className="text-rose-500">*</span>
-              </label>
-              <DatePicker
-                className="w-full h-9"
-                value={formData.joinDate ? dayjs(formData.joinDate) : null}
-                onChange={(d) =>
-                  setFormData({
-                    ...formData,
-                    joinDate: d ? d.format('YYYY-MM-DD') : '',
-                  })
-                }
-              />
-            </div>
-
-            {/* Member Status */}
-            <div className="flex flex-col gap-1">
-              <label className="text-xs font-semibold text-gyment-text">Member Status</label>
-              <Select
-                value={formData.status}
-                onChange={(val) => setFormData({ ...formData, status: val })}
-                className="h-9 w-full"
-                options={[
-                  { value: 'Active', label: 'Active' },
-                  { value: 'Inactive', label: 'Inactive' },
-                ]}
-              />
-            </div>
-
-            {/* Assigned Trainer */}
-            <div className="flex flex-col gap-1">
-              <label className="text-xs font-semibold text-gyment-text">Assigned Trainer</label>
-              <Select
-                value={formData.trainer}
-                onChange={(val) => setFormData({ ...formData, trainer: val })}
-                className="h-9 w-full"
-                options={[
-                  { value: 'Not Assigned', label: 'Not Assigned' },
-                  ...trainers.map((t) => ({ value: t.name, label: t.name })),
-                ]}
-              />
-            </div>
-
-            {/* Address */}
-            <div className="sm:col-span-2 flex flex-col gap-1">
-              <label className="text-xs font-semibold text-gyment-text">Address</label>
-              <Input
-                value={formData.address}
-                onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                placeholder="Street, City, Area"
-                className="h-9 text-sm"
-              />
-            </div>
-
-            {/* Notes */}
-            <div className="sm:col-span-2 flex flex-col gap-1">
-              <label className="text-xs font-semibold text-gyment-text">Notes</label>
-              <Input
-                value={formData.notes}
-                onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                placeholder="Any health goals, preferences, or medical notes"
-                className="h-9 text-sm"
-              />
-            </div>
+        <div>
+          <label htmlFor="em-phone" className={modalLabel}>
+            Mobile
+          </label>
+          <input id="em-phone" type="tel" value={f.phone} onChange={(e) => set('phone', e.target.value)} className={cls('phone')} />
+          {err('phone')}
+        </div>
+        <div>
+          <span className={modalLabel}>Gender</span>
+          <Segmented<GenderKey> id="em-gender" value={f.gender} onChange={(v) => set('gender', v)} options={GENDER_OPTIONS} />
+        </div>
+        <div>
+          <label htmlFor="em-dob" className={modalLabel}>
+            Date of birth
+          </label>
+          <DateField id="em-dob" value={f.dateOfBirth} onChange={(v) => set('dateOfBirth', v)} max={todayIST()} error={!!errors.dateOfBirth} />
+          {err('dateOfBirth')}
+        </div>
+        <div>
+          <label htmlFor="em-email" className={modalLabel}>
+            Email
+          </label>
+          <input id="em-email" type="email" value={f.email} onChange={(e) => set('email', e.target.value)} className={cls('email')} />
+          {err('email')}
+        </div>
+        <div>
+          <label htmlFor="em-address" className={modalLabel}>
+            Address
+          </label>
+          <input id="em-address" value={f.address} onChange={(e) => set('address', e.target.value)} className={modalField} />
+        </div>
+        <div>
+          <label htmlFor="em-ename" className={modalLabel}>
+            Emergency contact
+          </label>
+          <input id="em-ename" value={f.emergencyName} onChange={(e) => set('emergencyName', e.target.value)} className={modalField} />
+        </div>
+        <div>
+          <label htmlFor="em-ephone" className={modalLabel}>
+            Emergency mobile
+          </label>
+          <input id="em-ephone" type="tel" value={f.emergencyPhone} onChange={(e) => set('emergencyPhone', e.target.value)} className={cls('emergencyPhone')} />
+          {err('emergencyPhone')}
+        </div>
+        {canAssignTrainer && (
+          <div>
+            <label htmlFor="em-trainer" className={modalLabel}>
+              Trainer
+            </label>
+            <Select
+              id="em-trainer"
+              value={f.trainerId || undefined}
+              onChange={(v) => set('trainerId', v ?? '')}
+              allowClear
+              placeholder="Not assigned"
+              className="w-full gyment-select"
+              style={{ height: 40 }}
+              options={trainers.map((t) => ({ value: t.id, label: t.status === 'ON_LEAVE' ? `${t.name} (on leave)` : t.name }))}
+            />
+            {err('trainerId')}
           </div>
-
-          {/* Modal Actions */}
-          <div className="flex items-center justify-end gap-2 pt-2 border-t border-gyment-border-subtle mt-1">
-            <Button onClick={onClose} disabled={isSubmitting} className="h-9 text-sm px-4">
-              Cancel
-            </Button>
-            <PrimaryButton type="submit" disabled={isSubmitting} className="h-9 text-sm px-4">
-              <span className="flex items-center gap-1.5">
-                <span>{isSubmitting ? 'Saving...' : 'Save Changes'}</span>
-                <Check className="w-3.5 h-3.5" />
-              </span>
-            </PrimaryButton>
-          </div>
-        </form>
-      )}
-    </Modal>
+        )}
+        <div className={canAssignTrainer ? '' : 'sm:col-span-2'}>
+          <label htmlFor="em-notes" className={modalLabel}>
+            Notes
+          </label>
+          <input id="em-notes" value={f.notes} onChange={(e) => set('notes', e.target.value)} className={modalField} placeholder="e.g. Prefers morning slot" />
+        </div>
+      </form>
+    </ModalShell>
   );
-};
+}

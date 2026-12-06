@@ -1,175 +1,175 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
-import { gymAdminApi } from '@/lib/api/gymadmin/gymAdmin.api';
-import {
-  GymAttendanceRecord,
-  GymMember,
-  CheckInMemberDto,
-} from '@/types/gymAdmin';
-import {
-  AttendanceKpis,
-  CheckInBox,
-  AttendanceLogTable,
-  AbsenteesTable,
-  PrintGymPosterModal,
-} from '@/components/gym-admin/attendance/AttendanceComponents';
-import { GymAdminTopbar } from '@/components/gym-admin/layout/GymAdminTopbar';
-import { MotionFadeIn } from '@/components/shared/MotionContainer';
+import React, { useCallback, useEffect, useState } from 'react';
 import { App } from 'antd';
+import { motion } from 'framer-motion';
+import { GymAdminTopbar } from '@/components/gym-admin/layout/GymAdminTopbar';
+import { dashItem, dashStagger } from '@/components/shared/DashboardKit';
+import { PanelTabs } from '@/components/super-admin/analytics/AnalyticsKit';
+import { CheckInSearch } from '@/components/gym-admin/checkin/CheckInSearch';
+import { EntranceQrCard } from '@/components/gym-admin/checkin/EntranceQrCard';
+import { DeskSummary, MissingList, TodayList } from '@/components/gym-admin/checkin/TodayBoard';
 import { useGymAdmin } from '@/context/GymAdminContext';
-import { CheckCircle2, UserX, ExternalLink, Download } from 'lucide-react';
-import Link from 'next/link';
+import { attendanceApi } from '@/lib/api/gymadmin/attendance.api';
+import { checkinApi } from '@/lib/api/gymadmin/checkin.api';
+import { membersApi } from '@/lib/api/gymadmin/members.api';
+import { fmtMoney } from '@/lib/formatters';
+import type { CheckInBoard, CheckInCandidate, MissingMember, TodayCheckIn } from '@/types/checkin';
 
-export default function GymAdminAttendancePage() {
-  const { message } = App.useApp();
-  const { hasFeature } = useGymAdmin();
+const POLL_MS = 8000;
 
-  const [records, setRecords] = useState<GymAttendanceRecord[]>([]);
-  const [members, setMembers] = useState<GymMember[]>([]);
-  const [absentees, setAbsentees] = useState<any[]>([]);
-  const [gymProfile, setGymProfile] = useState<any>(null);
-  const [peakTime, setPeakTime] = useState<string>('No check-ins yet');
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [activeTab, setActiveTab] = useState<'today' | 'absentees'>('today');
-  const [isPosterModalOpen, setIsPosterModalOpen] = useState(false);
+/** Front-desk check-in: find & check in, today's live list, entrance QR, and who's gone missing. */
+export default function CheckInPage() {
+  const { message, modal } = App.useApp();
+  const { hasFeature, gymName } = useGymAdmin();
+  const qrEnabled = hasFeature('attendance_qr');
 
-  const fetchAttendanceData = useCallback(async () => {
+  const [board, setBoard] = useState<CheckInBoard | null>(null);
+  const [tab, setTab] = useState<'today' | 'missing'>('today');
+  const [missing, setMissing] = useState<MissingMember[] | null>(null);
+  const [days, setDays] = useState(5);
+  const [version, setVersion] = useState(0);
+
+  const loadBoard = useCallback(async () => {
     try {
-      setIsLoading(true);
-      const [attRes, membersRes, absenteesRes, profileRes] = await Promise.allSettled([
-        gymAdminApi.getTodayAttendance(),
-        gymAdminApi.getMembers({ limit: 20 }),
-        gymAdminApi.getAbsentees(5),
-        gymAdminApi.getProfileSettings(),
-      ]);
-
-      if (attRes.status === 'fulfilled') {
-        const val: any = attRes.value;
-        if (Array.isArray(val?.data)) {
-          setRecords(val.data);
-        }
-        if (val?.meta?.peakTime) {
-          setPeakTime(val.meta.peakTime);
-        }
-      }
-      if (membersRes.status === 'fulfilled' && Array.isArray(membersRes.value?.data)) {
-        setMembers(membersRes.value.data);
-      }
-      if (absenteesRes.status === 'fulfilled' && Array.isArray(absenteesRes.value?.data)) {
-        setAbsentees(absenteesRes.value.data);
-      }
-      if (profileRes.status === 'fulfilled' && profileRes.value?.data) {
-        setGymProfile(profileRes.value.data);
-      }
-    } catch (err) {
-      console.error('Failed to load attendance:', err);
-    } finally {
-      setIsLoading(false);
+      const r = await checkinApi.today();
+      if (r.data) setBoard(r.data);
+    } catch {
+      /* keep showing the last list; next poll retries */
     }
   }, []);
 
+  // live list: poll while the tab is visible, refresh on focus
   useEffect(() => {
-    fetchAttendanceData();
-  }, [fetchAttendanceData]);
+    let t: ReturnType<typeof setInterval> | null = null;
+    const start = () => {
+      loadBoard();
+      if (!t) t = setInterval(loadBoard, POLL_MS);
+    };
+    const stop = () => {
+      if (t) clearInterval(t);
+      t = null;
+    };
+    const onVis = () => (document.hidden ? stop() : start());
+    start();
+    document.addEventListener('visibilitychange', onVis);
+    return () => {
+      stop();
+      document.removeEventListener('visibilitychange', onVis);
+    };
+  }, [loadBoard]);
 
-  const handleCheckIn = async (dto: CheckInMemberDto) => {
+  useEffect(() => {
+    if (tab !== 'missing') return;
+    let alive = true;
+    checkinApi
+      .missing(days)
+      .then((r) => alive && setMissing(r.data ?? []))
+      .catch(() => alive && setMissing([]));
+    return () => {
+      alive = false;
+    };
+  }, [tab, days, version]);
+
+  const after = () => {
+    setVersion((v) => v + 1);
+    loadBoard();
+  };
+
+  const onCheckIn = async (m: CheckInCandidate) => {
     try {
-      const res = await gymAdminApi.checkInMember(dto);
-      message.success('Member attendance checked in successfully');
-      if (res && res.data) {
-        setRecords((prev) => [res.data, ...prev]);
-        // Also remove member from absentees if present
-        if (res.data.memberId) {
-          setAbsentees((prev) => prev.filter((a) => String(a.id) !== String(res.data.memberId)));
-        }
-      } else {
-        fetchAttendanceData();
-      }
-    } catch (err: any) {
-      const errorMsg = err.response?.data?.message || 'Failed to record check-in';
-      message.error(errorMsg);
+      await membersApi.act(m.id, { action: 'checkin' });
+      message.success(`${m.name.split(' ')[0]} is checked in`);
+      if (m.dues > 0) message.warning(`${fmtMoney(m.dues)} is due — collect it from their profile.`, 5);
+      else if (m.daysLeft != null && m.daysLeft <= 7) message.info(`Plan ends in ${m.daysLeft} day${m.daysLeft === 1 ? '' : 's'} — remind them to renew.`, 5);
+      after();
+      return true;
+    } catch (e) {
+      message.error((e as Error).message || 'Could not check in');
+      after();
+      return false;
     }
   };
 
+  const undo = (memberId: string, name: string) =>
+    new Promise<boolean>((resolve) =>
+      modal.confirm({
+        title: `Undo ${name.split(' ')[0]}’s check-in?`,
+        content: 'Use this if they were checked in by mistake.',
+        okText: 'Undo check-in',
+        okButtonProps: { danger: true },
+        centered: true,
+        onCancel: () => resolve(false),
+        onOk: async () => {
+          try {
+            await membersApi.act(memberId, { action: 'remove_checkin' });
+            message.success('Check-in removed');
+            after();
+            resolve(true);
+          } catch (e) {
+            message.error((e as Error).message || 'Could not undo');
+            resolve(false);
+          }
+        },
+      }),
+    );
+
+  const onScan = useCallback(
+    async (token: string) => {
+      try {
+        const r = await attendanceApi.checkInMember({ method: 'qr', phoneOrId: token });
+        message.success(`${r.data?.memberName ?? 'Member'} is checked in`);
+        setVersion((v) => v + 1);
+        loadBoard();
+        return true;
+      } catch (e) {
+        message.error((e as Error).message || 'That code didn’t work');
+        return false;
+      }
+    },
+    [message, loadBoard],
+  );
+
   return (
     <>
-      <GymAdminTopbar
-        title="Attendance & Check-in"
-        subtitle="Manage daily check-ins: front desk search entry or member Entrance QR Poster scans."
-      />
-      <main className="p-4 sm:p-6 lg:p-7 w-full mx-auto pb-24 md:pb-12 space-y-6">
-        {/* KPIs Banner */}
-        <MotionFadeIn delay={0.04}>
-          <AttendanceKpis
-            todayCount={records.length}
-            peakTime={peakTime}
-            absentCount={absentees.length}
-            onOpenPrintPoster={hasFeature('attendance_qr') ? () => setIsPosterModalOpen(true) : undefined}
-          />
-        </MotionFadeIn>
+      <GymAdminTopbar title="Check-in" subtitle="Find a member and let them in — or let them scan the entrance QR." />
 
-        {/* Front Desk Search & Check In Box */}
-        <MotionFadeIn delay={0.12}>
-          <CheckInBox
-            members={members}
-            onCheckIn={handleCheckIn}
-            onOpenPrintPoster={hasFeature('attendance_qr') ? () => setIsPosterModalOpen(true) : undefined}
-          />
-        </MotionFadeIn>
+      <motion.main variants={dashStagger} initial="hidden" animate="show" className="w-full px-4 sm:px-6 lg:px-8 pt-1 pb-24 md:pb-12 space-y-4">
+        <div className="grid grid-cols-1 xl:grid-cols-[1fr_340px] gap-4 items-start">
+          <div className="space-y-4 min-w-0">
+            <motion.section variants={dashItem} className="relative z-10 g-card p-5 sm:p-6">
+              <DeskSummary board={board} />
+              <div className="mt-4" />
+              <CheckInSearch onCheckIn={onCheckIn} onUndo={(m) => undo(m.id, m.name)} onScan={onScan} version={version} />
+            </motion.section>
 
-        {/* Tab Switching: Today's Check-ins vs Absentee Recovery */}
-        <MotionFadeIn delay={0.16}>
-          <div className="flex items-center justify-between border-b border-border pb-3 mb-4">
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setActiveTab('today')}
-                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                  activeTab === 'today'
-                    ? 'bg-primary text-white shadow-xs'
-                    : 'bg-card-bg text-muted hover:text-gyment-text border border-border'
-                }`}
-              >
-                <CheckCircle2 className="w-4 h-4" />
-                Today&apos;s Check-ins ({records.length})
-              </button>
+            <motion.section variants={dashItem} className="g-card p-4 sm:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+                <PanelTabs<'today' | 'missing'>
+                  id="checkin-tabs"
+                  value={tab}
+                  onChange={setTab}
+                  tabs={[
+                    { value: 'today', label: `Today${board ? ` (${board.stats.total})` : ''}` },
+                    { value: 'missing', label: 'Not coming' },
+                  ]}
+                />
 
-              <button
-                type="button"
-                onClick={() => setActiveTab('absentees')}
-                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                  activeTab === 'absentees'
-                    ? 'bg-rose-600 text-white shadow-xs'
-                    : 'bg-card-bg text-muted hover:text-gyment-text border border-border'
-                }`}
-              >
-                <UserX className="w-4 h-4" />
-                Absent 5+ Days ({absentees.length})
-              </button>
-            </div>
-
-            <span className="text-xs text-muted hidden sm:inline-block">
-              {activeTab === 'today' ? 'Live check-in stream' : 'Retention & WhatsApp follow-ups'}
-            </span>
+              </div>
+              {tab === 'today' ? (
+                <TodayList board={board} onUndo={(c: TodayCheckIn) => undo(c.memberId, c.name)} />
+              ) : (
+                <MissingList items={missing} gymName={gymName || 'our gym'} days={days} onDays={(d) => { setMissing(null); setDays(d); }} />
+              )}
+            </motion.section>
           </div>
 
-          {activeTab === 'today' ? (
-            <AttendanceLogTable records={records} />
-          ) : (
-            <AbsenteesTable absentees={absentees} gymName={gymProfile?.gymName} />
-          )}
-        </MotionFadeIn>
-      </main>
+          <motion.aside variants={dashItem} className="xl:sticky xl:top-4">
+            <EntranceQrCard enabled={qrEnabled} gymName={gymName || 'Your gym'} latest={board?.items[0] ?? null} />
+          </motion.aside>
+        </div>
+      </motion.main>
 
-      {/* Printable Gym Poster Modal */}
-      <PrintGymPosterModal
-        open={isPosterModalOpen}
-        onClose={() => setIsPosterModalOpen(false)}
-        gymId={gymProfile?.gymId}
-        gymName={gymProfile?.gymName || 'Gyment Fitness Center'}
-        gymAddress={gymProfile?.address || 'Main Entrance Door'}
-      />
     </>
   );
 }

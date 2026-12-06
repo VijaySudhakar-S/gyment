@@ -52,6 +52,8 @@ export type MemberMinAggregateOutputType = {
   status: $Enums.MemberStatus | null
   joinedDate: Date | null
   notes: string | null
+  goal: string | null
+  medicalNotes: string | null
   assignedTrainerId: string | null
   appPinHash: string | null
   appPinFailedCount: number | null
@@ -78,6 +80,8 @@ export type MemberMaxAggregateOutputType = {
   status: $Enums.MemberStatus | null
   joinedDate: Date | null
   notes: string | null
+  goal: string | null
+  medicalNotes: string | null
   assignedTrainerId: string | null
   appPinHash: string | null
   appPinFailedCount: number | null
@@ -104,6 +108,8 @@ export type MemberCountAggregateOutputType = {
   status: number
   joinedDate: number
   notes: number
+  goal: number
+  medicalNotes: number
   assignedTrainerId: number
   appPinHash: number
   appPinFailedCount: number
@@ -140,6 +146,8 @@ export type MemberMinAggregateInputType = {
   status?: true
   joinedDate?: true
   notes?: true
+  goal?: true
+  medicalNotes?: true
   assignedTrainerId?: true
   appPinHash?: true
   appPinFailedCount?: true
@@ -166,6 +174,8 @@ export type MemberMaxAggregateInputType = {
   status?: true
   joinedDate?: true
   notes?: true
+  goal?: true
+  medicalNotes?: true
   assignedTrainerId?: true
   appPinHash?: true
   appPinFailedCount?: true
@@ -192,6 +202,8 @@ export type MemberCountAggregateInputType = {
   status?: true
   joinedDate?: true
   notes?: true
+  goal?: true
+  medicalNotes?: true
   assignedTrainerId?: true
   appPinHash?: true
   appPinFailedCount?: true
@@ -305,6 +317,8 @@ export type MemberGroupByOutputType = {
   status: $Enums.MemberStatus
   joinedDate: Date
   notes: string | null
+  goal: string | null
+  medicalNotes: string | null
   assignedTrainerId: string | null
   appPinHash: string | null
   appPinFailedCount: number
@@ -354,6 +368,8 @@ export type MemberWhereInput = {
   status?: Prisma.EnumMemberStatusFilter<"Member"> | $Enums.MemberStatus
   joinedDate?: Prisma.DateTimeFilter<"Member"> | Date | string
   notes?: Prisma.StringNullableFilter<"Member"> | string | null
+  goal?: Prisma.StringNullableFilter<"Member"> | string | null
+  medicalNotes?: Prisma.StringNullableFilter<"Member"> | string | null
   assignedTrainerId?: Prisma.StringNullableFilter<"Member"> | string | null
   appPinHash?: Prisma.StringNullableFilter<"Member"> | string | null
   appPinFailedCount?: Prisma.IntFilter<"Member"> | number
@@ -365,6 +381,10 @@ export type MemberWhereInput = {
   attendances?: Prisma.AttendanceListRelationFilter
   payments?: Prisma.PaymentListRelationFilter
   workoutPlans?: Prisma.WorkoutPlanListRelationFilter
+  freezes?: Prisma.MembershipFreezeListRelationFilter
+  memberNotes?: Prisma.MemberNoteListRelationFilter
+  measurements?: Prisma.MemberMeasurementListRelationFilter
+  activities?: Prisma.MemberActivityListRelationFilter
 }
 
 export type MemberOrderByWithRelationInput = {
@@ -385,6 +405,8 @@ export type MemberOrderByWithRelationInput = {
   status?: Prisma.SortOrder
   joinedDate?: Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
+  goal?: Prisma.SortOrderInput | Prisma.SortOrder
+  medicalNotes?: Prisma.SortOrderInput | Prisma.SortOrder
   assignedTrainerId?: Prisma.SortOrderInput | Prisma.SortOrder
   appPinHash?: Prisma.SortOrderInput | Prisma.SortOrder
   appPinFailedCount?: Prisma.SortOrder
@@ -396,6 +418,10 @@ export type MemberOrderByWithRelationInput = {
   attendances?: Prisma.AttendanceOrderByRelationAggregateInput
   payments?: Prisma.PaymentOrderByRelationAggregateInput
   workoutPlans?: Prisma.WorkoutPlanOrderByRelationAggregateInput
+  freezes?: Prisma.MembershipFreezeOrderByRelationAggregateInput
+  memberNotes?: Prisma.MemberNoteOrderByRelationAggregateInput
+  measurements?: Prisma.MemberMeasurementOrderByRelationAggregateInput
+  activities?: Prisma.MemberActivityOrderByRelationAggregateInput
 }
 
 export type MemberWhereUniqueInput = Prisma.AtLeast<{
@@ -419,6 +445,8 @@ export type MemberWhereUniqueInput = Prisma.AtLeast<{
   status?: Prisma.EnumMemberStatusFilter<"Member"> | $Enums.MemberStatus
   joinedDate?: Prisma.DateTimeFilter<"Member"> | Date | string
   notes?: Prisma.StringNullableFilter<"Member"> | string | null
+  goal?: Prisma.StringNullableFilter<"Member"> | string | null
+  medicalNotes?: Prisma.StringNullableFilter<"Member"> | string | null
   assignedTrainerId?: Prisma.StringNullableFilter<"Member"> | string | null
   appPinHash?: Prisma.StringNullableFilter<"Member"> | string | null
   appPinFailedCount?: Prisma.IntFilter<"Member"> | number
@@ -430,6 +458,10 @@ export type MemberWhereUniqueInput = Prisma.AtLeast<{
   attendances?: Prisma.AttendanceListRelationFilter
   payments?: Prisma.PaymentListRelationFilter
   workoutPlans?: Prisma.WorkoutPlanListRelationFilter
+  freezes?: Prisma.MembershipFreezeListRelationFilter
+  memberNotes?: Prisma.MemberNoteListRelationFilter
+  measurements?: Prisma.MemberMeasurementListRelationFilter
+  activities?: Prisma.MemberActivityListRelationFilter
 }, "id" | "memberCode" | "phone">
 
 export type MemberOrderByWithAggregationInput = {
@@ -450,6 +482,8 @@ export type MemberOrderByWithAggregationInput = {
   status?: Prisma.SortOrder
   joinedDate?: Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
+  goal?: Prisma.SortOrderInput | Prisma.SortOrder
+  medicalNotes?: Prisma.SortOrderInput | Prisma.SortOrder
   assignedTrainerId?: Prisma.SortOrderInput | Prisma.SortOrder
   appPinHash?: Prisma.SortOrderInput | Prisma.SortOrder
   appPinFailedCount?: Prisma.SortOrder
@@ -484,6 +518,8 @@ export type MemberScalarWhereWithAggregatesInput = {
   status?: Prisma.EnumMemberStatusWithAggregatesFilter<"Member"> | $Enums.MemberStatus
   joinedDate?: Prisma.DateTimeWithAggregatesFilter<"Member"> | Date | string
   notes?: Prisma.StringNullableWithAggregatesFilter<"Member"> | string | null
+  goal?: Prisma.StringNullableWithAggregatesFilter<"Member"> | string | null
+  medicalNotes?: Prisma.StringNullableWithAggregatesFilter<"Member"> | string | null
   assignedTrainerId?: Prisma.StringNullableWithAggregatesFilter<"Member"> | string | null
   appPinHash?: Prisma.StringNullableWithAggregatesFilter<"Member"> | string | null
   appPinFailedCount?: Prisma.IntWithAggregatesFilter<"Member"> | number
@@ -510,6 +546,8 @@ export type MemberCreateInput = {
   status?: $Enums.MemberStatus
   joinedDate?: Date | string
   notes?: string | null
+  goal?: string | null
+  medicalNotes?: string | null
   appPinHash?: string | null
   appPinFailedCount?: number
   appPinLockedUntil?: Date | string | null
@@ -520,6 +558,10 @@ export type MemberCreateInput = {
   attendances?: Prisma.AttendanceCreateNestedManyWithoutMemberInput
   payments?: Prisma.PaymentCreateNestedManyWithoutMemberInput
   workoutPlans?: Prisma.WorkoutPlanCreateNestedManyWithoutMemberInput
+  freezes?: Prisma.MembershipFreezeCreateNestedManyWithoutMemberInput
+  memberNotes?: Prisma.MemberNoteCreateNestedManyWithoutMemberInput
+  measurements?: Prisma.MemberMeasurementCreateNestedManyWithoutMemberInput
+  activities?: Prisma.MemberActivityCreateNestedManyWithoutMemberInput
 }
 
 export type MemberUncheckedCreateInput = {
@@ -540,6 +582,8 @@ export type MemberUncheckedCreateInput = {
   status?: $Enums.MemberStatus
   joinedDate?: Date | string
   notes?: string | null
+  goal?: string | null
+  medicalNotes?: string | null
   assignedTrainerId?: string | null
   appPinHash?: string | null
   appPinFailedCount?: number
@@ -550,6 +594,10 @@ export type MemberUncheckedCreateInput = {
   attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutMemberInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutMemberInput
   workoutPlans?: Prisma.WorkoutPlanUncheckedCreateNestedManyWithoutMemberInput
+  freezes?: Prisma.MembershipFreezeUncheckedCreateNestedManyWithoutMemberInput
+  memberNotes?: Prisma.MemberNoteUncheckedCreateNestedManyWithoutMemberInput
+  measurements?: Prisma.MemberMeasurementUncheckedCreateNestedManyWithoutMemberInput
+  activities?: Prisma.MemberActivityUncheckedCreateNestedManyWithoutMemberInput
 }
 
 export type MemberUpdateInput = {
@@ -570,6 +618,8 @@ export type MemberUpdateInput = {
   status?: Prisma.EnumMemberStatusFieldUpdateOperationsInput | $Enums.MemberStatus
   joinedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appPinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appPinFailedCount?: Prisma.IntFieldUpdateOperationsInput | number
   appPinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -580,6 +630,10 @@ export type MemberUpdateInput = {
   attendances?: Prisma.AttendanceUpdateManyWithoutMemberNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutMemberNestedInput
   workoutPlans?: Prisma.WorkoutPlanUpdateManyWithoutMemberNestedInput
+  freezes?: Prisma.MembershipFreezeUpdateManyWithoutMemberNestedInput
+  memberNotes?: Prisma.MemberNoteUpdateManyWithoutMemberNestedInput
+  measurements?: Prisma.MemberMeasurementUpdateManyWithoutMemberNestedInput
+  activities?: Prisma.MemberActivityUpdateManyWithoutMemberNestedInput
 }
 
 export type MemberUncheckedUpdateInput = {
@@ -600,6 +654,8 @@ export type MemberUncheckedUpdateInput = {
   status?: Prisma.EnumMemberStatusFieldUpdateOperationsInput | $Enums.MemberStatus
   joinedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedTrainerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appPinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appPinFailedCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -610,6 +666,10 @@ export type MemberUncheckedUpdateInput = {
   attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutMemberNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutMemberNestedInput
   workoutPlans?: Prisma.WorkoutPlanUncheckedUpdateManyWithoutMemberNestedInput
+  freezes?: Prisma.MembershipFreezeUncheckedUpdateManyWithoutMemberNestedInput
+  memberNotes?: Prisma.MemberNoteUncheckedUpdateManyWithoutMemberNestedInput
+  measurements?: Prisma.MemberMeasurementUncheckedUpdateManyWithoutMemberNestedInput
+  activities?: Prisma.MemberActivityUncheckedUpdateManyWithoutMemberNestedInput
 }
 
 export type MemberCreateManyInput = {
@@ -630,6 +690,8 @@ export type MemberCreateManyInput = {
   status?: $Enums.MemberStatus
   joinedDate?: Date | string
   notes?: string | null
+  goal?: string | null
+  medicalNotes?: string | null
   assignedTrainerId?: string | null
   appPinHash?: string | null
   appPinFailedCount?: number
@@ -656,6 +718,8 @@ export type MemberUpdateManyMutationInput = {
   status?: Prisma.EnumMemberStatusFieldUpdateOperationsInput | $Enums.MemberStatus
   joinedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appPinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appPinFailedCount?: Prisma.IntFieldUpdateOperationsInput | number
   appPinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -681,6 +745,8 @@ export type MemberUncheckedUpdateManyInput = {
   status?: Prisma.EnumMemberStatusFieldUpdateOperationsInput | $Enums.MemberStatus
   joinedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedTrainerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appPinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appPinFailedCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -707,6 +773,8 @@ export type MemberCountOrderByAggregateInput = {
   status?: Prisma.SortOrder
   joinedDate?: Prisma.SortOrder
   notes?: Prisma.SortOrder
+  goal?: Prisma.SortOrder
+  medicalNotes?: Prisma.SortOrder
   assignedTrainerId?: Prisma.SortOrder
   appPinHash?: Prisma.SortOrder
   appPinFailedCount?: Prisma.SortOrder
@@ -737,6 +805,8 @@ export type MemberMaxOrderByAggregateInput = {
   status?: Prisma.SortOrder
   joinedDate?: Prisma.SortOrder
   notes?: Prisma.SortOrder
+  goal?: Prisma.SortOrder
+  medicalNotes?: Prisma.SortOrder
   assignedTrainerId?: Prisma.SortOrder
   appPinHash?: Prisma.SortOrder
   appPinFailedCount?: Prisma.SortOrder
@@ -763,6 +833,8 @@ export type MemberMinOrderByAggregateInput = {
   status?: Prisma.SortOrder
   joinedDate?: Prisma.SortOrder
   notes?: Prisma.SortOrder
+  goal?: Prisma.SortOrder
+  medicalNotes?: Prisma.SortOrder
   assignedTrainerId?: Prisma.SortOrder
   appPinHash?: Prisma.SortOrder
   appPinFailedCount?: Prisma.SortOrder
@@ -920,6 +992,62 @@ export type MemberUpdateOneRequiredWithoutWorkoutPlansNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.MemberUpdateToOneWithWhereWithoutWorkoutPlansInput, Prisma.MemberUpdateWithoutWorkoutPlansInput>, Prisma.MemberUncheckedUpdateWithoutWorkoutPlansInput>
 }
 
+export type MemberCreateNestedOneWithoutFreezesInput = {
+  create?: Prisma.XOR<Prisma.MemberCreateWithoutFreezesInput, Prisma.MemberUncheckedCreateWithoutFreezesInput>
+  connectOrCreate?: Prisma.MemberCreateOrConnectWithoutFreezesInput
+  connect?: Prisma.MemberWhereUniqueInput
+}
+
+export type MemberUpdateOneRequiredWithoutFreezesNestedInput = {
+  create?: Prisma.XOR<Prisma.MemberCreateWithoutFreezesInput, Prisma.MemberUncheckedCreateWithoutFreezesInput>
+  connectOrCreate?: Prisma.MemberCreateOrConnectWithoutFreezesInput
+  upsert?: Prisma.MemberUpsertWithoutFreezesInput
+  connect?: Prisma.MemberWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.MemberUpdateToOneWithWhereWithoutFreezesInput, Prisma.MemberUpdateWithoutFreezesInput>, Prisma.MemberUncheckedUpdateWithoutFreezesInput>
+}
+
+export type MemberCreateNestedOneWithoutMemberNotesInput = {
+  create?: Prisma.XOR<Prisma.MemberCreateWithoutMemberNotesInput, Prisma.MemberUncheckedCreateWithoutMemberNotesInput>
+  connectOrCreate?: Prisma.MemberCreateOrConnectWithoutMemberNotesInput
+  connect?: Prisma.MemberWhereUniqueInput
+}
+
+export type MemberUpdateOneRequiredWithoutMemberNotesNestedInput = {
+  create?: Prisma.XOR<Prisma.MemberCreateWithoutMemberNotesInput, Prisma.MemberUncheckedCreateWithoutMemberNotesInput>
+  connectOrCreate?: Prisma.MemberCreateOrConnectWithoutMemberNotesInput
+  upsert?: Prisma.MemberUpsertWithoutMemberNotesInput
+  connect?: Prisma.MemberWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.MemberUpdateToOneWithWhereWithoutMemberNotesInput, Prisma.MemberUpdateWithoutMemberNotesInput>, Prisma.MemberUncheckedUpdateWithoutMemberNotesInput>
+}
+
+export type MemberCreateNestedOneWithoutMeasurementsInput = {
+  create?: Prisma.XOR<Prisma.MemberCreateWithoutMeasurementsInput, Prisma.MemberUncheckedCreateWithoutMeasurementsInput>
+  connectOrCreate?: Prisma.MemberCreateOrConnectWithoutMeasurementsInput
+  connect?: Prisma.MemberWhereUniqueInput
+}
+
+export type MemberUpdateOneRequiredWithoutMeasurementsNestedInput = {
+  create?: Prisma.XOR<Prisma.MemberCreateWithoutMeasurementsInput, Prisma.MemberUncheckedCreateWithoutMeasurementsInput>
+  connectOrCreate?: Prisma.MemberCreateOrConnectWithoutMeasurementsInput
+  upsert?: Prisma.MemberUpsertWithoutMeasurementsInput
+  connect?: Prisma.MemberWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.MemberUpdateToOneWithWhereWithoutMeasurementsInput, Prisma.MemberUpdateWithoutMeasurementsInput>, Prisma.MemberUncheckedUpdateWithoutMeasurementsInput>
+}
+
+export type MemberCreateNestedOneWithoutActivitiesInput = {
+  create?: Prisma.XOR<Prisma.MemberCreateWithoutActivitiesInput, Prisma.MemberUncheckedCreateWithoutActivitiesInput>
+  connectOrCreate?: Prisma.MemberCreateOrConnectWithoutActivitiesInput
+  connect?: Prisma.MemberWhereUniqueInput
+}
+
+export type MemberUpdateOneRequiredWithoutActivitiesNestedInput = {
+  create?: Prisma.XOR<Prisma.MemberCreateWithoutActivitiesInput, Prisma.MemberUncheckedCreateWithoutActivitiesInput>
+  connectOrCreate?: Prisma.MemberCreateOrConnectWithoutActivitiesInput
+  upsert?: Prisma.MemberUpsertWithoutActivitiesInput
+  connect?: Prisma.MemberWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.MemberUpdateToOneWithWhereWithoutActivitiesInput, Prisma.MemberUpdateWithoutActivitiesInput>, Prisma.MemberUncheckedUpdateWithoutActivitiesInput>
+}
+
 export type MemberCreateWithoutAssignedTrainerInput = {
   id?: string
   globalMemberId?: string | null
@@ -938,6 +1066,8 @@ export type MemberCreateWithoutAssignedTrainerInput = {
   status?: $Enums.MemberStatus
   joinedDate?: Date | string
   notes?: string | null
+  goal?: string | null
+  medicalNotes?: string | null
   appPinHash?: string | null
   appPinFailedCount?: number
   appPinLockedUntil?: Date | string | null
@@ -947,6 +1077,10 @@ export type MemberCreateWithoutAssignedTrainerInput = {
   attendances?: Prisma.AttendanceCreateNestedManyWithoutMemberInput
   payments?: Prisma.PaymentCreateNestedManyWithoutMemberInput
   workoutPlans?: Prisma.WorkoutPlanCreateNestedManyWithoutMemberInput
+  freezes?: Prisma.MembershipFreezeCreateNestedManyWithoutMemberInput
+  memberNotes?: Prisma.MemberNoteCreateNestedManyWithoutMemberInput
+  measurements?: Prisma.MemberMeasurementCreateNestedManyWithoutMemberInput
+  activities?: Prisma.MemberActivityCreateNestedManyWithoutMemberInput
 }
 
 export type MemberUncheckedCreateWithoutAssignedTrainerInput = {
@@ -967,6 +1101,8 @@ export type MemberUncheckedCreateWithoutAssignedTrainerInput = {
   status?: $Enums.MemberStatus
   joinedDate?: Date | string
   notes?: string | null
+  goal?: string | null
+  medicalNotes?: string | null
   appPinHash?: string | null
   appPinFailedCount?: number
   appPinLockedUntil?: Date | string | null
@@ -976,6 +1112,10 @@ export type MemberUncheckedCreateWithoutAssignedTrainerInput = {
   attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutMemberInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutMemberInput
   workoutPlans?: Prisma.WorkoutPlanUncheckedCreateNestedManyWithoutMemberInput
+  freezes?: Prisma.MembershipFreezeUncheckedCreateNestedManyWithoutMemberInput
+  memberNotes?: Prisma.MemberNoteUncheckedCreateNestedManyWithoutMemberInput
+  measurements?: Prisma.MemberMeasurementUncheckedCreateNestedManyWithoutMemberInput
+  activities?: Prisma.MemberActivityUncheckedCreateNestedManyWithoutMemberInput
 }
 
 export type MemberCreateOrConnectWithoutAssignedTrainerInput = {
@@ -1025,6 +1165,8 @@ export type MemberScalarWhereInput = {
   status?: Prisma.EnumMemberStatusFilter<"Member"> | $Enums.MemberStatus
   joinedDate?: Prisma.DateTimeFilter<"Member"> | Date | string
   notes?: Prisma.StringNullableFilter<"Member"> | string | null
+  goal?: Prisma.StringNullableFilter<"Member"> | string | null
+  medicalNotes?: Prisma.StringNullableFilter<"Member"> | string | null
   assignedTrainerId?: Prisma.StringNullableFilter<"Member"> | string | null
   appPinHash?: Prisma.StringNullableFilter<"Member"> | string | null
   appPinFailedCount?: Prisma.IntFilter<"Member"> | number
@@ -1051,6 +1193,8 @@ export type MemberCreateWithoutSubscriptionsInput = {
   status?: $Enums.MemberStatus
   joinedDate?: Date | string
   notes?: string | null
+  goal?: string | null
+  medicalNotes?: string | null
   appPinHash?: string | null
   appPinFailedCount?: number
   appPinLockedUntil?: Date | string | null
@@ -1060,6 +1204,10 @@ export type MemberCreateWithoutSubscriptionsInput = {
   attendances?: Prisma.AttendanceCreateNestedManyWithoutMemberInput
   payments?: Prisma.PaymentCreateNestedManyWithoutMemberInput
   workoutPlans?: Prisma.WorkoutPlanCreateNestedManyWithoutMemberInput
+  freezes?: Prisma.MembershipFreezeCreateNestedManyWithoutMemberInput
+  memberNotes?: Prisma.MemberNoteCreateNestedManyWithoutMemberInput
+  measurements?: Prisma.MemberMeasurementCreateNestedManyWithoutMemberInput
+  activities?: Prisma.MemberActivityCreateNestedManyWithoutMemberInput
 }
 
 export type MemberUncheckedCreateWithoutSubscriptionsInput = {
@@ -1080,6 +1228,8 @@ export type MemberUncheckedCreateWithoutSubscriptionsInput = {
   status?: $Enums.MemberStatus
   joinedDate?: Date | string
   notes?: string | null
+  goal?: string | null
+  medicalNotes?: string | null
   assignedTrainerId?: string | null
   appPinHash?: string | null
   appPinFailedCount?: number
@@ -1089,6 +1239,10 @@ export type MemberUncheckedCreateWithoutSubscriptionsInput = {
   attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutMemberInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutMemberInput
   workoutPlans?: Prisma.WorkoutPlanUncheckedCreateNestedManyWithoutMemberInput
+  freezes?: Prisma.MembershipFreezeUncheckedCreateNestedManyWithoutMemberInput
+  memberNotes?: Prisma.MemberNoteUncheckedCreateNestedManyWithoutMemberInput
+  measurements?: Prisma.MemberMeasurementUncheckedCreateNestedManyWithoutMemberInput
+  activities?: Prisma.MemberActivityUncheckedCreateNestedManyWithoutMemberInput
 }
 
 export type MemberCreateOrConnectWithoutSubscriptionsInput = {
@@ -1125,6 +1279,8 @@ export type MemberUpdateWithoutSubscriptionsInput = {
   status?: Prisma.EnumMemberStatusFieldUpdateOperationsInput | $Enums.MemberStatus
   joinedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appPinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appPinFailedCount?: Prisma.IntFieldUpdateOperationsInput | number
   appPinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1134,6 +1290,10 @@ export type MemberUpdateWithoutSubscriptionsInput = {
   attendances?: Prisma.AttendanceUpdateManyWithoutMemberNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutMemberNestedInput
   workoutPlans?: Prisma.WorkoutPlanUpdateManyWithoutMemberNestedInput
+  freezes?: Prisma.MembershipFreezeUpdateManyWithoutMemberNestedInput
+  memberNotes?: Prisma.MemberNoteUpdateManyWithoutMemberNestedInput
+  measurements?: Prisma.MemberMeasurementUpdateManyWithoutMemberNestedInput
+  activities?: Prisma.MemberActivityUpdateManyWithoutMemberNestedInput
 }
 
 export type MemberUncheckedUpdateWithoutSubscriptionsInput = {
@@ -1154,6 +1314,8 @@ export type MemberUncheckedUpdateWithoutSubscriptionsInput = {
   status?: Prisma.EnumMemberStatusFieldUpdateOperationsInput | $Enums.MemberStatus
   joinedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedTrainerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appPinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appPinFailedCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1163,6 +1325,10 @@ export type MemberUncheckedUpdateWithoutSubscriptionsInput = {
   attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutMemberNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutMemberNestedInput
   workoutPlans?: Prisma.WorkoutPlanUncheckedUpdateManyWithoutMemberNestedInput
+  freezes?: Prisma.MembershipFreezeUncheckedUpdateManyWithoutMemberNestedInput
+  memberNotes?: Prisma.MemberNoteUncheckedUpdateManyWithoutMemberNestedInput
+  measurements?: Prisma.MemberMeasurementUncheckedUpdateManyWithoutMemberNestedInput
+  activities?: Prisma.MemberActivityUncheckedUpdateManyWithoutMemberNestedInput
 }
 
 export type MemberCreateWithoutAttendancesInput = {
@@ -1183,6 +1349,8 @@ export type MemberCreateWithoutAttendancesInput = {
   status?: $Enums.MemberStatus
   joinedDate?: Date | string
   notes?: string | null
+  goal?: string | null
+  medicalNotes?: string | null
   appPinHash?: string | null
   appPinFailedCount?: number
   appPinLockedUntil?: Date | string | null
@@ -1192,6 +1360,10 @@ export type MemberCreateWithoutAttendancesInput = {
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutMemberInput
   payments?: Prisma.PaymentCreateNestedManyWithoutMemberInput
   workoutPlans?: Prisma.WorkoutPlanCreateNestedManyWithoutMemberInput
+  freezes?: Prisma.MembershipFreezeCreateNestedManyWithoutMemberInput
+  memberNotes?: Prisma.MemberNoteCreateNestedManyWithoutMemberInput
+  measurements?: Prisma.MemberMeasurementCreateNestedManyWithoutMemberInput
+  activities?: Prisma.MemberActivityCreateNestedManyWithoutMemberInput
 }
 
 export type MemberUncheckedCreateWithoutAttendancesInput = {
@@ -1212,6 +1384,8 @@ export type MemberUncheckedCreateWithoutAttendancesInput = {
   status?: $Enums.MemberStatus
   joinedDate?: Date | string
   notes?: string | null
+  goal?: string | null
+  medicalNotes?: string | null
   assignedTrainerId?: string | null
   appPinHash?: string | null
   appPinFailedCount?: number
@@ -1221,6 +1395,10 @@ export type MemberUncheckedCreateWithoutAttendancesInput = {
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutMemberInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutMemberInput
   workoutPlans?: Prisma.WorkoutPlanUncheckedCreateNestedManyWithoutMemberInput
+  freezes?: Prisma.MembershipFreezeUncheckedCreateNestedManyWithoutMemberInput
+  memberNotes?: Prisma.MemberNoteUncheckedCreateNestedManyWithoutMemberInput
+  measurements?: Prisma.MemberMeasurementUncheckedCreateNestedManyWithoutMemberInput
+  activities?: Prisma.MemberActivityUncheckedCreateNestedManyWithoutMemberInput
 }
 
 export type MemberCreateOrConnectWithoutAttendancesInput = {
@@ -1257,6 +1435,8 @@ export type MemberUpdateWithoutAttendancesInput = {
   status?: Prisma.EnumMemberStatusFieldUpdateOperationsInput | $Enums.MemberStatus
   joinedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appPinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appPinFailedCount?: Prisma.IntFieldUpdateOperationsInput | number
   appPinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1266,6 +1446,10 @@ export type MemberUpdateWithoutAttendancesInput = {
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutMemberNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutMemberNestedInput
   workoutPlans?: Prisma.WorkoutPlanUpdateManyWithoutMemberNestedInput
+  freezes?: Prisma.MembershipFreezeUpdateManyWithoutMemberNestedInput
+  memberNotes?: Prisma.MemberNoteUpdateManyWithoutMemberNestedInput
+  measurements?: Prisma.MemberMeasurementUpdateManyWithoutMemberNestedInput
+  activities?: Prisma.MemberActivityUpdateManyWithoutMemberNestedInput
 }
 
 export type MemberUncheckedUpdateWithoutAttendancesInput = {
@@ -1286,6 +1470,8 @@ export type MemberUncheckedUpdateWithoutAttendancesInput = {
   status?: Prisma.EnumMemberStatusFieldUpdateOperationsInput | $Enums.MemberStatus
   joinedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedTrainerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appPinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appPinFailedCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1295,6 +1481,10 @@ export type MemberUncheckedUpdateWithoutAttendancesInput = {
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutMemberNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutMemberNestedInput
   workoutPlans?: Prisma.WorkoutPlanUncheckedUpdateManyWithoutMemberNestedInput
+  freezes?: Prisma.MembershipFreezeUncheckedUpdateManyWithoutMemberNestedInput
+  memberNotes?: Prisma.MemberNoteUncheckedUpdateManyWithoutMemberNestedInput
+  measurements?: Prisma.MemberMeasurementUncheckedUpdateManyWithoutMemberNestedInput
+  activities?: Prisma.MemberActivityUncheckedUpdateManyWithoutMemberNestedInput
 }
 
 export type MemberCreateWithoutPaymentsInput = {
@@ -1315,6 +1505,8 @@ export type MemberCreateWithoutPaymentsInput = {
   status?: $Enums.MemberStatus
   joinedDate?: Date | string
   notes?: string | null
+  goal?: string | null
+  medicalNotes?: string | null
   appPinHash?: string | null
   appPinFailedCount?: number
   appPinLockedUntil?: Date | string | null
@@ -1324,6 +1516,10 @@ export type MemberCreateWithoutPaymentsInput = {
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutMemberInput
   attendances?: Prisma.AttendanceCreateNestedManyWithoutMemberInput
   workoutPlans?: Prisma.WorkoutPlanCreateNestedManyWithoutMemberInput
+  freezes?: Prisma.MembershipFreezeCreateNestedManyWithoutMemberInput
+  memberNotes?: Prisma.MemberNoteCreateNestedManyWithoutMemberInput
+  measurements?: Prisma.MemberMeasurementCreateNestedManyWithoutMemberInput
+  activities?: Prisma.MemberActivityCreateNestedManyWithoutMemberInput
 }
 
 export type MemberUncheckedCreateWithoutPaymentsInput = {
@@ -1344,6 +1540,8 @@ export type MemberUncheckedCreateWithoutPaymentsInput = {
   status?: $Enums.MemberStatus
   joinedDate?: Date | string
   notes?: string | null
+  goal?: string | null
+  medicalNotes?: string | null
   assignedTrainerId?: string | null
   appPinHash?: string | null
   appPinFailedCount?: number
@@ -1353,6 +1551,10 @@ export type MemberUncheckedCreateWithoutPaymentsInput = {
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutMemberInput
   attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutMemberInput
   workoutPlans?: Prisma.WorkoutPlanUncheckedCreateNestedManyWithoutMemberInput
+  freezes?: Prisma.MembershipFreezeUncheckedCreateNestedManyWithoutMemberInput
+  memberNotes?: Prisma.MemberNoteUncheckedCreateNestedManyWithoutMemberInput
+  measurements?: Prisma.MemberMeasurementUncheckedCreateNestedManyWithoutMemberInput
+  activities?: Prisma.MemberActivityUncheckedCreateNestedManyWithoutMemberInput
 }
 
 export type MemberCreateOrConnectWithoutPaymentsInput = {
@@ -1389,6 +1591,8 @@ export type MemberUpdateWithoutPaymentsInput = {
   status?: Prisma.EnumMemberStatusFieldUpdateOperationsInput | $Enums.MemberStatus
   joinedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appPinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appPinFailedCount?: Prisma.IntFieldUpdateOperationsInput | number
   appPinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1398,6 +1602,10 @@ export type MemberUpdateWithoutPaymentsInput = {
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutMemberNestedInput
   attendances?: Prisma.AttendanceUpdateManyWithoutMemberNestedInput
   workoutPlans?: Prisma.WorkoutPlanUpdateManyWithoutMemberNestedInput
+  freezes?: Prisma.MembershipFreezeUpdateManyWithoutMemberNestedInput
+  memberNotes?: Prisma.MemberNoteUpdateManyWithoutMemberNestedInput
+  measurements?: Prisma.MemberMeasurementUpdateManyWithoutMemberNestedInput
+  activities?: Prisma.MemberActivityUpdateManyWithoutMemberNestedInput
 }
 
 export type MemberUncheckedUpdateWithoutPaymentsInput = {
@@ -1418,6 +1626,8 @@ export type MemberUncheckedUpdateWithoutPaymentsInput = {
   status?: Prisma.EnumMemberStatusFieldUpdateOperationsInput | $Enums.MemberStatus
   joinedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedTrainerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appPinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appPinFailedCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1427,6 +1637,10 @@ export type MemberUncheckedUpdateWithoutPaymentsInput = {
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutMemberNestedInput
   attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutMemberNestedInput
   workoutPlans?: Prisma.WorkoutPlanUncheckedUpdateManyWithoutMemberNestedInput
+  freezes?: Prisma.MembershipFreezeUncheckedUpdateManyWithoutMemberNestedInput
+  memberNotes?: Prisma.MemberNoteUncheckedUpdateManyWithoutMemberNestedInput
+  measurements?: Prisma.MemberMeasurementUncheckedUpdateManyWithoutMemberNestedInput
+  activities?: Prisma.MemberActivityUncheckedUpdateManyWithoutMemberNestedInput
 }
 
 export type MemberCreateWithoutWorkoutPlansInput = {
@@ -1447,6 +1661,8 @@ export type MemberCreateWithoutWorkoutPlansInput = {
   status?: $Enums.MemberStatus
   joinedDate?: Date | string
   notes?: string | null
+  goal?: string | null
+  medicalNotes?: string | null
   appPinHash?: string | null
   appPinFailedCount?: number
   appPinLockedUntil?: Date | string | null
@@ -1456,6 +1672,10 @@ export type MemberCreateWithoutWorkoutPlansInput = {
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutMemberInput
   attendances?: Prisma.AttendanceCreateNestedManyWithoutMemberInput
   payments?: Prisma.PaymentCreateNestedManyWithoutMemberInput
+  freezes?: Prisma.MembershipFreezeCreateNestedManyWithoutMemberInput
+  memberNotes?: Prisma.MemberNoteCreateNestedManyWithoutMemberInput
+  measurements?: Prisma.MemberMeasurementCreateNestedManyWithoutMemberInput
+  activities?: Prisma.MemberActivityCreateNestedManyWithoutMemberInput
 }
 
 export type MemberUncheckedCreateWithoutWorkoutPlansInput = {
@@ -1476,6 +1696,8 @@ export type MemberUncheckedCreateWithoutWorkoutPlansInput = {
   status?: $Enums.MemberStatus
   joinedDate?: Date | string
   notes?: string | null
+  goal?: string | null
+  medicalNotes?: string | null
   assignedTrainerId?: string | null
   appPinHash?: string | null
   appPinFailedCount?: number
@@ -1485,6 +1707,10 @@ export type MemberUncheckedCreateWithoutWorkoutPlansInput = {
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutMemberInput
   attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutMemberInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutMemberInput
+  freezes?: Prisma.MembershipFreezeUncheckedCreateNestedManyWithoutMemberInput
+  memberNotes?: Prisma.MemberNoteUncheckedCreateNestedManyWithoutMemberInput
+  measurements?: Prisma.MemberMeasurementUncheckedCreateNestedManyWithoutMemberInput
+  activities?: Prisma.MemberActivityUncheckedCreateNestedManyWithoutMemberInput
 }
 
 export type MemberCreateOrConnectWithoutWorkoutPlansInput = {
@@ -1521,6 +1747,8 @@ export type MemberUpdateWithoutWorkoutPlansInput = {
   status?: Prisma.EnumMemberStatusFieldUpdateOperationsInput | $Enums.MemberStatus
   joinedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appPinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appPinFailedCount?: Prisma.IntFieldUpdateOperationsInput | number
   appPinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1530,6 +1758,10 @@ export type MemberUpdateWithoutWorkoutPlansInput = {
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutMemberNestedInput
   attendances?: Prisma.AttendanceUpdateManyWithoutMemberNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutMemberNestedInput
+  freezes?: Prisma.MembershipFreezeUpdateManyWithoutMemberNestedInput
+  memberNotes?: Prisma.MemberNoteUpdateManyWithoutMemberNestedInput
+  measurements?: Prisma.MemberMeasurementUpdateManyWithoutMemberNestedInput
+  activities?: Prisma.MemberActivityUpdateManyWithoutMemberNestedInput
 }
 
 export type MemberUncheckedUpdateWithoutWorkoutPlansInput = {
@@ -1550,6 +1782,8 @@ export type MemberUncheckedUpdateWithoutWorkoutPlansInput = {
   status?: Prisma.EnumMemberStatusFieldUpdateOperationsInput | $Enums.MemberStatus
   joinedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedTrainerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appPinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appPinFailedCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1559,6 +1793,634 @@ export type MemberUncheckedUpdateWithoutWorkoutPlansInput = {
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutMemberNestedInput
   attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutMemberNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutMemberNestedInput
+  freezes?: Prisma.MembershipFreezeUncheckedUpdateManyWithoutMemberNestedInput
+  memberNotes?: Prisma.MemberNoteUncheckedUpdateManyWithoutMemberNestedInput
+  measurements?: Prisma.MemberMeasurementUncheckedUpdateManyWithoutMemberNestedInput
+  activities?: Prisma.MemberActivityUncheckedUpdateManyWithoutMemberNestedInput
+}
+
+export type MemberCreateWithoutFreezesInput = {
+  id?: string
+  globalMemberId?: string | null
+  memberCode: string
+  firstName: string
+  lastName: string
+  email?: string | null
+  phone: string
+  gender?: $Enums.Gender
+  dob?: Date | string | null
+  bloodGroup?: string | null
+  emergencyPhone?: string | null
+  emergencyName?: string | null
+  address?: string | null
+  avatar?: string | null
+  status?: $Enums.MemberStatus
+  joinedDate?: Date | string
+  notes?: string | null
+  goal?: string | null
+  medicalNotes?: string | null
+  appPinHash?: string | null
+  appPinFailedCount?: number
+  appPinLockedUntil?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  assignedTrainer?: Prisma.TrainerCreateNestedOneWithoutAssignedMembersInput
+  subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutMemberInput
+  attendances?: Prisma.AttendanceCreateNestedManyWithoutMemberInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutMemberInput
+  workoutPlans?: Prisma.WorkoutPlanCreateNestedManyWithoutMemberInput
+  memberNotes?: Prisma.MemberNoteCreateNestedManyWithoutMemberInput
+  measurements?: Prisma.MemberMeasurementCreateNestedManyWithoutMemberInput
+  activities?: Prisma.MemberActivityCreateNestedManyWithoutMemberInput
+}
+
+export type MemberUncheckedCreateWithoutFreezesInput = {
+  id?: string
+  globalMemberId?: string | null
+  memberCode: string
+  firstName: string
+  lastName: string
+  email?: string | null
+  phone: string
+  gender?: $Enums.Gender
+  dob?: Date | string | null
+  bloodGroup?: string | null
+  emergencyPhone?: string | null
+  emergencyName?: string | null
+  address?: string | null
+  avatar?: string | null
+  status?: $Enums.MemberStatus
+  joinedDate?: Date | string
+  notes?: string | null
+  goal?: string | null
+  medicalNotes?: string | null
+  assignedTrainerId?: string | null
+  appPinHash?: string | null
+  appPinFailedCount?: number
+  appPinLockedUntil?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutMemberInput
+  attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutMemberInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutMemberInput
+  workoutPlans?: Prisma.WorkoutPlanUncheckedCreateNestedManyWithoutMemberInput
+  memberNotes?: Prisma.MemberNoteUncheckedCreateNestedManyWithoutMemberInput
+  measurements?: Prisma.MemberMeasurementUncheckedCreateNestedManyWithoutMemberInput
+  activities?: Prisma.MemberActivityUncheckedCreateNestedManyWithoutMemberInput
+}
+
+export type MemberCreateOrConnectWithoutFreezesInput = {
+  where: Prisma.MemberWhereUniqueInput
+  create: Prisma.XOR<Prisma.MemberCreateWithoutFreezesInput, Prisma.MemberUncheckedCreateWithoutFreezesInput>
+}
+
+export type MemberUpsertWithoutFreezesInput = {
+  update: Prisma.XOR<Prisma.MemberUpdateWithoutFreezesInput, Prisma.MemberUncheckedUpdateWithoutFreezesInput>
+  create: Prisma.XOR<Prisma.MemberCreateWithoutFreezesInput, Prisma.MemberUncheckedCreateWithoutFreezesInput>
+  where?: Prisma.MemberWhereInput
+}
+
+export type MemberUpdateToOneWithWhereWithoutFreezesInput = {
+  where?: Prisma.MemberWhereInput
+  data: Prisma.XOR<Prisma.MemberUpdateWithoutFreezesInput, Prisma.MemberUncheckedUpdateWithoutFreezesInput>
+}
+
+export type MemberUpdateWithoutFreezesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  globalMemberId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  memberCode?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.EnumGenderFieldUpdateOperationsInput | $Enums.Gender
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumMemberStatusFieldUpdateOperationsInput | $Enums.MemberStatus
+  joinedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appPinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appPinFailedCount?: Prisma.IntFieldUpdateOperationsInput | number
+  appPinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  assignedTrainer?: Prisma.TrainerUpdateOneWithoutAssignedMembersNestedInput
+  subscriptions?: Prisma.SubscriptionUpdateManyWithoutMemberNestedInput
+  attendances?: Prisma.AttendanceUpdateManyWithoutMemberNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutMemberNestedInput
+  workoutPlans?: Prisma.WorkoutPlanUpdateManyWithoutMemberNestedInput
+  memberNotes?: Prisma.MemberNoteUpdateManyWithoutMemberNestedInput
+  measurements?: Prisma.MemberMeasurementUpdateManyWithoutMemberNestedInput
+  activities?: Prisma.MemberActivityUpdateManyWithoutMemberNestedInput
+}
+
+export type MemberUncheckedUpdateWithoutFreezesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  globalMemberId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  memberCode?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.EnumGenderFieldUpdateOperationsInput | $Enums.Gender
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumMemberStatusFieldUpdateOperationsInput | $Enums.MemberStatus
+  joinedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assignedTrainerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appPinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appPinFailedCount?: Prisma.IntFieldUpdateOperationsInput | number
+  appPinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutMemberNestedInput
+  attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutMemberNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutMemberNestedInput
+  workoutPlans?: Prisma.WorkoutPlanUncheckedUpdateManyWithoutMemberNestedInput
+  memberNotes?: Prisma.MemberNoteUncheckedUpdateManyWithoutMemberNestedInput
+  measurements?: Prisma.MemberMeasurementUncheckedUpdateManyWithoutMemberNestedInput
+  activities?: Prisma.MemberActivityUncheckedUpdateManyWithoutMemberNestedInput
+}
+
+export type MemberCreateWithoutMemberNotesInput = {
+  id?: string
+  globalMemberId?: string | null
+  memberCode: string
+  firstName: string
+  lastName: string
+  email?: string | null
+  phone: string
+  gender?: $Enums.Gender
+  dob?: Date | string | null
+  bloodGroup?: string | null
+  emergencyPhone?: string | null
+  emergencyName?: string | null
+  address?: string | null
+  avatar?: string | null
+  status?: $Enums.MemberStatus
+  joinedDate?: Date | string
+  notes?: string | null
+  goal?: string | null
+  medicalNotes?: string | null
+  appPinHash?: string | null
+  appPinFailedCount?: number
+  appPinLockedUntil?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  assignedTrainer?: Prisma.TrainerCreateNestedOneWithoutAssignedMembersInput
+  subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutMemberInput
+  attendances?: Prisma.AttendanceCreateNestedManyWithoutMemberInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutMemberInput
+  workoutPlans?: Prisma.WorkoutPlanCreateNestedManyWithoutMemberInput
+  freezes?: Prisma.MembershipFreezeCreateNestedManyWithoutMemberInput
+  measurements?: Prisma.MemberMeasurementCreateNestedManyWithoutMemberInput
+  activities?: Prisma.MemberActivityCreateNestedManyWithoutMemberInput
+}
+
+export type MemberUncheckedCreateWithoutMemberNotesInput = {
+  id?: string
+  globalMemberId?: string | null
+  memberCode: string
+  firstName: string
+  lastName: string
+  email?: string | null
+  phone: string
+  gender?: $Enums.Gender
+  dob?: Date | string | null
+  bloodGroup?: string | null
+  emergencyPhone?: string | null
+  emergencyName?: string | null
+  address?: string | null
+  avatar?: string | null
+  status?: $Enums.MemberStatus
+  joinedDate?: Date | string
+  notes?: string | null
+  goal?: string | null
+  medicalNotes?: string | null
+  assignedTrainerId?: string | null
+  appPinHash?: string | null
+  appPinFailedCount?: number
+  appPinLockedUntil?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutMemberInput
+  attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutMemberInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutMemberInput
+  workoutPlans?: Prisma.WorkoutPlanUncheckedCreateNestedManyWithoutMemberInput
+  freezes?: Prisma.MembershipFreezeUncheckedCreateNestedManyWithoutMemberInput
+  measurements?: Prisma.MemberMeasurementUncheckedCreateNestedManyWithoutMemberInput
+  activities?: Prisma.MemberActivityUncheckedCreateNestedManyWithoutMemberInput
+}
+
+export type MemberCreateOrConnectWithoutMemberNotesInput = {
+  where: Prisma.MemberWhereUniqueInput
+  create: Prisma.XOR<Prisma.MemberCreateWithoutMemberNotesInput, Prisma.MemberUncheckedCreateWithoutMemberNotesInput>
+}
+
+export type MemberUpsertWithoutMemberNotesInput = {
+  update: Prisma.XOR<Prisma.MemberUpdateWithoutMemberNotesInput, Prisma.MemberUncheckedUpdateWithoutMemberNotesInput>
+  create: Prisma.XOR<Prisma.MemberCreateWithoutMemberNotesInput, Prisma.MemberUncheckedCreateWithoutMemberNotesInput>
+  where?: Prisma.MemberWhereInput
+}
+
+export type MemberUpdateToOneWithWhereWithoutMemberNotesInput = {
+  where?: Prisma.MemberWhereInput
+  data: Prisma.XOR<Prisma.MemberUpdateWithoutMemberNotesInput, Prisma.MemberUncheckedUpdateWithoutMemberNotesInput>
+}
+
+export type MemberUpdateWithoutMemberNotesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  globalMemberId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  memberCode?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.EnumGenderFieldUpdateOperationsInput | $Enums.Gender
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumMemberStatusFieldUpdateOperationsInput | $Enums.MemberStatus
+  joinedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appPinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appPinFailedCount?: Prisma.IntFieldUpdateOperationsInput | number
+  appPinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  assignedTrainer?: Prisma.TrainerUpdateOneWithoutAssignedMembersNestedInput
+  subscriptions?: Prisma.SubscriptionUpdateManyWithoutMemberNestedInput
+  attendances?: Prisma.AttendanceUpdateManyWithoutMemberNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutMemberNestedInput
+  workoutPlans?: Prisma.WorkoutPlanUpdateManyWithoutMemberNestedInput
+  freezes?: Prisma.MembershipFreezeUpdateManyWithoutMemberNestedInput
+  measurements?: Prisma.MemberMeasurementUpdateManyWithoutMemberNestedInput
+  activities?: Prisma.MemberActivityUpdateManyWithoutMemberNestedInput
+}
+
+export type MemberUncheckedUpdateWithoutMemberNotesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  globalMemberId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  memberCode?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.EnumGenderFieldUpdateOperationsInput | $Enums.Gender
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumMemberStatusFieldUpdateOperationsInput | $Enums.MemberStatus
+  joinedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assignedTrainerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appPinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appPinFailedCount?: Prisma.IntFieldUpdateOperationsInput | number
+  appPinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutMemberNestedInput
+  attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutMemberNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutMemberNestedInput
+  workoutPlans?: Prisma.WorkoutPlanUncheckedUpdateManyWithoutMemberNestedInput
+  freezes?: Prisma.MembershipFreezeUncheckedUpdateManyWithoutMemberNestedInput
+  measurements?: Prisma.MemberMeasurementUncheckedUpdateManyWithoutMemberNestedInput
+  activities?: Prisma.MemberActivityUncheckedUpdateManyWithoutMemberNestedInput
+}
+
+export type MemberCreateWithoutMeasurementsInput = {
+  id?: string
+  globalMemberId?: string | null
+  memberCode: string
+  firstName: string
+  lastName: string
+  email?: string | null
+  phone: string
+  gender?: $Enums.Gender
+  dob?: Date | string | null
+  bloodGroup?: string | null
+  emergencyPhone?: string | null
+  emergencyName?: string | null
+  address?: string | null
+  avatar?: string | null
+  status?: $Enums.MemberStatus
+  joinedDate?: Date | string
+  notes?: string | null
+  goal?: string | null
+  medicalNotes?: string | null
+  appPinHash?: string | null
+  appPinFailedCount?: number
+  appPinLockedUntil?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  assignedTrainer?: Prisma.TrainerCreateNestedOneWithoutAssignedMembersInput
+  subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutMemberInput
+  attendances?: Prisma.AttendanceCreateNestedManyWithoutMemberInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutMemberInput
+  workoutPlans?: Prisma.WorkoutPlanCreateNestedManyWithoutMemberInput
+  freezes?: Prisma.MembershipFreezeCreateNestedManyWithoutMemberInput
+  memberNotes?: Prisma.MemberNoteCreateNestedManyWithoutMemberInput
+  activities?: Prisma.MemberActivityCreateNestedManyWithoutMemberInput
+}
+
+export type MemberUncheckedCreateWithoutMeasurementsInput = {
+  id?: string
+  globalMemberId?: string | null
+  memberCode: string
+  firstName: string
+  lastName: string
+  email?: string | null
+  phone: string
+  gender?: $Enums.Gender
+  dob?: Date | string | null
+  bloodGroup?: string | null
+  emergencyPhone?: string | null
+  emergencyName?: string | null
+  address?: string | null
+  avatar?: string | null
+  status?: $Enums.MemberStatus
+  joinedDate?: Date | string
+  notes?: string | null
+  goal?: string | null
+  medicalNotes?: string | null
+  assignedTrainerId?: string | null
+  appPinHash?: string | null
+  appPinFailedCount?: number
+  appPinLockedUntil?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutMemberInput
+  attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutMemberInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutMemberInput
+  workoutPlans?: Prisma.WorkoutPlanUncheckedCreateNestedManyWithoutMemberInput
+  freezes?: Prisma.MembershipFreezeUncheckedCreateNestedManyWithoutMemberInput
+  memberNotes?: Prisma.MemberNoteUncheckedCreateNestedManyWithoutMemberInput
+  activities?: Prisma.MemberActivityUncheckedCreateNestedManyWithoutMemberInput
+}
+
+export type MemberCreateOrConnectWithoutMeasurementsInput = {
+  where: Prisma.MemberWhereUniqueInput
+  create: Prisma.XOR<Prisma.MemberCreateWithoutMeasurementsInput, Prisma.MemberUncheckedCreateWithoutMeasurementsInput>
+}
+
+export type MemberUpsertWithoutMeasurementsInput = {
+  update: Prisma.XOR<Prisma.MemberUpdateWithoutMeasurementsInput, Prisma.MemberUncheckedUpdateWithoutMeasurementsInput>
+  create: Prisma.XOR<Prisma.MemberCreateWithoutMeasurementsInput, Prisma.MemberUncheckedCreateWithoutMeasurementsInput>
+  where?: Prisma.MemberWhereInput
+}
+
+export type MemberUpdateToOneWithWhereWithoutMeasurementsInput = {
+  where?: Prisma.MemberWhereInput
+  data: Prisma.XOR<Prisma.MemberUpdateWithoutMeasurementsInput, Prisma.MemberUncheckedUpdateWithoutMeasurementsInput>
+}
+
+export type MemberUpdateWithoutMeasurementsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  globalMemberId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  memberCode?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.EnumGenderFieldUpdateOperationsInput | $Enums.Gender
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumMemberStatusFieldUpdateOperationsInput | $Enums.MemberStatus
+  joinedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appPinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appPinFailedCount?: Prisma.IntFieldUpdateOperationsInput | number
+  appPinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  assignedTrainer?: Prisma.TrainerUpdateOneWithoutAssignedMembersNestedInput
+  subscriptions?: Prisma.SubscriptionUpdateManyWithoutMemberNestedInput
+  attendances?: Prisma.AttendanceUpdateManyWithoutMemberNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutMemberNestedInput
+  workoutPlans?: Prisma.WorkoutPlanUpdateManyWithoutMemberNestedInput
+  freezes?: Prisma.MembershipFreezeUpdateManyWithoutMemberNestedInput
+  memberNotes?: Prisma.MemberNoteUpdateManyWithoutMemberNestedInput
+  activities?: Prisma.MemberActivityUpdateManyWithoutMemberNestedInput
+}
+
+export type MemberUncheckedUpdateWithoutMeasurementsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  globalMemberId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  memberCode?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.EnumGenderFieldUpdateOperationsInput | $Enums.Gender
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumMemberStatusFieldUpdateOperationsInput | $Enums.MemberStatus
+  joinedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assignedTrainerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appPinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appPinFailedCount?: Prisma.IntFieldUpdateOperationsInput | number
+  appPinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutMemberNestedInput
+  attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutMemberNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutMemberNestedInput
+  workoutPlans?: Prisma.WorkoutPlanUncheckedUpdateManyWithoutMemberNestedInput
+  freezes?: Prisma.MembershipFreezeUncheckedUpdateManyWithoutMemberNestedInput
+  memberNotes?: Prisma.MemberNoteUncheckedUpdateManyWithoutMemberNestedInput
+  activities?: Prisma.MemberActivityUncheckedUpdateManyWithoutMemberNestedInput
+}
+
+export type MemberCreateWithoutActivitiesInput = {
+  id?: string
+  globalMemberId?: string | null
+  memberCode: string
+  firstName: string
+  lastName: string
+  email?: string | null
+  phone: string
+  gender?: $Enums.Gender
+  dob?: Date | string | null
+  bloodGroup?: string | null
+  emergencyPhone?: string | null
+  emergencyName?: string | null
+  address?: string | null
+  avatar?: string | null
+  status?: $Enums.MemberStatus
+  joinedDate?: Date | string
+  notes?: string | null
+  goal?: string | null
+  medicalNotes?: string | null
+  appPinHash?: string | null
+  appPinFailedCount?: number
+  appPinLockedUntil?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  assignedTrainer?: Prisma.TrainerCreateNestedOneWithoutAssignedMembersInput
+  subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutMemberInput
+  attendances?: Prisma.AttendanceCreateNestedManyWithoutMemberInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutMemberInput
+  workoutPlans?: Prisma.WorkoutPlanCreateNestedManyWithoutMemberInput
+  freezes?: Prisma.MembershipFreezeCreateNestedManyWithoutMemberInput
+  memberNotes?: Prisma.MemberNoteCreateNestedManyWithoutMemberInput
+  measurements?: Prisma.MemberMeasurementCreateNestedManyWithoutMemberInput
+}
+
+export type MemberUncheckedCreateWithoutActivitiesInput = {
+  id?: string
+  globalMemberId?: string | null
+  memberCode: string
+  firstName: string
+  lastName: string
+  email?: string | null
+  phone: string
+  gender?: $Enums.Gender
+  dob?: Date | string | null
+  bloodGroup?: string | null
+  emergencyPhone?: string | null
+  emergencyName?: string | null
+  address?: string | null
+  avatar?: string | null
+  status?: $Enums.MemberStatus
+  joinedDate?: Date | string
+  notes?: string | null
+  goal?: string | null
+  medicalNotes?: string | null
+  assignedTrainerId?: string | null
+  appPinHash?: string | null
+  appPinFailedCount?: number
+  appPinLockedUntil?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutMemberInput
+  attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutMemberInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutMemberInput
+  workoutPlans?: Prisma.WorkoutPlanUncheckedCreateNestedManyWithoutMemberInput
+  freezes?: Prisma.MembershipFreezeUncheckedCreateNestedManyWithoutMemberInput
+  memberNotes?: Prisma.MemberNoteUncheckedCreateNestedManyWithoutMemberInput
+  measurements?: Prisma.MemberMeasurementUncheckedCreateNestedManyWithoutMemberInput
+}
+
+export type MemberCreateOrConnectWithoutActivitiesInput = {
+  where: Prisma.MemberWhereUniqueInput
+  create: Prisma.XOR<Prisma.MemberCreateWithoutActivitiesInput, Prisma.MemberUncheckedCreateWithoutActivitiesInput>
+}
+
+export type MemberUpsertWithoutActivitiesInput = {
+  update: Prisma.XOR<Prisma.MemberUpdateWithoutActivitiesInput, Prisma.MemberUncheckedUpdateWithoutActivitiesInput>
+  create: Prisma.XOR<Prisma.MemberCreateWithoutActivitiesInput, Prisma.MemberUncheckedCreateWithoutActivitiesInput>
+  where?: Prisma.MemberWhereInput
+}
+
+export type MemberUpdateToOneWithWhereWithoutActivitiesInput = {
+  where?: Prisma.MemberWhereInput
+  data: Prisma.XOR<Prisma.MemberUpdateWithoutActivitiesInput, Prisma.MemberUncheckedUpdateWithoutActivitiesInput>
+}
+
+export type MemberUpdateWithoutActivitiesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  globalMemberId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  memberCode?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.EnumGenderFieldUpdateOperationsInput | $Enums.Gender
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumMemberStatusFieldUpdateOperationsInput | $Enums.MemberStatus
+  joinedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appPinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appPinFailedCount?: Prisma.IntFieldUpdateOperationsInput | number
+  appPinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  assignedTrainer?: Prisma.TrainerUpdateOneWithoutAssignedMembersNestedInput
+  subscriptions?: Prisma.SubscriptionUpdateManyWithoutMemberNestedInput
+  attendances?: Prisma.AttendanceUpdateManyWithoutMemberNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutMemberNestedInput
+  workoutPlans?: Prisma.WorkoutPlanUpdateManyWithoutMemberNestedInput
+  freezes?: Prisma.MembershipFreezeUpdateManyWithoutMemberNestedInput
+  memberNotes?: Prisma.MemberNoteUpdateManyWithoutMemberNestedInput
+  measurements?: Prisma.MemberMeasurementUpdateManyWithoutMemberNestedInput
+}
+
+export type MemberUncheckedUpdateWithoutActivitiesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  globalMemberId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  memberCode?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.EnumGenderFieldUpdateOperationsInput | $Enums.Gender
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumMemberStatusFieldUpdateOperationsInput | $Enums.MemberStatus
+  joinedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assignedTrainerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appPinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appPinFailedCount?: Prisma.IntFieldUpdateOperationsInput | number
+  appPinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutMemberNestedInput
+  attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutMemberNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutMemberNestedInput
+  workoutPlans?: Prisma.WorkoutPlanUncheckedUpdateManyWithoutMemberNestedInput
+  freezes?: Prisma.MembershipFreezeUncheckedUpdateManyWithoutMemberNestedInput
+  memberNotes?: Prisma.MemberNoteUncheckedUpdateManyWithoutMemberNestedInput
+  measurements?: Prisma.MemberMeasurementUncheckedUpdateManyWithoutMemberNestedInput
 }
 
 export type MemberCreateManyAssignedTrainerInput = {
@@ -1579,6 +2441,8 @@ export type MemberCreateManyAssignedTrainerInput = {
   status?: $Enums.MemberStatus
   joinedDate?: Date | string
   notes?: string | null
+  goal?: string | null
+  medicalNotes?: string | null
   appPinHash?: string | null
   appPinFailedCount?: number
   appPinLockedUntil?: Date | string | null
@@ -1604,6 +2468,8 @@ export type MemberUpdateWithoutAssignedTrainerInput = {
   status?: Prisma.EnumMemberStatusFieldUpdateOperationsInput | $Enums.MemberStatus
   joinedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appPinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appPinFailedCount?: Prisma.IntFieldUpdateOperationsInput | number
   appPinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1613,6 +2479,10 @@ export type MemberUpdateWithoutAssignedTrainerInput = {
   attendances?: Prisma.AttendanceUpdateManyWithoutMemberNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutMemberNestedInput
   workoutPlans?: Prisma.WorkoutPlanUpdateManyWithoutMemberNestedInput
+  freezes?: Prisma.MembershipFreezeUpdateManyWithoutMemberNestedInput
+  memberNotes?: Prisma.MemberNoteUpdateManyWithoutMemberNestedInput
+  measurements?: Prisma.MemberMeasurementUpdateManyWithoutMemberNestedInput
+  activities?: Prisma.MemberActivityUpdateManyWithoutMemberNestedInput
 }
 
 export type MemberUncheckedUpdateWithoutAssignedTrainerInput = {
@@ -1633,6 +2503,8 @@ export type MemberUncheckedUpdateWithoutAssignedTrainerInput = {
   status?: Prisma.EnumMemberStatusFieldUpdateOperationsInput | $Enums.MemberStatus
   joinedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appPinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appPinFailedCount?: Prisma.IntFieldUpdateOperationsInput | number
   appPinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1642,6 +2514,10 @@ export type MemberUncheckedUpdateWithoutAssignedTrainerInput = {
   attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutMemberNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutMemberNestedInput
   workoutPlans?: Prisma.WorkoutPlanUncheckedUpdateManyWithoutMemberNestedInput
+  freezes?: Prisma.MembershipFreezeUncheckedUpdateManyWithoutMemberNestedInput
+  memberNotes?: Prisma.MemberNoteUncheckedUpdateManyWithoutMemberNestedInput
+  measurements?: Prisma.MemberMeasurementUncheckedUpdateManyWithoutMemberNestedInput
+  activities?: Prisma.MemberActivityUncheckedUpdateManyWithoutMemberNestedInput
 }
 
 export type MemberUncheckedUpdateManyWithoutAssignedTrainerInput = {
@@ -1662,6 +2538,8 @@ export type MemberUncheckedUpdateManyWithoutAssignedTrainerInput = {
   status?: Prisma.EnumMemberStatusFieldUpdateOperationsInput | $Enums.MemberStatus
   joinedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appPinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appPinFailedCount?: Prisma.IntFieldUpdateOperationsInput | number
   appPinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1679,6 +2557,10 @@ export type MemberCountOutputType = {
   attendances: number
   payments: number
   workoutPlans: number
+  freezes: number
+  memberNotes: number
+  measurements: number
+  activities: number
 }
 
 export type MemberCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1686,6 +2568,10 @@ export type MemberCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions
   attendances?: boolean | MemberCountOutputTypeCountAttendancesArgs
   payments?: boolean | MemberCountOutputTypeCountPaymentsArgs
   workoutPlans?: boolean | MemberCountOutputTypeCountWorkoutPlansArgs
+  freezes?: boolean | MemberCountOutputTypeCountFreezesArgs
+  memberNotes?: boolean | MemberCountOutputTypeCountMemberNotesArgs
+  measurements?: boolean | MemberCountOutputTypeCountMeasurementsArgs
+  activities?: boolean | MemberCountOutputTypeCountActivitiesArgs
 }
 
 /**
@@ -1726,6 +2612,34 @@ export type MemberCountOutputTypeCountWorkoutPlansArgs<ExtArgs extends runtime.T
   where?: Prisma.WorkoutPlanWhereInput
 }
 
+/**
+ * MemberCountOutputType without action
+ */
+export type MemberCountOutputTypeCountFreezesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.MembershipFreezeWhereInput
+}
+
+/**
+ * MemberCountOutputType without action
+ */
+export type MemberCountOutputTypeCountMemberNotesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.MemberNoteWhereInput
+}
+
+/**
+ * MemberCountOutputType without action
+ */
+export type MemberCountOutputTypeCountMeasurementsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.MemberMeasurementWhereInput
+}
+
+/**
+ * MemberCountOutputType without action
+ */
+export type MemberCountOutputTypeCountActivitiesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.MemberActivityWhereInput
+}
+
 
 export type MemberSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1745,6 +2659,8 @@ export type MemberSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   status?: boolean
   joinedDate?: boolean
   notes?: boolean
+  goal?: boolean
+  medicalNotes?: boolean
   assignedTrainerId?: boolean
   appPinHash?: boolean
   appPinFailedCount?: boolean
@@ -1756,6 +2672,10 @@ export type MemberSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   attendances?: boolean | Prisma.Member$attendancesArgs<ExtArgs>
   payments?: boolean | Prisma.Member$paymentsArgs<ExtArgs>
   workoutPlans?: boolean | Prisma.Member$workoutPlansArgs<ExtArgs>
+  freezes?: boolean | Prisma.Member$freezesArgs<ExtArgs>
+  memberNotes?: boolean | Prisma.Member$memberNotesArgs<ExtArgs>
+  measurements?: boolean | Prisma.Member$measurementsArgs<ExtArgs>
+  activities?: boolean | Prisma.Member$activitiesArgs<ExtArgs>
   _count?: boolean | Prisma.MemberCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["member"]>
 
@@ -1777,6 +2697,8 @@ export type MemberSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   status?: boolean
   joinedDate?: boolean
   notes?: boolean
+  goal?: boolean
+  medicalNotes?: boolean
   assignedTrainerId?: boolean
   appPinHash?: boolean
   appPinFailedCount?: boolean
@@ -1804,6 +2726,8 @@ export type MemberSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   status?: boolean
   joinedDate?: boolean
   notes?: boolean
+  goal?: boolean
+  medicalNotes?: boolean
   assignedTrainerId?: boolean
   appPinHash?: boolean
   appPinFailedCount?: boolean
@@ -1831,6 +2755,8 @@ export type MemberSelectScalar = {
   status?: boolean
   joinedDate?: boolean
   notes?: boolean
+  goal?: boolean
+  medicalNotes?: boolean
   assignedTrainerId?: boolean
   appPinHash?: boolean
   appPinFailedCount?: boolean
@@ -1839,13 +2765,17 @@ export type MemberSelectScalar = {
   updatedAt?: boolean
 }
 
-export type MemberOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "globalMemberId" | "memberCode" | "firstName" | "lastName" | "email" | "phone" | "gender" | "dob" | "bloodGroup" | "emergencyPhone" | "emergencyName" | "address" | "avatar" | "status" | "joinedDate" | "notes" | "assignedTrainerId" | "appPinHash" | "appPinFailedCount" | "appPinLockedUntil" | "createdAt" | "updatedAt", ExtArgs["result"]["member"]>
+export type MemberOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "globalMemberId" | "memberCode" | "firstName" | "lastName" | "email" | "phone" | "gender" | "dob" | "bloodGroup" | "emergencyPhone" | "emergencyName" | "address" | "avatar" | "status" | "joinedDate" | "notes" | "goal" | "medicalNotes" | "assignedTrainerId" | "appPinHash" | "appPinFailedCount" | "appPinLockedUntil" | "createdAt" | "updatedAt", ExtArgs["result"]["member"]>
 export type MemberInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   assignedTrainer?: boolean | Prisma.Member$assignedTrainerArgs<ExtArgs>
   subscriptions?: boolean | Prisma.Member$subscriptionsArgs<ExtArgs>
   attendances?: boolean | Prisma.Member$attendancesArgs<ExtArgs>
   payments?: boolean | Prisma.Member$paymentsArgs<ExtArgs>
   workoutPlans?: boolean | Prisma.Member$workoutPlansArgs<ExtArgs>
+  freezes?: boolean | Prisma.Member$freezesArgs<ExtArgs>
+  memberNotes?: boolean | Prisma.Member$memberNotesArgs<ExtArgs>
+  measurements?: boolean | Prisma.Member$measurementsArgs<ExtArgs>
+  activities?: boolean | Prisma.Member$activitiesArgs<ExtArgs>
   _count?: boolean | Prisma.MemberCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type MemberIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1863,6 +2793,10 @@ export type $MemberPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     attendances: Prisma.$AttendancePayload<ExtArgs>[]
     payments: Prisma.$PaymentPayload<ExtArgs>[]
     workoutPlans: Prisma.$WorkoutPlanPayload<ExtArgs>[]
+    freezes: Prisma.$MembershipFreezePayload<ExtArgs>[]
+    memberNotes: Prisma.$MemberNotePayload<ExtArgs>[]
+    measurements: Prisma.$MemberMeasurementPayload<ExtArgs>[]
+    activities: Prisma.$MemberActivityPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1882,6 +2816,8 @@ export type $MemberPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     status: $Enums.MemberStatus
     joinedDate: Date
     notes: string | null
+    goal: string | null
+    medicalNotes: string | null
     assignedTrainerId: string | null
     appPinHash: string | null
     appPinFailedCount: number
@@ -2287,6 +3223,10 @@ export interface Prisma__MemberClient<T, Null = never, ExtArgs extends runtime.T
   attendances<T extends Prisma.Member$attendancesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Member$attendancesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AttendancePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   payments<T extends Prisma.Member$paymentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Member$paymentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   workoutPlans<T extends Prisma.Member$workoutPlansArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Member$workoutPlansArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WorkoutPlanPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  freezes<T extends Prisma.Member$freezesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Member$freezesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MembershipFreezePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  memberNotes<T extends Prisma.Member$memberNotesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Member$memberNotesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MemberNotePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  measurements<T extends Prisma.Member$measurementsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Member$measurementsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MemberMeasurementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  activities<T extends Prisma.Member$activitiesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Member$activitiesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MemberActivityPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2333,6 +3273,8 @@ export interface MemberFieldRefs {
   readonly status: Prisma.FieldRef<"Member", 'MemberStatus'>
   readonly joinedDate: Prisma.FieldRef<"Member", 'DateTime'>
   readonly notes: Prisma.FieldRef<"Member", 'String'>
+  readonly goal: Prisma.FieldRef<"Member", 'String'>
+  readonly medicalNotes: Prisma.FieldRef<"Member", 'String'>
   readonly assignedTrainerId: Prisma.FieldRef<"Member", 'String'>
   readonly appPinHash: Prisma.FieldRef<"Member", 'String'>
   readonly appPinFailedCount: Prisma.FieldRef<"Member", 'Int'>
@@ -2852,6 +3794,102 @@ export type Member$workoutPlansArgs<ExtArgs extends runtime.Types.Extensions.Int
   take?: number
   skip?: number
   distinct?: Prisma.WorkoutPlanScalarFieldEnum | Prisma.WorkoutPlanScalarFieldEnum[]
+}
+
+/**
+ * Member.freezes
+ */
+export type Member$freezesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MembershipFreeze
+   */
+  select?: Prisma.MembershipFreezeSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the MembershipFreeze
+   */
+  omit?: Prisma.MembershipFreezeOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MembershipFreezeInclude<ExtArgs> | null
+  where?: Prisma.MembershipFreezeWhereInput
+  orderBy?: Prisma.MembershipFreezeOrderByWithRelationInput | Prisma.MembershipFreezeOrderByWithRelationInput[]
+  cursor?: Prisma.MembershipFreezeWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.MembershipFreezeScalarFieldEnum | Prisma.MembershipFreezeScalarFieldEnum[]
+}
+
+/**
+ * Member.memberNotes
+ */
+export type Member$memberNotesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MemberNote
+   */
+  select?: Prisma.MemberNoteSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the MemberNote
+   */
+  omit?: Prisma.MemberNoteOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MemberNoteInclude<ExtArgs> | null
+  where?: Prisma.MemberNoteWhereInput
+  orderBy?: Prisma.MemberNoteOrderByWithRelationInput | Prisma.MemberNoteOrderByWithRelationInput[]
+  cursor?: Prisma.MemberNoteWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.MemberNoteScalarFieldEnum | Prisma.MemberNoteScalarFieldEnum[]
+}
+
+/**
+ * Member.measurements
+ */
+export type Member$measurementsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MemberMeasurement
+   */
+  select?: Prisma.MemberMeasurementSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the MemberMeasurement
+   */
+  omit?: Prisma.MemberMeasurementOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MemberMeasurementInclude<ExtArgs> | null
+  where?: Prisma.MemberMeasurementWhereInput
+  orderBy?: Prisma.MemberMeasurementOrderByWithRelationInput | Prisma.MemberMeasurementOrderByWithRelationInput[]
+  cursor?: Prisma.MemberMeasurementWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.MemberMeasurementScalarFieldEnum | Prisma.MemberMeasurementScalarFieldEnum[]
+}
+
+/**
+ * Member.activities
+ */
+export type Member$activitiesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MemberActivity
+   */
+  select?: Prisma.MemberActivitySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the MemberActivity
+   */
+  omit?: Prisma.MemberActivityOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MemberActivityInclude<ExtArgs> | null
+  where?: Prisma.MemberActivityWhereInput
+  orderBy?: Prisma.MemberActivityOrderByWithRelationInput | Prisma.MemberActivityOrderByWithRelationInput[]
+  cursor?: Prisma.MemberActivityWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.MemberActivityScalarFieldEnum | Prisma.MemberActivityScalarFieldEnum[]
 }
 
 /**

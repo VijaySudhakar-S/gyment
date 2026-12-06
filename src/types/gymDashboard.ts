@@ -1,0 +1,18 @@
+import type { BasicAnalytics } from './analyticsGym';
+
+export interface GymDashboard {
+  today: {
+    collected: number;
+    payments: number;
+    byMethod: { CASH: number; UPI: number; CARD: number; BANK_TRANSFER: number };
+    checkins: number;
+    yesterday: number;
+    busiestHour: string | null;
+    recent: { id: string; memberId: string; name: string; at: string; method: 'QR_CODE' | 'MANUAL' }[];
+  };
+  month: { collected: number; lastMonthSoFar: number; newMembers: number };
+  members: { active: number; endingSoon: number; total: number };
+  dues: { amount: number; members: number };
+  week: { date: string; label: string; count: number }[];
+  attention: BasicAnalytics['attention'];
+}

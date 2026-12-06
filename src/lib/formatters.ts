@@ -58,7 +58,7 @@ export function initials2(name: string | null | undefined, fallback = ''): strin
   const out = (name || '')
     .split(/\s+/)
     .filter(Boolean)
-    .slice(0, 2)
+    .slice(0, 1)
     .map((w) => w[0]!.toUpperCase())
     .join('');
   return out || fallback;

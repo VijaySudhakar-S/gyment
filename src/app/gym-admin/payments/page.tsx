@@ -1,236 +1,198 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
-import { gymAdminApi } from '@/lib/api/gymadmin/gymAdmin.api';
-import {
-  GymPaymentRecord,
-  RecordPaymentDto,
-  GymMember,
-  GymMembershipPlan,
-} from '@/types/gymAdmin';
-import {
-  PaymentsKpis,
-  PaymentsTable,
-  RecordPaymentModal,
-  PendingMembersModal,
-} from '@/components/gym-admin/payments/PaymentsComponents';
+import React, { useEffect, useMemo, useState } from 'react';
+import { DatePicker, Select } from 'antd';
+import dayjs from 'dayjs';
+import { motion } from 'framer-motion';
+import { Plus } from 'lucide-react';
 import { GymAdminTopbar } from '@/components/gym-admin/layout/GymAdminTopbar';
-import { MotionFadeIn } from '@/components/shared/MotionContainer';
-import { PrimaryButton } from '@/components/shared/PrimaryButton';
-import { Plus, Search } from 'lucide-react';
-import { App, Input, Select } from 'antd';
-import { useDebounce } from '@/hooks/useDebounce';
+import { dashItem, dashStagger } from '@/components/shared/DashboardKit';
+import { PanelTabs } from '@/components/super-admin/analytics/AnalyticsKit';
+import { ListPagination, PillButton, SkeletonRows } from '@/components/gym-admin/shared/list/ListKit';
+import { CollectModal } from '@/components/gym-admin/member-profile/CollectModal';
+import { RenewModal } from '@/components/gym-admin/member-profile/RenewModal';
+import { DuesList, ReceivedList } from '@/components/gym-admin/payments-page/PaymentLists';
+import { RecordPaymentModal } from '@/components/gym-admin/payments-page/RecordPaymentModal';
+import { useGymAdmin } from '@/context/GymAdminContext';
+import { useApi } from '@/hooks/useApi';
+import { usePagedQuery } from '@/hooks/usePagedQuery';
+import { paymentsPageApi } from '@/lib/api/gymadmin/payments.api';
+import { membershipPlansApi } from '@/lib/api/gymadmin/membershipPlans.api';
+import { PAY_METHODS } from '@/constants/members';
+import { fmtMoney, plural } from '@/lib/formatters';
+import type { MemberPeriod, MemberProfile } from '@/types/memberships';
+import type { DueRow, PaymentList } from '@/types/paymentsPage';
 
-export default function GymAdminPaymentsPage() {
-  const { message } = App.useApp();
+type Tab = 'dues' | 'payments';
+type Filters = { range: string; method: string; from: string; to: string };
 
-  const [payments, setPayments] = useState<GymPaymentRecord[]>([]);
-  const [members, setMembers] = useState<GymMember[]>([]);
-  const [plans, setPlans] = useState<GymMembershipPlan[]>([]);
-  const [gymProfile, setGymProfile] = useState<any>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [isRecordModalOpen, setIsRecordModalOpen] = useState<boolean>(false);
-  const [isPendingModalOpen, setIsPendingModalOpen] = useState<boolean>(false);
-  const [memberForPayment, setMemberForPayment] = useState<GymMember | null>(null);
-  const [search, setSearch] = useState<string>('');
-  const debouncedSearch = useDebounce(search, 300);
+const RANGES = [
+  { value: 'today', label: 'Today' },
+  { value: 'yesterday', label: 'Yesterday' },
+  { value: 'week', label: 'This week' },
+  { value: 'month', label: 'This month' },
+  { value: 'last_month', label: 'Last month' },
+  { value: 'custom', label: 'Pick dates…' },
+];
 
-  const fetchData = useCallback(async () => {
-    try {
-      setIsLoading(true);
-      const [paymentsRes, membersRes, plansRes, profileRes] = await Promise.allSettled([
-        gymAdminApi.getPayments(),
-        gymAdminApi.getMembers(),
-        gymAdminApi.getMembershipPlans(),
-        gymAdminApi.getProfileSettings(),
-      ]);
+const toPeriod = (d: DueRow): MemberPeriod => ({
+  id: d.periodId, plan: d.plan, startDate: d.startDate, endDate: d.endDate, status: d.overdue ? 'ended' : 'current',
+  total: d.total, discount: 0, paid: d.paid, balance: d.balance, daysLeft: null, totalDays: 1, payments: [], canCancel: false,
+});
 
-      if (paymentsRes.status === 'fulfilled' && Array.isArray(paymentsRes.value?.data)) {
-        setPayments(paymentsRes.value.data);
-      }
-      if (membersRes.status === 'fulfilled' && Array.isArray(membersRes.value?.data)) {
-        setMembers(membersRes.value.data);
-      }
-      if (plansRes.status === 'fulfilled' && Array.isArray(plansRes.value?.data)) {
-        setPlans(plansRes.value.data);
-      }
-      if (profileRes.status === 'fulfilled' && profileRes.value?.data) {
-        setGymProfile(profileRes.value.data);
-      }
-    } catch (err) {
-      console.error('Failed to load payments:', err);
-    } finally {
-      setIsLoading(false);
+/** What a gym owner needs from Payments: who owes, take a payment, today's cash, find a receipt. */
+export default function PaymentsPage() {
+  const { gymName, hasFeature } = useGymAdmin();
+  const canCollect = hasFeature('payments');
+  const [tab, setTab] = useState<Tab>('dues');
+  const [dueSearch, setDueSearch] = useState('');
+  const [collect, setCollect] = useState<{ memberId: string; period: MemberPeriod } | null>(null);
+  const [renew, setRenew] = useState<MemberProfile | null>(null);
+  const [record, setRecord] = useState(false);
+  // dashboard quick action: ?record=1 opens the modal straight away
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    if (q.get('record') === '1') {
+      setRecord(true);
+      window.history.replaceState(null, '', window.location.pathname);
     }
   }, []);
 
-  useEffect(() => {
-    fetchData();
-  }, [fetchData]);
+  const summary = useApi(() => paymentsPageApi.summary(), []);
+  const dues = useApi(() => paymentsPageApi.dues(), []);
+  const plans = useApi(() => membershipPlansApi.planOptions(), []);
+  const list = usePagedQuery<PaymentList, Filters>((q) => paymentsPageApi.list(q), { range: 'today', method: 'all', from: '', to: '' });
 
-  const handleRecordPayment = async (dto: RecordPaymentDto) => {
-    try {
-      await gymAdminApi.recordPayment(dto);
-      message.success('Payment recorded successfully');
-      fetchData();
-    } catch (err) {
-      message.error('Failed to record payment');
-      throw err;
-    }
+  const s = summary.data;
+  const dueItems = useMemo(() => {
+    const t = dueSearch.trim().toLowerCase();
+    const all = dues.data ?? [];
+    return t ? all.filter((d) => `${d.memberName} ${d.memberCode} ${d.phone}`.toLowerCase().includes(t)) : all;
+  }, [dues.data, dueSearch]);
+
+  const refresh = () => {
+    summary.reload();
+    dues.reload();
+    list.reload();
   };
 
-  const todayDate = new Date().toLocaleDateString('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  });
-
-  const todayTotal = payments
-    .filter((p) => p.date === todayDate || p.date.includes('Today'))
-    .reduce((acc, p) => acc + (p.amount || 0), 0);
-
-  const monthlyTotal = payments.reduce((acc, p) => acc + (p.amount || 0), 0);
-
-  // Members with pending balance amount
-  const membersWithPending = React.useMemo(() => {
-    return members.filter((m) => m.balanceAmount && Number(m.balanceAmount) > 0);
-  }, [members]);
-
-  const pendingTotal = React.useMemo(() => {
-    return membersWithPending.reduce((acc, m) => acc + Number(m.balanceAmount || 0), 0);
-  }, [membersWithPending]);
-
-  const [methodFilter, setMethodFilter] = useState<string>('');
-  const [statusFilter, setStatusFilter] = useState<string>('');
-
-  const filteredPayments = React.useMemo(() => {
-    return payments.filter((p) => {
-      const q = debouncedSearch.toLowerCase().trim();
-      const matchSearch =
-        !q ||
-        p.memberName?.toLowerCase().includes(q) ||
-        p.plan?.toLowerCase().includes(q) ||
-        p.method?.toLowerCase().includes(q) ||
-        p.date?.toLowerCase().includes(q);
-
-      const matchMethod = !methodFilter || p.method?.toLowerCase() === methodFilter.toLowerCase();
-      const matchStatus = !statusFilter || p.status?.toLowerCase() === statusFilter.toLowerCase();
-
-      return matchSearch && matchMethod && matchStatus;
-    });
-  }, [payments, debouncedSearch, methodFilter, statusFilter]);
-
-  const handleCollectPending = (m: GymMember) => {
-    setMemberForPayment(m);
-    setIsRecordModalOpen(true);
-  };
+  const todaySplit = s ? PAY_METHODS.filter((m) => s.today.byMethod[m.value]).map((m) => `${m.label} ${fmtMoney(s.today.byMethod[m.value])}`).join(' · ') : '';
+  const data = list.data;
+  const totals = data?.counts;
 
   return (
     <>
-      <GymAdminTopbar
-        title="Payments"
-        subtitle="Track collections, invoices, and member payment history."
-        actions={
-          <PrimaryButton
+      <GymAdminTopbar title="Payments" subtitle="Who owes you, and every payment received." actions={canCollect ? <PillButton icon={Plus} onClick={() => setRecord(true)}>Record payment</PillButton> : undefined} />
+
+      <motion.main variants={dashStagger} initial="hidden" animate="show" className="w-full px-4 sm:px-6 lg:px-8 pt-1 pb-24 md:pb-12 space-y-4">
+        {/* three numbers */}
+        <motion.div variants={dashItem} className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <button type="button" onClick={() => setTab('dues')} className="g-card px-5 py-4 text-left cursor-pointer hover:shadow-md transition-shadow">
+            <div className="text-[13px] text-gyment-muted">Due</div>
+            <div className={`mt-1 text-[28px] font-semibold tabular-nums ${s && s.dues.amount > 0 ? 'text-danger' : 'text-gyment-text'}`}>{s ? fmtMoney(s.dues.amount) : '—'}</div>
+            <div className="text-[12.5px] text-gyment-muted">{s ? (s.dues.members ? `from ${plural(s.dues.members, 'member')}` : 'Everyone is paid up') : ' '}</div>
+          </button>
+          <button
+            type="button"
             onClick={() => {
-              setMemberForPayment(null);
-              setIsRecordModalOpen(true);
+              setTab('payments');
+              list.setFilter('range', 'today');
             }}
-            icon={<Plus className="w-3.5 h-3.5 stroke-[2.4]" />}
+            className="g-card px-5 py-4 text-left cursor-pointer hover:shadow-md transition-shadow"
           >
-            Record Payment
-          </PrimaryButton>
-        }
-      />
-      <main className="p-4 sm:p-6 lg:p-7 w-full mx-auto pb-24 md:pb-12 space-y-6">
-        {/* KPI stats */}
-        <MotionFadeIn delay={0.04}>
-          <PaymentsKpis
-            todayTotal={todayTotal}
-            monthlyTotal={monthlyTotal}
-            paymentCount={payments.length}
-            pendingTotal={pendingTotal}
-            pendingMembersCount={membersWithPending.length}
-            onOpenPendingMembers={() => setIsPendingModalOpen(true)}
-          />
-        </MotionFadeIn>
-
-        {/* Table Toolbar: Search on left, dropdowns on right */}
-        <MotionFadeIn delay={0.12} className="space-y-3">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="w-full sm:w-72">
-              <Input
-                allowClear
-                prefix={<Search className="w-3.5 h-3.5 text-muted mr-1.5" />}
-                placeholder="Search member, plan, method..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="w-full h-[36px] text-xs"
-              />
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2.5">
-              <Select
-                allowClear
-                placeholder="All Statuses"
-                value={statusFilter || undefined}
-                onChange={(val) => setStatusFilter(val || '')}
-                className="w-full sm:w-36 h-[36px] text-xs"
-                options={[
-                  { value: '', label: 'All Statuses' },
-                  { value: 'paid', label: 'Paid' },
-                  { value: 'pending', label: 'Pending' },
-                  { value: 'overdue', label: 'Overdue' },
-                  { value: 'failed', label: 'Failed' },
-                ]}
-              />
-
-              <Select
-                allowClear
-                placeholder="All Methods"
-                value={methodFilter || undefined}
-                onChange={(val) => setMethodFilter(val || '')}
-                className="w-full sm:w-36 h-[36px] text-xs"
-                options={[
-                  { value: '', label: 'All Methods' },
-                  { value: 'upi', label: 'UPI' },
-                  { value: 'cash', label: 'Cash' },
-                  { value: 'card', label: 'Card' },
-                  { value: 'net_banking', label: 'Net Banking' },
-                ]}
-              />
-            </div>
-          </div>
-          <PaymentsTable
-            payments={filteredPayments}
-            onReceiptClick={(p) => {
-              message.info(`Generating receipt for ${p.memberName}...`);
+            <div className="text-[13px] text-gyment-muted">Collected today</div>
+            <div className="mt-1 text-[28px] font-semibold tabular-nums text-[#1f8954]">{s ? fmtMoney(s.today.amount) : '—'}</div>
+            <div className="text-[12.5px] text-gyment-muted truncate">{s ? todaySplit || 'Nothing yet today' : ' '}</div>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setTab('payments');
+              list.setFilter('range', 'month');
             }}
-          />
-        </MotionFadeIn>
+            className="g-card px-5 py-4 text-left cursor-pointer hover:shadow-md transition-shadow"
+          >
+            <div className="text-[13px] text-gyment-muted">This month</div>
+            <div className="mt-1 text-[28px] font-semibold tabular-nums text-gyment-text">{s ? fmtMoney(s.month.amount) : '—'}</div>
+            <div className="text-[12.5px] text-gyment-muted">{s ? plural(s.month.count, 'payment') : ' '}</div>
+          </button>
+        </motion.div>
 
-      {/* Record Payment Modal */}
+        <motion.section variants={dashItem} className="g-card p-4 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <PanelTabs<Tab>
+              id="pay-tabs"
+              value={tab}
+              onChange={setTab}
+              tabs={[
+                { value: 'dues', label: `Dues${dues.data ? ` (${dues.data.length})` : ''}` },
+                { value: 'payments', label: 'Payments' },
+              ]}
+            />
+          </div>
+
+          {tab === 'dues' ? (
+            <>
+              <input value={dueSearch} onChange={(e) => setDueSearch(e.target.value)} placeholder="Find a member" aria-label="Find a member with dues" className="mt-1 w-full sm:w-[320px] h-10 px-4 rounded-full border border-primary/15 bg-white/80 dark:bg-white/[0.04] text-[14px] outline-none focus:border-primary" />
+              <div className="mt-2">
+                {dues.loading && !dues.data ? <SkeletonRows rows={4} /> : <DuesList items={dueItems} gymName={gymName} canCollect={canCollect} onCollect={(d) => setCollect({ memberId: d.memberId, period: toPeriod(d) })} />}
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="mt-1 flex flex-wrap items-center gap-2.5">
+                <input value={list.search} onChange={(e) => list.setSearch(e.target.value)} placeholder="Name, mobile, receipt no. or UPI ref" aria-label="Search payments" className="w-full sm:w-[300px] h-10 px-4 rounded-full border border-primary/15 bg-white/80 dark:bg-white/[0.04] text-[14px] outline-none focus:border-primary" />
+                <Select aria-label="Date" value={list.filters.range} onChange={(v) => list.setFilter('range', v)} options={RANGES} className="auth-pill-select w-[calc(50%-5px)] sm:w-[150px]" />
+                {list.filters.range === 'custom' && (
+                  <DatePicker.RangePicker
+                    allowClear={false}
+                    format="D MMM YYYY"
+                    disabledDate={(d) => d.isAfter(dayjs(), 'day')}
+                    value={list.filters.from ? [dayjs(list.filters.from), dayjs(list.filters.to || list.filters.from)] : null}
+                    onChange={(v) => {
+                      list.setFilter('from', v?.[0]?.format('YYYY-MM-DD') ?? '');
+                      list.setFilter('to', v?.[1]?.format('YYYY-MM-DD') ?? '');
+                    }}
+                    className="h-10 rounded-full"
+                  />
+                )}
+                <Select aria-label="Method" value={list.filters.method} onChange={(v) => list.setFilter('method', v)} options={[{ value: 'all', label: 'All methods' }, ...PAY_METHODS.map((m) => ({ value: m.value, label: m.label }))]} className="auth-pill-select w-[calc(50%-5px)] sm:w-[150px]" />
+              </div>
+              {totals && data && (
+                <div className="mt-4 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-[13px] text-gyment-muted">
+                  <span>Showing</span>
+                  <span className="text-[17px] font-semibold text-gyment-text tabular-nums">{fmtMoney(totals.amount)}</span>
+                  <span>from {plural(data.total, 'payment')}</span>
+                  {PAY_METHODS.filter((m) => totals.byMethod[m.value]).map((m) => (
+                    <span key={m.value}>· {m.label} {fmtMoney(totals.byMethod[m.value])}</span>
+                  ))}
+                </div>
+              )}
+              <div className={`mt-1 transition-opacity ${list.loading && data ? 'opacity-60' : ''}`}>{list.loading && !data ? <SkeletonRows rows={5} /> : <ReceivedList items={data?.items ?? []} gymName={gymName} />}</div>
+              {data && data.total > data.pageSize && (
+                <div className="pt-3">
+                  <ListPagination page={data.page} pageSize={data.pageSize} total={data.total} noun="payments" onChange={list.setPage} />
+                </div>
+              )}
+            </>
+          )}
+        </motion.section>
+      </motion.main>
+
       <RecordPaymentModal
-        isOpen={isRecordModalOpen}
-        onClose={() => {
-          setIsRecordModalOpen(false);
-          setMemberForPayment(null);
+        open={record}
+        onClose={() => setRecord(false)}
+        onCollect={(memberId, period) => {
+          setRecord(false);
+          setCollect({ memberId, period });
         }}
-        onSubmit={handleRecordPayment}
-        members={members}
-        plans={plans}
-        initialMember={memberForPayment}
+        onRenew={(m) => {
+          setRecord(false);
+          setRenew(m);
+        }}
       />
-
-      {/* Pending Members Dues List Modal */}
-      <PendingMembersModal
-        isOpen={isPendingModalOpen}
-        onClose={() => setIsPendingModalOpen(false)}
-        membersWithPending={membersWithPending}
-        onCollectPayment={handleCollectPending}
-        gymName={gymProfile?.gymName || 'Gyment'}
-      />
-      </main>
+      <CollectModal open={!!collect} memberId={collect?.memberId ?? ''} period={collect?.period ?? null} onClose={() => setCollect(null)} onDone={refresh} />
+      <RenewModal open={!!renew} member={renew} plans={plans.data ?? []} onClose={() => setRenew(null)} onDone={refresh} />
     </>
   );
 }

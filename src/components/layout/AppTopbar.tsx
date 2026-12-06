@@ -77,7 +77,7 @@ export function AppTopbar({
         <motion.div key={title} initial="hidden" animate="show" variants={headStagger} className="flex-1 min-w-0">
           <motion.h1
             variants={headItem}
-            className="m-0 truncate text-[19px] sm:text-[24px] lg:text-[26px] font-semibold tracking-[-0.025em] leading-tight text-gyment-text dark:text-white"
+            className="m-0 truncate text-[19px] sm:text-[24px] lg:text-[26px] font-semibold tracking-tight leading-tight text-gyment-text dark:text-white"
             suppressHydrationWarning
           >
             {title}
@@ -131,9 +131,9 @@ export function AppTopbar({
               className={iconBtn}
               aria-label="View notifications"
             >
-              <Bell className="w-[17px] h-[17px]" />
+              <Bell className="w-4.25 h-4.25" />
               {unreadCount > 0 && (
-                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-danger text-white text-[10px] font-bold leading-[18px] text-center tabular-nums ring-2 ring-white dark:ring-[#141414]">
+                <span className="absolute -top-1 -right-1 min-w-4.5 h-4.5 px-1 rounded-full bg-danger text-white text-[10px] font-bold leading-4.5 text-center tabular-nums ring-2 ring-white dark:ring-[#141414]">
                   {unreadCount > 99 ? '99+' : unreadCount}
                 </span>
               )}
@@ -152,7 +152,7 @@ export function AppTopbar({
               aria-label="Open profile menu"
               suppressHydrationWarning
             >
-              {userInitials}
+              {userInitials || <span className="w-3.5 h-3.5 rounded-full bg-white/30 animate-pulse" />}
             </button>
             {renderProfileMenu(profileOpen, () => setProfileOpen(false))}
           </div>

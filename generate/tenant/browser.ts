@@ -57,3 +57,23 @@ export type GymSetting = Prisma.GymSettingModel
  * 
  */
 export type WorkoutPlan = Prisma.WorkoutPlanModel
+/**
+ * Model MembershipFreeze
+ * A pause on a membership period: the period (and any later ones) were pushed back by `days`.
+ */
+export type MembershipFreeze = Prisma.MembershipFreezeModel
+/**
+ * Model MemberNote
+ * 
+ */
+export type MemberNote = Prisma.MemberNoteModel
+/**
+ * Model MemberMeasurement
+ * 
+ */
+export type MemberMeasurement = Prisma.MemberMeasurementModel
+/**
+ * Model MemberActivity
+ * Who did what on a member's account (renewed, collected, froze, checked in …).
+ */
+export type MemberActivity = Prisma.MemberActivityModel

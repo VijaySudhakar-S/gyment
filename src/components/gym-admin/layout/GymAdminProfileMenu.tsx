@@ -3,9 +3,11 @@
 import React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { User, Settings, LogOut, Moon, Sun } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Building2, KeyRound, LogOut, Moon, Sun } from 'lucide-react';
 import { tokenStorage } from '@/lib/auth/tokenStorage';
 import { useTheme } from '@/context/ThemeContext';
+import { useGymAdmin } from '@/context/GymAdminContext';
 
 interface GymAdminProfileMenuProps {
   isOpen: boolean;
@@ -13,89 +15,64 @@ interface GymAdminProfileMenuProps {
   className?: string;
 }
 
-export const GymAdminProfileMenu: React.FC<GymAdminProfileMenuProps> = ({
-  isOpen,
-  onClose,
-  className,
-}) => {
+const ROLE: Record<string, string> = { GYM_ADMIN: 'Owner', RECEPTIONIST: 'Front desk', TRAINER: 'Trainer' };
+
+/** Compact account menu (sidebar footer and top bar). Opens with a short fade + rise from its anchor. */
+export const GymAdminProfileMenu: React.FC<GymAdminProfileMenuProps> = ({ isOpen, onClose, className }) => {
   const router = useRouter();
   const { isDark, toggleTheme } = useTheme();
+  const { gymName, planName } = useGymAdmin();
+  const user = typeof window !== 'undefined' ? tokenStorage.getUser() : null;
+  const fromBottom = !!className; // sidebar footer opens upward
+  const role = ROLE[String(user?.role)] ?? 'Admin';
 
-  if (!isOpen) return null;
+  const logout = () => {
+    onClose();
+    tokenStorage.clearSession();
+    router.replace('/login');
+  };
 
-  const user = tokenStorage.getUser();
-  const displayName = user?.name || 'Gym Admin';
-  const displayEmail = user?.email || 'Owner Account';
+  const item = 'flex items-center gap-2.5 w-full h-9 px-2.5 rounded-lg text-[13px] font-medium text-gyment-text hover:bg-gyment-text/[0.05] transition-colors text-left cursor-pointer';
 
- const handleLogout = () => {
- onClose();
- tokenStorage.clearSession();
- router.replace('/login');
- };
-
- return (
- <div
- className={`${
- className || 'absolute top-13 right-0 w-55'
- } bg-white border border-gyment-border rounded-xl shadow-[0_16px_40px_rgba(0,0,0,0.15)] z-60 overflow-hidden divide-y divide-gyment-border animate-in fade-in zoom-in-95 duration-100`}
- >
- <div className="p-3 bg-gyment-bg">
- <div className="text-xs font-bold text-gyment-text truncate">
- {displayName}
- </div>
- <div className="text-[11px] text-gyment-muted truncate">
- {displayEmail}
- </div>
- </div>
-
- <div className="py-1">
- <Link
- href="/gym-admin/settings"
- onClick={onClose}
- className="flex items-center gap-2 px-3.5 py-2.5 text-xs font-semibold text-gyment-text hover:bg-gyment-bg transition-colors"
- >
- <User className="w-4 h-4 text-gyment-muted" />
- <span>Gym Profile</span>
- </Link>
- <Link
- href="/gym-admin/settings"
- onClick={onClose}
- className="flex items-center gap-2 px-3.5 py-2.5 text-xs font-semibold text-gyment-text hover:bg-gyment-bg transition-colors"
- >
- <Settings className="w-4 h-4 text-gyment-muted" />
- <span>Account Settings</span>
- </Link>
- <button
- type="button"
- onClick={() => {
- toggleTheme();
- }}
- className="flex items-center justify-between w-full px-3.5 py-2.5 text-xs font-semibold text-gyment-text hover:bg-gyment-bg transition-colors text-left cursor-pointer"
- >
- <div className="flex items-center gap-2">
- {isDark ? (
- <Sun className="w-4 h-4 text-amber-400" />
- ) : (
- <Moon className="w-4 h-4 text-gyment-muted" />
- )}
- <span>{isDark ? 'Light Mode' : 'Dark Mode'}</span>
- </div>
- <span className="text-[10px] font-bold text-gyment-muted px-1.5 py-0.5 rounded bg-gyment-bg border border-gyment-border">
- {isDark ? 'ON' : 'OFF'}
- </span>
- </button>
- </div>
-
- <div className="py-1">
- <button
- onClick={handleLogout}
- type="button"
- className="flex items-center gap-2 w-full px-3.5 py-2.5 text-xs font-semibold text-danger dark:text-rose-400 hover:bg-danger-light/40 dark:hover:bg-rose-950/40 transition-colors text-left cursor-pointer"
- >
- <LogOut className="w-4 h-4 text-danger dark:text-rose-400" />
- <span>Log Out</span>
- </button>
- </div>
- </div>
- );
+  return (
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          role="menu"
+          initial={{ opacity: 0, y: fromBottom ? 8 : -8, scale: 0.97 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: fromBottom ? 6 : -6, scale: 0.98 }}
+          transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+          style={{ transformOrigin: fromBottom ? 'bottom left' : 'top right' }}
+          className={`${className ? `${className} !right-auto` : 'absolute top-13 right-0'} !w-[240px] bg-white dark:bg-[#18201b] border border-gyment-text/[0.08] rounded-xl shadow-[0_18px_40px_-14px_rgba(20,48,31,0.35)] z-60 p-1.5`}
+        >
+          <div className="px-2.5 pt-1.5 pb-2">
+            <div className="text-[13.5px] font-semibold text-gyment-text truncate">{user?.name || 'Gym admin'}</div>
+            <div className="text-[12px] text-gyment-muted truncate">{user?.email || ''}</div>
+            <div className="mt-1.5 text-[11.5px] text-gyment-muted truncate">
+              {role} · {gymName || 'Your gym'} · {planName}
+            </div>
+          </div>
+          <div className="my-1 border-t border-gyment-text/[0.07]" />
+          <Link href="/gym-admin/settings" onClick={onClose} className={`${item} !text-gyment-text`} role="menuitem">
+            <Building2 className="w-4 h-4 text-gyment-muted" /> Gym profile
+          </Link>
+          <Link href="/gym-admin/settings" onClick={onClose} className={`${item} !text-gyment-text`} role="menuitem">
+            <KeyRound className="w-4 h-4 text-gyment-muted" /> Account & password
+          </Link>
+          <button type="button" onClick={toggleTheme} className={item} role="menuitemcheckbox" aria-checked={isDark}>
+            {isDark ? <Sun className="w-4 h-4 text-gyment-muted" /> : <Moon className="w-4 h-4 text-gyment-muted" />}
+            <span className="flex-1">Dark mode</span>
+            <span className={`w-8 h-[18px] rounded-full p-0.5 transition-colors ${isDark ? 'bg-[#2fae68]' : 'bg-gyment-text/15'}`}>
+              <span className={`block w-3.5 h-3.5 rounded-full bg-white shadow transition-transform ${isDark ? 'translate-x-3.5' : ''}`} />
+            </span>
+          </button>
+          <div className="my-1 border-t border-gyment-text/[0.07]" />
+          <button type="button" onClick={logout} className={`${item} !text-danger hover:!bg-red-50 dark:hover:!bg-red-500/10`} role="menuitem">
+            <LogOut className="w-4 h-4" /> Log out
+          </button>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
 };

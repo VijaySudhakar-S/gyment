@@ -8,6 +8,7 @@ import { withSuperAdminAuth } from '@helpers/withSuperAdminAuth';
 import { actorId } from '@/lib/billing/http';
 import { getBillingConfig } from '@/lib/billing/service';
 import { normalizePhone } from '@/lib/gyms/validate';
+import { passwordProblem } from '@/lib/auth/password';
 
 const db = adminDB as any;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -19,13 +20,6 @@ class InputError extends Error {
 }
 const text = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
 
-/** Password rule shared with the UI: 8+ chars, at least one letter and one number. */
-export function passwordProblem(pw: string): string | null {
-  if (pw.length < 8) return 'Use at least 8 characters.';
-  if (pw.length > 72) return 'Use 72 characters or fewer.';
-  if (!/[A-Za-z]/.test(pw) || !/\d/.test(pw)) return 'Use at least one letter and one number.';
-  return null;
-}
 
 async function settingsView(adminId: string) {
   const [me, c, billing] = await Promise.all([

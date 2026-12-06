@@ -1,36 +1,22 @@
 import { apiClient } from '@/lib/api/axiosClient';
-import { ApiResponse } from '@/types/api';
-import { GymStaff, CreateStaffDto } from '@/types/gymAdmin';
+import type { ApiResponse } from '@/types/api';
+import type { AccountCheck, AccountStatus, CreateStaffPayload, ResetPasswordPayload, StaffList, StaffListQuery, StaffMember, UpdateStaffPayload } from '@/types/team';
+
+const BASE = '/api/v1/gymadmin/staff';
 
 export const staffApi = {
-  getStaff: async (): Promise<ApiResponse<GymStaff[]>> => {
-    const res = await apiClient.get<ApiResponse<GymStaff[]>>('/api/v1/gymadmin/staff');
-    return res.data;
-  },
+  listStaff: async (q: StaffListQuery) => (await apiClient.get<ApiResponse<StaffList>>(BASE, { params: q })).data,
 
-  createStaff: async (data: CreateStaffDto): Promise<ApiResponse<GymStaff>> => {
-    const res = await apiClient.post<ApiResponse<GymStaff>>('/api/v1/gymadmin/staff', data);
-    return res.data;
-  },
+  createStaff: async (data: CreateStaffPayload) => (await apiClient.post<ApiResponse<StaffMember>>(BASE, data)).data,
 
-  toggleStaffStatus: async (
-    id: string | number,
-    status: 'Active' | 'Inactive'
-  ): Promise<ApiResponse<GymStaff>> => {
-    const res = await apiClient.patch<ApiResponse<GymStaff>>(`/api/v1/gymadmin/staff/${id}/status`, { status });
-    return res.data;
-  },
+  updateStaff: async (id: string, data: UpdateStaffPayload) => (await apiClient.patch<ApiResponse<StaffMember>>(`${BASE}/${id}`, data)).data,
 
-  checkUserByEmail: async (email: string): Promise<ApiResponse<{
-    exists: boolean;
-    isInCurrentGym?: boolean;
-    userName?: string;
-    phone?: string;
-    registeredGyms?: string[];
-  }>> => {
-    const res = await apiClient.get('/api/v1/gymadmin/staff/check-user', {
-      params: { email },
-    });
-    return res.data;
-  },
+  setStaffStatus: async (id: string, status: AccountStatus) => (await apiClient.patch<ApiResponse<StaffMember>>(`${BASE}/${id}`, { status })).data,
+
+  removeStaff: async (id: string) => (await apiClient.delete<ApiResponse<{ id: string; name: string }>>(`${BASE}/${id}`)).data,
+
+  resetStaffPassword: async (id: string, data: ResetPasswordPayload) => (await apiClient.post<ApiResponse<{ id: string }>>(`${BASE}/${id}/password`, data)).data,
+
+  /** Does a Gyment account already exist for this email or mobile? */
+  checkAccount: async (params: { email?: string; phone?: string }) => (await apiClient.get<ApiResponse<AccountCheck>>(`${BASE}/check-user`, { params })).data,
 };

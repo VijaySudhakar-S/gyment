@@ -46,7 +46,7 @@ apiClient.interceptors.response.use(
   (response) => {
     return response;
   },
-  async (error: AxiosError<{ status?: boolean; message?: string; errors?: string[]; field?: string | null }>) => {
+  async (error: AxiosError<{ status?: boolean; message?: string; errors?: string[]; field?: string | null; code?: string | null }>) => {
     const originalRequest = error.config as (InternalAxiosRequestConfig & { _retry?: boolean }) | undefined;
 
     if (!originalRequest) {
@@ -133,7 +133,7 @@ apiClient.interceptors.response.use(
       'An unexpected network error occurred.';
 
     // Keep the server's `field` so forms can show the error next to the right input
-    return Promise.reject(Object.assign(new Error(errorMessage), { field: errorData?.field ?? null, status: error.response?.status ?? null }));
+    return Promise.reject(Object.assign(new Error(errorMessage), { field: errorData?.field ?? null, code: errorData?.code ?? null, status: error.response?.status ?? null }));
   }
 );
 

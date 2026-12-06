@@ -161,16 +161,14 @@ function SidebarBody({
                       {!collapsed && !!item.badge && (
                         <span
                           aria-label={`${item.badge} unread`}
-                          className="relative ml-auto min-w-[22px] h-[20px] px-1.5 rounded-full bg-white text-[#14633d] text-[11px] font-bold leading-[20px] text-center tabular-nums shadow-[0_1px_2px_rgba(0,0,0,0.15)]"
+                          className="relative ml-auto min-w-5.5 h-5 px-1.5 rounded-full bg-white text-[#14633d] text-[11px] font-bold leading-5 text-center tabular-nums shadow-[0_1px_2px_rgba(0,0,0,0.15)]"
                         >
                           {item.badge > 99 ? '99+' : item.badge}
                         </span>
                       )}
-                      {!collapsed && active && !item.badge && (
-                        <span className="relative ml-auto w-1.5 h-1.5 rounded-full bg-white" />
-                      )}
+
                       {collapsed && !!item.badge && (
-                        <span className="absolute top-1 right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-[#ef4444] text-white text-[9.5px] font-bold leading-4 text-center ring-2 ring-[#1c7a4a]">
+                        <span className="absolute top-1 right-1.5 min-w-4 h-4 px-1 rounded-full bg-[#ef4444] text-white text-[9.5px] font-bold leading-4 text-center ring-2 ring-[#1c7a4a]">
                           {item.badge > 9 ? '9+' : item.badge}
                         </span>
                       )}
@@ -228,16 +226,16 @@ function SidebarBody({
               className="w-9 h-9 shrink-0 rounded-full bg-white/12 text-white border border-white/20 flex items-center justify-center text-[12px] font-semibold tracking-wide"
               suppressHydrationWarning
             >
-              {user.initials}
+              {user.initials || <span className="w-3.5 h-3.5 rounded-full bg-white/25 animate-pulse" />}
             </span>
             {!collapsed && (
               <>
                 <span className="min-w-0 flex-1 text-left leading-tight">
                   <span className="block text-[13px] font-semibold truncate" suppressHydrationWarning>
-                    {user.name}
+                    {user.name || <span className="block h-3 w-20 my-0.5 rounded bg-white/25 animate-pulse" />}
                   </span>
                   <span className="block text-[11px] text-white/55 truncate mt-0.5" suppressHydrationWarning>
-                    {user.caption}
+                    {user.caption || <span className="block h-2.5 w-14 rounded bg-white/15 animate-pulse" />}
                   </span>
                 </span>
                 <ChevronsUpDown className="w-4 h-4 text-white/30 shrink-0" />

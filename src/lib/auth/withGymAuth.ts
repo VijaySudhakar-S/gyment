@@ -83,3 +83,19 @@ export function withGymAuth(handler: (req: GymAuthRequest, res: NextApiResponse)
     }
   };
 }
+
+/**
+ * Restrict a gym route to some roles (use inside withGymAuth).
+ *   export default withGymAuth(withGymRole(['GYM_ADMIN'], handler));
+ */
+export function withGymRole(
+  roles: string[],
+  handler: (req: GymAuthRequest, res: NextApiResponse) => unknown | Promise<unknown>,
+) {
+  return (req: GymAuthRequest, res: NextApiResponse) => {
+    if (!req.user || !roles.includes(req.user.role)) {
+      return res.status(403).json({ status: false, code: 'FORBIDDEN_ROLE', message: 'Only the gym owner or a gym admin can do this.' });
+    }
+    return handler(req, res);
+  };
+}

@@ -1,5 +1,6 @@
 'use client';
 
+import { WhatsAppIcon } from '@/components/shared/WhatsAppIcon';
 import { attendanceApi } from '@/lib/api/gymadmin/attendance.api';
 import React, { useState } from 'react';
 import {
@@ -144,6 +145,14 @@ export const CheckInBox: React.FC<{
       return;
     }
 
+    // A barcode scanner "types" the member's card QR — check them in straight away.
+    if (q.startsWith('GYMENT-MQ:')) {
+      debounceTimerRef.current = setTimeout(() => {
+        onCheckIn({ method: 'qr', phoneOrId: q }).catch(() => undefined);
+      }, 200);
+      return;
+    }
+
     setIsSearching(true);
     debounceTimerRef.current = setTimeout(async () => {
       try {
@@ -188,7 +197,7 @@ export const CheckInBox: React.FC<{
             Front Desk Direct Attendance
           </h3>
           <p className="text-xs text-muted mt-0.5">
-            Search any member by name, mobile number, or ID to mark attendance. Members can also scan the Entrance QR poster.
+            Search a member by name, mobile or ID — or scan their check-in QR with a barcode scanner. Members can also scan the Entrance QR poster.
           </p>
         </div>
 
@@ -455,7 +464,7 @@ export const AbsenteesTable: React.FC<{
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 font-semibold text-xs border border-emerald-200 dark:border-emerald-800 transition-colors"
           >
-            <Send className="w-3.5 h-3.5" />
+            <WhatsAppIcon className="w-3.5 h-3.5" />
             WhatsApp Nudge
           </a>
         );

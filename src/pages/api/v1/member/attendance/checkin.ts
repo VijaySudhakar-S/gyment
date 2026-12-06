@@ -2,6 +2,7 @@ import type { NextApiResponse } from 'next';
 import LoggerInstance from '@loaders/logger';
 import { withMemberAuth, MemberAuthRequest } from '@/lib/auth/memberAuth';
 import { verifyGymQrToken } from '@/lib/auth/gymQr';
+import { checkInBlock, logActivity } from '@/lib/gymadmin/members/actions';
 
 /**
  * POST /api/v1/member/attendance/checkin  { qrToken }
@@ -48,19 +49,24 @@ async function handler(req: MemberAuthRequest, res: NextApiResponse) {
       return res.status(403).json({ status: false, message: 'Your membership has expired. Please renew at the front desk.' });
     }
 
-    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const block = await checkInBlock(db, member.id);
+    if (block) return res.status(403).json({ status: false, message: `${block} Please contact the front desk.` });
+
+    // India calendar day, whatever the server's time zone
+    const startOfToday = new Date(`${new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(now)}T00:00:00+05:30`);
     const existing = await db.attendance.findFirst({
-      where: { memberId: member.id, date: { gte: startOfToday } },
+      where: { memberId: member.id, checkIn: { gte: startOfToday } },
       select: { checkIn: true },
     });
     if (existing) {
-      const t = existing.checkIn.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true });
+      const t = existing.checkIn.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Kolkata' });
       return res.status(409).json({ status: false, message: `You already checked in today at ${t}.` });
     }
 
     const attendance = await db.attendance.create({
       data: { memberId: member.id, date: now, checkIn: now, method: 'QR_CODE', status: 'PRESENT' },
     });
+    await logActivity(db, member.id, 'checkin', 'Checked in by scanning the entrance QR', `${member.firstName} (member app)`);
 
     return res.status(201).json({
       status: true,

@@ -105,6 +105,7 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
       status: true,
       message: 'Subscription data retrieved successfully',
       data: {
+        gymName: req.user?.gymName ?? null,
         subscription,
         availablePlans: formattedPlans,
       },

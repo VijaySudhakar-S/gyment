@@ -1,182 +1,97 @@
-import React from 'react';
-import { Table, Button, Popconfirm } from 'antd';
-import type { TableColumnsType, TablePaginationConfig } from 'antd';
-import { GymMember } from '@/types/gymAdmin';
-import { GymStatusBadge } from '@/components/gym-admin/shared/GymStatusBadge';
-import { GymEmptyState } from '@/components/gym-admin/shared/GymEmptyState';
-import { getInitials } from '@/utils/gymAdminHelpers';
-import { Users, Eye, Edit2, Trash2 } from 'lucide-react';
+'use client';
 
-interface MembersTableProps {
-  members: GymMember[];
-  isLoading?: boolean;
-  onViewMember: (member: GymMember) => void;
-  onEditMember?: (member: GymMember) => void;
-  onDeleteMember?: (member: GymMember) => void;
-  onAddMember?: () => void;
-  pagination?: TablePaginationConfig | false;
-  onChange?: (pagination: TablePaginationConfig) => void;
+import React from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Pencil, Power, Trash2 } from 'lucide-react';
+import { Chip, PersonCell, RowActions, StatusDot, rowMotion } from '@/components/gym-admin/shared/list/ListKit';
+import { MEMBER_STATE_META } from '@/constants/members';
+import { fmtDate, fmtMoney, timeAgo } from '@/lib/formatters';
+import type { MembersTableProps } from '@/types/membershipsUi';
+
+const GRID = 'lg:grid lg:grid-cols-[minmax(220px,1.5fr)_minmax(170px,1.1fr)_120px_110px_minmax(110px,0.8fr)_110px_120px] lg:items-center lg:gap-4';
+
+function daysText(daysLeft: number | null, state: string) {
+  if (daysLeft === null) return null;
+  if (state === 'expired') return daysLeft === 0 ? 'Ended today' : `Ended ${Math.abs(daysLeft)}d ago`;
+  return `${daysLeft} day${daysLeft === 1 ? '' : 's'} left`;
 }
 
-export const MembersTable: React.FC<MembersTableProps> = ({
-  members,
-  isLoading,
-  onViewMember,
-  onEditMember,
-  onDeleteMember,
-  onAddMember,
-  pagination = {
-    pageSize: 10,
-    showSizeChanger: true,
-    showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} members`,
-  },
-  onChange,
-}) => {
-  const columns: TableColumnsType<GymMember> = [
-    {
-      title: 'MEMBER',
-      dataIndex: 'name',
-      key: 'name',
-      render: (_, record) => (
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-extrabold flex items-center justify-center text-xs shrink-0 border border-emerald-500/20">
-            {getInitials(record.name)}
-          </div>
-          <div>
-            <div className="font-bold text-gyment-text text-[13.5px]">
-              {record.name}
-            </div>
-            {record.email && (
-              <div className="text-xs text-gyment-muted truncate max-w-37">
-                {record.email}
-              </div>
-            )}
-          </div>
-        </div>
-      ),
-    },
-    {
-      title: 'PHONE',
-      dataIndex: 'phone',
-      key: 'phone',
-      render: (val) => (
-        <span className="text-gyment-text font-medium text-[13px]">{val || '—'}</span>
-      ),
-    },
-    {
-      title: 'MEMBERSHIP',
-      dataIndex: 'plan',
-      key: 'plan',
-      render: (val) => (
-        <span className="font-semibold text-gyment-text text-[13px]">{val}</span>
-      ),
-    },
-    {
-      title: 'JOIN DATE',
-      dataIndex: 'joinDate',
-      key: 'joinDate',
-      render: (val) => (
-        <span className="text-gyment-muted text-[13px]">{val || '—'}</span>
-      ),
-    },
-    {
-      title: 'EXPIRY',
-      dataIndex: 'expiry',
-      key: 'expiry',
-      render: (val) => (
-        <span className="text-gyment-muted text-[13px]">{val || '—'}</span>
-      ),
-    },
-    {
-      title: 'STATUS',
-      dataIndex: 'status',
-      key: 'status',
-      render: (val) => <GymStatusBadge status={val} type="membership" />,
-    },
-    {
-      title: 'PAYMENT',
-      dataIndex: 'payment',
-      key: 'payment',
-      render: (val) => <GymStatusBadge status={val} type="payment" />,
-    },
-    {
-      title: 'TRAINER',
-      dataIndex: 'trainer',
-      key: 'trainer',
-      render: (val) => (
-        <span className="text-gyment-text font-medium text-[13px]">
-          {val || 'Not Assigned'}
-        </span>
-      ),
-    },
-    {
-      title: 'ACTION',
-      key: 'action',
-      align: 'right',
-      render: (_, record) => (
-        <div className="flex items-center justify-end gap-1.5">
-          <Button
-            size="small"
-            onClick={() => onViewMember(record)}
-            icon={<Eye className="w-3.5 h-3.5" />}
-            className="font-semibold text-xs rounded-lg"
-          >
-            View
-          </Button>
-          {onEditMember && (
-            <Button
-              size="small"
-              onClick={() => onEditMember(record)}
-              icon={<Edit2 className="w-3.5 h-3.5" />}
-              className="font-semibold text-xs rounded-lg"
-            >
-              Edit
-            </Button>
-          )}
-          {onDeleteMember && (
-            <Popconfirm
-              title="Delete Member"
-              description={`Are you sure you want to delete ${record.name}? This will remove attendance and subscription history.`}
-              onConfirm={() => onDeleteMember(record)}
-              okText="Delete"
-              cancelText="Cancel"
-              okButtonProps={{ danger: true }}
-            >
-              <Button
-                size="small"
-                danger
-                icon={<Trash2 className="w-3.5 h-3.5" />}
-                className="font-semibold text-xs rounded-lg"
-              />
-            </Popconfirm>
-          )}
-        </div>
-      ),
-    },
-  ];
-
+/** Members list: click a row to open the member; Edit / Disable / Delete in the menu. */
+export function MembersTable({ items, onOpen, onEdit, onToggleActive, onDelete, canDelete }: MembersTableProps) {
   return (
-    <div className="bg-white border border-gyment-border rounded-[14px] overflow-hidden shadow-2xs">
-      <Table<GymMember>
-        columns={columns}
-        dataSource={members}
-        rowKey="id"
-        loading={isLoading}
-        pagination={pagination}
-        onChange={(p) => onChange?.(p)}
-        locale={{
-          emptyText: (
-            <div className="py-6">
-              <GymEmptyState
-                icon={Users}
-                title="No members found"
-                description="Try adjusting your search criteria or add your first gym member."
-                action={onAddMember ? { label: 'Add Member', onClick: onAddMember } : undefined}
-              />
-            </div>
-          ),
-        }}
-      />
+    <div>
+      <div className={`hidden ${GRID} px-5 py-3 text-[11.5px] font-semibold uppercase tracking-[0.08em] text-gyment-muted border-b border-primary/10`}>
+        <span>Member</span>
+        <span>Plan</span>
+        <span>Status</span>
+        <span>Dues</span>
+        <span>Trainer</span>
+        <span>Last visit</span>
+        <span className="text-right">Actions</span>
+      </div>
+      <ul className="m-0 p-0 list-none divide-y divide-primary/10">
+        <AnimatePresence initial={false}>
+          {items.map((m, i) => {
+            const st = MEMBER_STATE_META[m.state];
+            const ends = m.endDate ? fmtDate(m.endDate) : null;
+            const sub = m.state === 'expiring' || m.state === 'expired' ? daysText(m.daysLeft, m.state) : ends ? `Till ${ends}` : null;
+            return (
+              <motion.li
+                key={m.id}
+                layout
+                {...rowMotion}
+                transition={{ ...rowMotion.transition, delay: Math.min(i, 10) * 0.025 }}
+                onClick={() => onOpen(m)}
+                className={`${GRID} px-4 sm:px-5 py-3 flex flex-col gap-1.5 cursor-pointer hover:bg-primary/3`}
+              >
+                {/* phone: two compact lines */}
+                <div className="lg:hidden flex items-start gap-3">
+                  <div className="min-w-0 flex-1">
+                    <PersonCell name={m.name} sub={`${m.memberCode} · ${m.phone}`} />
+                  </div>
+                  <div className="flex flex-col items-end gap-1 shrink-0">
+                    <StatusDot label={st.label} dot={st.dot} text={st.text} />
+                    {m.due > 0 && <Chip className="bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-300">{fmtMoney(m.due)} due</Chip>}
+                  </div>
+                </div>
+                <div className="lg:hidden flex items-center justify-between gap-3 pl-13 text-[12.5px] text-gyment-muted">
+                  <span className="truncate">
+                    <span className="text-gyment-text font-medium">{m.plan?.name ?? 'No plan'}</span>
+                    {sub && <span className={m.state === 'expiring' ? 'text-amber-700' : m.state === 'expired' ? 'text-danger' : ''}> · {sub}</span>}
+                  </span>
+                  <span className="shrink-0">{m.lastVisit ? timeAgo(m.lastVisit) : 'No visits'}</span>
+                </div>
+
+                <div className="hidden lg:block min-w-0"><PersonCell name={m.name} sub={`${m.memberCode} · ${m.phone}`} /></div>
+                <div className="hidden lg:block min-w-0">
+                  <div className="text-[13.5px] font-medium text-gyment-text truncate">{m.plan?.name ?? <span className="text-gyment-muted font-normal">No plan</span>}</div>
+                  {sub && <div className={`text-[12px] truncate ${m.state === 'expiring' ? 'text-amber-700 dark:text-amber-300' : m.state === 'expired' ? 'text-danger' : 'text-gyment-muted'}`}>{sub}</div>}
+                </div>
+                <div className="hidden lg:block"><StatusDot label={st.label} dot={st.dot} text={st.text} /></div>
+                <span className="hidden lg:inline text-[13px] tabular-nums">
+                  {m.due > 0 ? <Chip className="bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-300">{fmtMoney(m.due)} due</Chip> : <span className="text-gyment-muted">Paid</span>}
+                </span>
+                <span className="hidden lg:inline text-[13px] text-gyment-text truncate">
+                  {m.trainer?.name ?? <span className="text-gyment-muted">—</span>}
+                </span>
+                <span className="hidden lg:inline text-[13px] text-gyment-muted">
+                  {m.lastVisit ? timeAgo(m.lastVisit) : 'Never'}
+                </span>
+                <div className="hidden lg:block" onClick={(e) => e.stopPropagation()}>
+                  <RowActions
+                    primary={{ key: 'open', label: 'View', onClick: () => onOpen(m) }}
+                    more={[
+                      { key: 'edit', label: 'Edit details', icon: <Pencil className="w-4 h-4" />, onClick: () => onEdit(m) },
+                      { key: 'toggle', label: m.state === 'inactive' ? 'Mark active' : 'Mark inactive', icon: <Power className="w-4 h-4" />, onClick: () => onToggleActive(m) },
+                      ...(canDelete ? [{ key: 'del', label: 'Delete', icon: <Trash2 className="w-4 h-4" />, danger: true, onClick: () => onDelete(m) }] : []),
+                    ]}
+                  />
+                </div>
+              </motion.li>
+            );
+          })}
+        </AnimatePresence>
+      </ul>
     </div>
   );
-};
+}

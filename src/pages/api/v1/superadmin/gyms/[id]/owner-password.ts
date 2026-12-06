@@ -4,14 +4,8 @@ import { withSuperAdminAuth } from '@helpers/withSuperAdminAuth';
 import { adminDB } from '@loaders/prisma';
 import { hashPassword } from '@helpers/index';
 import LoggerInstance from '@loaders/logger';
+import { passwordProblem } from '@/lib/auth/password';
 
-/** Letters + digits, at least 8 characters. */
-function passwordProblem(pw: string): string | null {
-  if (pw.length < 8) return 'Use at least 8 characters.';
-  if (pw.length > 72) return 'Use at most 72 characters.';
-  if (!/[A-Za-z]/.test(pw) || !/\d/.test(pw)) return 'Use both letters and numbers.';
-  return null;
-}
 
 /** Readable generated password, e.g. Kp7mQx2vRt (no look-alike characters). */
 function generatePassword() {

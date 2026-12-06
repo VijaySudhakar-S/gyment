@@ -1,8 +1,9 @@
 import type { NextApiResponse } from 'next';
-import { withPlan, getGymEntitlements } from '@helpers/entitlements';
+import { withPlan } from '@helpers/entitlements';
 import { withGymAuth, GymAuthRequest } from '@helpers/withGymAuth';
 import LoggerInstance from '@loaders/logger';
-import { generateUniqueInvoiceNumber } from '@/utils/invoiceHelper';
+import { createMember } from '@/lib/gymadmin/members/service';
+import { sendTeamError } from '@/lib/gymadmin/http';
 
 async function handler(req: GymAuthRequest, res: NextApiResponse) {
   try {
@@ -197,225 +198,16 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
     }
 
     if (req.method === 'POST') {
-      const {
-        name,
-        phone,
-        email,
-        dateOfBirth,
-        gender,
-        joinDate,
-        plan,
-        startDate,
-        trainer,
-        address,
-        notes,
-        paymentStatus,
-        paymentMethod,
-        paidAmount,
-      } = req.body;
-
-      if (!name || !phone) {
-        return res.status(400).json({
-          status: false,
-          message: 'Member name and phone number are required',
+      try {
+        const m = await createMember(db, req.user!.gymId, req.user!.id, req.body || {});
+        return res.status(201).json({
+          status: true,
+          message: m.due > 0 ? `${m.name} (${m.memberCode}) was added. ₹${m.due.toLocaleString('en-IN')} is still due.` : `${m.name} (${m.memberCode}) was added.`,
+          data: m,
         });
+      } catch (e) {
+        return sendTeamError(res, e, 'Could not add the member.');
       }
-
-      const existing = await db.member.findUnique({
-        where: { phone: phone.trim() },
-      });
-
-      if (existing) {
-        return res.status(400).json({
-          status: false,
-          message: 'A member with this phone number already exists',
-        });
-      }
-
-      const nameParts = name.trim().split(/\s+/);
-      const firstName = nameParts[0];
-      const lastName = nameParts.slice(1).join(' ') || '';
-
-      const count = await db.member.count();
-      const memberCode = `M${String(count + 1).padStart(4, '0')}`;
-
-      let assignedTrainerId: string | null = null;
-      if (trainer && trainer !== 'Not Assigned') {
-        const ent = await getGymEntitlements(req.user!.gymId);
-        if (!ent?.enabledFeatures.trainer_workouts) {
-          return res.status(403).json({
-            status: false,
-            code: 'FEATURE_NOT_IN_PLAN',
-            message: `Assigning trainers isn't included in your ${ent?.planName || 'current'} plan.`,
-          });
-        }
-      }
-      if (trainer && trainer !== 'Not Assigned') {
-        const foundTrainer = await db.trainer.findFirst({
-          where: { name: trainer },
-        });
-        if (foundTrainer) {
-          assignedTrainerId = foundTrainer.id;
-        }
-      }
-
-      if (!plan || !plan.trim()) {
-        return res.status(400).json({
-          status: false,
-          message: 'Membership plan is required. Please create or select an active membership plan.',
-        });
-      }
-
-      const matchedPlan = await db.membershipPlan.findFirst({
-        where: { name: plan.trim(), isActive: true },
-      });
-
-      if (!matchedPlan) {
-        return res.status(400).json({
-          status: false,
-          message: `The selected membership plan "${plan}" does not exist or is inactive. Please create or select a valid plan.`,
-        });
-      }
-
-      const parsedJoinDate = joinDate ? new Date(joinDate) : new Date();
-      // Ensure start date cannot be before join date
-      let parsedStartDate = parsedJoinDate;
-      if (startDate) {
-        const customStart = new Date(startDate);
-        if (customStart.getTime() < parsedJoinDate.getTime()) {
-          return res.status(400).json({
-            status: false,
-            message: 'Membership start date cannot be earlier than the member join date.',
-          });
-        }
-        parsedStartDate = customStart;
-      }
-
-      const durationMonths = matchedPlan.durationMonths && matchedPlan.durationMonths > 0 ? matchedPlan.durationMonths : 1;
-      const parsedEndDate = new Date(parsedStartDate);
-      parsedEndDate.setMonth(parsedEndDate.getMonth() + durationMonths);
-
-      const parsedDob = dateOfBirth ? new Date(dateOfBirth) : null;
-      const normalizedGender =
-        gender?.toUpperCase() === 'FEMALE'
-          ? 'FEMALE'
-          : gender?.toUpperCase() === 'OTHER'
-          ? 'OTHER'
-          : 'MALE';
-
-      const newMember = await db.$transaction(async (tx) => {
-        const createdMember = await tx.member.create({
-          data: {
-            memberCode,
-            firstName,
-            lastName,
-            email: email ? email.trim() : null,
-            phone: phone.trim(),
-            gender: normalizedGender,
-            dob: parsedDob,
-            address: address || null,
-            notes: notes || null,
-            joinedDate: parsedJoinDate,
-            status: 'ACTIVE',
-            assignedTrainerId,
-          },
-        });
-
-        if (matchedPlan) {
-          const price = Number(matchedPlan.price);
-          const isPending = paymentStatus === 'Pending';
-          const actualPaid = isPending
-            ? (paidAmount !== undefined && paidAmount !== null && paidAmount !== '' ? Number(paidAmount) : 0)
-            : (paidAmount !== undefined && paidAmount !== null && paidAmount !== '' ? Number(paidAmount) : price);
-          const balance = Math.max(0, price - actualPaid);
-
-          const sub = await tx.subscription.create({
-            data: {
-              memberId: createdMember.id,
-              planId: matchedPlan.id,
-              startDate: parsedStartDate,
-              endDate: parsedEndDate,
-              status: 'ACTIVE',
-              totalAmount: price,
-              paidAmount: actualPaid,
-              balanceAmount: balance,
-            },
-          });
-
-          if (actualPaid > 0) {
-            const invoiceNumber = await generateUniqueInvoiceNumber(tx);
-            const methodUpper = (paymentMethod || 'CASH').toUpperCase();
-            const normalizedMethod =
-              methodUpper === 'UPI'
-                ? 'UPI'
-                : methodUpper === 'CARD'
-                ? 'CARD'
-                : methodUpper === 'BANK_TRANSFER' || methodUpper === 'BANK TRANSFER'
-                ? 'BANK_TRANSFER'
-                : 'CASH';
-
-            await tx.payment.create({
-              data: {
-                invoiceNumber,
-                memberId: createdMember.id,
-                subscriptionId: sub.id,
-                amount: actualPaid,
-                paymentMethod: normalizedMethod,
-                status: 'COMPLETED',
-                paymentDate: new Date(),
-                notes: isPending ? 'Partial initial payment' : 'Initial plan enrollment payment',
-              },
-            });
-          }
-        }
-
-        return createdMember;
-      });
-
-      const daysRemaining = Math.ceil(
-        (parsedEndDate.getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24)
-      );
-
-      const responseData = {
-        id: newMember.id,
-        name: `${newMember.firstName} ${newMember.lastName}`.trim(),
-        phone: newMember.phone,
-        email: newMember.email || '',
-        plan: matchedPlan?.name || 'General',
-        planId: matchedPlan?.id,
-        start: parsedStartDate.toLocaleDateString('en-GB', {
-          day: '2-digit',
-          month: 'short',
-          year: 'numeric',
-        }),
-        expiry: parsedEndDate.toLocaleDateString('en-GB', {
-          day: '2-digit',
-          month: 'short',
-          year: 'numeric',
-        }),
-        status: 'Active' as const,
-        daysRemaining,
-        payment: 'Paid' as const,
-        trainer: trainer || 'Not Assigned',
-        trainerId: assignedTrainerId,
-        joinDate: newMember.joinedDate.toLocaleDateString('en-GB', {
-          day: '2-digit',
-          month: 'short',
-          year: 'numeric',
-        }),
-        visits: 0,
-        monthVisits: 0,
-        notes: newMember.notes || '',
-        gender: newMember.gender === 'FEMALE' ? 'Female' : newMember.gender === 'OTHER' ? 'Other' : 'Male',
-        dateOfBirth: newMember.dob?.toISOString().split('T')[0],
-        address: newMember.address || '',
-      };
-
-      return res.status(201).json({
-        status: true,
-        message: 'Member created successfully',
-        data: responseData,
-      });
     }
 
     return res.status(405).json({ status: false, message: 'Method Not Allowed' });
