@@ -23,11 +23,15 @@ export default function SettingsPage() {
   ];
   const visible = tabs.filter((t) => !t.ownerOnly || isAdmin);
   const [tab, setTab] = useState<Tab>('gym');
+  const [seen, setSeen] = useState<Record<Tab, boolean>>({ gym: true, account: false, subscription: false, rules: false });
 
   // open the tab named in ?tab= (read after mount so server and client render the same)
   useEffect(() => {
     const t = new URLSearchParams(window.location.search).get('tab') as Tab | null;
-    if (t && ['gym', 'account', 'subscription', 'rules'].includes(t)) setTab(t);
+    if (t && ['gym', 'account', 'subscription', 'rules'].includes(t)) {
+      setTab(t);
+      setSeen((x) => ({ ...x, [t]: true }));
+    }
   }, []);
 
   useEffect(() => {
@@ -36,6 +40,7 @@ export default function SettingsPage() {
 
   const go = (t: Tab) => {
     setTab(t);
+    setSeen((x) => ({ ...x, [t]: true }));
     router.replace(`/gym-admin/settings?tab=${t}`, { scroll: false });
   };
 
@@ -43,7 +48,7 @@ export default function SettingsPage() {
     <>
       <GymAdminTopbar title="Settings" subtitle="Your gym details, your login, your GYMENT plan and a few rules." />
       <main className="w-full px-4 sm:px-6 lg:px-8 pt-1 pb-24 md:pb-12">
-        <div className="max-w-[1100px] space-y-4">
+        <div className="max-w-[1100px] space-y-4 g-stagger">
           <nav aria-label="Settings sections" className="w-fit max-w-full flex gap-1 overflow-x-auto [scrollbar-width:none] g-card p-1.5 !rounded-2xl">
             {visible.map((t) => {
               const on = tab === t.key;
@@ -58,24 +63,32 @@ export default function SettingsPage() {
           </nav>
 
           {!role ? <SettingsSkeleton /> : (
-          <motion.div key={tab} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }} className="space-y-4 min-w-0">
-            {tab === 'gym' && (
-              <>
-                <ProfileSection canEdit={isAdmin} />
-              </>
-            )}
-            {tab === 'account' && (
-              <>
-                <AccountSection />
-                <PasswordSection />
-              </>
-            )}
-            {tab === 'subscription' && isAdmin && <SubscriptionSection />}
-            {tab === 'rules' && <RulesSection canEdit={isAdmin} />}
-          </motion.div>
+          <div className="min-w-0">
+            {/* panels stay mounted after the first visit, so switching back is instant and never reloads */}
+            <Panel on={tab === 'gym'} seen={seen.gym}><ProfileSection canEdit={isAdmin} /></Panel>
+            <Panel on={tab === 'account'} seen={seen.account}><AccountSection /><PasswordSection /></Panel>
+            {isAdmin && <Panel on={tab === 'subscription'} seen={seen.subscription}><SubscriptionSection /></Panel>}
+            <Panel on={tab === 'rules'} seen={seen.rules}><RulesSection canEdit={isAdmin} /></Panel>
+          </div>
           )}
         </div>
       </main>
     </>
+  );
+}
+
+/** One settings tab: fades and rises in when chosen; hidden (but kept) when not. */
+function Panel({ on, seen, children }: { on: boolean; seen: boolean; children: React.ReactNode }) {
+  if (!seen && !on) return null;
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 10, filter: 'blur(4px)' }}
+      animate={on ? { opacity: 1, y: 0, filter: 'blur(0px)', display: 'block' } : { opacity: 0, y: 10, filter: 'blur(4px)', transitionEnd: { display: 'none' } }}
+      transition={on ? { duration: 0.35, ease: [0.22, 1, 0.36, 1], delay: 0.05 } : { duration: 0 }}
+      className="space-y-4"
+      aria-hidden={!on}
+    >
+      {children}
+    </motion.div>
   );
 }

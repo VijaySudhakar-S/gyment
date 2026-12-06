@@ -2,8 +2,9 @@
 
 import React, { useSyncExternalStore } from 'react';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
+import { animate, motion } from 'framer-motion';
 import { ArrowRight, CalendarClock, CalendarPlus, QrCode, ScanLine, UserPlus, Users, UserX, Wallet, IndianRupee } from 'lucide-react';
+import { RowsSkeleton } from '@/components/gym-admin/shared/Skeletons';
 import { GymAdminTopbar } from '@/components/gym-admin/layout/GymAdminTopbar';
 import { ActionList } from '@/components/gym-admin/analytics/AnalyticsBlocks';
 import { greetingFor, todayLabel } from '@/components/shared/DashboardKit';
@@ -35,7 +36,7 @@ export default function GymAdminDashboardPage() {
 
   const actions = (
     <div className="flex items-center gap-2">
-      {can('attendance_front_desk') && <Quick href="/gym-admin/attendance" icon={ScanLine} label="Check in a member" short="Check in" primary />}
+      {/* {can('attendance_front_desk') && <Quick href="/gym-admin/attendance" icon={ScanLine} label="Check in a member" short="Check in" primary />} */}
       {can('member_management') && <Quick href="/gym-admin/members?add=1" icon={UserPlus} label="Add member" short="Member" />}
       {money && <Quick href="/gym-admin/payments?record=1" icon={IndianRupee} label="Record payment" short="Payment" />}
     </div>
@@ -43,7 +44,7 @@ export default function GymAdminDashboardPage() {
 
   return (
     <>
-      <GymAdminTopbar title={first ? `${greetingFor()}, ${first}` : 'Dashboard'} subtitle={`${todayLabel()}${gymName ? ` · ${gymName}` : ''}`} actions={actions} />
+      <GymAdminTopbar title={first ? `${greetingFor()}, ${first}` : 'Dashboard'} subtitle={`${todayLabel()}${gymName ? ` · ${gymName}` : ''}`} actions={actions} fab={[...(can('attendance_front_desk') ? [{ icon: ScanLine, label: 'Check in a member', href: '/gym-admin/attendance' }] : []), ...(can('member_management') ? [{ icon: UserPlus, label: 'Add member', href: '/gym-admin/members?add=1' }] : []), ...(money ? [{ icon: IndianRupee, label: 'Record payment', href: '/gym-admin/payments?record=1' }] : [])]} />
       <motion.main variants={stagger} initial="hidden" animate="show" className="w-full px-4 sm:px-6 lg:px-8 pt-1 pb-24 md:pb-12 space-y-5">
         {!d ? (
           api.error ? <div className="g-card p-5 text-[13.5px] text-danger">{api.error.message}</div> : <DashSkeleton />
@@ -53,13 +54,22 @@ export default function GymAdminDashboardPage() {
             <motion.div variants={fade} className="grid grid-cols-1 lg:grid-cols-3 gap-4">
               <TodayHero d={d} money={money} />
               {money ? (
-                <Link href="/gym-admin/payments" className="group g-card p-5 sm:p-6 flex flex-col !text-gyment-text hover:-translate-y-0.5 transition-transform">
+                <Link href="/gym-admin/payments" className="group relative overflow-hidden g-card p-5 sm:p-6 flex flex-col !text-gyment-text hover:-translate-y-0.5 transition-transform">
                   <div className="flex items-center gap-2 text-[13.5px] font-semibold text-gyment-muted">
-                    <span className="w-8 h-8 rounded-xl bg-red-50 dark:bg-red-500/10 text-red-500 flex items-center justify-center"><Wallet className="w-4 h-4" /></span>
+                    <span className="relative w-8 h-8 rounded-xl bg-red-50 dark:bg-red-500/10 text-red-500 flex items-center justify-center">{d.dues.amount > 0 && <span className="absolute -right-0.5 -top-0.5 w-2 h-2 rounded-full bg-red-500"><span className="absolute inset-0 rounded-full bg-red-500 animate-ping opacity-60 motion-reduce:hidden" /></span>}<Wallet className="relative w-4 h-4" /></span>
                     Money to collect
                   </div>
-                  <div className="mt-4 text-[34px] font-bold tracking-tight tabular-nums">{fmtMoney(d.dues.amount)}</div>
+                  <div className="mt-4 text-[34px] font-bold tracking-tight tabular-nums"><CountUp to={d.dues.amount} money /></div>
                   <div className="text-[13.5px] text-gyment-muted">{d.dues.members ? `from ${d.dues.members} member${d.dues.members === 1 ? '' : 's'}` : 'Everyone is paid up 🎉'}</div>
+                  <motion.img
+                    src="/money-to-collect.avif"
+                    alt=""
+                    aria-hidden
+                    initial={{ opacity: 0, y: 16, scale: 0.9 }}
+                    animate={{ opacity: 0.9, y: [0, -6, 0], scale: 1 }}
+                    transition={{ opacity: { duration: 0.4, delay: 0.3 }, scale: { duration: 0.4, delay: 0.3 }, y: { duration: 4, repeat: Infinity, ease: 'easeInOut' } }}
+                    className="pointer-events-none absolute right-3 bottom-3 w-[120px] sm:w-[140px] h-auto object-contain group-hover:scale-105 transition-transform"
+                  />
                   <span className="mt-auto pt-5 inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-[#1f8954]">
                     Collect now <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
                   </span>
@@ -70,16 +80,16 @@ export default function GymAdminDashboardPage() {
             </motion.div>
 
             {/* Members at a glance */}
-            <motion.div variants={fade} className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-              <Tile icon={Users} tone="green" value={d.members.active} label="Active members" sub={`${d.members.total} in total`} href="/gym-admin/members" />
-              <Tile icon={CalendarClock} tone="amber" value={d.members.endingSoon} label="Plans ending soon" sub={`In the next ${d.attention.reminderDays} days`} href="/gym-admin/members" />
-              <Tile icon={CalendarPlus} tone="sky" value={d.month.newMembers} label="New this month" sub="Joined since the 1st" href="/gym-admin/members" />
+            {/* <motion.div variants={fade} className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+              <Tile icon={Users} tone="green" value={<CountUp to={d.members.active} />} label="Active members" sub={`${d.members.total} in total`} href="/gym-admin/members" />
+              <Tile icon={CalendarClock} tone="amber" value={<CountUp to={d.members.endingSoon} />} label="Plans ending soon" sub={`In the next ${d.attention.reminderDays} days`} href="/gym-admin/members" />
+              <Tile icon={CalendarPlus} tone="sky" value={<CountUp to={d.month.newMembers} />} label="New this month" sub="Joined since the 1st" href="/gym-admin/members" />
               {money ? (
-                <Tile icon={IndianRupee} tone="green" value={fmtMoney(d.month.collected)} label="Collected this month" sub={trend(d.month.collected, d.month.lastMonthSoFar)} href="/gym-admin/payments" />
+                <Tile icon={IndianRupee} tone="green" value={<CountUp to={d.month.collected} money />} label="Collected this month" sub={trend(d.month.collected, d.month.lastMonthSoFar)} href="/gym-admin/payments" />
               ) : (
-                <Tile icon={UserX} tone="gray" value={d.attention.away.total} label="Not coming" sub={`${d.attention.awayDays}+ days away`} href="/gym-admin/attendance" />
+                <Tile icon={UserX} tone="gray" value={<CountUp to={d.attention.away.total} />} label="Not coming" sub={`${d.attention.awayDays}+ days away`} href="/gym-admin/attendance" />
               )}
-            </motion.div>
+            </motion.div> */}
 
                         {/* Today at the door + this week */}
             <motion.div variants={fade} className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -93,15 +103,15 @@ export default function GymAdminDashboardPage() {
                 </div>
                 {d.today.recent.length ? (
                   <ul className="m-0 mt-3 p-0 list-none divide-y divide-gyment-text/[0.06]">
-                    {d.today.recent.map((r) => (
-                      <li key={r.id}>
+                    {d.today.recent.map((r, i) => (
+                      <motion.li key={r.id} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.35 + i * 0.06 }}>
                         <Link href={`/gym-admin/members/${r.memberId}`} className="py-2.5 flex items-center gap-3 !text-gyment-text hover:bg-gyment-text/[0.02] rounded-lg -mx-2 px-2">
                           <span className="w-9 h-9 rounded-full bg-[#2fae68]/12 text-[#1f8954] text-[12px] font-semibold flex items-center justify-center shrink-0">{initials(r.name)}</span>
                           <span className="flex-1 min-w-0 text-[14px] font-medium truncate">{r.name}</span>
                           {r.method === 'QR_CODE' && <QrCode className="w-3.5 h-3.5 text-gyment-muted" aria-label="Scanned QR" />}
                           <span className="text-[12.5px] text-gyment-muted tabular-nums">{time(r.at)}</span>
                         </Link>
-                      </li>
+                      </motion.li>
                     ))}
                   </ul>
                 ) : (
@@ -163,6 +173,17 @@ export default function GymAdminDashboardPage() {
   );
 }
 
+/** Number that counts up from 0 when shown. */
+function CountUp({ to, money }: { to: number; money?: boolean }) {
+  const [v, setV] = React.useState(0);
+  React.useEffect(() => {
+    const c = animate(0, to, { duration: 1, ease: [0.22, 1, 0.36, 1], onUpdate: setV });
+    return () => c.stop();
+  }, [to]);
+  const n = Math.round(v);
+  return <>{money ? fmtMoney(n) : n.toLocaleString('en-IN')}</>;
+}
+
 function trend(now: number, before: number) {
   if (!before) return now ? 'First payments this month' : 'Nothing yet';
   const pct = Math.round(((now - before) / before) * 100);
@@ -194,52 +215,66 @@ const TONE: Record<string, string> = {
 
 function Tile({ icon: Icon, tone, value, label, sub, href }: { icon: React.ElementType; tone: string; value: React.ReactNode; label: string; sub: string; href: string }) {
   return (
-    <Link href={href} className="g-card p-4 sm:p-5 !text-gyment-text hover:-translate-y-0.5 transition-transform">
-      <span className={`w-9 h-9 rounded-xl flex items-center justify-center ${TONE[tone]}`}><Icon className="w-[18px] h-[18px]" /></span>
+    <motion.div whileHover={{ y: -4 }} whileTap={{ scale: 0.98 }} transition={{ type: 'spring', stiffness: 380, damping: 24 }}>
+    <Link href={href} className="group block h-full g-card p-4 sm:p-5 !text-gyment-text hover:shadow-[0_14px_30px_-18px_rgba(31,137,84,0.45)] transition-shadow">
+      <span className={`w-9 h-9 rounded-xl flex items-center justify-center ${TONE[tone]} group-hover:scale-110 group-hover:-rotate-6 transition-transform duration-300`}><Icon className="w-[18px] h-[18px]" /></span>
       <div className="mt-3 text-[24px] sm:text-[26px] font-bold tracking-tight tabular-nums leading-none">{value}</div>
       <div className="mt-1.5 text-[13.5px] font-medium">{label}</div>
       <div className="text-[12px] text-gyment-muted truncate">{sub}</div>
     </Link>
+    </motion.div>
   );
 }
 
 function TodayHero({ d, money }: { d: GymDashboard; money: boolean }) {
   const diff = d.today.checkins - d.today.yesterday;
   const methods = Object.entries(d.today.byMethod).filter(([, v]) => v > 0);
+  const pill = 'h-8 px-3 rounded-full bg-white/85 dark:bg-white/10 backdrop-blur-sm shadow-[0_2px_8px_-4px_rgba(16,60,35,0.25)] text-[12.5px] font-medium text-gyment-text inline-flex items-center gap-1.5';
   return (
-    <section className="lg:col-span-2 relative overflow-hidden rounded-3xl text-white p-5 sm:p-7 bg-[linear-gradient(135deg,#17744a_0%,#1f8954_45%,#2fae68_100%)] shadow-[0_18px_40px_-20px_rgba(31,137,84,0.8)]">
-      <span aria-hidden className="absolute -right-20 -top-24 w-72 h-72 rounded-full bg-white/[0.08]" />
-      <span aria-hidden className="absolute right-40 -bottom-28 w-56 h-56 rounded-full bg-white/[0.05]" />
-      <div className="relative text-[13px] font-semibold text-white/80 inline-flex items-center gap-2">
-        <span className="w-2 h-2 rounded-full bg-[#9ff0c1] animate-pulse" /> Today
+    <motion.section
+      className="lg:col-span-2 relative overflow-hidden rounded-3xl p-5 sm:p-7 bg-[#fbfdfb] dark:bg-[#0d2419] border border-[#2fae68]/12 shadow-[0_18px_40px_-26px_rgba(31,137,84,0.5)]">
+      {/* premium backdrop: fine grid fading to the centre + two theme-green glows that drift */}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-0 opacity-70 dark:opacity-40 [background-image:linear-gradient(rgba(31,137,84,0.07)_1px,transparent_1px),linear-gradient(90deg,rgba(31,137,84,0.07)_1px,transparent_1px)] [background-size:28px_28px] [mask-image:radial-gradient(ellipse_70%_80%_at_50%_50%,#000_20%,transparent_75%)]"
+      />
+      <motion.span aria-hidden className="pointer-events-none absolute -left-24 -bottom-28 w-[300px] h-[300px] rounded-full bg-[#2fae68]/35 dark:bg-[#2fae68]/30 blur-[70px] motion-reduce:hidden" animate={{ x: [0, 60, 0], y: [0, -40, 0], scale: [1, 1.15, 1] }} transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }} />
+      <motion.span aria-hidden className="pointer-events-none absolute -right-20 -top-24 w-[280px] h-[280px] rounded-full bg-[#35c477]/40 dark:bg-[#1f8954]/35 blur-[70px] motion-reduce:hidden" animate={{ x: [0, -50, 0], y: [0, 40, 0], scale: [1, 1.2, 1] }} transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }} />
+      <motion.span aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 w-[220px] h-[220px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#c6f36b]/25 dark:bg-[#2fae68]/10 blur-[80px] motion-reduce:hidden" animate={{ opacity: [0.4, 0.9, 0.4] }} transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }} />
+
+      <div className="relative flex items-center justify-between gap-3">
+        <span className={pill}><span className="w-1.5 h-1.5 rounded-full bg-[#2fae68] animate-pulse" /> Today</span>
+        {d.today.busiestHour && <span className={pill}>Busiest {d.today.busiestHour}</span>}
       </div>
-      <div className={`relative mt-4 grid gap-4 sm:gap-6 ${money ? 'grid-cols-2' : ''}`}>
+      <div className={`relative mt-5 grid gap-4 sm:gap-6 ${money ? 'grid-cols-2' : ''}`}>
         {money && (
-          <div>
-            <div className="text-[13.5px] text-white/75">Money received</div>
-            <div className="mt-1 text-[28px] sm:text-[46px] font-bold tracking-tight tabular-nums leading-none">{fmtMoney(d.today.collected)}</div>
-            <div className="mt-2 text-[13px] text-white/75">{d.today.payments ? `${d.today.payments} payment${d.today.payments === 1 ? '' : 's'}` : 'No payments yet'}</div>
+          <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
+            <div className="text-[13.5px] text-[#3d6b52] dark:text-white/70">Money received</div>
+            <div className="mt-1 text-[28px] sm:text-[46px] font-bold tracking-tight tabular-nums leading-none text-[#0f3d26] dark:text-white"><CountUp to={d.today.collected} money /></div>
+            <div className="mt-2 text-[13px] text-[#3d6b52] dark:text-white/70">{d.today.payments ? `${d.today.payments} payment${d.today.payments === 1 ? '' : 's'}` : 'No payments yet'}</div>
             {methods.length > 0 && (
               <div className="mt-3 flex flex-wrap gap-1.5">
                 {methods.map(([k, v]) => (
-                  <span key={k} className="h-7 px-2.5 rounded-full bg-white/15 text-[12.5px] inline-flex items-center gap-1">
+                  <span key={k} className={pill}>
                     {METHOD[k]} <b className="font-semibold tabular-nums">{fmtMoney(v)}</b>
                   </span>
                 ))}
               </div>
             )}
-          </div>
+          </motion.div>
         )}
-        <div className={money ? 'pl-4 sm:pl-6 border-l border-white/15' : ''}>
-          <div className="text-[13.5px] text-white/75">Members came in</div>
-          <div className="mt-1 text-[28px] sm:text-[46px] font-bold tracking-tight tabular-nums leading-none">{d.today.checkins}</div>
-          <div className="mt-2 text-[13px] text-white/75">
+        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.18 }} className={money ? 'pl-4 sm:pl-6 border-l border-[#1f8954]/15 dark:border-white/10' : ''}>
+          <div className="text-[13.5px] text-[#3d6b52] dark:text-white/70">Members came in</div>
+          <div className="mt-1 text-[28px] sm:text-[46px] font-bold tracking-tight tabular-nums leading-none text-[#0f3d26] dark:text-white"><CountUp to={d.today.checkins} /></div>
+          <div className="mt-2 text-[13px] text-[#3d6b52] dark:text-white/70">
             {diff === 0 ? 'Same as yesterday by now' : `${Math.abs(diff)} ${diff > 0 ? 'more' : 'fewer'} than yesterday by now`}
           </div>
-          {d.today.busiestHour && <div className="mt-3 h-7 px-2.5 rounded-full bg-white/15 text-[12.5px] inline-flex items-center">Busiest: {d.today.busiestHour}</div>}
-        </div>
+          <Link href="/gym-admin/attendance" className="mt-3 h-8 px-3 sm:px-3.5 whitespace-nowrap rounded-full bg-[#adffbf] hover:bg-[#b8ea52] !text-[#0f3d26] text-[12.5px] font-semibold inline-flex items-center gap-1.5 transition-colors">
+            <ScanLine className="w-3.5 h-3.5" /> <span className="sm:hidden">Check-in</span><span className="hidden sm:inline">Open check-in</span>
+          </Link>
+        </motion.div>
       </div>
-    </section>
+    </motion.section>
   );
 }
 
@@ -271,24 +306,26 @@ function WeekCard({ week }: { week: GymDashboard['week'] }) {
   );
 }
 
-const Bone = ({ className = '' }: { className?: string }) => <span className={`block rounded-xl bg-gyment-text/[0.07] animate-pulse ${className}`} />;
+const Bone = ({ className = "", style }: { className?: string; style?: React.CSSProperties }) => <span className={`g-bone ${className}`} style={style} />;
 
 function DashSkeleton() {
   return (
     <div className="space-y-5" aria-busy="true" aria-label="Loading">
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="lg:col-span-2 rounded-3xl p-7 bg-[#2fae68]/[0.14] space-y-4"><Bone className="h-4 w-20" /><Bone className="h-12 w-48" /><Bone className="h-4 w-32" /></div>
-        <div className="g-card p-6 space-y-4"><Bone className="h-5 w-36" /><Bone className="h-10 w-32" /><Bone className="h-4 w-28" /></div>
+        <div className="lg:col-span-2 rounded-3xl p-5 sm:p-7 bg-[#2fae68]/[0.10] border border-[#2fae68]/10">
+          <div className="flex justify-between"><Bone className="h-8 w-20 !rounded-full" /><Bone className="h-8 w-36 !rounded-full" /></div>
+          <div className="mt-5 grid grid-cols-2 gap-6">
+            {[0, 1].map((i) => <div key={i} className="space-y-3"><Bone className="h-3.5 w-28" /><Bone className="h-11 w-40 max-w-full" /><Bone className="h-3.5 w-24" /><Bone className="h-8 w-28 !rounded-full" /></div>)}
+          </div>
+        </div>
+        <div className="g-card p-5 sm:p-6 space-y-4"><div className="flex items-center gap-2"><Bone className="w-8 h-8 !rounded-xl" /><Bone className="h-4 w-28" /></div><Bone className="h-9 w-36" /><Bone className="h-3.5 w-28" /><Bone className="mt-6 h-4 w-24" /></div>
       </div>
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="g-card p-5 space-y-3"><Bone className="h-9 w-9" /><Bone className="h-7 w-16" /><Bone className="h-3.5 w-24" /></div>
-        ))}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div className="g-card p-5 sm:p-6"><Bone className="h-5 w-40" /><Bone className="mt-2 h-3.5 w-24" /><div className="mt-3"><RowsSkeleton rows={4} padded={false} /></div></div>
+        <div className="g-card p-5 sm:p-6"><Bone className="h-5 w-36" /><Bone className="mt-2 h-3.5 w-56" /><div className="mt-6 h-[170px] flex items-end gap-3">{[45, 70, 80, 72, 72, 90, 55].map((h, i) => <Bone key={i} className="flex-1 !rounded-lg" style={{ height: `${h}%` } as React.CSSProperties} />)}</div></div>
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        {[0, 1, 2].map((i) => (
-          <div key={i} className="g-card p-5 space-y-3"><Bone className="h-5 w-36" />{[0, 1, 2].map((j) => <Bone key={j} className="h-10 w-full" />)}</div>
-        ))}
+        {[0, 1, 2].map((i) => <div key={i} className="g-card p-4 space-y-3"><Bone className="h-5 w-36" />{[0, 1].map((j) => <Bone key={j} className="h-14 w-full !rounded-xl" />)}</div>)}
       </div>
     </div>
   );

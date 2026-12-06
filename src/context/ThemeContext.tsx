@@ -1,5 +1,8 @@
 'use client';
 
+import { flushSync } from 'react-dom';
+
+
 import React, { createContext, useContext, useEffect, useState } from 'react';
 
 export type ThemeMode = 'light' | 'dark';
@@ -59,7 +62,28 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const toggleTheme = () => {
     const nextMode = theme === 'dark' ? 'light' : 'dark';
-    setTheme(nextMode);
+    const doc = document as Document & { startViewTransition?: (cb: () => void) => { ready: Promise<void>; finished: Promise<void> } };
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!doc.startViewTransition || reduce) {
+      setTheme(nextMode);
+      return;
+    }
+    // soft dissolve: old theme blurs away while the new one settles in
+    const t = doc.startViewTransition(() => {
+      flushSync(() => setTheme(nextMode));
+    });
+    t.finished.catch(() => {});
+    t.ready.then(() => {
+      const opts = { duration: 750, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fill: 'both' as const };
+      document.documentElement.animate(
+        { opacity: [1, 0], filter: ['blur(0px) brightness(1)', `blur(8px) brightness(${nextMode === 'dark' ? 0.7 : 1.15})`], transform: ['scale(1)', 'scale(1.015)'] },
+        { ...opts, pseudoElement: '::view-transition-old(root)' },
+      );
+      document.documentElement.animate(
+        { opacity: [0, 1], filter: ['blur(8px)', 'blur(0px)'], transform: ['scale(0.985)', 'scale(1)'] },
+        { ...opts, pseudoElement: '::view-transition-new(root)' },
+      );
+    }).catch(() => {});
   };
 
   return (

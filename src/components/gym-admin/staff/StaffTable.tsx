@@ -29,7 +29,7 @@ export function StaffTable({ items, onEdit, onToggle, onReset, onRemove }: Staff
         <span>Status</span>
         <span className="text-right">Actions</span>
       </div>
-      <ul className="m-0 p-0 list-none divide-y divide-primary/10">
+      <ul className="g-stagger m-0 p-0 list-none divide-y divide-primary/10">
         <AnimatePresence initial={false}>
           {items.map((m, i) => {
             const locked = m.isYou || m.isOwner;

@@ -59,7 +59,7 @@ export function Stepper({ id, value, onChange, min, max, suffix }: { id: string;
   );
 }
 
-const Bone = ({ className = '' }: { className?: string }) => <span className={`block rounded-lg bg-gyment-text/[0.07] animate-pulse ${className}`} />;
+const Bone = ({ className = "" }: { className?: string }) => <span className={`g-bone ${className}`} />;
 
 /** Placeholder shaped like a settings form, shown while data loads. */
 export function SettingsSkeleton({ fields = 6, hero = false }: { fields?: number; hero?: boolean }) {

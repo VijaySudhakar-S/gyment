@@ -28,7 +28,8 @@ const fmtDay = (d: Date) => d.toLocaleDateString('en-IN', { day: 'numeric', mont
 export function resolveRange(range: AnalyticsRange, q: { from?: string; to?: string; cfrom?: string; cto?: string }, now = new Date()) {
   const tomorrow = new Date(dayStart(istDay(now)).getTime() + DAY);
   let from: Date, to: Date, label: string;
-  if (range === 'last_month') { from = monthStart(now, 1); to = monthStart(now); label = monthLabel(from); }
+  if (range === '7d' || range === '28d') { const n = range === '7d' ? 7 : 28; to = tomorrow; from = new Date(to.getTime() - n * DAY); label = `Last ${n} days`; }
+  else if (range === 'last_month') { from = monthStart(now, 1); to = monthStart(now); label = monthLabel(from); }
   else if (range === '3m') { from = monthStart(now, 2); to = tomorrow; label = 'Last 3 months'; }
   else if (range === 'custom' && okDay(q.from)) {
     from = dayStart(q.from!);

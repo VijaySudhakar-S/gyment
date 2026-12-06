@@ -4,6 +4,7 @@ import React from 'react';
 import { Modal } from 'antd';
 import { motion } from 'framer-motion';
 import { X } from 'lucide-react';
+import { PhoneSheet, useIsPhone } from './PhoneSheet';
 
 interface ModalShellProps {
   open: boolean;
@@ -31,22 +32,10 @@ export function ModalShell({
   children,
   bodyMaxHeight = 'calc(100dvh - 200px)',
 }: ModalShellProps) {
-  return (
-    <Modal
-      open={open}
-      onCancel={onClose}
-      footer={null}
-      width={width}
-      centered
-      closable={false}
-      destroyOnHidden
-      styles={{
-        container: { padding: 0, borderRadius: 18, overflow: 'hidden' },
-        body: { padding: 0 },
-        mask: { backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)', background: 'rgba(10, 20, 15, 0.35)' },
-      }}
-    >
-      <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+  const phone = useIsPhone();
+  const inner = (
+    <>
+      <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden dark:opacity-40">
         <div className="absolute inset-x-0 top-0 h-40 bg-[linear-gradient(180deg,rgba(47,174,104,0.16)_0%,rgba(47,174,104,0.05)_55%,transparent_100%)]" />
         <div
           className="app-orb app-orb-1 w-[360px] h-[360px] -top-[170px] -right-[110px]"
@@ -78,16 +67,41 @@ export function ModalShell({
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
         className="relative px-6 py-5 overflow-y-auto"
-        style={{ maxHeight: bodyMaxHeight }}
+        style={{ maxHeight: phone ? 'calc(94dvh - 170px)' : bodyMaxHeight }}
       >
         {children}
       </motion.div>
 
       {footer && (
-        <div className="relative flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2 px-6 py-4 border-t border-primary/15 bg-white/50 dark:bg-white/[0.02] backdrop-blur-sm">
+        <div className="relative flex flex-row items-center justify-end gap-2 px-5 sm:px-6 py-3.5 sm:py-4 [&_button]:whitespace-nowrap border-t border-primary/15 bg-white/50 dark:bg-white/[0.02] backdrop-blur-sm">
           {footer}
         </div>
       )}
+    </>
+  );
+  if (phone) {
+    return (
+      <PhoneSheet open={open} onClose={onClose} label={typeof title === 'string' ? title : undefined}>
+        <div className="relative flex flex-col min-h-0">{inner}</div>
+      </PhoneSheet>
+    );
+  }
+  return (
+    <Modal
+      open={open}
+      onCancel={onClose}
+      footer={null}
+      width={width}
+      centered
+      closable={false}
+      destroyOnHidden
+      styles={{
+        container: { padding: 0, borderRadius: 18, overflow: 'hidden' },
+        body: { padding: 0 },
+        mask: { backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)', background: 'rgba(10, 20, 15, 0.35)' },
+      }}
+    >
+      {inner}
     </Modal>
   );
 }

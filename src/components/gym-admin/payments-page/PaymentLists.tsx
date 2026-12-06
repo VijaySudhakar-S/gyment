@@ -28,7 +28,7 @@ const iconBtn = 'w-9 h-9 rounded-lg flex items-center justify-center cursor-poin
 export function ReceivedList({ items, gymName, compact = false }: { items: PaymentRow[]; gymName: string; compact?: boolean }) {
   if (!items.length) return <EmptyState icon={Receipt} title="No payments here" body="Try another date range or method." />;
   return (
-    <ul className="m-0 p-0 list-none divide-y divide-gyment-text/[0.06]">
+    <ul className="g-stagger m-0 p-0 list-none divide-y divide-gyment-text/[0.06]">
       {items.map((p) => {
         const r = { ...p, gymName };
         return (
@@ -60,9 +60,9 @@ export function DuesList({ items, gymName, onCollect, canCollect }: { items: Due
   const { upiId: upi } = useGymPayInfo();
   if (!items.length) return <EmptyState icon={Wallet} title="Everyone’s paid up 🎉" body="No member owes money right now." />;
   return (
-    <ul className="m-0 p-0 list-none divide-y divide-gyment-text/[0.06]">
+    <ul className="g-stagger m-0 p-0 list-none divide-y divide-gyment-text/[0.06]">
       {items.map((d) => (
-        <li key={d.periodId} className="py-3 flex flex-wrap sm:flex-nowrap items-center gap-x-4 gap-y-2">
+        <li key={d.periodId} className="py-3 grid grid-cols-[40px_minmax(0,1fr)_auto] sm:flex sm:flex-nowrap items-center gap-x-3 sm:gap-x-4 gap-y-2">
           <span className="w-10 h-10 rounded-full bg-red-50 text-red-600 flex items-center justify-center text-[13px] font-semibold shrink-0">{initials2(d.memberName, '?')}</span>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
@@ -73,12 +73,12 @@ export function DuesList({ items, gymName, onCollect, canCollect }: { items: Due
               {d.overdue ? <span className="text-red-600 font-medium">Plan ended {ago(d.endDate)}</span> : <span className="text-gyment-muted">Plan ends {fmtDate(d.endDate)}</span>}
             </div>
           </div>
-          <div className="w-[150px] shrink-0">
+          <div className="col-start-2 row-start-2 sm:w-[150px] shrink-0">
             <div className="h-1.5 rounded-full bg-gyment-text/[0.07] overflow-hidden"><span className="block h-full bg-amber-400" style={{ width: `${d.total ? (d.paid / d.total) * 100 : 0}%` }} /></div>
             <div className="mt-1 text-[11.5px] text-gyment-muted tabular-nums">{fmtMoney(d.paid)} of {fmtMoney(d.total)} paid</div>
           </div>
-          <span className="w-[96px] text-right text-[15px] font-semibold tabular-nums text-danger shrink-0">{fmtMoney(d.balance)}</span>
-          <span className="flex items-center gap-1.5 shrink-0">
+          <span className="col-start-3 row-start-1 sm:w-[96px] text-right text-[15px] font-semibold tabular-nums text-danger shrink-0">{fmtMoney(d.balance)}</span>
+          <span className="col-start-3 row-start-2 justify-end flex items-center gap-1.5 shrink-0">
             <a
               title="Remind on WhatsApp"
               aria-label="Remind on WhatsApp"

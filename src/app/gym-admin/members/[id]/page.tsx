@@ -1,5 +1,6 @@
 'use client';
 
+import { ProfileSkeleton } from '@/components/gym-admin/shared/Skeletons';
 import React, { use, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { App } from 'antd';
@@ -119,10 +120,8 @@ export default function MemberProfilePage({ params }: { params: Promise<{ id: st
 
       <motion.main variants={dashStagger} initial="hidden" animate="show" className="w-full px-4 sm:px-6 lg:px-8 pt-1 pb-24 md:pb-12 space-y-4">
         {profile.loading && !m ? (
-          <motion.div variants={dashItem} className="space-y-4">
-            <div className="g-card h-[120px] animate-pulse" />
-            <div className="g-card h-[130px] animate-pulse" />
-            <div className="g-card h-[260px] animate-pulse" />
+          <motion.div variants={dashItem}>
+            <ProfileSkeleton />
           </motion.div>
         ) : !m ? (
           <motion.section variants={dashItem} className="g-card">

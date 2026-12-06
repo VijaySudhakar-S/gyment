@@ -94,6 +94,18 @@ export const GymAdminProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     refreshSubscription();
   }, [refreshSubscription]);
 
+  // Tablets (768–1279px): start with the slim icon sidebar so content gets the room
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 768px) and (max-width: 1279px)');
+    const apply = () => setSidebarCollapsed(mq.matches);
+    const t = setTimeout(apply, 0);
+    mq.addEventListener('change', apply);
+    return () => {
+      clearTimeout(t);
+      mq.removeEventListener('change', apply);
+    };
+  }, []);
+
   const toggleSidebar = () => setSidebarCollapsed((prev) => !prev);
   const openCompareModal = () => setIsCompareModalOpen(true);
   const closeCompareModal = () => setIsCompareModalOpen(false);

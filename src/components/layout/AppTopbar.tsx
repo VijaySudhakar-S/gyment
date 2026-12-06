@@ -5,7 +5,14 @@ import { motion, type Variants } from 'framer-motion';
 import { Bell, Menu, Moon, Sun } from 'lucide-react';
 import { useTheme } from '@/context/ThemeContext';
 
+import type { FabItem } from './MobileFab';
+import { MobileFab } from './MobileFab';
+
 interface AppTopbarProps {
+  /** Phone/tablet floating button(s). When set, the inline actions are hidden below lg. */
+  fab?: FabItem[];
+  /** Shared-layout id so a welcome screen can fly its greeting into this title. */
+  titleLayoutId?: string;
   title: string;
   subtitle?: string;
   actions?: React.ReactNode;
@@ -35,6 +42,8 @@ export function AppTopbar({
   unreadCount = 0,
   renderNotifications,
   renderProfileMenu,
+  titleLayoutId,
+  fab,
 }: AppTopbarProps) {
   const { isDark, toggleTheme } = useTheme();
   const [scrolled, setScrolled] = useState(false);
@@ -77,6 +86,8 @@ export function AppTopbar({
         <motion.div key={title} initial="hidden" animate="show" variants={headStagger} className="flex-1 min-w-0">
           <motion.h1
             variants={headItem}
+            layoutId={titleLayoutId}
+            data-page-title
             className="m-0 truncate text-[19px] sm:text-[24px] lg:text-[26px] font-semibold tracking-tight leading-tight text-gyment-text dark:text-white"
             suppressHydrationWarning
           >
@@ -87,14 +98,6 @@ export function AppTopbar({
               {subtitle}
             </motion.p>
           )}
-          {/* thin accent line that draws in under the title */}
-          <motion.span
-            aria-hidden
-            initial={{ scaleX: 0, opacity: 0 }}
-            animate={{ scaleX: 1, opacity: 1 }}
-            transition={{ delay: 0.2, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-            className="hidden sm:block mt-2 h-[3px] w-10 origin-left rounded-full bg-[linear-gradient(90deg,#35c477,#1f8954)]"
-          />
         </motion.div>
 
         {/* Actions — inline on desktop, own row on phones */}
@@ -104,11 +107,13 @@ export function AppTopbar({
             initial={{ opacity: 0, x: 12 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 0.12, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-            className="order-last w-full sm:order-none sm:w-auto flex items-center gap-2 [&>*]:flex-1 sm:[&>*]:flex-none"
+            className={`${fab?.length ? 'hidden md:flex' : 'flex'} order-last w-full lg:order-none lg:w-auto items-center gap-2 [&>*]:flex-1 lg:[&>*]:flex-none`}
           >
             {actions}
           </motion.div>
         )}
+
+        {fab?.length ? <MobileFab items={fab} /> : null}
 
         {/* Utilities */}
         <div className="flex items-center gap-2">

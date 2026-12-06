@@ -1,5 +1,6 @@
 'use client';
 
+import { loadLogo } from '@/lib/gymadmin/logoCache';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -60,7 +61,8 @@ export default function GymLoginPage() {
 
       const { data } = result;
       tokenStorage.setSession({ token: data.token, refreshToken: data.refreshtoken, user: data.user });
-      message.success(`Welcome back, ${data.user.name}!`);
+      try { sessionStorage.setItem('gyment_intro', '1'); localStorage.removeItem('gyment_logo'); } catch {}
+      void loadLogo();
 
       if (data.user.role === 'RECEPTIONIST') router.push('/gym-admin/attendance');
       else if (data.user.role === 'TRAINER') router.push('/gym-admin/trainers');
@@ -81,7 +83,8 @@ export default function GymLoginPage() {
       if (result.requiresGymSelection) return;
       const { data } = result;
       tokenStorage.setSession({ token: data.token, refreshToken: data.refreshtoken, user: data.user });
-      message.success(`Welcome back, ${data.user.name}!`);
+      try { sessionStorage.setItem('gyment_intro', '1'); localStorage.removeItem('gyment_logo'); } catch {}
+      void loadLogo();
       if (data.user.role === 'RECEPTIONIST') router.push('/gym-admin/attendance');
       else if (data.user.role === 'TRAINER') router.push('/gym-admin/trainers');
       else router.push('/gym-admin');

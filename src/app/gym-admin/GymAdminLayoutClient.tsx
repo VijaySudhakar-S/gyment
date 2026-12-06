@@ -1,7 +1,10 @@
 'use client';
 
 import { AppBackdrop } from '@/components/layout/AppBackdrop';
-import React, { useEffect } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { AnimatePresence, LayoutGroup } from 'framer-motion';
+import { WelcomeIntro } from '@/components/gym-admin/layout/WelcomeIntro';
+import { useGymAdmin } from '@/context/GymAdminContext';
 import { GymAdminProvider } from '@/context/GymAdminContext';
 import { GymAdminSidebar } from '@/components/gym-admin/layout/GymAdminSidebar';
 import { GymAdminBottomNav } from '@/components/gym-admin/layout/GymAdminBottomNav';
@@ -26,7 +29,7 @@ export function GymAdminLayoutClient({
 
         <div className="relative flex-1 min-w-0 flex flex-col pb-28 md:pb-0">
           <BillingBanner />
-          {children}
+          <IntroGate>{children}</IntroGate>
           <GymAdminBottomNav />
         </div>
 
@@ -34,5 +37,32 @@ export function GymAdminLayoutClient({
         <ComparePlansModal />
       </div>
     </GymAdminProvider>
+  );
+}
+
+/** Shows the welcome screen once after login, then mounts the page so it animates in. */
+function IntroGate({ children }: { children: React.ReactNode }) {
+  const { gymName } = useGymAdmin();
+  const [intro, setIntro] = useState<'check' | 'show' | 'done'>('check');
+  useEffect(() => {
+    const t = setTimeout(() => {
+      let want = false;
+      try {
+        want = sessionStorage.getItem('gyment_intro') === '1';
+        sessionStorage.removeItem('gyment_intro');
+      } catch {}
+      setIntro(want ? 'show' : 'done');
+    }, 0);
+    return () => clearTimeout(t);
+  }, []);
+  const finish = useCallback(() => setIntro('done'), []);
+  return (
+    <LayoutGroup>
+      <AnimatePresence>{intro === 'show' && <WelcomeIntro gymName={gymName} onDone={finish} />}</AnimatePresence>
+      {/* during the intro the page is laid out (hidden) so the greeting knows where to fly; it remounts after so its own animations play */}
+      <div key={intro === 'done' ? 'live' : 'pre'} className="contents" style={intro !== 'done' ? { visibility: 'hidden' } : undefined} aria-hidden={intro !== 'done' || undefined}>
+        {children}
+      </div>
+    </LayoutGroup>
   );
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import { PlanCardsSkeleton } from '@/components/gym-admin/shared/Skeletons';
 import React, { useState } from 'react';
 import { App } from 'antd';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -48,6 +49,7 @@ export default function MembershipPlansPage() {
     <>
       <GymAdminTopbar
         title="Membership Plans"
+        fab={isAdmin ? [{ icon: Plus, label: 'New plan', onClick: openNew }] : undefined}
         subtitle="The packages you sell — price, duration and what’s included."
         actions={
           isAdmin ? (
@@ -77,17 +79,8 @@ export default function MembershipPlansPage() {
         </motion.div>
 
         {list.loading && !data ? (
-          <motion.div variants={dashItem} className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
-            {Array.from({ length: 3 }).map((_, i) => (
-              <div key={i} className="g-card p-5 h-62.5 animate-pulse">
-                <div className="h-4 w-32 rounded bg-primary/10" />
-                <div className="mt-6 h-8 w-28 rounded bg-primary/10" />
-                <div className="mt-6 space-y-2">
-                  <div className="h-3 w-40 rounded bg-primary/6" />
-                  <div className="h-3 w-36 rounded bg-primary/6" />
-                </div>
-              </div>
-            ))}
+          <motion.div variants={dashItem}>
+            <PlanCardsSkeleton />
           </motion.div>
         ) : list.error && !data ? (
           <motion.section variants={dashItem} className="g-card">

@@ -76,6 +76,7 @@ export default function MembersPage() {
     <>
       <GymAdminTopbar
         title="Members"
+        fab={[{ icon: Plus, label: 'Add member', onClick: openAdd }]}
         subtitle="Everyone who trains at your gym — plans, dues and visits."
         actions={
           <PillButton onClick={openAdd} icon={Plus}>
@@ -96,12 +97,12 @@ export default function MembersPage() {
             onFilter={(v) => list.setFilter('state', v)}
             filters={[]}
             right={
-              <div className="flex flex-wrap items-center gap-2.5">
+              <div className="flex flex-nowrap sm:flex-wrap items-center gap-2 sm:gap-2.5 overflow-x-auto [scrollbar-width:none] -mx-4 px-4 sm:mx-0 sm:px-0 pb-0.5">
                 <Select
                   aria-label="Status"
                   value={list.filters.state}
                   onChange={(v) => list.setFilter('state', v ?? 'all')}
-                  className="auth-pill-select w-[calc(50%-5px)] sm:w-[170px]"
+                  className="auth-pill-select w-[150px] shrink-0 sm:w-[170px]"
                   options={[
                     { value: 'all', label: `All statuses${c ? ` (${c.all})` : ''}` },
                     { value: 'active', label: `Active${c ? ` (${c.active})` : ''}` },
@@ -118,7 +119,7 @@ export default function MembersPage() {
                   onChange={(v) => list.setFilter('planId', v ?? '')}
                   allowClear
                   placeholder="All plans"
-                  className="auth-pill-select w-[calc(50%-5px)] sm:w-[160px]"
+                  className="auth-pill-select w-[130px] shrink-0 sm:w-[160px]"
                   options={(plans.data ?? []).map((p) => ({ value: p.id, label: p.name }))}
                 />
                 {canAssignTrainer && (
@@ -128,11 +129,11 @@ export default function MembersPage() {
                     onChange={(v) => list.setFilter('trainerId', v ?? '')}
                     allowClear
                     placeholder="All trainers"
-                    className="auth-pill-select w-[calc(50%-5px)] sm:w-[160px]"
+                    className="auth-pill-select w-[130px] shrink-0 sm:w-[160px]"
                     options={[{ value: 'none', label: 'Not assigned' }, ...(trainers.data ?? []).map((t) => ({ value: t.id, label: t.name }))]}
                   />
                 )}
-                <label className="inline-flex items-center gap-2 h-10 px-3.5 rounded-full g-glass border text-[13px] text-gyment-text cursor-pointer whitespace-nowrap">
+                <label className="shrink-0 inline-flex items-center gap-2 h-10 px-3.5 rounded-full g-glass border text-[13px] text-gyment-text cursor-pointer whitespace-nowrap">
                   <Toggle checked={list.filters.dues === 'yes'} onChange={(v) => list.setFilter('dues', v ? 'yes' : 'all')} label="Only with dues" />
                   Only with dues {c ? <span className="text-gyment-muted tabular-nums">{c.withDues}</span> : null}
                 </label>

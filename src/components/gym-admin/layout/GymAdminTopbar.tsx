@@ -8,6 +8,7 @@ import {
  Users as UsersIcon,
 } from 'lucide-react';
 import { useGymAdmin } from '@/context/GymAdminContext';
+import type { FabItem } from '@/components/layout/MobileFab';
 import { AppTopbar } from '@/components/layout/AppTopbar';
 import { getInitials } from '@/utils/gymAdminHelpers';
 import { tokenStorage } from '@/lib/auth/tokenStorage';
@@ -56,9 +57,11 @@ export interface GymAdminTopbarProps {
   title?: string;
   subtitle?: string;
   actions?: React.ReactNode;
+  /** Floating button(s) on phones */
+  fab?: FabItem[];
 }
 
-export const GymAdminTopbar: React.FC<GymAdminTopbarProps> = ({ title, subtitle, actions }) => {
+export const GymAdminTopbar: React.FC<GymAdminTopbarProps> = ({ title, subtitle, actions, fab }) => {
   const pathname = usePathname();
   const { setMobileSidebarOpen } = useGymAdmin();
 
@@ -86,6 +89,7 @@ export const GymAdminTopbar: React.FC<GymAdminTopbarProps> = ({ title, subtitle,
       title={displayTitle}
       subtitle={displaySubtitle}
       actions={actions}
+      fab={fab}
       onOpenMobileNav={() => setMobileSidebarOpen(true)}
       userInitials={user?.name ? getInitials(user.name) : ''}
       unreadCount={notifications.length}

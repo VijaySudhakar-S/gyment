@@ -9,7 +9,7 @@ import { InfoTip } from '@/components/super-admin/analytics/Indicators';
 /** Section heading that sits outside cards, with an optional right-side control. */
 export function SectionHead({ title, hint, right }: { title: string; hint?: string; right?: React.ReactNode }) {
   return (
-    <motion.div variants={dashItem} className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 pt-2">
+    <motion.div variants={dashItem} className="relative z-30 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 pt-2">
       <div>
         <h2 className="m-0 text-[16px] font-semibold text-gyment-text">{title}</h2>
         {hint && <p className="m-0 mt-0.5 text-[12.5px] text-gyment-muted">{hint}</p>}

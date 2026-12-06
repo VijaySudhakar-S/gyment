@@ -1,5 +1,6 @@
 'use client';
 
+import { CountUp } from '@/components/shared/CountUp';
 import React, { useMemo, useState } from 'react';
 import { App, DatePicker, Dropdown } from 'antd';
 import dayjs, { type Dayjs } from 'dayjs';
@@ -9,6 +10,7 @@ import { CalendarClock, Download, Loader2, UserX, Wallet } from 'lucide-react';
 import { GymAdminTopbar } from '@/components/gym-admin/layout/GymAdminTopbar';
 import { ReactEChart } from '@/components/charts/ReactEChart';
 import { CompareText, Empty, SectionHead } from '@/components/super-admin/analytics/AnalyticsKit';
+import { PeriodPicker } from '@/components/gym-admin/analytics/PeriodPicker';
 import { ActionList, Card, CohortTable, Heatmap, Locked, PeopleList, TrainerTable } from '@/components/gym-admin/analytics/AnalyticsBlocks';
 import { useGymAdmin } from '@/context/GymAdminContext';
 import { useTheme } from '@/context/ThemeContext';
@@ -30,8 +32,8 @@ function Num({ label, kpi, fmt = (n: number) => n.toLocaleString('en-IN'), tone,
   return (
     <div className="px-5 py-4 min-w-0">
       <div className="text-[13px] text-gyment-muted">{label}</div>
-      <div className={`mt-1 text-[26px] font-semibold tabular-nums leading-tight ${tone ?? 'text-gyment-text'}`}>{kpi ? fmt(kpi.value) : '—'}</div>
-      <div className="mt-0.5 text-[12.5px] min-h-[18px] truncate">{sub ?? (kpi?.previous !== undefined ? <CompareText cur={kpi.value} prev={kpi.previous} label={cmp} fmt={fmt} /> : null)}</div>
+      <div className={`mt-1 text-[26px] font-semibold tabular-nums leading-tight ${tone ?? 'text-gyment-text'}`}>{kpi ? (Number.isInteger(kpi.value) ? <CountUp to={kpi.value} money={fmt === fmtMoney} /> : fmt(kpi.value)) : <span className="g-bone inline-block h-7 w-24 align-middle" />}</div>
+      <div className="mt-0.5 text-[12.5px] min-h-[18px] truncate">{!kpi && !sub ? <span className="g-bone inline-block h-3 w-40 mt-1.5" /> : sub ?? (kpi?.previous !== undefined ? <CompareText cur={kpi.value} prev={kpi.previous} label={cmp} fmt={fmt} /> : null)}</div>
     </div>
   );
 }
@@ -124,21 +126,31 @@ export default function AnalyticsPage() {
         title="Analytics"
         subtitle="How your gym is doing, and who needs a nudge."
         actions={
-          isStd ? (
+          <div className="flex items-center gap-2">
+            <PeriodPicker
+            value={q}
+            onChange={(p) => setQ(p)}
+            dates={d?.range ? { from: d.range.from, to: d.range.to } : undefined}
+            compareText={d?.range.compareLabel ?? 'the period before'}
+            canCompare={isAdv}
+            busy={switching}
+          />
+          {isStd ? (
             <Dropdown trigger={['click']} menu={{ items: [{ key: 'members', label: 'All members' }, { key: 'payments', label: 'Payments in this period' }, { key: 'checkins', label: 'Check-ins in this period' }], onClick: ({ key }) => doExport(key as 'members') }}>
               <button type="button" disabled={exporting} className="g-glass h-10 px-4 rounded-full border text-[13.5px] font-semibold text-gyment-text inline-flex items-center gap-2 cursor-pointer disabled:opacity-60">
                 <Download className="w-4 h-4" /> <span className="hidden sm:inline">Export to Excel</span>
               </button>
             </Dropdown>
-          ) : undefined
+          ) : null}
+          </div>
         }
       />
 
-      <main className="w-full px-4 sm:px-6 lg:px-8 pt-1 pb-24 md:pb-12 space-y-4 animate-[fadeIn_.25s_ease]">
+      <main className="w-full px-4 sm:px-6 lg:px-8 pt-1 pb-24 md:pb-12 space-y-4 g-stagger">
         {(api.error || base.error) && !d && <div className="g-card p-6 text-[13.5px] text-danger">{(api.error ?? base.error)?.message}</div>}
 
         {/* 2 — act on these */}
-        <Card title="Needs your attention" hint="Tap Remind to open WhatsApp with a ready message.">
+        {/* <Card title="Needs your attention" hint="Tap Remind to open WhatsApp with a ready message.">
           {b ? (
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
               <ActionList
@@ -180,33 +192,13 @@ export default function AnalyticsPage() {
               />
             </div>
           ) : (
-            <div className="h-32 rounded-xl bg-gyment-text/[0.03] animate-pulse" />
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">{[0, 1, 2].map((i) => <div key={i} className="rounded-2xl bg-gyment-text/[0.02] p-4 space-y-3"><span className="g-bone h-4 w-32" /><span className="g-bone h-10 w-full" /><span className="g-bone h-10 w-full" /></div>)}</div>
           )}
-        </Card>
+        </Card> */}
 
 
         {/* ── THIS PERIOD (follows the filter) ── */}
-        <SectionHead title={d ? `In ${d.range.label === 'This month' || d.range.label === 'Last 3 months' ? d.range.label.toLowerCase() : d.range.label}` : 'In this period'} hint="Everything in this section changes with the date filter." right={
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="g-glass inline-flex p-1 rounded-full border">
-              {RANGES.map((r) => (
-                <button key={r.value} type="button" onClick={() => pickRange(r.value)} className={`relative h-8 px-3.5 rounded-full text-[12.5px] font-semibold cursor-pointer whitespace-nowrap transition-colors duration-200 ${q.range === r.value ? 'text-white' : 'text-gyment-muted hover:text-gyment-text'}`}>
-                  {q.range === r.value && <motion.span layoutId="an-range" transition={{ type: 'spring', stiffness: 450, damping: 38 }} className="absolute inset-0 rounded-full bg-primary" />}
-                  <span className="relative">{r.label}</span>
-                </button>
-              ))}
-            </div>
-            {q.range === 'custom' && (
-              <DatePicker.RangePicker allowClear={false} format="D MMM YYYY" disabledDate={(x) => x.isAfter(dayjs(), 'day')} value={q.from ? [dayjs(q.from), dayjs(q.to || q.from)] : null} onChange={(v) => { const [from, to] = toRange(v); setQ((x) => ({ ...x, from, to })); }} className="h-10 rounded-full" />
-            )}
-            {isAdv && (
-              <DatePicker.RangePicker allowClear placeholder={['Compare with…', '']} format="D MMM YYYY" disabledDate={(x) => x.isAfter(dayjs(), 'day')} value={q.cfrom ? [dayjs(q.cfrom), dayjs(q.cto || q.cfrom)] : null} onChange={(v) => { const [cfrom, cto] = toRange(v); setQ((x) => ({ ...x, cfrom: cfrom || undefined, cto: cto || undefined })); }} className="h-10 rounded-full" />
-            )}
-            <span className={`inline-flex items-center gap-1.5 text-[12px] text-gyment-muted transition-opacity duration-200 ${switching ? 'opacity-100' : 'opacity-0'}`}>
-              <Loader2 className="w-3.5 h-3.5 animate-spin" /> Updating
-            </span>
-          </div>
-        } />
+
         <div className={`space-y-4 transition-opacity duration-300 ${switching ? 'opacity-60' : 'opacity-100'}`}>
           <section className="g-card p-0 overflow-hidden">
             <div className="grid grid-cols-2 lg:grid-cols-4 divide-x divide-y lg:divide-y-0 divide-primary/10">
@@ -219,6 +211,18 @@ export default function AnalyticsPage() {
         {/* Standard */}
         {!isStd ? (
           <Locked title="Renewals and busy hours" level="Standard" planName={planFor('moderate')} />
+        ) : !s ? (
+          <div className="grid grid-cols-1 xl:grid-cols-[1fr_1.4fr] gap-4" aria-busy="true">
+            <div className="g-card p-5 sm:p-6 xl:h-[400px]">
+              <span className="g-bone h-5 w-40" /><span className="g-bone mt-2 h-3.5 w-56" />
+              <span className="g-bone mt-6 h-5 w-64" /><span className="g-bone mt-3 h-2.5 w-full !rounded-full" />
+              <div className="mt-6 space-y-4">{[0, 1, 2].map((i) => <div key={i} className="flex items-center gap-3"><div className="flex-1 space-y-2"><span className="g-bone h-3.5 w-36" /><span className="g-bone h-3 w-52" /></div><span className="g-bone w-8 h-8 !rounded-full" /></div>)}</div>
+            </div>
+            <div className="g-card p-5 sm:p-6 xl:h-[400px]">
+              <span className="g-bone h-5 w-40" /><span className="g-bone mt-2 h-3.5 w-56" />
+              <div className="mt-6 grid grid-cols-[40px_repeat(19,minmax(0,1fr))] gap-[5px]">{Array.from({ length: 7 * 20 }).map((_, i) => <span key={i} className={i % 20 === 0 ? 'g-bone h-3 w-7 mt-1.5' : 'g-bone h-6 !rounded-md'} />)}</div>
+            </div>
+          </div>
         ) : (
           s && (
             <div className="grid grid-cols-1 xl:grid-cols-[1fr_1.4fr] gap-4 items-stretch">
@@ -270,7 +274,7 @@ export default function AnalyticsPage() {
             )
           }
         >
-          {b ? (b.monthly.some((m) => m.amount) ? <ReactEChart option={chart} height={240} /> : <Empty>No payments in the last 6 months.</Empty>) : <div className="h-[220px] rounded-xl bg-gyment-text/[0.03] animate-pulse" />}
+          {b ? (b.monthly.some((m) => m.amount) ? <ReactEChart option={chart} height={240} /> : <Empty>No payments in the last 6 months.</Empty>) : <div className="h-[220px] flex items-end gap-3 px-2">{[40, 65, 50, 80, 60, 90].map((h, i) => <span key={i} className="g-bone flex-1 !rounded-lg" style={{ height: `${h}%` }} />)}</div>}
         </Card>
 
         {/* Advanced */}

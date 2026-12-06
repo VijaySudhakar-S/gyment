@@ -23,7 +23,7 @@ export function CollectList({ items, gymName, canCollect, onCollect }: { items: 
   const shown = all ? items : items.slice(0, 6);
   return (
     <>
-      <ul className="m-0 mt-3 p-0 list-none divide-y divide-primary/10">
+      <ul className="g-stagger m-0 mt-3 p-0 list-none divide-y divide-primary/10">
         {shown.map((c) => (
           <li key={c.key} className="flex items-center gap-3 py-3">
             <span className="w-[140px] shrink-0 hidden sm:block">

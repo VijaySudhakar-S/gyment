@@ -128,7 +128,7 @@ export function BrandingSection({ canEdit }: { canEdit: boolean }) {
     );
   }
   const v = f.form;
-  if (!v) return <div className="g-card h-[200px] animate-pulse" />;
+  if (!v) return <SettingsSkeleton fields={2} />;
   const pick = (file?: File) => {
     if (!file) return;
     if (!/^image\/(png|jpeg|webp)$/.test(file.type)) return f.setErrors({ logo: 'Use a PNG, JPG or WebP image.' });
@@ -396,7 +396,7 @@ export function SubscriptionSection() {
         <h2 className="m-0 text-[16px] font-semibold text-gyment-text">Your GYMENT bills</h2>
         <p className="m-0 mt-0.5 mb-3 text-[13px] text-gyment-muted">What you pay GYMENT for the software.</p>
         {d.bills.length ? (
-          <ul className="m-0 p-0 list-none divide-y divide-gyment-text/[0.06]">
+          <ul className="g-stagger m-0 p-0 list-none divide-y divide-gyment-text/[0.06]">
             {d.bills.map((b) => {
               const s = BILL[b.status] ?? BILL.PENDING;
               return (

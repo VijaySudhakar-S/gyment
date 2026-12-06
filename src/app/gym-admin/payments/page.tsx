@@ -1,5 +1,6 @@
 'use client';
 
+import { CountUp } from '@/components/shared/CountUp';
 import React, { useEffect, useMemo, useState } from 'react';
 import { DatePicker, Select } from 'antd';
 import dayjs from 'dayjs';
@@ -82,14 +83,14 @@ export default function PaymentsPage() {
 
   return (
     <>
-      <GymAdminTopbar title="Payments" subtitle="Who owes you, and every payment received." actions={canCollect ? <PillButton icon={Plus} onClick={() => setRecord(true)}>Record payment</PillButton> : undefined} />
+      <GymAdminTopbar fab={canCollect ? [{ icon: Plus, label: 'Record payment', onClick: () => setRecord(true) }] : undefined} title="Payments" subtitle="Who owes you, and every payment received." actions={canCollect ? <PillButton icon={Plus} onClick={() => setRecord(true)}>Record payment</PillButton> : undefined} />
 
       <motion.main variants={dashStagger} initial="hidden" animate="show" className="w-full px-4 sm:px-6 lg:px-8 pt-1 pb-24 md:pb-12 space-y-4">
         {/* three numbers */}
-        <motion.div variants={dashItem} className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <button type="button" onClick={() => setTab('dues')} className="g-card px-5 py-4 text-left cursor-pointer hover:shadow-md transition-shadow">
+        <motion.div variants={dashItem} className="flex sm:grid sm:grid-cols-3 gap-3 overflow-x-auto snap-x snap-mandatory scroll-px-4 [scrollbar-width:none] -mx-4 px-4 sm:mx-0 sm:px-0 sm:overflow-visible">
+          <button type="button" onClick={() => setTab('dues')} className="g-card g-lift shrink-0 w-[68%] sm:w-auto snap-start px-4 sm:px-5 py-3.5 sm:py-4 text-left cursor-pointer active:scale-[0.98]">
             <div className="text-[13px] text-gyment-muted">Due</div>
-            <div className={`mt-1 text-[28px] font-semibold tabular-nums ${s && s.dues.amount > 0 ? 'text-danger' : 'text-gyment-text'}`}>{s ? fmtMoney(s.dues.amount) : '—'}</div>
+            <div className={`mt-1 text-[24px] sm:text-[28px] font-semibold tabular-nums ${s && s.dues.amount > 0 ? 'text-danger' : 'text-gyment-text'}`}>{s ? <CountUp to={s.dues.amount} money /> : '—'}</div>
             <div className="text-[12.5px] text-gyment-muted">{s ? (s.dues.members ? `from ${plural(s.dues.members, 'member')}` : 'Everyone is paid up') : ' '}</div>
           </button>
           <button
@@ -98,10 +99,10 @@ export default function PaymentsPage() {
               setTab('payments');
               list.setFilter('range', 'today');
             }}
-            className="g-card px-5 py-4 text-left cursor-pointer hover:shadow-md transition-shadow"
+            className="g-card g-lift shrink-0 w-[68%] sm:w-auto snap-start px-4 sm:px-5 py-3.5 sm:py-4 text-left cursor-pointer active:scale-[0.98]"
           >
             <div className="text-[13px] text-gyment-muted">Collected today</div>
-            <div className="mt-1 text-[28px] font-semibold tabular-nums text-[#1f8954]">{s ? fmtMoney(s.today.amount) : '—'}</div>
+            <div className="mt-1 text-[24px] sm:text-[28px] font-semibold tabular-nums text-[#1f8954]">{s ? <CountUp to={s.today.amount} money /> : '—'}</div>
             <div className="text-[12.5px] text-gyment-muted truncate">{s ? todaySplit || 'Nothing yet today' : ' '}</div>
           </button>
           <button
@@ -110,10 +111,10 @@ export default function PaymentsPage() {
               setTab('payments');
               list.setFilter('range', 'month');
             }}
-            className="g-card px-5 py-4 text-left cursor-pointer hover:shadow-md transition-shadow"
+            className="g-card g-lift shrink-0 w-[68%] sm:w-auto snap-start px-4 sm:px-5 py-3.5 sm:py-4 text-left cursor-pointer active:scale-[0.98]"
           >
             <div className="text-[13px] text-gyment-muted">This month</div>
-            <div className="mt-1 text-[28px] font-semibold tabular-nums text-gyment-text">{s ? fmtMoney(s.month.amount) : '—'}</div>
+            <div className="mt-1 text-[24px] sm:text-[28px] font-semibold tabular-nums text-gyment-text">{s ? <CountUp to={s.month.amount} money /> : '—'}</div>
             <div className="text-[12.5px] text-gyment-muted">{s ? plural(s.month.count, 'payment') : ' '}</div>
           </button>
         </motion.div>

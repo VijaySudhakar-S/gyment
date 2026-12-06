@@ -27,7 +27,7 @@ export function TrainerTable({ items, onEdit, onReset, onRemove }: TrainerTableP
         <span>Status</span>
         <span className="text-right">Actions</span>
       </div>
-      <ul className="m-0 p-0 list-none divide-y divide-primary/10">
+      <ul className="g-stagger m-0 p-0 list-none divide-y divide-primary/10">
         <AnimatePresence initial={false}>
           {items.map((t, i) => (
             <motion.li key={t.id} layout {...rowMotion} transition={{ ...rowMotion.transition, delay: Math.min(i, 10) * 0.03 }} className={`${GRID} px-4 sm:px-5 py-3.5 flex flex-col gap-3 hover:bg-primary/[0.025]`}>

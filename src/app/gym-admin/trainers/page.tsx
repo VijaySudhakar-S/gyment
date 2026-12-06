@@ -36,6 +36,7 @@ export default function GymAdminTrainersPage() {
     <>
       <GymAdminTopbar
         title="Trainers"
+        fab={[{ icon: Plus, label: 'Add trainer', onClick: openAdd }]}
         subtitle="Your coaches, their logins and the members assigned to them."
         actions={
           <PillButton onClick={openAdd} icon={Plus}>

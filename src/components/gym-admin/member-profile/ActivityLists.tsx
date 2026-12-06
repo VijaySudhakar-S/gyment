@@ -17,7 +17,7 @@ const row = (i: number) => ({ initial: { opacity: 0, x: -6 }, animate: { opacity
 export function PaymentsList({ member }: { member: MemberProfile }) {
   if (!member.payments.length) return <EmptyState icon={Receipt} title="No payments yet" body="Payments you collect for this member show up here with their invoice numbers." />;
   return (
-    <ul className="m-0 p-0 list-none divide-y divide-primary/10">
+    <ul className="g-stagger m-0 p-0 list-none divide-y divide-primary/10">
       {member.payments.map((p, i) => (
         <motion.li key={p.id} {...row(i)} className="py-3 flex items-center gap-3">
           <span className="w-9 h-9 rounded-xl bg-primary/10 text-primary-dark dark:text-primary flex items-center justify-center shrink-0">
@@ -53,7 +53,7 @@ export function VisitsList({ member }: { member: MemberProfile }) {
   return (
     <>
       <p className="m-0 mb-2 text-[12.5px] text-gyment-muted">Last {member.visits.recent.length} check-ins</p>
-      <ul className="m-0 p-0 list-none divide-y divide-primary/10">
+      <ul className="g-stagger m-0 p-0 list-none divide-y divide-primary/10">
         {member.visits.recent.map((v, i) => (
           <motion.li key={v.id} {...row(i)} className="py-2.5 flex items-center gap-3 text-[13px]">
             {v.method === 'QR_CODE' ? <QrCode className="w-4 h-4 text-gyment-muted" /> : <UserCheck className="w-4 h-4 text-gyment-muted" />}
@@ -130,7 +130,7 @@ function NotesPanel({ member, act }: { member: MemberProfile; act: RunMemberActi
         </button>
       </form>
       {member.notes && <div className="mt-3 rounded-xl bg-primary/4 px-3.5 py-2.5 text-[13px] text-gyment-text whitespace-pre-wrap"><span className="text-gyment-muted">From the member form: </span>{member.notes}</div>}
-      <ul className="m-0 mt-2 p-0 list-none divide-y divide-primary/10">
+      <ul className="g-stagger m-0 mt-2 p-0 list-none divide-y divide-primary/10">
         {member.notesLog.map((n) => (
           <li key={n.id} className="py-2.5 flex items-start gap-3 group">
             <div className="flex-1 min-w-0">

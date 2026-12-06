@@ -1,7 +1,7 @@
 /** Gym-admin Analytics page. Sections are filled only when the gym's plan includes that level. */
 import type { AnalyticsLevel } from '@/constants/planFeatures';
 
-export type AnalyticsRange = 'month' | 'last_month' | '3m' | 'custom';
+export type AnalyticsRange = '7d' | '28d' | 'month' | 'last_month' | '3m' | 'custom';
 
 export interface Kpi {
   value: number;

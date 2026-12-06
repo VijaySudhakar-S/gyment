@@ -1,6 +1,8 @@
 'use client';
 
+import { CountUp } from '@/components/shared/CountUp';
 import { WhatsAppIcon } from '@/components/shared/WhatsAppIcon';
+import { RowsSkeleton } from '@/components/gym-admin/shared/Skeletons';
 import React from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -21,9 +23,9 @@ const timeParts = (iso: string) => {
 export function DeskSummary({ board }: { board: CheckInBoard | null }) {
   const s = board?.stats;
   const tiles: [string, React.ReactNode, string][] = [
-    ['Today', s?.total ?? '—', 'bg-primary/10 text-primary-dark'],
-    ['By QR', s?.qr ?? '—', 'bg-violet-50 text-violet-700 dark:bg-violet-500/10'],
-    ['Desk', s?.desk ?? '—', 'bg-sky-50 text-sky-700 dark:bg-sky-500/10'],
+    ['Today', s ? <CountUp key="t" to={s.total} /> : '—', 'bg-primary/10 text-primary-dark dark:text-[#6fe0a0]'],
+    ['By QR', s ? <CountUp key="q" to={s.qr} /> : '—', 'bg-violet-50 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300'],
+    ['Desk', s ? <CountUp key="d" to={s.desk} /> : '—', 'bg-sky-50 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300'],
   ];
   return (
     <div className="flex flex-wrap items-start justify-between gap-4">
@@ -70,33 +72,33 @@ export function HourStrip({ board }: { board: CheckInBoard | null }) {
 }
 
 export function TodayList({ board, onUndo }: { board: CheckInBoard | null; onUndo: (c: TodayCheckIn) => void }) {
-  if (!board) return <div className="h-40 animate-pulse rounded-2xl bg-gyment-text/[0.04]" />;
+  if (!board) return <RowsSkeleton rows={4} padded={false} />;
   const items = board.items;
   return (
     <div>
       {!items.length ? (
         <EmptyState icon={CalendarCheck} title="No check-ins yet today" body="Check-ins will appear here." />
       ) : (
-        <ul className="m-0 p-0 list-none">
+        <ul className="g-stagger m-0 p-0 list-none">
           <AnimatePresence initial={false}>
             {items.map((c) => (
               <motion.li key={c.id} layout initial={{ opacity: 0, backgroundColor: 'rgba(47,174,104,0.12)' }} animate={{ opacity: 1, backgroundColor: 'rgba(47,174,104,0)' }} exit={{ opacity: 0 }} transition={{ duration: 0.8 }} className="py-3 px-2 -mx-2 rounded-xl flex items-center gap-3 group hover:bg-gyment-text/[0.02]">
-                <span className="w-[64px] shrink-0 leading-tight">
+                <span className="w-[52px] sm:w-[64px] shrink-0 leading-tight">
                   <span className="block text-[16px] font-semibold tabular-nums text-gyment-text">{timeParts(c.at).hm}</span>
                   <span className="block text-[11px] text-gyment-muted">{timeParts(c.at).ap}</span>
                 </span>
-                <span className="w-9 h-9 rounded-full bg-primary/10 text-primary-dark flex items-center justify-center text-[13px] font-semibold shrink-0">{initials2(c.name, '?')}</span>
+                <span className="hidden sm:flex w-9 h-9 rounded-full bg-primary/10 text-primary-dark items-center justify-center text-[13px] font-semibold shrink-0">{initials2(c.name, '?')}</span>
                 <div className="min-w-0 flex-1">
-                  <Link href={`/gym-admin/members/${c.memberId}`} className="text-[14px] font-medium text-gyment-text hover:underline">{c.name}</Link>
+                  <Link href={`/gym-admin/members/${c.memberId}`} className="block truncate text-[14px] font-medium text-gyment-text hover:underline">{c.name}</Link>
                   <div className="text-[12px] text-gyment-muted truncate">{c.memberCode}{c.plan ? ` · ${c.plan}` : ''}</div>
                 </div>
                 {c.dues > 0 && <span className="hidden sm:inline-flex h-6 px-2 rounded-md bg-red-50 text-red-600 text-[11.5px] font-semibold items-center">{fmtMoney(c.dues)} due</span>}
                 {c.endingSoon && <span className="hidden sm:inline-flex h-6 px-2 rounded-md bg-amber-50 text-amber-700 text-[11.5px] font-semibold items-center">Renew soon</span>}
                 <span className={`h-7 px-2.5 rounded-full inline-flex items-center gap-1.5 text-[12px] font-semibold shrink-0 ${c.method === 'QR_CODE' ? 'bg-violet-50 text-violet-700 dark:bg-violet-500/10' : 'bg-sky-50 text-sky-700 dark:bg-sky-500/10'}`}>
                   {c.method === 'QR_CODE' ? <QrCode className="w-3.5 h-3.5" /> : <UserCheck className="w-3.5 h-3.5" />}
-                  {c.method === 'QR_CODE' ? 'QR' : 'Desk'}
+                  <span className="hidden sm:inline">{c.method === 'QR_CODE' ? 'QR' : 'Desk'}</span>
                 </span>
-                <button type="button" onClick={() => onUndo(c)} className="h-8 px-2.5 rounded-lg text-[12px] font-medium text-gyment-muted hover:text-danger hover:bg-red-50 cursor-pointer">
+                <button type="button" onClick={() => onUndo(c)} className="h-8 px-2 rounded-lg text-[12px] font-medium text-gyment-muted hover:text-danger hover:bg-red-50 cursor-pointer shrink-0">
                   Undo
                 </button>
               </motion.li>
@@ -119,11 +121,11 @@ export function MissingList({ items, gymName, days, onDays }: { items: MissingMe
         ))}
       </div>
       {!items ? (
-        <div className="h-40 animate-pulse rounded-2xl bg-gyment-text/[0.04]" />
+        <RowsSkeleton rows={4} padded={false} />
       ) : !items.length ? (
         <EmptyState icon={UserCheck} title="Everyone’s showing up" body={`No member with a running plan has been away for ${days}+ days.`} />
       ) : (
-        <ul className="m-0 p-0 list-none divide-y divide-gyment-text/[0.06]">
+        <ul className="g-stagger m-0 p-0 list-none divide-y divide-gyment-text/[0.06]">
           {items.map((m) => (
             <li key={m.id} className="py-2.5 px-1 flex items-center gap-3">
               <span className="w-9 h-9 rounded-full bg-amber-50 text-amber-700 flex items-center justify-center text-[13px] font-semibold shrink-0">{initials2(m.name, '?')}</span>

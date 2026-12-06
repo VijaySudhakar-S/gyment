@@ -164,8 +164,8 @@ export function EntranceQrCard({ enabled, gymName, latest }: { enabled: boolean;
           <h3 className="m-0 text-[15px] font-semibold text-gyment-text flex items-center gap-2"><QrIcon className="w-4 h-4 text-[#1f8954]" /> Entrance QR</h3>
           <span className="text-[12px] text-gyment-muted">Members scan to check in</span>
         </div>
-        <div id="entrance-qr" className="mt-4 mx-auto w-fit rounded-2xl border border-gyment-text/[0.08] bg-white p-3">
-          {url ? <QRCode value={url} size={200} type="canvas" color="#14301f" bordered={false} errorLevel="M" /> : <div className="w-[200px] h-[200px] flex items-center justify-center text-[12.5px] text-gyment-muted text-center px-4">{err || 'Loading…'}</div>}
+        <div id="entrance-qr" className="mt-4 mx-auto w-fit rounded-2xl border border-gyment-text/[0.08] bg-white p-3" style={{ background: '#fff' }}>
+          {url ? <QRCode value={url} size={200} type="canvas" color="#14301f" bgColor="#ffffff" bordered={false} errorLevel="M" /> : <div className="w-[200px] h-[200px] flex items-center justify-center text-[12.5px] text-gyment-muted text-center px-4">{err || 'Loading…'}</div>}
         </div>
         <div className="mt-4 grid grid-cols-2 gap-2">
           <button type="button" disabled={!url} onClick={() => setKiosk(true)} className="h-10 rounded-xl bg-[#1f8954] hover:bg-[#1a7547] text-white text-[13px] font-semibold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50">
@@ -184,8 +184,8 @@ export function EntranceQrCard({ enabled, gymName, latest }: { enabled: boolean;
           </button>
           <div className="text-[15px] text-white/70">{gymName}</div>
           <h2 className="m-0 mt-1 text-[34px] sm:text-[44px] font-semibold tracking-[-0.02em] text-center">Scan to check in</h2>
-          <div className="mt-6 rounded-3xl bg-white p-5">
-            <QRCode value={url} size={Math.min(360, typeof window !== 'undefined' ? window.innerWidth - 120 : 360)} color="#14301f" bordered={false} errorLevel="M" />
+          <div className="mt-6 rounded-3xl bg-white p-5" style={{ background: '#fff' }}>
+            <QRCode value={url} size={Math.min(360, typeof window !== 'undefined' ? window.innerWidth - 120 : 360)} color="#14301f" bgColor="#ffffff" bordered={false} errorLevel="M" />
           </div>
           <p className="m-0 mt-5 text-[15px] text-white/70 text-center">Open the GYMENT app and scan</p>
           <div className="h-16 mt-6">

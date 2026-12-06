@@ -1,4 +1,5 @@
 'use client';
+import { RowsSkeleton } from '@/components/gym-admin/shared/Skeletons';
 
 import React from 'react';
 import { Dropdown, Pagination, Tooltip } from 'antd';
@@ -94,20 +95,7 @@ export function ListPagination({ page, pageSize, total, noun, onChange, sizes = 
 
 /** Loading placeholder rows. */
 export function SkeletonRows({ rows = 5 }: { rows?: number }) {
-  return (
-    <div className="divide-y divide-primary/10">
-      {Array.from({ length: rows }).map((_, i) => (
-        <div key={i} className="flex items-center gap-3 px-4 sm:px-5 py-4 animate-pulse">
-          <span className="w-10 h-10 rounded-full bg-primary/10" />
-          <div className="flex-1 space-y-2">
-            <div className="h-3 w-40 rounded bg-primary/10" />
-            <div className="h-3 w-64 max-w-full rounded bg-primary/[0.06]" />
-          </div>
-          <div className="hidden md:block h-3 w-24 rounded bg-primary/[0.06]" />
-        </div>
-      ))}
-    </div>
-  );
+  return <RowsSkeleton rows={rows} />;
 }
 
 export function EmptyState({ icon: Icon, title, body, action }: { icon: React.ElementType; title: string; body: string; action?: React.ReactNode }) {

@@ -11,7 +11,7 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
   if (req.method !== 'GET') return res.status(405).json({ status: false, message: 'Method Not Allowed' });
   try {
     const ent = await getGymEntitlements(req.user!.gymId);
-    const range = pick(req.query.range, ['month', 'last_month', '3m', 'custom'] as const, 'month');
+    const range = pick(req.query.range, ['7d', '28d', 'month', 'last_month', '3m', 'custom'] as const, 'month');
     return ok(res, await gymAnalytics(req.db!, ent?.analyticsLevel ?? 'basic', range, { from: s(req.query.from), to: s(req.query.to), cfrom: s(req.query.cfrom), cto: s(req.query.cto) }, pick(req.query.part, ['all', 'period', 'static'] as const, 'all')));
   } catch (e) {
     return sendTeamError(res, e, 'Could not load analytics.');

@@ -76,7 +76,7 @@ export function ActionList<P extends { id: string; name: string; phone: string }
         <span className={`ml-auto min-w-[28px] h-6 px-2 rounded-full inline-flex items-center justify-center text-[12px] font-semibold tabular-nums ${t.pill}`}>{total}</span>
       </div>
       {people.length ? (
-        <ul className="m-0 mt-3 p-0 list-none space-y-2">
+        <ul className="g-stagger m-0 mt-3 p-0 list-none space-y-2">
           {people.map((p) => (
             <li key={p.id} className="flex items-center gap-3 rounded-xl bg-white dark:bg-white/[0.04] px-3 py-2.5 shadow-[0_1px_2px_rgba(20,48,31,0.05)]">
               <span className="min-w-0 flex-1">
@@ -116,14 +116,14 @@ export function Heatmap({ data }: { data: number[][] }) {
   const lbl = (h: number) => `${((h + 11) % 12) + 1} ${h < 12 ? 'AM' : 'PM'}`;
   return (
     <div className="overflow-x-auto">
-      <div className="min-w-[520px]">
-        <div className="grid grid-cols-[40px_repeat(19,minmax(0,1fr))] gap-[5px]">
+      <div className="min-w-130">
+        <div className="grid grid-cols-[40px_repeat(19,minmax(0,1fr))] gap-1.25 mb-10">
           {data.map((row, d) => (
             <React.Fragment key={d}>
               <span className="text-[12px] text-gyment-muted leading-[24px]">{DAYS[d]}</span>
               {HOURS.map((h) => {
                 const n = row[h] ?? 0;
-                return <span key={h} title={`${DAYS[d]}, ${lbl(h)}: ${n} check-in${n === 1 ? '' : 's'}`} className="h-6 rounded-md" style={{ background: n ? `rgba(31,137,84,${0.18 + (n / max) * 0.82})` : 'rgba(22,33,27,0.05)' }} />;
+                return <span key={h} title={`${DAYS[d]}, ${lbl(h)}: ${n} check-in${n === 1 ? '' : 's'}`} className="h-6 rounded-md" style={{ background: n ? `rgba(47,174,104,${0.2 + (n / max) * 0.8})` : 'var(--heat-empty)' }} />;
               })}
             </React.Fragment>
           ))}
@@ -132,10 +132,10 @@ export function Heatmap({ data }: { data: number[][] }) {
             <span key={h} className="pt-1 text-[10.5px] text-gyment-muted text-center whitespace-nowrap">{h % 3 === 0 ? lbl(h) : ''}</span>
           ))}
         </div>
-        <div className="mt-3 flex items-center justify-end gap-1.5 text-[11.5px] text-gyment-muted">
+        <div className="mt-3 flex items-center justify-center gap-1.5 text-[11.5px] text-gyment-muted">
           Quiet
           {[0.05, 0.3, 0.55, 0.8, 1].map((o, i) => (
-            <span key={i} className="w-4 h-4 rounded" style={{ background: i ? `rgba(31,137,84,${o})` : 'rgba(22,33,27,0.05)' }} />
+            <span key={i} className="w-4 h-4 rounded" style={{ background: i ? `rgba(47,174,104,${o})` : 'var(--heat-empty)' }} />
           ))}
           Busy
         </div>
@@ -147,7 +147,7 @@ export function Heatmap({ data }: { data: number[][] }) {
 export function PeopleList({ items, gymName, kind }: { items: (LapsedMember | AtRiskMember)[]; gymName: string; kind: 'lapsed' | 'risk' }) {
   if (!items.length) return <Empty>{kind === 'lapsed' ? 'Everyone renewed. 🎉' : 'Everyone is coming regularly. 🎉'}</Empty>;
   return (
-    <ul className="m-0 p-0 list-none divide-y divide-primary/10">
+    <ul className="g-stagger m-0 p-0 list-none divide-y divide-primary/10">
       {items.slice(0, 30).map((m) => {
         const first = m.name.split(' ')[0];
         const msg = kind === 'lapsed' ? `Hi ${first}, we miss you at ${gymName}! Your ${m.plan} membership has ended — renew this week and get back on track.` : `Hi ${first}, we haven't seen you at ${gymName} for a few days. Everything okay? Your plan is still running — see you soon!`;
@@ -176,7 +176,7 @@ export function CohortTable({ rows }: { rows: CohortRow[] }) {
   const list = rows.filter((r) => r.joined > 0);
   if (!list.length) return <Empty>No members joined in the last 6 months.</Empty>;
   return (
-    <ul className="m-0 p-0 list-none space-y-3">
+    <ul className="g-stagger m-0 p-0 list-none space-y-3">
       {list.map((r) => {
         const left = r.joined - r.activeNow;
         const pctStay = Math.round((r.activeNow / r.joined) * 100);

@@ -4,6 +4,7 @@ import React, { useRef, useState } from 'react';
 import { App } from 'antd';
 import { motion } from 'framer-motion';
 import { Camera, Clock, IndianRupee, Loader2, Lock, MapPin, Phone } from 'lucide-react';
+import { setCachedLogo } from '@/lib/gymadmin/logoCache';
 import { useApi } from '@/hooks/useApi';
 import { useGymAdmin } from '@/context/GymAdminContext';
 import { gymSettingsApi } from '@/lib/api/gymadmin/gymSettings.api';
@@ -59,6 +60,7 @@ export function GymHero({ v, canEdit }: { v: GymProfileData; canEdit: boolean })
       const data = await shrink(f);
       await gymSettingsApi.saveBranding({ logo: data, accent: brand.data?.accent ?? '#1f8954' });
       setLogo(data);
+      setCachedLogo(data);
       message.success('Logo updated');
     } catch (e) {
       message.error((e as Error).message || 'Could not save the logo');
@@ -70,7 +72,7 @@ export function GymHero({ v, canEdit }: { v: GymProfileData; canEdit: boolean })
 
   const chip = 'inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full bg-white/15 text-[12.5px] text-white backdrop-blur-sm';
   return (
-    <section className="relative overflow-hidden rounded-2xl text-white bg-[linear-gradient(135deg,#1f8954_0%,#2fae68_55%,#7fd3a1_100%)] shadow-[0_10px_30px_-12px_rgba(31,137,84,0.55)]">
+    <section className="relative overflow-hidden rounded-2xl text-white bg-[linear-gradient(135deg,#1f8954_0%,#2fae68_55%,#7fd3a1_100%)] dark:bg-[linear-gradient(135deg,#123d28_0%,#17573a_55%,#1f6e48_100%)] dark:border dark:border-white/[0.06] shadow-[0_10px_30px_-12px_rgba(31,137,84,0.55)]">
       <span aria-hidden className="absolute -right-16 -top-20 w-64 h-64 rounded-full bg-white/10" />
       <span aria-hidden className="absolute right-24 -bottom-24 w-48 h-48 rounded-full bg-white/[0.07]" />
       <div className="relative p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-5">

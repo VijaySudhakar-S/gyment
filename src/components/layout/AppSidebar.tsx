@@ -191,20 +191,20 @@ function SidebarBody({
       {/* Brand illustration — fills only the free space under the menu, never overlaps it */}
       {!collapsed && (
         <div aria-hidden className="sidebar-art relative flex-1 min-h-0 pointer-events-none px-3">
-          <div className="auth-float-slow absolute -inset-x-2 -bottom-19 -top-6 flex items-end justify-center">
+          <div className="absolute -inset-x-2 bottom-0 -top-6 flex items-end justify-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/loginLeft3d.avif"
               alt=""
               draggable={false}
-              className="w-full h-full object-contain object-bottom select-none opacity-[0.28] mix-blend-luminosity mask-[linear-gradient(to_top,transparent_0%,#000_28%,#000_62%,transparent_100%)]"
+              className="w-full h-full object-contain object-bottom select-none "
             />
           </div>
         </div>
       )}
 
       {/* Footer */}
-      <div className="relative z-10 shrink-0">
+      {/* <div className="relative z-10 shrink-0">
         {collapsed && (
           <div className="flex justify-center pb-1">
             <button type="button" onClick={onToggleCollapsed} aria-label="Expand sidebar" className={iconButton}>
@@ -248,7 +248,8 @@ function SidebarBody({
             `absolute bottom-full mb-1 ${collapsed ? 'left-2.5' : 'left-2.5 right-2.5'} w-60 origin-bottom-left`
           )}
         </div>
-      </div>
+      </div> */}
+      
     </div>
   );
 }
