@@ -39,6 +39,7 @@ export async function gymDashboard(db: TenantPrismaClient, opts: { payments: boo
     if (w) w.count++;
   }
   return {
+    money: opts.payments,
     today: {
       collected: pay?.today.amount ?? 0,
       payments: pay?.today.count ?? 0,

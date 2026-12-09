@@ -8,6 +8,8 @@ import { withPlan } from '@helpers/entitlements';
 import { withGymAuth, type GymAuthRequest } from '@helpers/withGymAuth';
 import * as A from '@/lib/gymadmin/members/actions';
 import { ok, sendTeamError, TeamError } from '@/lib/gymadmin/http';
+import { can, requireDiscountAllowed, requirePermission } from '@/lib/gymadmin/permissions';
+import type { PermissionKey } from '@/constants/staffPermissions';
 import { getGymEntitlements } from '@/lib/auth/entitlements';
 import { FEATURE_LABELS } from '@/data/plans';
 import type { FeatureKey } from '@/constants/planFeatures';
@@ -52,6 +54,14 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
     const need = [NEEDS[action], action === 'change_plan' && Number(body.paidAmount) > 0 ? ('payments' as FeatureKey) : undefined].filter(Boolean) as FeatureKey[];
     const missing = need.find((f) => !ent?.enabledFeatures[f]);
     if (missing) throw new TeamError(`${FEATURE_LABELS[missing] || missing} isn't included in your ${ent?.planName ?? 'current'} plan.`, 403, null, 'FEATURE_NOT_IN_PLAN');
+    // who may do what (owner: everything; front desk: per Settings → Staff permissions)
+    const PERM: Record<string, PermissionKey> = { checkin: 'checkin', remove_checkin: 'checkin', freeze: 'members.manage', end_freeze: 'members.manage', add_days: 'members.manage', change_plan: 'members.manage' };
+    await requirePermission(req, PERM[action] ?? 'members.edit');
+    if (action === 'change_plan') await requireDiscountAllowed(req, body.discount);
+    if (action === 'remove_checkin' && !(await can(req, 'checkin.undo_any'))) {
+      const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+      if (body.day && String(body.day) !== today) throw new TeamError('You can only undo today’s check-ins. Ask the gym owner for older ones.', 403, null, 'NO_PERMISSION');
+    }
     let r: unknown;
     switch (action) {
       case 'checkin': r = await A.checkIn(db, id, who, body); break;

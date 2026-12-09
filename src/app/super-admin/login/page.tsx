@@ -48,7 +48,7 @@ export default function SuperAdminLoginPage() {
     try {
       const data = await loginSuperAdmin({ email: cleanEmail, password });
       tokenStorage.setSession({ token: data.token, refreshToken: data.refreshtoken, user: data.user });
-      message.success(`Welcome back, ${data.user.name || 'Admin'}!`);
+      message.success(data.user.name ? `Welcome back, ${data.user.name}!` : 'Welcome back!');
       router.push('/super-admin');
     } catch (err: any) {
       setFormError(err?.message || 'Invalid email or password.');

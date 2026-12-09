@@ -16,7 +16,7 @@ export interface TrainerTableProps {
 
 const GRID = 'md:grid md:grid-cols-[minmax(220px,1.6fr)_130px_minmax(130px,1fr)_120px_120px_150px] md:items-center md:gap-4';
 
-export function TrainerTable({ items, onEdit, onReset, onRemove }: TrainerTableProps) {
+export function TrainerTable({ items, onEdit, onReset, onRemove, readOnly }: TrainerTableProps & { readOnly?: boolean }) {
   return (
     <div>
       <div className={`hidden ${GRID} px-5 py-3 text-[11.5px] font-semibold uppercase tracking-[0.08em] text-gyment-muted border-b border-primary/10`}>
@@ -46,7 +46,7 @@ export function TrainerTable({ items, onEdit, onReset, onRemove }: TrainerTableP
                 <span className="text-gyment-muted">member{t.assignedMembersCount === 1 ? '' : 's'}</span>
               </span>
               <StatusDot {...TRAINER_STATUS_META[t.status]} />
-              <RowActions
+              {!readOnly && <RowActions
                 primary={{ key: 'edit', label: 'Edit', onClick: () => onEdit(t) }}
                 more={[
                   {
@@ -59,7 +59,7 @@ export function TrainerTable({ items, onEdit, onReset, onRemove }: TrainerTableP
                   },
                   { key: 'remove', label: 'Remove trainer', icon: <Trash2 className="w-4 h-4" />, danger: true, onClick: () => onRemove(t) },
                 ]}
-              />
+              />}
             </motion.li>
           ))}
         </AnimatePresence>

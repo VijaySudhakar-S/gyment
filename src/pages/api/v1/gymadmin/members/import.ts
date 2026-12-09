@@ -1,4 +1,5 @@
 /** POST { rows, commit } — check (commit=false) or import (commit=true) members from a spreadsheet. Owner only, up to 500 rows per call. */
+import { withPermission } from '@/lib/gymadmin/permissions';
 import type { NextApiResponse } from 'next';
 import { withPlan } from '@helpers/entitlements';
 import { withGymAuth, type GymAuthRequest } from '@helpers/withGymAuth';
@@ -10,7 +11,6 @@ export const config = { api: { bodyParser: { sizeLimit: '4mb' } } };
 async function handler(req: GymAuthRequest, res: NextApiResponse) {
   if (req.method !== 'POST') return res.status(405).json({ status: false, message: 'Method Not Allowed' });
   try {
-    if (req.user!.role !== 'GYM_ADMIN') throw new TeamError('Only the gym owner can import members.', 403);
     const rows = Array.isArray(req.body?.rows) ? req.body.rows : [];
     if (!rows.length) throw new TeamError('No rows to import.', 400);
     if (rows.length > 500) throw new TeamError('Import up to 500 members at a time.', 400);
@@ -20,4 +20,4 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
   }
 }
 
-export default withGymAuth(withPlan({ feature: 'member_management' }, handler));
+export default withGymAuth(withPermission('members.import', withPlan({ feature: 'member_management' }, handler)));

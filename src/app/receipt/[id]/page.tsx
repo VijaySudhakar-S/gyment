@@ -39,7 +39,7 @@ export default function ReceiptPage({ params }: { params: Promise<{ id: string }
         @media print { .no-print { display: none !important; } .receipt-root { background: #fff !important; padding: 0 !important; } .receipt-card { box-shadow: none !important; border: 0 !important; } }
       `}</style>
 
-      <div className="no-print max-w-[520px] mx-auto mb-4 flex flex-wrap gap-2 justify-center">
+      <div className="no-print max-w-130 mx-auto mb-4 flex flex-wrap gap-2 justify-center">
         <button type="button" onClick={() => window.print()} className="h-11 px-5 rounded-xl bg-[#1f8954] hover:bg-[#1a7547] text-white text-[14px] font-semibold inline-flex items-center gap-2 cursor-pointer">
           <Printer className="w-4 h-4" /> Print
         </button>
@@ -52,7 +52,7 @@ export default function ReceiptPage({ params }: { params: Promise<{ id: string }
       </div>
       <p className="no-print text-center text-[12px] text-[#6b756f] -mt-2 mb-4">To save a PDF, choose “Save as PDF” as the printer.</p>
 
-      <article className="receipt-card max-w-[520px] mx-auto bg-white rounded-2xl shadow-[0_20px_50px_-30px_rgba(0,0,0,0.4)] border border-[#e6ebe8] overflow-hidden">
+      <article className="receipt-card max-w-130 mx-auto bg-white rounded-2xl shadow-[0_20px_50px_-30px_rgba(0,0,0,0.4)] border border-[#e6ebe8] overflow-hidden">
         <header className="px-7 pt-7 pb-5 flex items-start justify-between gap-4 border-b-4 border-[#1f8954]">
           <div className="flex items-center gap-3 min-w-0">
             {r.gym.logo ? (

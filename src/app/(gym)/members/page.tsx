@@ -13,13 +13,14 @@ import { EmptyState, ListPagination, PillButton, SkeletonRows } from '@/componen
 import { ConfirmDialog } from '@/components/gym-admin/shared/list/ConfirmDialog';
 import { MembersTable } from '@/components/gym-admin/members/MembersTable';
 import Link from 'next/link';
-import { FileSpreadsheet } from 'lucide-react';
+import { FileSpreadsheet, Lock } from 'lucide-react';
+import { useRestricted } from '@/hooks/useRestricted';
 import { enquiriesApi } from '@/lib/api/gymadmin/enquiries.api';
 import { AddMemberModal } from '@/components/gym-admin/members/AddMemberModal';
 import { EditMemberModal } from '@/components/gym-admin/members/EditMemberModal';
 import { useGymAdmin } from '@/context/GymAdminContext';
 import { useApi } from '@/hooks/useApi';
-import { useGymRole } from '@/hooks/useGymRole';
+import { usePermissions } from '@/hooks/usePermissions';
 import { usePagedQuery } from '@/hooks/usePagedQuery';
 import { membersApi } from '@/lib/api/gymadmin/members.api';
 import { membershipPlansApi } from '@/lib/api/gymadmin/membershipPlans.api';
@@ -34,7 +35,7 @@ export default function MembersPage() {
   const router = useRouter();
   const { message } = App.useApp();
   const { hasFeature, openCompareModal } = useGymAdmin();
-  const { isAdmin } = useGymRole();
+  const perm = usePermissions();
   const canAssignTrainer = hasFeature('trainer_workouts');
 
   const list = usePagedQuery<MemberList, Filters>((q) => membersApi.listMembers(q), { state: 'all', planId: '', trainerId: '', dues: 'all' });
@@ -42,16 +43,19 @@ export default function MembersPage() {
   const trainers = useApi(() => (canAssignTrainer ? trainersApi.getTrainers() : Promise.resolve({ status: true, data: [] })), [canAssignTrainer]);
 
   const [addOpen, setAddOpen] = useState(false);
-  const { isAdmin: isOwner } = useGymRole();
+  const canImport = perm.can('members.import');
+  const r = useRestricted();
   const [fromEnquiry, setFromEnquiry] = useState<{ id: string; name: string; phone: string; notes: string } | null>(null);
   // dashboard quick action: ?add=1 opens the modal straight away
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
-    if (q.get('add') === '1') {
+    if (q.get('add') !== '1') return;
+    window.history.replaceState(null, '', window.location.pathname);
+    const h = setTimeout(() => {
       if (q.get('enquiry')) setFromEnquiry({ id: q.get('enquiry')!, name: q.get('name') ?? '', phone: q.get('phone') ?? '', notes: q.get('note') ?? '' });
       setAddOpen(true);
-      window.history.replaceState(null, '', window.location.pathname);
-    }
+    }, 0);
+    return () => clearTimeout(h);
   }, []);
   const [editing, setEditing] = useState<MemberListItem | null>(null);
   const [confirm, setConfirm] = useState<Confirm>(null);
@@ -60,7 +64,7 @@ export default function MembersPage() {
   const c = data?.counts;
   const items = data?.items ?? [];
   const filtered = !!list.search || list.filters.state !== 'all' || !!list.filters.planId || !!list.filters.trainerId || list.filters.dues === 'yes';
-  const open = (m: MemberListItem) => router.push(`/gym-admin/members/${m.id}`);
+  const open = (m: MemberListItem) => router.push(`/members/${m.id}`);
   const openAdd = () => setAddOpen(true);
 
   const runConfirm = async () => {
@@ -82,14 +86,18 @@ export default function MembersPage() {
     <>
       <GymAdminTopbar
         title="Members"
-        fab={isOwner ? [{ icon: FileSpreadsheet, label: 'Import from Excel', href: '/gym-admin/members/import' }, { icon: Plus, label: 'Add member', onClick: openAdd }] : [{ icon: Plus, label: 'Add member', onClick: openAdd }]}
+        fab={[canImport ? { icon: FileSpreadsheet, label: 'Import from Excel', href: '/members/import' } : { icon: FileSpreadsheet, label: 'Import from Excel', onClick: () => r.notify('Importing members') }, { icon: Plus, label: 'Add member', onClick: openAdd }]}
         subtitle="Everyone who trains at your gym — plans, dues and visits."
         actions={
           <div className="flex items-center gap-2">
-            {isOwner && (
-              <Link href="/gym-admin/members/import" className="h-10 px-4 rounded-full g-glass border inline-flex items-center gap-2 text-[13.5px] font-semibold !text-gyment-text">
+            {canImport ? (
+              <Link href="/members/import" className="h-10 px-4 rounded-full g-glass border inline-flex items-center gap-2 text-[13.5px] font-semibold !text-gyment-text">
                 <FileSpreadsheet className="w-4 h-4" /> Import from Excel
               </Link>
+            ) : (
+              <button type="button" onClick={() => r.notify('Importing members')} className="h-10 px-4 rounded-full g-glass border inline-flex items-center gap-2 text-[13.5px] font-semibold text-gyment-muted cursor-pointer">
+                <Lock className="w-3.5 h-3.5" /> Import from Excel
+              </button>
             )}
             <PillButton onClick={openAdd} icon={Plus}>
               Add member
@@ -170,11 +178,11 @@ export default function MembersPage() {
             <>
               <MembersTable
                 items={items}
-                canDelete={isAdmin}
+                canDelete
                 onOpen={open}
                 onEdit={setEditing}
                 onToggleActive={(m) => setConfirm({ kind: 'toggle', member: m })}
-                onDelete={(m) => setConfirm({ kind: 'delete', member: m })}
+                onDelete={r.lock('members.delete', 'Deleting members', (m: MemberListItem) => setConfirm({ kind: 'delete', member: m }))}
               />
               <ListPagination page={data!.page} pageSize={data!.pageSize} total={data!.total} noun="members" onChange={list.setPage} />
             </>

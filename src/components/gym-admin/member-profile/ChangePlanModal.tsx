@@ -1,5 +1,6 @@
 'use client';
 
+import { usePermissions } from '@/hooks/usePermissions';
 import React, { useState } from 'react';
 import { Select } from 'antd';
 import { Loader2 } from 'lucide-react';
@@ -13,6 +14,7 @@ import type { MemberToolModalProps } from '@/types/membershipsUi';
 export function ChangePlanModal({ open, member: m, plans, onClose, act }: MemberToolModalProps & { plans: PlanOption[] }) {
   const [planId, setPlanId] = useState('');
   const [discount, setDiscount] = useState('');
+  const canDiscount = usePermissions().can('payments.discount');
   const [paid, setPaid] = useState('');
   const [method, setMethod] = useState<MemberPayMethod>('CASH');
   const [err, setErr] = useState('');
@@ -115,8 +117,9 @@ export function ChangePlanModal({ open, member: m, plans, onClose, act }: Member
                   <label htmlFor="cp-d" className={modalLabel}>Extra discount</label>
                   <div className="relative">
                     <span className="absolute z-10 left-3.5 top-1/2 -translate-y-1/2 text-gyment-muted pointer-events-none">₹</span>
-                    <input id="cp-d" inputMode="decimal" value={discount} onChange={(e) => setDiscount(e.target.value.replace(/[^\d.]/g, ''))} className={`${modalField} !pl-8`} placeholder="0" />
+                    <input id="cp-d" inputMode="decimal" disabled={!canDiscount} value={discount} onChange={(e) => setDiscount(e.target.value.replace(/[^\d.]/g, ''))} className={`${modalField} !pl-8`} placeholder="0" />
                   </div>
+                  {!canDiscount && <p className="m-0 mt-1.5 text-[12px] text-gyment-muted">🔒 Restricted by your gym owner</p>}
                 </div>
                 <div>
                   <label htmlFor="cp-p" className={modalLabel}>Collect now</label>

@@ -47,7 +47,7 @@ export function ProfitCard() {
               <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-[#2fae68]" /> Money in</span>
               <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-orange-400" /> Money out</span>
             </span>
-            <Link href="/gym-admin/expenses" className="font-semibold !text-[#1f8954] inline-flex items-center gap-1">Add or see expenses <ArrowRight className="w-3.5 h-3.5" /></Link>
+            <Link href="/expenses" className="font-semibold !text-[#1f8954] inline-flex items-center gap-1">Add or see expenses <ArrowRight className="w-3.5 h-3.5" /></Link>
           </div>
         </>
       )}

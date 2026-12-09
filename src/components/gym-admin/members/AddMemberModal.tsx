@@ -1,5 +1,6 @@
 'use client';
 
+import { usePermissions } from '@/hooks/usePermissions';
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { App, Select } from 'antd';
@@ -51,6 +52,8 @@ const blank = () => ({
 /** Add a member with their first plan and payment — one screen, live bill on the right/bottom. */
 export function AddMemberModal({ open, plans, trainers, canAssignTrainer, onClose, onSaved, initial }: AddMemberModalProps) {
   const { message } = App.useApp();
+  const perm = usePermissions();
+  const canDiscount = perm.can('payments.discount');
   const [f, setF] = useState(blank);
   const [errors, setErrors] = useState<FormErrors<Field>>({});
   const [busy, setBusy] = useState(false);
@@ -106,6 +109,7 @@ export function AddMemberModal({ open, plans, trainers, canAssignTrainer, onClos
     if (!plan) e.planId = 'Choose a plan.';
     if (f.startDate && f.joinDate && f.startDate < f.joinDate) e.startDate = 'Can’t start before the join date.';
     if (num(f.discount) < 0 || num(f.discount) > bill.price + bill.fee) e.discount = `Up to ${fmtMoney(bill.price + bill.fee)}.`;
+    else if (perm.discountMax && num(f.discount) > perm.discountMax) e.discount = `You can give up to ${fmtMoney(perm.discountMax)}.`;
     if (f.paidMode === 'part' && (num(f.paidAmount) <= 0 || num(f.paidAmount) >= bill.total)) e.paidAmount = `Enter an amount between ₹1 and ${fmtMoney(Math.max(0, bill.total - 1))}.`;
     setErrors(e);
     if (e.emergencyPhone) setMore(true);
@@ -281,7 +285,7 @@ export function AddMemberModal({ open, plans, trainers, canAssignTrainer, onClos
           {plans.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-primary/30 p-5 text-center text-[13px] text-gyment-muted">
               You don’t have an active plan yet.{' '}
-              <Link href="/gym-admin/memberships" className="font-semibold text-primary-dark dark:text-primary">
+              <Link href="/memberships" className="font-semibold text-primary-dark dark:text-primary">
                 Create a plan
               </Link>{' '}
               first.
@@ -410,10 +414,11 @@ export function AddMemberModal({ open, plans, trainers, canAssignTrainer, onClos
                   </label>
                   <div className="relative w-[96px]">
                     <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gyment-muted text-[12px]">−₹</span>
-                    <input id="am-discount" inputMode="decimal" value={f.discount} onChange={(e) => set('discount', e.target.value.replace(/[^\d.]/g, ''))} placeholder="0" className={`w-full h-8 pl-7 pr-2 rounded-lg border text-right text-[13px] bg-white/80 dark:bg-white/[0.04] outline-none focus:border-primary ${errors.discount ? 'border-danger' : 'border-primary/15'}`} />
+                    <input id="am-discount" inputMode="decimal" disabled={!canDiscount} title={canDiscount ? undefined : 'Restricted by your gym owner'} value={f.discount} onChange={(e) => set('discount', e.target.value.replace(/[^\d.]/g, ''))} placeholder="0" className={`w-full h-8 pl-7 pr-2 rounded-lg border text-right text-[13px] bg-white/80 dark:bg-white/[0.04] outline-none focus:border-primary ${errors.discount ? 'border-danger' : 'border-primary/15'}`} />
                   </div>
                 </div>
                 {errors.discount && <p className="m-0 text-[11.5px] text-danger text-right">{errors.discount}</p>}
+                {!canDiscount && <p className="m-0 text-[11.5px] text-gyment-muted text-right">🔒 Discount restricted by your gym owner</p>}
                 <div className="pt-2 border-t border-primary/10 flex justify-between font-semibold">
                   <span>Total</span>
                   <span className="tabular-nums">{fmtMoney(bill.total)}</span>

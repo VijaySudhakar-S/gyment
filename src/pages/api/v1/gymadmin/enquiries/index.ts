@@ -1,4 +1,5 @@
 /** GET ?tab=today|open|joined|lost&search= · POST — add an enquiry. Owner and front desk. */
+import { withPermission } from '@/lib/gymadmin/permissions';
 import type { NextApiResponse } from 'next';
 import { withGymAuth, type GymAuthRequest } from '@helpers/withGymAuth';
 import { createEnquiry, listEnquiries } from '@/lib/gymadmin/enquiries/service';
@@ -16,4 +17,4 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
   }
 }
 
-export default withGymAuth(handler);
+export default withGymAuth(withPermission('enquiries', handler));

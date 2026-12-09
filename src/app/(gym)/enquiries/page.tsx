@@ -67,7 +67,7 @@ export default function EnquiriesPage() {
       message.error((e as Error).message || 'Could not save');
     }
   };
-  const join = (r: EnquiryRow) => router.push(`/gym-admin/members?add=1&enquiry=${r.id}&name=${encodeURIComponent(r.name)}&phone=${encodeURIComponent(r.phone)}${r.note ? `&note=${encodeURIComponent(r.note)}` : ''}`);
+  const join = (r: EnquiryRow) => router.push(`/members?add=1&enquiry=${r.id}&name=${encodeURIComponent(r.name)}&phone=${encodeURIComponent(r.phone)}${r.note ? `&note=${encodeURIComponent(r.note)}` : ''}`);
   const remove = (r: EnquiryRow) =>
     modal.confirm({ title: `Delete ${r.name}’s enquiry?`, okText: 'Delete', okButtonProps: { danger: true }, centered: true, onOk: async () => { await enquiriesApi.remove(r.id); message.success('Enquiry deleted'); api.reload(); } });
 
@@ -135,7 +135,7 @@ export default function EnquiriesPage() {
                       </div>
                       {r.note && <div className="mt-0.5 text-[12.5px] text-gyment-text/80 truncate">“{r.note}”</div>}
                       {r.existingMemberId && open && (
-                        <button type="button" onClick={() => router.push(`/gym-admin/members/${r.existingMemberId}`)} className="mt-1 text-[12px] font-semibold text-[#1f8954] cursor-pointer">Already a member — open profile</button>
+                        <button type="button" onClick={() => router.push(`/members/${r.existingMemberId}`)} className="mt-1 text-[12px] font-semibold text-[#1f8954] cursor-pointer">Already a member — open profile</button>
                       )}
                     </div>
 
@@ -160,7 +160,7 @@ export default function EnquiriesPage() {
                           </button>
                         </>
                       ) : r.status === 'JOINED' && r.memberId ? (
-                        <button type="button" onClick={() => router.push(`/gym-admin/members/${r.memberId}`)} className="h-9 px-4 rounded-full border border-gyment-text/10 text-[13px] font-semibold text-gyment-text cursor-pointer">Open member</button>
+                        <button type="button" onClick={() => router.push(`/members/${r.memberId}`)} className="h-9 px-4 rounded-full border border-gyment-text/10 text-[13px] font-semibold text-gyment-text cursor-pointer">Open member</button>
                       ) : null}
                       <Dropdown
                         trigger={['click']}

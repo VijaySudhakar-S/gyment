@@ -1,4 +1,5 @@
 /** PATCH — contacted / lost / reopen / joined / edit · DELETE — remove. */
+import { withPermission } from '@/lib/gymadmin/permissions';
 import type { NextApiResponse } from 'next';
 import { withGymAuth, type GymAuthRequest } from '@helpers/withGymAuth';
 import { actOnEnquiry, deleteEnquiry } from '@/lib/gymadmin/enquiries/service';
@@ -19,4 +20,4 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
   }
 }
 
-export default withGymAuth(handler);
+export default withGymAuth(withPermission('enquiries', handler));

@@ -3,6 +3,7 @@
 import { AppBackdrop } from '@/components/layout/AppBackdrop';
 import React, { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, LayoutGroup } from 'framer-motion';
+import { PageGuard } from '@/components/gym-admin/layout/PageGuard';
 import { WelcomeIntro } from '@/components/gym-admin/layout/WelcomeIntro';
 import { useGymAdmin } from '@/context/GymAdminContext';
 import { GymAdminProvider } from '@/context/GymAdminContext';
@@ -29,7 +30,7 @@ export function GymAdminLayoutClient({
 
         <div className="relative flex-1 min-w-0 flex flex-col pb-28 md:pb-0">
           <BillingBanner />
-          <IntroGate>{children}</IntroGate>
+          <IntroGate><PageGuard>{children}</PageGuard></IntroGate>
           <GymAdminBottomNav />
         </div>
 

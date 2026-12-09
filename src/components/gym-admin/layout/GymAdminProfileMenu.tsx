@@ -27,7 +27,7 @@ export const GymAdminProfileMenu: React.FC<GymAdminProfileMenuProps> = ({ isOpen
   const { gymName, planName } = useGymAdmin();
   const user = typeof window !== 'undefined' ? tokenStorage.getUser() : null;
   const fromBottom = !!className; // sidebar footer opens upward
-  const role = ROLE[String(user?.role)] ?? 'Admin';
+  const role = ROLE[String(user?.role)] ?? '';
 
   const logout = () => {
     onClose();
@@ -53,14 +53,16 @@ export const GymAdminProfileMenu: React.FC<GymAdminProfileMenuProps> = ({ isOpen
             <div className="text-[13.5px] font-semibold text-gyment-text truncate">{user?.name || 'Gym admin'}</div>
             <div className="text-[12px] text-gyment-muted truncate">{user?.email || ''}</div>
             <div className="mt-1.5 text-[11.5px] text-gyment-muted truncate">
-              {role} · {gymName || 'Your gym'} · {planName}
+              {[role, gymName, user?.role === 'GYM_ADMIN' ? planName : ''].filter(Boolean).join(' · ')}
             </div>
           </div>
           <div className="my-1 border-t border-gyment-text/[0.07]" />
-          <Link href="/gym-admin/settings" onClick={onClose} className={`${item} !text-gyment-text`} role="menuitem">
-            <Building2 className="w-4 h-4 text-gyment-muted" /> Gym profile
-          </Link>
-          <Link href="/gym-admin/settings" onClick={onClose} className={`${item} !text-gyment-text`} role="menuitem">
+          {user?.role === 'GYM_ADMIN' && (
+            <Link href="/settings?tab=gym" onClick={onClose} className={`${item} !text-gyment-text`} role="menuitem">
+              <Building2 className="w-4 h-4 text-gyment-muted" /> Gym profile
+            </Link>
+          )}
+          <Link href="/settings?tab=account" onClick={onClose} className={`${item} !text-gyment-text`} role="menuitem">
             <KeyRound className="w-4 h-4 text-gyment-muted" /> Account & password
           </Link>
           <button type="button" onClick={toggleTheme} className={item} role="menuitemcheckbox" aria-checked={isDark}>

@@ -1,4 +1,5 @@
 /** GET /api/v1/gymadmin/analytics/export?type=members|payments|checkins&range=… — CSV (Standard analytics and above). */
+import { withPermission } from '@/lib/gymadmin/permissions';
 import type { NextApiResponse } from 'next';
 import { withPlan } from '@helpers/entitlements';
 import { withGymAuth, type GymAuthRequest } from '@helpers/withGymAuth';
@@ -19,4 +20,4 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
   }
 }
 
-export default withGymAuth(withPlan({ analytics: 'moderate' }, handler));
+export default withGymAuth(withPermission('reports.export', withPlan({ analytics: 'moderate' }, handler)));

@@ -45,13 +45,14 @@ export function rangeWhere(range: PaymentRange, now = new Date(), custom?: { fro
   }
 }
 
-export async function paymentSummary(db: TenantPrismaClient): Promise<PaymentSummary> {
+/** `by` = only payments this staff member recorded (front desk without "see all payments"). */
+export async function paymentSummary(db: TenantPrismaClient, by?: string): Promise<PaymentSummary> {
   const now = new Date();
   const today = dayStart(istDay(now));
   const mStart = monthStart(now);
   const lmStart = monthStart(now, 1);
   const elapsed = now.getTime() - mStart.getTime();
-  const done = { status: 'COMPLETED' as const };
+  const done = { status: 'COMPLETED' as const, ...(by ? { recordedByUserId: by } : {}) };
   const since14 = new Date(today.getTime() - 13 * DAY);
   const [t, m, lm, byMethod, recent, dues, todayBy] = await Promise.all([
     db.payment.aggregate({ where: { ...done, paymentDate: { gte: today } }, _sum: { amount: true }, _count: true }),
@@ -77,15 +78,16 @@ export async function paymentSummary(db: TenantPrismaClient): Promise<PaymentSum
     dues: { amount: r2(dues.reduce((a, s) => a + Number(s.balanceAmount), 0)), members: new Set(dues.map((s) => s.memberId)).size },
     methods,
     days,
+    scope: by ? 'mine' : 'all',
   };
 }
 
 export async function listPayments(
   db: TenantPrismaClient,
-  q: { page: number; pageSize: number; search: string; range: PaymentRange; method: MemberPayMethod | 'all'; from?: string; to?: string },
+  q: { page: number; pageSize: number; search: string; range: PaymentRange; method: MemberPayMethod | 'all'; from?: string; to?: string; by?: string },
 ): Promise<PaymentList> {
-  const where: Prisma.PaymentWhereInput = { status: 'COMPLETED' };
-  const r = rangeWhere(q.range, new Date(), { from: q.from, to: q.to });
+  const where: Prisma.PaymentWhereInput = { status: 'COMPLETED', ...(q.by ? { recordedByUserId: q.by } : {}) };
+  const r = rangeWhere(q.by ? 'today' : q.range, new Date(), { from: q.from, to: q.to });
   if (r) where.paymentDate = r;
   if (q.method !== 'all') where.paymentMethod = q.method;
   if (q.search) {

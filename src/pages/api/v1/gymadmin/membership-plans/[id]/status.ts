@@ -1,7 +1,8 @@
+import { withPermission } from '@/lib/gymadmin/permissions';
 /** PATCH /api/v1/gymadmin/membership-plans/:id/status  { status: 'Active' | 'Disabled' } or { isActive } */
 import type { NextApiResponse } from 'next';
 import { withPlan } from '@helpers/entitlements';
-import { withGymAuth, withGymRole, type GymAuthRequest } from '@helpers/withGymAuth';
+import { withGymAuth, type GymAuthRequest } from '@helpers/withGymAuth';
 import { updatePlan } from '@/lib/gymadmin/plans/service';
 import { ok, sendTeamError } from '@/lib/gymadmin/http';
 
@@ -17,4 +18,4 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
   }
 }
 
-export default withGymAuth(withGymRole(['GYM_ADMIN'], withPlan({ feature: 'membership_management' }, handler)));
+export default withGymAuth(withPermission('plans.edit', withPlan({ feature: 'membership_management' }, handler)));

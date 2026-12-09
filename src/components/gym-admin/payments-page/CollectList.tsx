@@ -30,7 +30,7 @@ export function CollectList({ items, gymName, canCollect, onCollect }: { items: 
               {c.kind === 'owes' ? <Badge tone="red">Owes</Badge> : c.kind === 'renews' ? <Badge tone="amber">Renews {fmtDate(c.date, false)}</Badge> : <Badge tone="gray">Ended {fmtDate(c.date, false)}</Badge>}
             </span>
             <span className="min-w-0 flex-1">
-              <Link href={`/gym-admin/members/${c.memberId}`} className="block text-[13.5px] font-medium text-gyment-text truncate hover:text-primary-dark">
+              <Link href={`/members/${c.memberId}`} className="block text-[13.5px] font-medium text-gyment-text truncate hover:text-primary-dark">
                 {c.memberName}
               </Link>
               <span className="block text-[12px] text-gyment-muted truncate">
@@ -47,7 +47,7 @@ export function CollectList({ items, gymName, canCollect, onCollect }: { items: 
                 Collect
               </button>
             ) : (
-              <Link href={`/gym-admin/members/${c.memberId}`} className="w-[84px] h-9 rounded-xl border border-gyment-text/10 text-[13px] font-semibold text-gyment-text inline-flex items-center justify-center hover:bg-gyment-text/[0.03] shrink-0">
+              <Link href={`/members/${c.memberId}`} className="w-[84px] h-9 rounded-xl border border-gyment-text/10 text-[13px] font-semibold text-gyment-text inline-flex items-center justify-center hover:bg-gyment-text/[0.03] shrink-0">
                 Renew
               </Link>
             )}

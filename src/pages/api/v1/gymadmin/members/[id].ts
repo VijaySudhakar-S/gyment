@@ -1,3 +1,4 @@
+import { withPermission } from '@/lib/gymadmin/permissions';
 import type { NextApiResponse } from 'next';
 import { withPlan } from '@helpers/entitlements';
 import { deleteMember, updateMember } from '@/lib/gymadmin/members/service';
@@ -170,7 +171,6 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
     }
 
     if (req.method === 'DELETE') {
-      if (req.user!.role !== 'GYM_ADMIN') return res.status(403).json({ status: false, message: 'Only a gym admin can delete members.' });
       try {
         const r = await deleteMember(db, id);
         return res.status(200).json({ status: true, message: `${r.name} was deleted.`, data: r });
@@ -189,4 +189,4 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
   }
 }
 
-export default withGymAuth(withPlan({ feature: 'member_management' }, handler));
+export default withGymAuth(withPermission((r) => (r.method === 'GET' ? 'members.view' : r.method === 'DELETE' ? 'members.delete' : 'members.edit'), withPlan({ feature: 'member_management' }, handler)));

@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronsUpDown, PanelLeftClose, PanelLeftOpen, X, type LucideIcon } from 'lucide-react';
+import { ChevronsUpDown, Lock, PanelLeftClose, PanelLeftOpen, X, type LucideIcon } from 'lucide-react';
 
 export interface AppNavItem {
   label: string;
@@ -11,6 +11,8 @@ export interface AppNavItem {
   icon: LucideIcon;
   /** Count pill (e.g. unread notifications). Hidden when 0/undefined. */
   badge?: number;
+  /** Shown with a lock: the page opens but explains it's restricted. */
+  locked?: boolean;
 }
 
 export interface AppNavSection {
@@ -157,7 +159,8 @@ function SidebarBody({
                           active ? 'text-white stroke-[2.1]' : 'stroke-[1.8]'
                         }`}
                       />
-                      {!collapsed && <span className="relative truncate">{item.label}</span>}
+                      {!collapsed && <span className={`relative truncate ${item.locked ? 'opacity-70' : ''}`}>{item.label}</span>}
+                      {!collapsed && item.locked && <Lock aria-label="Restricted" className="relative ml-auto w-3.5 h-3.5 opacity-70" />}
                       {!collapsed && !!item.badge && (
                         <span
                           aria-label={`${item.badge} unread`}

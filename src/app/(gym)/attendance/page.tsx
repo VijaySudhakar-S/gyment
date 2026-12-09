@@ -174,7 +174,7 @@ export default function CheckInPage() {
           </div>
 
           <motion.aside variants={dashItem} className="xl:sticky xl:top-23">
-            <EntranceQrCard enabled={qrEnabled} gymName={gymName || 'Your gym'} latest={board?.items[0] ?? null} />
+            <EntranceQrCard enabled={qrEnabled} gymName={gymName} latest={board?.items[0] ?? null} />
           </motion.aside>
         </div>
       </motion.main>

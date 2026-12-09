@@ -7,7 +7,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { AlertTriangle, ArrowLeft, Check, CheckCircle2, Download, FileSpreadsheet, Loader2, Upload, X } from 'lucide-react';
 import { GymAdminTopbar } from '@/components/gym-admin/layout/GymAdminTopbar';
 import { useApi } from '@/hooks/useApi';
-import { useGymRole } from '@/hooks/useGymRole';
+import { usePermissions } from '@/hooks/usePermissions';
 import { membershipPlansApi } from '@/lib/api/gymadmin/membershipPlans.api';
 import { memberImportApi } from '@/lib/api/gymadmin/memberImport.api';
 import { norm, readSheet, toIsoDate, type Sheet } from '@/lib/import/readSheet';
@@ -34,7 +34,9 @@ const STEPS = ['Upload', 'Match columns', 'Check', 'Done'];
 /** Bring an existing register/Excel into Gyment: upload → match columns → check → import. */
 export default function ImportMembersPage() {
   const { message } = App.useApp();
-  const { isAdmin, role } = useGymRole();
+  const perm = usePermissions();
+  const role = perm.role;
+  const isAdmin = perm.can('members.import');
   const plans = useApi(() => membershipPlansApi.planOptions(), []);
   const [step, setStep] = useState(0);
   const [file, setFile] = useState<string>('');
@@ -153,7 +155,7 @@ export default function ImportMembersPage() {
     return (
       <>
         <GymAdminTopbar title="Import members" />
-        <main className="px-4 sm:px-6 lg:px-8"><div className="g-card p-6 text-[14px] text-gyment-muted">Only the gym owner can import members.</div></main>
+        <main className="px-4 sm:px-6 lg:px-8"><div className="g-card p-6 text-[14px] text-gyment-muted">You don’t have permission to import members. Ask the gym owner.</div></main>
       </>
     );
   }
@@ -164,7 +166,7 @@ export default function ImportMembersPage() {
 
   return (
     <>
-      <GymAdminTopbar title="Import members" subtitle="Bring your existing register or Excel sheet into Gyment in a few minutes." actions={<Link href="/gym-admin/members" className="h-10 px-4 rounded-full g-glass border inline-flex items-center gap-2 text-[13.5px] font-semibold !text-gyment-text"><ArrowLeft className="w-4 h-4" /> Back to members</Link>} />
+      <GymAdminTopbar title="Import members" subtitle="Bring your existing register or Excel sheet into Gyment in a few minutes." actions={<Link href="/members" className="h-10 px-4 rounded-full g-glass border inline-flex items-center gap-2 text-[13.5px] font-semibold !text-gyment-text"><ArrowLeft className="w-4 h-4" /> Back to members</Link>} />
       <main className="w-full px-4 sm:px-6 lg:px-8 pt-2 pb-24 md:pb-12 space-y-5">
         {/* steps */}
         <ol className="m-0 p-2 mx-auto pb-6 list-none flex items-center gap-2 overflow-x-auto scrollbar-none">
@@ -247,7 +249,7 @@ export default function ImportMembersPage() {
                 <div className="g-card p-5 sm:p-6">
                   <h2 className="m-0 text-[17px] font-semibold text-gyment-text">Match your plans</h2>
                   <p className="m-0 mt-0.5 text-[13px] text-gyment-muted">Each plan name in your file → a plan in Gyment. Members on “No plan” are added without a plan.</p>
-                  {(plans.data ?? []).length === 0 && <p className="mt-3 text-[13px] text-amber-700">You have no plans yet. <Link href="/gym-admin/memberships" className="font-semibold underline">Create your plans</Link> first so members get the right expiry.</p>}
+                  {(plans.data ?? []).length === 0 && <p className="mt-3 text-[13px] text-amber-700">You have no plans yet. <Link href="/memberships" className="font-semibold underline">Create your plans</Link> first so members get the right expiry.</p>}
                   <div className="mt-4 space-y-2.5">
                     {planValues.map((v) => (
                       <div key={v} className="flex flex-wrap items-center gap-3">
@@ -319,7 +321,7 @@ export default function ImportMembersPage() {
                 </ul>
               )}
               <div className="mt-6 flex flex-wrap justify-center gap-2">
-                <Link href="/gym-admin/members" className="h-11 px-6 rounded-xl bg-[#1f8954] !text-white text-[14px] font-semibold inline-flex items-center">See members</Link>
+                <Link href="/members" className="h-11 px-6 rounded-xl bg-[#1f8954] !text-white text-[14px] font-semibold inline-flex items-center">See members</Link>
                 <button type="button" onClick={() => { setStep(0); setSheet([]); setCheck(null); setDone(null); setPlanMap({}); }} className="h-11 px-5 rounded-xl border border-gyment-text/10 text-[14px] font-semibold text-gyment-text cursor-pointer">Import another file</button>
               </div>
             </motion.section>

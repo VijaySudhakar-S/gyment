@@ -97,14 +97,14 @@ export function PeriodsList({ periods, onCollect, onCancel }: PeriodsListProps) 
                     </div>
                   )}
 
-                  {((p.balance > 0 && onCollect) || p.canCancel) && (
+                  {((p.balance > 0 && onCollect) || (p.canCancel && onCancel)) && (
                     <div className="flex items-center gap-1.5 shrink-0 ml-auto">
                       {p.balance > 0 && onCollect && (
                         <button type="button" onClick={() => onCollect(p)} className="h-8 px-3.5 rounded-lg bg-[#1f8954] hover:bg-[#1a7547] text-white text-[12.5px] font-semibold cursor-pointer transition-colors">
                           Collect
                         </button>
                       )}
-                      {p.canCancel && (
+                      {p.canCancel && onCancel && (
                         <button type="button" onClick={() => onCancel(p)} className="h-8 px-2.5 rounded-lg text-[12.5px] font-medium text-gyment-muted hover:text-danger hover:bg-red-50 dark:hover:bg-red-500/10 cursor-pointer transition-colors">
                           Cancel
                         </button>

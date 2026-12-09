@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: 'GYMENT — Gym Manager',
     short_name: 'GYMENT',
     description: 'Run your gym from your phone: members, check-ins, payments and reminders.',
-    start_url: '/gym-admin',
+    start_url: '/dashboard',
     scope: '/',
     display: 'standalone',
     orientation: 'portrait',
@@ -19,9 +19,9 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: '/icons/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
     ],
     shortcuts: [
-      { name: 'Check in a member', url: '/gym-admin/attendance', icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }] },
-      { name: 'Record payment', url: '/gym-admin/payments?record=1', icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }] },
-      { name: 'Add member', url: '/gym-admin/members?add=1', icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }] },
+      { name: 'Check in a member', url: '/attendance', icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }] },
+      { name: 'Record payment', url: '/payments?record=1', icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }] },
+      { name: 'Add member', url: '/members?add=1', icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }] },
     ],
   };
 }

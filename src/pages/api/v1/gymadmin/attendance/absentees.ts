@@ -1,3 +1,4 @@
+import { withPermission } from '@/lib/gymadmin/permissions';
 import type { NextApiResponse } from 'next';
 import { withPlan } from '@helpers/entitlements';
 import { withGymAuth, GymAuthRequest } from '@helpers/withGymAuth';
@@ -77,4 +78,4 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
   }
 }
 
-export default withGymAuth(withPlan({}, handler));
+export default withGymAuth(withPermission('checkin', withPlan({}, handler)));

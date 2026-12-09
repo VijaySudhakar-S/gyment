@@ -1,7 +1,7 @@
 /** GET /api/v1/gymadmin/payments/overview?range=month — now / to collect / received (with breakdowns). */
 import type { NextApiResponse } from 'next';
 import { withPlan } from '@helpers/entitlements';
-import { withGymAuth, type GymAuthRequest } from '@helpers/withGymAuth';
+import { withGymRole, withGymAuth, type GymAuthRequest } from '@helpers/withGymAuth';
 import { paymentsOverview } from '@/lib/gymadmin/payments/overview';
 import { ok, pick, sendTeamError } from '@/lib/gymadmin/http';
 
@@ -14,4 +14,4 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
   }
 }
 
-export default withGymAuth(withPlan({ feature: 'payments' }, handler));
+export default withGymAuth(withGymRole(['GYM_ADMIN'], withPlan({ feature: 'payments' }, handler)));

@@ -1,4 +1,5 @@
 /** GET — everything needed to show, print or WhatsApp a payment receipt. */
+import { withPermission } from '@/lib/gymadmin/permissions';
 import type { NextApiResponse } from 'next';
 import { withGymAuth, type GymAuthRequest } from '@helpers/withGymAuth';
 import { adminDB } from '@loaders/prisma';
@@ -39,4 +40,4 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
   }
 }
 
-export default withGymAuth(handler);
+export default withGymAuth(withPermission('payments.collect', handler));

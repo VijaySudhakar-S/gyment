@@ -1,4 +1,5 @@
 /** GET /api/v1/gymadmin/payments/dues?search= — every plan period with money still owed, oldest end date first. */
+import { withPermission } from '@/lib/gymadmin/permissions';
 import type { NextApiResponse } from 'next';
 import { withPlan } from '@helpers/entitlements';
 import { withGymAuth, type GymAuthRequest } from '@helpers/withGymAuth';
@@ -14,4 +15,4 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
   }
 }
 
-export default withGymAuth(withPlan({ feature: 'payments' }, handler));
+export default withGymAuth(withPermission('payments.collect', withPlan({ feature: 'payments' }, handler)));

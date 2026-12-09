@@ -32,34 +32,30 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
     const analyticsLevel = normalized.analyticsLevel;
     const limits: Record<string, string> = activePlan ? (normalized.limits as Record<string, string>) : {};
 
-    const planName = activePlan?.name || 'No plan';
-    const planTier = planName.toLowerCase().includes('starter')
-      ? 'starter'
-      : planName.toLowerCase().includes('growth')
-      ? 'growth'
-      : 'pro';
+    const planName = activePlan?.name ?? '';
+    const planTier = !activePlan ? 'none' : planName.toLowerCase().includes('starter') ? 'starter' : planName.toLowerCase().includes('growth') ? 'growth' : 'pro';
 
     const maxMembers = limits['Max Members'];
     const maxStaff = limits['Max Receptionists'] || limits['Max Admins'] || limits['Max Trainers'];
 
-    const membersText = maxMembers
-      ? String(maxMembers).toLowerCase() === 'unlimited'
-        ? 'Unlimited members'
-        : `Up to ${maxMembers} members`
-      : 'Unlimited members';
+    const membersText = !activePlan
+      ? ''
+      : maxMembers && String(maxMembers).toLowerCase() !== 'unlimited'
+        ? `Up to ${maxMembers} members`
+        : 'Unlimited members';
 
     const staffLimitNum = maxStaff ? parseInt(String(maxStaff), 10) : 0;
-    const staffLimitText = maxStaff
-      ? String(maxStaff).toLowerCase() === 'unlimited'
-        ? 'Unlimited staff'
-        : `Up to ${maxStaff} staff accounts`
-      : 'Unlimited staff accounts';
+    const staffLimitText = !activePlan
+      ? ''
+      : maxStaff && String(maxStaff).toLowerCase() !== 'unlimited'
+        ? `Up to ${maxStaff} staff accounts`
+        : 'Unlimited staff accounts';
 
     const subscription = {
       planId: activePlan?.id || '',
       planTier,
       planName,
-      billingCycle: activeSub?.billingCycle === 'MONTHLY' ? 'Monthly' : 'Yearly',
+      billingCycle: !activeSub ? '' : activeSub.billingCycle === 'MONTHLY' ? 'Monthly' : 'Yearly',
       price: Number(activeSub?.price || activePlan?.monthlyPrice || 0),
       yearlyPrice: Number(activePlan?.yearlyPrice || 0),
       renewalDate: activeSub?.renewalDate ? activeSub.renewalDate.toISOString() : '',

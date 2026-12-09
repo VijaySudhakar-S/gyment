@@ -1,4 +1,5 @@
 /** GET /api/v1/gymadmin/payments/list?range=&method=&search=&page=&pageSize= — received payments + totals for the same filters. */
+import { can, withPermission } from '@/lib/gymadmin/permissions';
 import type { NextApiResponse } from 'next';
 import { withPlan } from '@helpers/entitlements';
 import { withGymAuth, type GymAuthRequest } from '@helpers/withGymAuth';
@@ -18,6 +19,7 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
         method: isMethod(m) ? m : 'all',
         from: String(req.query.from || ''),
         to: String(req.query.to || ''),
+        by: (await can(req, 'payments.view_all')) ? undefined : req.user!.id,
       }),
     );
   } catch (e) {
@@ -25,4 +27,4 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
   }
 }
 
-export default withGymAuth(withPlan({ feature: 'payments' }, handler));
+export default withGymAuth(withPermission('payments.collect', withPlan({ feature: 'payments' }, handler)));

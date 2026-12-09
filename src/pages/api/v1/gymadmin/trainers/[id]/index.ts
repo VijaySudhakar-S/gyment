@@ -3,6 +3,7 @@
  * PUT    /api/v1/gymadmin/trainers/:id   UpdateTrainerPayload (PATCH accepted too)
  * DELETE /api/v1/gymadmin/trainers/:id   members become unassigned, login removed
  */
+import { withPermission } from '@/lib/gymadmin/permissions';
 import type { NextApiResponse } from 'next';
 import { withPlan } from '@helpers/entitlements';
 import { withGymAuth, withGymRole, type GymAuthRequest } from '@helpers/withGymAuth';
@@ -31,4 +32,4 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
   }
 }
 
-export default withGymAuth(withGymRole(['GYM_ADMIN', 'RECEPTIONIST'], withPlan({ feature: 'trainers' }, handler)));
+export default withGymAuth(withPermission((r) => (r.method === 'GET' ? 'trainers.view' : null), withGymRole(['GYM_ADMIN', 'RECEPTIONIST'], withPlan({ feature: 'trainers' }, handler))));

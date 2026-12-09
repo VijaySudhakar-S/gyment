@@ -53,10 +53,10 @@ export default function PaymentsPage() {
   // dashboard quick action: ?record=1 opens the modal straight away
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
-    if (q.get('record') === '1') {
-      setRecord(true);
-      window.history.replaceState(null, '', window.location.pathname);
-    }
+    if (q.get('record') !== '1') return;
+    window.history.replaceState(null, '', window.location.pathname);
+    const t = setTimeout(() => setRecord(true), 0);
+    return () => clearTimeout(t);
   }, []);
 
   const summary = useApi(() => paymentsPageApi.summary(), []);
@@ -65,6 +65,7 @@ export default function PaymentsPage() {
   const list = usePagedQuery<PaymentList, Filters>((q) => paymentsPageApi.list(q), { range: 'today', method: 'all', from: '', to: '' });
 
   const s = summary.data;
+  const mine = s?.scope === "mine";
   const dueItems = useMemo(() => {
     const t = dueSearch.trim().toLowerCase();
     const all = dues.data ?? [];
@@ -101,11 +102,11 @@ export default function PaymentsPage() {
             }}
             className="g-card g-lift shrink-0 w-[68%] sm:w-auto snap-start px-4 sm:px-5 py-3.5 sm:py-4 text-left cursor-pointer active:scale-[0.98]"
           >
-            <div className="text-[13px] text-gyment-muted">Collected today</div>
+            <div className="text-[13px] text-gyment-muted">{mine ? 'You collected today' : 'Collected today'}</div>
             <div className="mt-1 text-[24px] sm:text-[28px] font-semibold tabular-nums text-[#1f8954]">{s ? <CountUp to={s.today.amount} money /> : '—'}</div>
             <div className="text-[12.5px] text-gyment-muted truncate">{s ? todaySplit || 'Nothing yet today' : ' '}</div>
           </button>
-          <button
+          {!mine && <button
             type="button"
             onClick={() => {
               setTab('payments');
@@ -116,7 +117,7 @@ export default function PaymentsPage() {
             <div className="text-[13px] text-gyment-muted">This month</div>
             <div className="mt-1 text-[24px] sm:text-[28px] font-semibold tabular-nums text-gyment-text">{s ? <CountUp to={s.month.amount} money /> : '—'}</div>
             <div className="text-[12.5px] text-gyment-muted">{s ? plural(s.month.count, 'payment') : ' '}</div>
-          </button>
+          </button>}
         </motion.div>
 
         <motion.section variants={dashItem} className="g-card p-4 sm:p-6">
@@ -143,8 +144,8 @@ export default function PaymentsPage() {
             <>
               <div className="mt-1 flex flex-wrap items-center gap-2.5">
                 <input value={list.search} onChange={(e) => list.setSearch(e.target.value)} placeholder="Name, mobile, receipt no. or UPI ref" aria-label="Search payments" className="w-full sm:w-[300px] h-10 px-4 rounded-full border border-primary/15 bg-white/80 dark:bg-white/[0.04] text-[14px] outline-none focus:border-primary" />
-                <Select aria-label="Date" value={list.filters.range} onChange={(v) => list.setFilter('range', v)} options={RANGES} className="auth-pill-select w-[calc(50%-5px)] sm:w-[150px]" />
-                {list.filters.range === 'custom' && (
+                {mine ? <span className="h-10 px-3.5 rounded-full g-glass border inline-flex items-center text-[13px] text-gyment-muted">Your payments today</span> : <Select aria-label="Date" value={list.filters.range} onChange={(v) => list.setFilter('range', v)} options={RANGES} className="auth-pill-select w-[calc(50%-5px)] sm:w-[150px]" />}
+                {!mine && list.filters.range === 'custom' && (
                   <DatePicker.RangePicker
                     allowClear={false}
                     format="D MMM YYYY"

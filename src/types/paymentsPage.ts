@@ -35,6 +35,8 @@ export interface PaymentSummary {
   methods: Record<MemberPayMethod, number>;
   /** Last 14 days, oldest first (India days) */
   days: { date: string; amount: number }[];
+  /** 'mine' = only what this staff member collected (today) */
+  scope?: 'all' | 'mine';
 }
 
 export interface DueRow {

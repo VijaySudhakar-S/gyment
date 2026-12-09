@@ -3,6 +3,7 @@
  * PUT    /api/v1/gymadmin/membership-plans/:id   Partial<PlanPayload>  (price/duration changes affect future sign-ups only)
  * DELETE /api/v1/gymadmin/membership-plans/:id   only if no subscription ever used it (409 PLAN_IN_USE otherwise)
  */
+import { withPermission } from '@/lib/gymadmin/permissions';
 import type { NextApiResponse } from 'next';
 import { withPlan } from '@helpers/entitlements';
 import { withGymAuth, type GymAuthRequest } from '@helpers/withGymAuth';
@@ -14,7 +15,6 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
   const id = String(req.query.id || '');
   try {
     if (req.method === 'GET') return ok(res, await getPlan(db, id));
-    if (req.user!.role !== 'GYM_ADMIN') return res.status(403).json({ status: false, message: 'Only a gym admin can change plans.' });
     if (req.method === 'PUT' || req.method === 'PATCH') {
       const p = await updatePlan(db, id, req.body || {});
       return ok(res, p, `“${p.name}” was updated.`);
@@ -30,4 +30,4 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
   }
 }
 
-export default withGymAuth(withPlan({ feature: 'membership_management' }, handler));
+export default withGymAuth(withPermission((r) => (r.method === 'GET' ? 'plans.view' : 'plans.edit'), withPlan({ feature: 'membership_management' }, handler)));

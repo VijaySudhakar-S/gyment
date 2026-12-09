@@ -1,5 +1,6 @@
 'use client';
 
+import { usePermissions } from '@/hooks/usePermissions';
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { App, Select } from 'antd';
@@ -29,6 +30,7 @@ export function RenewModal({ open, member, plans, onClose, onDone }: RenewModalP
   const [planId, setPlanId] = useState('');
   const [startDate, setStartDate] = useState('');
   const [discount, setDiscount] = useState('');
+  const perm = usePermissions();
   const [mode, setMode] = useState<PaidMode>('full');
   const [paid, setPaid] = useState('');
   const [method, setMethod] = useState<MemberPayMethod>('CASH');
@@ -70,6 +72,7 @@ export function RenewModal({ open, member, plans, onClose, onDone }: RenewModalP
     if (!plan) e.planId = 'Choose a plan.';
     if (!startDate) e.startDate = 'Pick a start date.';
     if (num(discount) < 0 || num(discount) > bill.price) e.discount = `Up to ${fmtMoney(bill.price)}.`;
+    else if (perm.discountMax && num(discount) > perm.discountMax) e.discount = `You can give up to ${fmtMoney(perm.discountMax)}.`;
     if (mode === 'part' && (num(paid) <= 0 || num(paid) >= bill.total)) e.paidAmount = `Between ₹1 and ${fmtMoney(Math.max(0, bill.total - 1))}.`;
     setErrors(e);
     if (Object.keys(e).length) return;
@@ -120,7 +123,7 @@ export function RenewModal({ open, member, plans, onClose, onDone }: RenewModalP
         {plans.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-primary/30 p-5 text-center text-[13px] text-gyment-muted">
             No active plans.{' '}
-            <Link href="/gym-admin/memberships" className="font-semibold text-primary-dark dark:text-primary">
+            <Link href="/memberships" className="font-semibold text-primary-dark dark:text-primary">
               Create one
             </Link>
             .
@@ -172,9 +175,10 @@ export function RenewModal({ open, member, plans, onClose, onDone }: RenewModalP
             </label>
             <div className="relative">
               <span className="absolute z-10 left-3.5 top-1/2 -translate-y-1/2 text-gyment-muted pointer-events-none">₹</span>
-              <input id="rn-disc" inputMode="decimal" value={discount} onChange={(e) => setDiscount(e.target.value.replace(/[^\d.]/g, ''))} placeholder="0" className={`${modalField} !pl-8 ${errors.discount ? modalFieldError : ''}`} />
+              <input id="rn-disc" inputMode="decimal" disabled={!perm.can('payments.discount')} value={discount} onChange={(e) => setDiscount(e.target.value.replace(/[^\d.]/g, ''))} placeholder="0" className={`${modalField} !pl-8 ${errors.discount ? modalFieldError : ''}`} />
             </div>
             {errors.discount && <p className="m-0 mt-1.5 text-[12px] text-danger">{errors.discount}</p>}
+            {!perm.can('payments.discount') && <p className="m-0 mt-1.5 text-[12px] text-gyment-muted">🔒 Restricted by your gym owner</p>}
           </div>
         </div>
 

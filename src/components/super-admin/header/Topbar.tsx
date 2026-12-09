@@ -19,7 +19,7 @@ export const Topbar: React.FC<TopbarProps> = ({ title, subtitle, actions }) => {
       subtitle={subtitle}
       actions={actions}
       onOpenMobileNav={() => setMobileSidebarOpen(true)}
-      userInitials={nameInitials(user?.name)}
+      userInitials={user?.name ? nameInitials(user.name) : ''}
       unreadCount={unreadCount}
       renderNotifications={(open, close) => <NotificationPanel isOpen={open} onClose={close} />}
       renderProfileMenu={(open, close) => <ProfileMenu isOpen={open} onClose={close} />}

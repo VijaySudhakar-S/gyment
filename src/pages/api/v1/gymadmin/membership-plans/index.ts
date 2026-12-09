@@ -1,3 +1,4 @@
+import { withPermission } from '@/lib/gymadmin/permissions';
 import type { NextApiResponse } from 'next';
 import { withPlan } from '@helpers/entitlements';
 import { withGymAuth, GymAuthRequest } from '@helpers/withGymAuth';
@@ -68,7 +69,6 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
     }
 
     if (req.method === 'POST') {
-      if (req.user!.role !== 'GYM_ADMIN') return res.status(403).json({ status: false, message: 'Only a gym admin can create plans.' });
       try {
         const plan = await createPlan(db, req.body || {});
         return res.status(201).json({ status: true, message: `“${plan.name}” was created.`, data: plan });
@@ -87,4 +87,4 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
   }
 }
 
-export default withGymAuth(withPlan({ feature: 'membership_management' }, handler));
+export default withGymAuth(withPermission((r) => (r.method === 'GET' ? 'plans.view' : 'plans.edit'), withPlan({ feature: 'membership_management' }, handler)));

@@ -1,17 +1,19 @@
 'use client';
 
+import { useRestricted } from '@/hooks/useRestricted';
 import { CountUp } from '@/components/shared/CountUp';
 import React, { useMemo, useState } from 'react';
 import { App, DatePicker, Dropdown } from 'antd';
 import dayjs, { type Dayjs } from 'dayjs';
 import type { EChartsOption } from 'echarts';
 import { motion } from 'framer-motion';
-import { CalendarClock, Download, Loader2, UserX, Wallet } from 'lucide-react';
+import { CalendarClock, Download, Loader2, Lock, UserX, Wallet } from 'lucide-react';
 import { GymAdminTopbar } from '@/components/gym-admin/layout/GymAdminTopbar';
 import { ReactEChart } from '@/components/charts/ReactEChart';
 import { CompareText, Empty, SectionHead } from '@/components/super-admin/analytics/AnalyticsKit';
 import { ProfitCard } from '@/components/gym-admin/analytics/ProfitCard';
 import { useGymRole } from '@/hooks/useGymRole';
+import { usePermissions } from '@/hooks/usePermissions';
 import { PeriodPicker } from '@/components/gym-admin/analytics/PeriodPicker';
 import { ActionList, Card, CohortTable, Heatmap, Locked, PeopleList, TrainerTable } from '@/components/gym-admin/analytics/AnalyticsBlocks';
 import { useGymAdmin } from '@/context/GymAdminContext';
@@ -47,6 +49,8 @@ export default function AnalyticsPage() {
   const { isDark } = useTheme();
   const pay = useGymPayInfo();
   const { isAdmin: isOwner } = useGymRole();
+  const perm = usePermissions();
+  const rs = useRestricted();
   const [q, setQ] = useState<AnalyticsQuery>({ range: 'month' });
   const [exporting, setExporting] = useState(false);
 
@@ -138,7 +142,11 @@ export default function AnalyticsPage() {
             canCompare={isAdv}
             busy={switching}
           />
-          {isStd ? (
+          {isStd && !perm.can('reports.export') ? (
+            <button type="button" onClick={() => rs.notify('Exporting to Excel')} className="g-glass h-10 px-4 rounded-full border text-[13.5px] font-semibold text-gyment-muted inline-flex items-center gap-2 cursor-pointer">
+              <Lock className="w-3.5 h-3.5" /> <span className="hidden sm:inline">Export to Excel</span>
+            </button>
+          ) : isStd ? (
             <Dropdown trigger={['click']} menu={{ items: [{ key: 'members', label: 'All members' }, { key: 'payments', label: 'Payments in this period' }, { key: 'checkins', label: 'Check-ins in this period' }], onClick: ({ key }) => doExport(key as 'members') }}>
               <button type="button" disabled={exporting} className="g-glass h-10 px-4 rounded-full border text-[13.5px] font-semibold text-gyment-text inline-flex items-center gap-2 cursor-pointer disabled:opacity-60">
                 <Download className="w-4 h-4" /> <span className="hidden sm:inline">Export to Excel</span>
@@ -164,7 +172,7 @@ export default function AnalyticsPage() {
                 people={b.attention.endingSoon.people}
                 detail={(p) => `${p.plan} · ends ${p.endDate ? fmtDate(p.endDate) : '—'}`}
                 empty="No plans ending this week."
-                more={{ href: '/gym-admin/members', label: 'See all in Members' }}
+                more={{ href: '/members', label: 'See all in Members' }}
                 message={(p) => renewalReminder(gymName, p)}
               />
               <ActionList
@@ -179,7 +187,7 @@ export default function AnalyticsPage() {
                   </>
                 )}
                 empty="Everyone is paid up."
-                more={{ href: '/gym-admin/payments', label: 'See all in Payments' }}
+                more={{ href: '/payments', label: 'See all in Payments' }}
                 message={(p) => duesReminder(gymName, p, pay.upiId)}
               />
               <ActionList
@@ -190,7 +198,7 @@ export default function AnalyticsPage() {
                 people={b.attention.away.people}
                 detail={(p) => `${p.lastVisit ? `Last came ${fmtDate(p.lastVisit)}` : 'Hasn’t come yet'} · ${p.phone}`}
                 empty="Everyone has been in this week."
-                more={{ href: '/gym-admin/attendance', label: 'See all in Check-in' }}
+                more={{ href: '/attendance', label: 'See all in Check-in' }}
                 message={(p) => missYouReminder(gymName, p)}
               />
             </div>

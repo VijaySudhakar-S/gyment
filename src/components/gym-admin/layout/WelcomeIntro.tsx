@@ -17,7 +17,7 @@ const ease = [0.22, 1, 0.36, 1] as const;
 export function WelcomeIntro({ gymName, onDone }: { gymName: string; onDone: () => void }) {
   const user = tokenStorage.getUser<{ name?: string; gymName?: string; role?: string }>();
   const first = (user?.name ?? '').split(' ')[0];
-  const gym = gymName || user?.gymName || 'Your gym';
+  const gym = gymName || user?.gymName || '';
   const letter = (gym.trim()[0] ?? 'G').toUpperCase();
   const greeting = `${greetingFor()}${first ? `, ${first}` : ''}`;
 

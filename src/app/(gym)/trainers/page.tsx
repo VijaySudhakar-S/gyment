@@ -1,5 +1,7 @@
 'use client';
 
+import { useRestricted } from '@/hooks/useRestricted';
+import { useGymRole } from '@/hooks/useGymRole';
 import React, { useState } from 'react';
 import { App } from 'antd';
 import { motion } from 'framer-motion';
@@ -31,15 +33,18 @@ export default function GymAdminTrainersPage() {
   const items = data?.items ?? [];
   const filtered = !!list.search || list.filters.status !== 'all';
   const openAdd = () => setForm({ open: true, trainer: null });
+  const { isAdmin: isOwner } = useGymRole();
+  const r = useRestricted();
+  const add = r.lock('owner', 'Adding and editing trainers', openAdd);
 
   return (
     <>
       <GymAdminTopbar
         title="Trainers"
-        fab={[{ icon: Plus, label: 'Add trainer', onClick: openAdd }]}
+        fab={[{ icon: Plus, label: 'Add trainer', onClick: add }]}
         subtitle="Your coaches, their logins and the members assigned to them."
         actions={
-          <PillButton onClick={openAdd} icon={Plus}>
+          <PillButton onClick={add} icon={Plus}>
             Add trainer
           </PillButton>
         }
@@ -87,7 +92,7 @@ export default function GymAdminTrainersPage() {
                 title="No trainers yet"
                 body="Add your first coach. They get their own login to see assigned members and build workouts."
                 action={
-                  <PillButton onClick={openAdd} icon={Plus}>
+                  <PillButton onClick={add} icon={Plus}>
                     Add trainer
                   </PillButton>
                 }
@@ -95,7 +100,7 @@ export default function GymAdminTrainersPage() {
             )
           ) : (
             <>
-              <TrainerTable items={items} onEdit={(t) => setForm({ open: true, trainer: t })} onRemove={setRemoving} onReset={setPwFor} />
+              <TrainerTable items={items} onEdit={r.lock('owner', 'Editing trainers', (t: Parameters<React.ComponentProps<typeof TrainerTable>['onEdit']>[0]) => setForm({ open: true, trainer: t }))} onRemove={r.lock('owner', 'Removing trainers', setRemoving)} onReset={r.lock('owner', 'Resetting trainer passwords', setPwFor)} />
               <ListPagination page={data!.page} pageSize={data!.pageSize} total={data!.total} noun="trainers" onChange={list.setPage} />
             </>
           )}

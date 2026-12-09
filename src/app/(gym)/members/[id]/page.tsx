@@ -1,5 +1,6 @@
 'use client';
 
+import { useRestricted } from '@/hooks/useRestricted';
 import { ProfileSkeleton } from '@/components/gym-admin/shared/Skeletons';
 import React, { use, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -23,7 +24,7 @@ import { EditMemberModal } from '@/components/gym-admin/members/EditMemberModal'
 import { MemberAppAccessCard, MemberWorkoutsCard } from '@/components/gym-admin/members/MemberAppAndWorkouts';
 import { useGymAdmin } from '@/context/GymAdminContext';
 import { useApi } from '@/hooks/useApi';
-import { useGymRole } from '@/hooks/useGymRole';
+import { usePermissions } from '@/hooks/usePermissions';
 import { membersApi } from '@/lib/api/gymadmin/members.api';
 import { membershipPlansApi } from '@/lib/api/gymadmin/membershipPlans.api';
 import { trainersApi } from '@/lib/api/gymadmin/trainers.api';
@@ -37,10 +38,11 @@ export default function MemberProfilePage({ params }: { params: Promise<{ id: st
   const router = useRouter();
   const { message } = App.useApp();
   const { hasFeature } = useGymAdmin();
-  const { isAdmin } = useGymRole();
+  const perm = usePermissions();
   const canAssignTrainer = hasFeature('trainer_workouts');
   const showApp = hasFeature('member_app') || hasFeature('trainer_workouts');
-  const can = { checkIn: hasFeature('attendance_front_desk'), qr: hasFeature('attendance_qr'), membership: hasFeature('membership_management'), payments: hasFeature('payments') };
+  const r = useRestricted();
+  const can = { checkIn: hasFeature('attendance_front_desk') && perm.can('checkin'), qr: hasFeature('attendance_qr'), membership: hasFeature('membership_management'), payments: hasFeature('payments') && perm.can('payments.collect') };
 
   const profile = useApi(() => membersApi.getProfile(id), [id]);
   const plans = useApi(() => membershipPlansApi.planOptions(), []);
@@ -106,7 +108,7 @@ export default function MemberProfilePage({ params }: { params: Promise<{ id: st
       } else {
         const r = await membersApi.deleteMember(m.id);
         message.success(r.message || 'Deleted');
-        router.push('/gym-admin/members');
+        router.push('/members');
       }
     } catch (e) {
       message.error((e as Error).message || 'Something went wrong');
@@ -129,7 +131,7 @@ export default function MemberProfilePage({ params }: { params: Promise<{ id: st
               icon={profile.error?.message?.includes('not found') ? UserX : RefreshCw}
               title={profile.error?.message?.includes('not found') ? 'Member not found' : 'Couldn’t load this member'}
               body={profile.error?.message ?? ''}
-              action={<PillButton onClick={() => router.push('/gym-admin/members')} icon={RefreshCw} variant="ghost">Back to members</PillButton>}
+              action={<PillButton onClick={() => router.push('/members')} icon={RefreshCw} variant="ghost">Back to members</PillButton>}
             />
           </motion.section>
         ) : (
@@ -138,19 +140,19 @@ export default function MemberProfilePage({ params }: { params: Promise<{ id: st
               <div className="grid grid-cols-1 xl:grid-cols-[1fr_400px] gap-6 xl:gap-8 items-start">
                 <ProfileOverview
                   member={m}
-                  canDelete={isAdmin}
+                  canDelete
                   canAssignTrainer={canAssignTrainer}
                   can={can}
                   busy={busy}
                   onCheckIn={() => quick('checkin', { action: 'checkin' })}
                   onUndoCheckIn={() => quick('undo', { action: 'remove_checkin' })}
-                  onOpen={setTool}
-                  onEndFreeze={() => quick('unfreeze', { action: 'end_freeze' })}
+                  onOpen={(k) => (k === 'plan' || k === 'freeze' || k === 'days') ? r.lock('members.manage', 'Changing plans, freezing and free days', () => setTool(k))() : setTool(k)}
+                  onEndFreeze={r.lock('members.manage', 'Ending a freeze', () => quick('unfreeze', { action: 'end_freeze' }))}
                   onRenew={() => setRenewOpen(true)}
                   onCollect={() => setCollectFor(firstDue)}
                   onEdit={() => setEditOpen(true)}
                   onToggleActive={() => setConfirm({ kind: 'toggle' })}
-                  onDelete={() => setConfirm({ kind: 'delete' })}
+                  onDelete={r.lock('members.delete', 'Deleting members', () => setConfirm({ kind: 'delete' }))}
                 />
                 <div className="xl:border-l xl:pl-8 border-gyment-text/[0.06]">
                   <VisitCalendar member={m} onDay={can.checkIn ? onDay : undefined} />
@@ -177,7 +179,7 @@ export default function MemberProfilePage({ params }: { params: Promise<{ id: st
                     ]}
                   />
                 </div>
-                {tab === 'membership' && <PeriodsList periods={m.periods} onCollect={can.payments ? setCollectFor : undefined} onCancel={(p) => setConfirm({ kind: 'cancel', period: p })} />}
+                {tab === 'membership' && <PeriodsList periods={m.periods} onCollect={can.payments ? setCollectFor : undefined} onCancel={r.lock('members.manage', 'Cancelling a period', (p: Parameters<NonNullable<React.ComponentProps<typeof PeriodsList>['onCancel']>>[0]) => setConfirm({ kind: 'cancel', period: p }))} />}
                 {tab === 'payments' && <PaymentsList member={m} />}
                 {tab === 'visits' && <VisitsList member={m} />}
                 {tab === 'progress' && <ProgressPanel member={m} act={act} onAdd={() => setTool('measure')} />}

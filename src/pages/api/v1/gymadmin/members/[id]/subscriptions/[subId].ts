@@ -3,6 +3,7 @@
  * DELETE (same as cancel — kept for older clients)
  * Only periods with no money collected can be cancelled; the record is kept as CANCELLED for history.
  */
+import { withPermission } from '@/lib/gymadmin/permissions';
 import type { NextApiResponse } from 'next';
 import { withPlan } from '@helpers/entitlements';
 import { withGymAuth, type GymAuthRequest } from '@helpers/withGymAuth';
@@ -26,4 +27,4 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
   }
 }
 
-export default withGymAuth(withPlan({ feature: 'membership_management' }, handler));
+export default withGymAuth(withPermission('members.manage', withPlan({ feature: 'membership_management' }, handler)));

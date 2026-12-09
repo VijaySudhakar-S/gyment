@@ -36,7 +36,7 @@ export function ReceivedList({ items, gymName, compact = false }: { items: Payme
           <li key={p.id} className="py-3 flex flex-wrap sm:flex-nowrap items-center gap-x-4 gap-y-1">
             <span className="w-10 h-10 rounded-full bg-primary/10 text-primary-dark flex items-center justify-center text-[13px] font-semibold shrink-0">{initials2(p.memberName, '?')}</span>
             <div className="min-w-0 flex-1">
-              <Link href={`/gym-admin/members/${p.memberId}`} className="text-[14px] font-semibold text-gyment-text hover:underline">{p.memberName}</Link>
+              <Link href={`/members/${p.memberId}`} className="text-[14px] font-semibold text-gyment-text hover:underline">{p.memberName}</Link>
               <div className="text-[12.5px] text-gyment-muted truncate">{compact ? `${when(p.paidAt)} · ${methodLabel(p.method)}` : `${p.plan ?? 'Payment'} · ${p.invoiceNumber}`}</div>
             </div>
             {!compact && <span className="text-[12.5px] text-gyment-muted w-[120px] shrink-0 tabular-nums">{when(p.paidAt)}</span>}
@@ -67,7 +67,7 @@ export function DuesList({ items, gymName, onCollect, canCollect }: { items: Due
           <span className="w-10 h-10 rounded-full bg-red-50 text-red-600 flex items-center justify-center text-[13px] font-semibold shrink-0">{initials2(d.memberName, '?')}</span>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
-              <Link href={`/gym-admin/members/${d.memberId}`} className="text-[14px] font-semibold text-gyment-text hover:underline">{d.memberName}</Link>
+              <Link href={`/members/${d.memberId}`} className="text-[14px] font-semibold text-gyment-text hover:underline">{d.memberName}</Link>
             </div>
             <div className="text-[12.5px] truncate">
               <span className="text-gyment-muted">{d.plan.name} · </span>

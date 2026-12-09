@@ -33,19 +33,19 @@ export default function GymAdminDashboardPage() {
   const pay = useGymPayInfo();
   const first = useSyncExternalStore(noop, () => (tokenStorage.getUser<{ name?: string }>()?.name ?? '').split(' ')[0], () => '');
   const can = (k: Parameters<typeof hasFeature>[0]) => !planLoaded || hasFeature(k);
-  const money = can('payments');
+  const money = can('payments') && (d ? d.money : true);
 
   const actions = (
     <div className="flex items-center gap-2">
-      {/* {can('attendance_front_desk') && <Quick href="/gym-admin/attendance" icon={ScanLine} label="Check in a member" short="Check in" primary />} */}
-      {can('member_management') && <Quick href="/gym-admin/members?add=1" icon={UserPlus} label="Add member" short="Member" primary />}
-      {money && <Quick href="/gym-admin/payments?record=1" icon={IndianRupee} label="Record payment" short="Payment" primary />}
+      {/* {can('attendance_front_desk') && <Quick href="/attendance" icon={ScanLine} label="Check in a member" short="Check in" primary />} */}
+      {can('member_management') && <Quick href="/members?add=1" icon={UserPlus} label="Add member" short="Member" primary />}
+      {money && <Quick href="/payments?record=1" icon={IndianRupee} label="Record payment" short="Payment" primary />}
     </div>
   );
 
   return (
     <>
-      <GymAdminTopbar title={first ? `${greetingFor()}, ${first}` : 'Dashboard'} subtitle={`${todayLabel()}${gymName ? ` · ${gymName}` : ''}`} actions={actions} fab={[...(can('attendance_front_desk') ? [{ icon: ScanLine, label: 'Check in a member', href: '/gym-admin/attendance' }] : []), ...(can('member_management') ? [{ icon: UserPlus, label: 'Add member', href: '/gym-admin/members?add=1' }] : []), ...(money ? [{ icon: IndianRupee, label: 'Record payment', href: '/gym-admin/payments?record=1' }] : [])]} />
+      <GymAdminTopbar title={first ? `${greetingFor()}, ${first}` : 'Dashboard'} subtitle={`${todayLabel()}${gymName ? ` · ${gymName}` : ''}`} actions={actions} fab={[...(can('attendance_front_desk') ? [{ icon: ScanLine, label: 'Check in a member', href: '/attendance' }] : []), ...(can('member_management') ? [{ icon: UserPlus, label: 'Add member', href: '/members?add=1' }] : []), ...(money ? [{ icon: IndianRupee, label: 'Record payment', href: '/payments?record=1' }] : [])]} />
       <motion.main variants={stagger} initial="hidden" animate="show" className="w-full px-4 sm:px-6 lg:px-8 pt-1 pb-24 md:pb-12 space-y-5">
         {!d ? (
           api.error ? <div className="g-card p-5 text-[13.5px] text-danger">{api.error.message}</div> : <DashSkeleton />
@@ -56,7 +56,7 @@ export default function GymAdminDashboardPage() {
             <motion.div variants={fade} className="grid grid-cols-1 lg:grid-cols-3 gap-4">
               <TodayHero d={d} money={money} />
               {money ? (
-                <Link href="/gym-admin/payments" className="group relative overflow-hidden g-card p-5 sm:p-6 flex flex-col !text-gyment-text hover:-translate-y-0.5 transition-transform">
+                <Link href="/payments" className="group relative overflow-hidden g-card p-5 sm:p-6 flex flex-col !text-gyment-text hover:-translate-y-0.5 transition-transform">
                   <div className="flex items-center gap-2 text-[13.5px] font-semibold text-gyment-muted">
                     <span className="relative w-8 h-8 rounded-xl bg-red-50 dark:bg-red-500/10 text-red-500 flex items-center justify-center">{d.dues.amount > 0 && <span className="absolute -right-0.5 -top-0.5 w-2 h-2 rounded-full bg-red-500"><span className="absolute inset-0 rounded-full bg-red-500 animate-ping opacity-60 motion-reduce:hidden" /></span>}<Wallet className="relative w-4 h-4" /></span>
                     Money to collect
@@ -83,13 +83,13 @@ export default function GymAdminDashboardPage() {
 
             {/* Members at a glance */}
             {/* <motion.div variants={fade} className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-              <Tile icon={Users} tone="green" value={<CountUp to={d.members.active} />} label="Active members" sub={`${d.members.total} in total`} href="/gym-admin/members" />
-              <Tile icon={CalendarClock} tone="amber" value={<CountUp to={d.members.endingSoon} />} label="Plans ending soon" sub={`In the next ${d.attention.reminderDays} days`} href="/gym-admin/members" />
-              <Tile icon={CalendarPlus} tone="sky" value={<CountUp to={d.month.newMembers} />} label="New this month" sub="Joined since the 1st" href="/gym-admin/members" />
+              <Tile icon={Users} tone="green" value={<CountUp to={d.members.active} />} label="Active members" sub={`${d.members.total} in total`} href="/members" />
+              <Tile icon={CalendarClock} tone="amber" value={<CountUp to={d.members.endingSoon} />} label="Plans ending soon" sub={`In the next ${d.attention.reminderDays} days`} href="/members" />
+              <Tile icon={CalendarPlus} tone="sky" value={<CountUp to={d.month.newMembers} />} label="New this month" sub="Joined since the 1st" href="/members" />
               {money ? (
-                <Tile icon={IndianRupee} tone="green" value={<CountUp to={d.month.collected} money />} label="Collected this month" sub={trend(d.month.collected, d.month.lastMonthSoFar)} href="/gym-admin/payments" />
+                <Tile icon={IndianRupee} tone="green" value={<CountUp to={d.month.collected} money />} label="Collected this month" sub={trend(d.month.collected, d.month.lastMonthSoFar)} href="/payments" />
               ) : (
-                <Tile icon={UserX} tone="gray" value={<CountUp to={d.attention.away.total} />} label="Not coming" sub={`${d.attention.awayDays}+ days away`} href="/gym-admin/attendance" />
+                <Tile icon={UserX} tone="gray" value={<CountUp to={d.attention.away.total} />} label="Not coming" sub={`${d.attention.awayDays}+ days away`} href="/attendance" />
               )}
             </motion.div> */}
 
@@ -101,13 +101,13 @@ export default function GymAdminDashboardPage() {
                     <h2 className="m-0 text-[16px] font-semibold text-gyment-text">Who came in today</h2>
                     <p className="m-0 mt-0.5 text-[13px] text-gyment-muted">{d.today.checkins ? `Latest ${Math.min(6, d.today.checkins)} of ${d.today.checkins}` : 'No one yet today'}</p>
                   </div>
-                  <Link href="/gym-admin/attendance" className="text-[13px] font-semibold !text-[#1f8954] inline-flex items-center gap-1">See all <ArrowRight className="w-3.5 h-3.5" /></Link>
+                  <Link href="/attendance" className="text-[13px] font-semibold !text-[#1f8954] inline-flex items-center gap-1">See all <ArrowRight className="w-3.5 h-3.5" /></Link>
                 </div>
                 {d.today.recent.length ? (
                   <ul className="m-0 mt-3 p-0 list-none divide-y divide-gyment-text/[0.06]">
                     {d.today.recent.map((r, i) => (
                       <motion.li key={r.id} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.35 + i * 0.06 }}>
-                        <Link href={`/gym-admin/members/${r.memberId}`} className="py-2.5 flex items-center gap-3 !text-gyment-text hover:bg-gyment-text/[0.02] rounded-lg -mx-2 px-2">
+                        <Link href={`/members/${r.memberId}`} className="py-2.5 flex items-center gap-3 !text-gyment-text hover:bg-gyment-text/[0.02] rounded-lg -mx-2 px-2">
                           <span className="w-9 h-9 rounded-full bg-[#2fae68]/12 text-[#1f8954] text-[12px] font-semibold flex items-center justify-center shrink-0">{initials(r.name)}</span>
                           <span className="flex-1 min-w-0 text-[14px] font-medium truncate">{r.name}</span>
                           {r.method === 'QR_CODE' && <QrCode className="w-3.5 h-3.5 text-gyment-muted" aria-label="Scanned QR" />}
@@ -135,7 +135,7 @@ export default function GymAdminDashboardPage() {
                   people={d.attention.endingSoon.people}
                   detail={(p) => `${p.plan} · ends ${p.endDate ? fmtDate(p.endDate) : '—'}`}
                   empty="No plans ending soon."
-                  more={{ href: '/gym-admin/members', label: 'See all in Members' }}
+                  more={{ href: '/members', label: 'See all in Members' }}
                   message={(p) => renewalReminder(gymName, p)}
                 />
                 {money && (
@@ -151,7 +151,7 @@ export default function GymAdminDashboardPage() {
                       </>
                     )}
                     empty="Everyone is paid up."
-                    more={{ href: '/gym-admin/payments', label: 'See all in Payments' }}
+                    more={{ href: '/payments', label: 'See all in Payments' }}
                     message={(p) => duesReminder(gymName, p, pay.upiId)}
                   />
                 )}
@@ -163,7 +163,7 @@ export default function GymAdminDashboardPage() {
                   people={d.attention.away.people}
                   detail={(p) => (p.lastVisit ? `Last came ${fmtDate(p.lastVisit)}` : 'Hasn’t come yet')}
                   empty="Everyone has been coming."
-                  more={{ href: '/gym-admin/attendance', label: 'See all in Check-in' }}
+                  more={{ href: '/attendance', label: 'See all in Check-in' }}
                   message={(p) => missYouReminder(gymName, p)}
                 />
               </div>
@@ -271,7 +271,7 @@ function TodayHero({ d, money }: { d: GymDashboard; money: boolean }) {
           <div className="mt-2 text-[13px] text-[#3d6b52] dark:text-white/70">
             {diff === 0 ? 'Same as yesterday by now' : `${Math.abs(diff)} ${diff > 0 ? 'more' : 'fewer'} than yesterday by now`}
           </div>
-          <Link href="/gym-admin/attendance" className="mt-3 h-8 px-3 sm:px-3.5 whitespace-nowrap rounded-full bg-[#adffbf] hover:bg-[#8dfda5] !text-[#0f3d26] text-[12.5px] font-semibold inline-flex items-center gap-1.5 transition-colors">
+          <Link href="/attendance" className="mt-3 h-8 px-3 sm:px-3.5 whitespace-nowrap rounded-full bg-[#adffbf] hover:bg-[#8dfda5] !text-[#0f3d26] text-[12.5px] font-semibold inline-flex items-center gap-1.5 transition-colors">
             <ScanLine className="w-3.5 h-3.5" /> <span className="sm:hidden">Check-in</span><span className="hidden sm:inline">Open check-in</span>
           </Link>
         </motion.div>

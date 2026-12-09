@@ -1,5 +1,6 @@
 'use client';
 
+import { useRestricted } from '@/hooks/useRestricted';
 import { PlanCardsSkeleton } from '@/components/gym-admin/shared/Skeletons';
 import React, { useState } from 'react';
 import { App } from 'antd';
@@ -13,7 +14,7 @@ import { ConfirmDialog } from '@/components/gym-admin/shared/list/ConfirmDialog'
 import { PlanCard } from '@/components/gym-admin/memberships/PlanCard';
 import { PlanFormModal } from '@/components/gym-admin/memberships/PlanFormModal';
 import { usePagedQuery } from '@/hooks/usePagedQuery';
-import { useGymRole } from '@/hooks/useGymRole';
+import { usePermissions } from '@/hooks/usePermissions';
 import { membershipPlansApi } from '@/lib/api/gymadmin/membershipPlans.api';
 import type { MembershipPlanItem, PlanList } from '@/types/memberships';
 import type { PlanStatusFilter } from '@/types/membershipsUi';
@@ -23,7 +24,9 @@ type Confirm = { kind: 'toggle' | 'delete'; plan: MembershipPlanItem } | null;
 
 export default function MembershipPlansPage() {
   const { message } = App.useApp();
-  const { isAdmin } = useGymRole();
+  const perm = usePermissions();
+  const r = useRestricted();
+  const newPlan = r.lock('plans.edit', 'Creating and editing plans', () => openNew());
   const list = usePagedQuery<PlanList, { status: PlanStatusFilter }>((q) => membershipPlansApi.listPlans(q), { status: 'all' }, 12);
   const [form, setForm] = useState<FormState>({ open: false, plan: null, copyOf: null });
   const [confirm, setConfirm] = useState<Confirm>(null);
@@ -49,14 +52,12 @@ export default function MembershipPlansPage() {
     <>
       <GymAdminTopbar
         title="Membership Plans"
-        fab={isAdmin ? [{ icon: Plus, label: 'New plan', onClick: openNew }] : undefined}
+        fab={[{ icon: Plus, label: 'New plan', onClick: newPlan }]}
         subtitle="The packages you sell — price, duration and what’s included."
         actions={
-          isAdmin ? (
-            <PillButton onClick={openNew} icon={Plus}>
-              New plan
-            </PillButton>
-          ) : undefined
+          <PillButton onClick={newPlan} icon={Plus}>
+            New plan
+          </PillButton>
         }
       />
 
@@ -95,7 +96,7 @@ export default function MembershipPlansPage() {
                 icon={CreditCard}
                 title="Create your first plan"
                 body="Plans like Monthly, Quarterly or Annual are what members sign up for. You need at least one before adding members."
-                action={isAdmin ? <PillButton onClick={openNew} icon={Plus}>New plan</PillButton> : undefined}
+                action={<PillButton onClick={newPlan} icon={Plus}>New plan</PillButton>}
               />
             )}
           </motion.section>
@@ -108,11 +109,11 @@ export default function MembershipPlansPage() {
                     key={p.id}
                     plan={p}
                     index={i}
-                    canManage={isAdmin}
-                    onEdit={() => setForm({ open: true, plan: p, copyOf: null })}
-                    onDuplicate={() => setForm({ open: true, plan: null, copyOf: p })}
-                    onToggle={() => setConfirm({ kind: 'toggle', plan: p })}
-                    onDelete={() => setConfirm({ kind: 'delete', plan: p })}
+                    canManage
+                    onEdit={r.lock('plans.edit', 'Editing plans', () => setForm({ open: true, plan: p, copyOf: null }))}
+                    onDuplicate={r.lock('plans.edit', 'Creating plans', () => setForm({ open: true, plan: null, copyOf: p }))}
+                    onToggle={r.lock('plans.edit', 'Turning plans on or off', () => setConfirm({ kind: 'toggle', plan: p }))}
+                    onDelete={r.lock('plans.edit', 'Deleting plans', () => setConfirm({ kind: 'delete', plan: p }))}
                   />
                 ))}
               </AnimatePresence>

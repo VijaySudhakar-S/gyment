@@ -152,7 +152,7 @@ export function EntranceQrCard({ enabled, gymName, latest }: { enabled: boolean;
         <span className="mx-auto w-12 h-12 rounded-2xl bg-gyment-text/[0.05] text-gyment-muted flex items-center justify-center"><Lock className="w-5 h-5" /></span>
         <h3 className="m-0 mt-3 text-[15px] font-semibold text-gyment-text">QR self check-in</h3>
         <p className="m-0 mt-1 text-[13px] text-gyment-muted">Available on Growth and Pro plans.</p>
-        <Link href="/gym-admin/settings" className="mt-3 inline-flex h-9 px-4 items-center rounded-xl border border-gyment-text/10 text-[13px] font-semibold text-gyment-text hover:bg-gyment-text/[0.03]">See plans</Link>
+        <Link href="/settings" className="mt-3 inline-flex h-9 px-4 items-center rounded-xl border border-gyment-text/10 text-[13px] font-semibold text-gyment-text hover:bg-gyment-text/[0.03]">See plans</Link>
       </div>
     );
   }

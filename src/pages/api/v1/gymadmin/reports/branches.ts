@@ -1,6 +1,6 @@
 import type { NextApiResponse } from 'next';
 import { withPlan } from '@helpers/entitlements';
-import { withGymAuth, GymAuthRequest } from '@helpers/withGymAuth';
+import { withGymRole, withGymAuth, GymAuthRequest } from '@helpers/withGymAuth';
 import LoggerInstance from '@loaders/logger';
 import { adminDB } from '@loaders/prisma';
 
@@ -52,4 +52,4 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
   }
 }
 
-export default withGymAuth(withPlan({ analytics: 'moderate' }, handler));
+export default withGymAuth(withGymRole(['GYM_ADMIN'], withPlan({ analytics: 'moderate' }, handler)));

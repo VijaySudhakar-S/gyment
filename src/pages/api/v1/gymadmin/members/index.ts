@@ -1,3 +1,4 @@
+import { requireDiscountAllowed, withPermission } from '@/lib/gymadmin/permissions';
 import type { NextApiResponse } from 'next';
 import { withPlan } from '@helpers/entitlements';
 import { withGymAuth, GymAuthRequest } from '@helpers/withGymAuth';
@@ -199,6 +200,7 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
 
     if (req.method === 'POST') {
       try {
+        await requireDiscountAllowed(req, req.body?.discount);
         const m = await createMember(db, req.user!.gymId, req.user!.id, req.body || {});
         return res.status(201).json({
           status: true,
@@ -220,7 +222,7 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
   }
 }
 
-export default withGymAuth(withPlan({
+export default withGymAuth(withPermission((r) => (r.method === 'GET' ? 'members.view' : 'members.add'), withPlan({
   feature: 'member_management',
   limit: { key: 'Max Members', count: (req) => req.db!.member.count({ where: { status: { not: 'INACTIVE' } } }), noun: 'members' },
-}, handler));
+}, handler)));

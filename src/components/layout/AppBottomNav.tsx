@@ -41,7 +41,7 @@ export function AppBottomNav({ portalId, items, isActive, onMore }: AppBottomNav
                 />
               )}
               <Icon className={`relative w-4.75 h-4.75 ${active ? 'stroke-[2.1] text-white' : 'stroke-[1.8]'}`} />
-              <span className="relative leading-none">{item.label}</span>
+              <span className={`relative leading-none ${item.locked ? 'opacity-60' : ''}`}>{item.label}{item.locked ? ' 🔒' : ''}</span>
             </Link>
           );
         })}

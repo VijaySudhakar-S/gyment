@@ -3,6 +3,7 @@
  *   ?page&pageSize&search&state=all|active|expiring|expired|no_plan|inactive&planId&trainerId(|none)&dues=all|yes
  * Server-side filtering + paging with per-state counts (Members page).
  */
+import { withPermission } from '@/lib/gymadmin/permissions';
 import type { NextApiResponse } from 'next';
 import { withPlan } from '@helpers/entitlements';
 import { withGymAuth, type GymAuthRequest } from '@helpers/withGymAuth';
@@ -30,4 +31,4 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
   }
 }
 
-export default withGymAuth(withPlan({ feature: 'member_management' }, handler));
+export default withGymAuth(withPermission('members.view', withPlan({ feature: 'member_management' }, handler)));

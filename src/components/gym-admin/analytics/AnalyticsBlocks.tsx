@@ -34,7 +34,7 @@ export function Locked({ title, level, planName }: { title: string; level: strin
         <div className="text-[14px] font-semibold text-gyment-text">{title}</div>
         <div className="text-[12.5px] text-gyment-muted">Comes with {level} analytics{planName ? ` (${planName} plan)` : ''}.</div>
       </div>
-      <Link href="/gym-admin/settings" className="h-9 px-4 inline-flex items-center rounded-xl border border-gyment-text/10 text-[13px] font-semibold text-gyment-text hover:bg-gyment-text/[0.03]">See plans</Link>
+      <Link href="/settings" className="h-9 px-4 inline-flex items-center rounded-xl border border-gyment-text/10 text-[13px] font-semibold text-gyment-text hover:bg-gyment-text/[0.03]">See plans</Link>
     </div>
   );
 }
@@ -80,7 +80,7 @@ export function ActionList<P extends { id: string; name: string; phone: string }
           {people.map((p) => (
             <li key={p.id} className="flex items-center gap-3 rounded-xl bg-white dark:bg-white/[0.04] px-3 py-2.5 shadow-[0_1px_2px_rgba(20,48,31,0.05)]">
               <span className="min-w-0 flex-1">
-                <Link href={`/gym-admin/members/${p.id}`} className="block text-[13.5px] font-semibold text-gyment-text truncate hover:underline">{p.name}</Link>
+                <Link href={`/members/${p.id}`} className="block text-[13.5px] font-semibold text-gyment-text truncate hover:underline">{p.name}</Link>
                 <span className="block text-[12px] text-gyment-muted truncate">{detail(p)}</span>
               </span>
               <a
@@ -154,7 +154,7 @@ export function PeopleList({ items, gymName, kind }: { items: (LapsedMember | At
         return (
           <li key={m.id} className="py-2.5 flex items-center gap-3">
             <span className="min-w-0 flex-1">
-              <Link href={`/gym-admin/members/${m.id}`} className="block text-[13.5px] font-medium text-gyment-text truncate hover:text-primary-dark">{m.name}</Link>
+              <Link href={`/members/${m.id}`} className="block text-[13.5px] font-medium text-gyment-text truncate hover:text-primary-dark">{m.name}</Link>
               <span className="block text-[12px] text-gyment-muted truncate">
                 {'endedOn' in m ? `${m.plan} plan ended on ${fmtDate(m.endedOn)}` : `Used to come ${m.before} times in 2 weeks, now only ${m.recent}`}
               </span>

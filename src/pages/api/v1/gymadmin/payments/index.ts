@@ -1,6 +1,6 @@
 import type { NextApiResponse } from 'next';
 import { withPlan } from '@helpers/entitlements';
-import { withGymAuth, GymAuthRequest } from '@helpers/withGymAuth';
+import { withGymRole, withGymAuth, GymAuthRequest } from '@helpers/withGymAuth';
 import LoggerInstance from '@loaders/logger';
 import { generateUniqueInvoiceNumber } from '@/utils/invoiceHelper';
 
@@ -167,4 +167,4 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
   }
 }
 
-export default withGymAuth(withPlan({ feature: 'payments' }, handler));
+export default withGymAuth(withGymRole(['GYM_ADMIN'], withPlan({ feature: 'payments' }, handler)));

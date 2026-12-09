@@ -32,9 +32,9 @@ export const Sidebar: React.FC = () => {
       onMobileOpenChange={setMobileSidebarOpen}
       caption="Super Admin"
       user={{
-        name: user?.name || 'Super Admin',
-        caption: user?.email || 'Super Admin',
-        initials: nameInitials(user?.name),
+        name: user?.name ?? '',
+        caption: user?.email ?? '',
+        initials: user?.name ? nameInitials(user.name) : '',
       }}
       renderProfileMenu={(open, close, className) => (
         <ProfileMenu isOpen={open} onClose={close} className={className} />

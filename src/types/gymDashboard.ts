@@ -1,6 +1,8 @@
 import type { BasicAnalytics } from './analyticsGym';
 
 export interface GymDashboard {
+  /** false = money parts hidden (plan has no payments, or front desk not allowed) */
+  money: boolean;
   today: {
     collected: number;
     payments: number;

@@ -63,11 +63,11 @@ export const GymAdminProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         if (gn) setGymName(gn);
         const sub = res.data.subscription;
         if (sub) {
-          setPlanTier(sub.planTier || 'pro');
+          setPlanTier(sub.planTier);
           setPlanName(sub.planName || '');
           setPrice(Number(sub.price || 0));
           setYearlyPrice(Number(sub.yearlyPrice || 0));
-          setBillingCycle(sub.billingCycle || 'Monthly');
+          setBillingCycle(sub.billingCycle || '');
           setRenewalDate(sub.renewalDate || '');
           setMembersText(sub.membersText || '');
           setStaffLimitText(sub.staffLimitText || '');

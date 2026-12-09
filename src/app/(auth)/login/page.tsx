@@ -64,9 +64,9 @@ export default function GymLoginPage() {
       try { sessionStorage.setItem('gyment_intro', '1'); localStorage.removeItem('gyment_logo'); } catch {}
       void loadLogo();
 
-      if (data.user.role === 'RECEPTIONIST') router.push('/gym-admin/attendance');
-      else if (data.user.role === 'TRAINER') router.push('/gym-admin/trainers');
-      else router.push('/gym-admin');
+      if (data.user.role === 'RECEPTIONIST') router.push('/attendance');
+      else if (data.user.role === 'TRAINER') router.push('/trainers');
+      else router.push('/dashboard');
     } catch (err: any) {
       const msg = err?.message || 'Invalid email or password.';
       setFormError(msg);
@@ -85,9 +85,9 @@ export default function GymLoginPage() {
       tokenStorage.setSession({ token: data.token, refreshToken: data.refreshtoken, user: data.user });
       try { sessionStorage.setItem('gyment_intro', '1'); localStorage.removeItem('gyment_logo'); } catch {}
       void loadLogo();
-      if (data.user.role === 'RECEPTIONIST') router.push('/gym-admin/attendance');
-      else if (data.user.role === 'TRAINER') router.push('/gym-admin/trainers');
-      else router.push('/gym-admin');
+      if (data.user.role === 'RECEPTIONIST') router.push('/attendance');
+      else if (data.user.role === 'TRAINER') router.push('/trainers');
+      else router.push('/dashboard');
     } catch (err: any) {
       setFormError(err?.message || 'Failed to select gym. Please try again.');
       setGymSelectionData(null);

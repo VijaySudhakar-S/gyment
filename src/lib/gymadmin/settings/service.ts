@@ -17,7 +17,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 const UPI = /^[\w.-]{2,}@[a-zA-Z][a-zA-Z0-9.]{1,}$/;
 
-async function readSetting<T>(db: TenantPrismaClient, key: string, fallback: T): Promise<T> {
+export async function readSetting<T>(db: TenantPrismaClient, key: string, fallback: T): Promise<T> {
   const row = await db.gymSetting.findUnique({ where: { key } });
   if (!row?.value) return fallback;
   try {
@@ -26,7 +26,7 @@ async function readSetting<T>(db: TenantPrismaClient, key: string, fallback: T):
     return fallback;
   }
 }
-const writeSetting = (db: TenantPrismaClient, key: string, value: unknown) =>
+export const writeSetting = (db: TenantPrismaClient, key: string, value: unknown) =>
   db.gymSetting.upsert({ where: { key }, update: { value: JSON.stringify(value) }, create: { key, value: JSON.stringify(value) } });
 
 /* ───────── profile ───────── */

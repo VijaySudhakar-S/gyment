@@ -96,7 +96,7 @@ export interface ProfileHeaderProps {
 export interface PeriodsListProps {
   periods: MemberPeriod[];
   onCollect?: (p: MemberPeriod) => void;
-  onCancel: (p: MemberPeriod) => void;
+  onCancel?: (p: MemberPeriod) => void;
 }
 
 /** Runs a member action; resolves true when it succeeded (toast + reload handled by the page). */

@@ -92,7 +92,7 @@ export function TodayList({ board, onUndo }: { board: CheckInBoard | null; onUnd
                 </span>
                 <span className="hidden sm:flex w-9 h-9 rounded-full bg-primary/10 text-primary-dark items-center justify-center text-[13px] font-semibold shrink-0">{initials2(c.name, '?')}</span>
                 <div className="min-w-0 flex-1">
-                  <Link href={`/gym-admin/members/${c.memberId}`} className="block truncate text-[14px] font-medium text-gyment-text hover:underline">{c.name}</Link>
+                  <Link href={`/members/${c.memberId}`} className="block truncate text-[14px] font-medium text-gyment-text hover:underline">{c.name}</Link>
                   <div className="text-[12px] text-gyment-muted truncate">{c.memberCode}{c.plan ? ` · ${c.plan}` : ''}</div>
                 </div>
                 {c.dues > 0 && <span className="hidden sm:inline-flex h-6 px-2 rounded-md bg-red-50 text-red-600 text-[11.5px] font-semibold items-center">{fmtMoney(c.dues)} due</span>}
@@ -133,7 +133,7 @@ export function MissingList({ items, gymName, days, onDays }: { items: MissingMe
             <li key={m.id} className="py-2.5 px-1 flex items-center gap-3">
               <span className="w-9 h-9 rounded-full bg-amber-50 text-amber-700 flex items-center justify-center text-[13px] font-semibold shrink-0">{initials2(m.name, '?')}</span>
               <div className="min-w-0 flex-1">
-                <Link href={`/gym-admin/members/${m.id}`} className="text-[14px] font-medium text-gyment-text hover:underline">{m.name}</Link>
+                <Link href={`/members/${m.id}`} className="text-[14px] font-medium text-gyment-text hover:underline">{m.name}</Link>
                 <div className="text-[12px] text-gyment-muted truncate">{m.memberCode}{m.plan ? ` · ${m.plan}` : ''}</div>
               </div>
               <span className="text-[12.5px] text-amber-700 font-medium shrink-0">{m.daysAway == null ? 'Never came' : `${m.daysAway} days away`}</span>

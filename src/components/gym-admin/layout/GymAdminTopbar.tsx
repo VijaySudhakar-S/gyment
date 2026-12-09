@@ -17,43 +17,45 @@ import { tokenStorage } from '@/lib/auth/tokenStorage';
 import { GymAdminProfileMenu } from './GymAdminProfileMenu';
 
 const PAGE_HEADERS: Record<string, { title: string; subtitle: string }> = {
- '/gym-admin': {
+ '/dashboard': {
  title: 'Dashboard',
  subtitle:"Here's what's happening at your gym today.",
  },
- '/gym-admin/members': {
+ '/members': {
  title: 'Members',
  subtitle: 'Manage your gym members and membership information.',
  },
- '/gym-admin/memberships': {
+ '/memberships': {
  title: 'Membership Plans',
  subtitle: 'Configure packages, durations, and pricing you sell to members.',
  },
- '/gym-admin/attendance': {
+ '/attendance': {
  title: 'Check-in',
  subtitle: 'Find a member and let them in — or let them scan the entrance QR.',
  },
- '/gym-admin/payments': {
+ '/payments': {
  title: 'Payments',
  subtitle: 'Track collections and payment history.',
  },
- '/gym-admin/trainers': {
+ '/trainers': {
  title: 'Trainers',
  subtitle: 'Manage trainers and their assigned members.',
  },
- '/gym-admin/staff': {
+ '/staff': {
  title: 'Staff',
  subtitle: 'Manage staff accounts for your gym.',
  },
- '/gym-admin/reports': {
+ '/reports': {
  title: 'Analytics',
  subtitle: 'Understand how your gym is performing.',
  },
- '/gym-admin/settings': {
+ '/settings': {
  title: 'Settings',
  subtitle: 'Manage your gym profile, plan and preferences.',
  },
 };
+
+type StoredUser = { name?: string; role?: string; gymName?: string; gym?: { name?: string } } | null;
 
 export interface GymAdminTopbarProps {
   title?: string;
@@ -80,18 +82,19 @@ export const GymAdminTopbar: React.FC<GymAdminTopbarProps> = ({ title, subtitle,
     };
   }, []);
 
-  const currentPath = pathname || '/gym-admin';
+  const currentPath = pathname || '/dashboard';
   const headerInfo = PAGE_HEADERS[currentPath] || {
     title: 'Gym Admin',
     subtitle: 'Gym management portal',
   };
 
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<StoredUser>(null);
   useEffect(() => {
-    setUser(tokenStorage.getUser());
+    const h = setTimeout(() => setUser(tokenStorage.getUser() as StoredUser), 0);
+    return () => clearTimeout(h);
   }, []);
 
-  const gymName = user?.gymName || (user as any)?.gym?.name || 'Gyment Partner';
+  const gymName = user?.gymName || user?.gym?.name || 'your gym';
   const displayTitle = title || headerInfo.title;
   const displaySubtitle =
     subtitle !== undefined ? subtitle : headerInfo.subtitle ? headerInfo.subtitle.replace('your gym', gymName) : '';
@@ -122,7 +125,7 @@ export const GymAdminTopbar: React.FC<GymAdminTopbarProps> = ({ title, subtitle,
             <div className="max-h-72 overflow-y-auto divide-y divide-gyment-border">
               {notifications.length > 0 ? (
                 notifications.map((n) => (
-                  <Link key={n.id} href={n.href ?? `/gym-admin/members/${n.memberId}`} onClick={close} className="p-3.5 hover:bg-gyment-bg transition-colors flex gap-3 text-xs !text-gyment-text">
+                  <Link key={n.id} href={n.href ?? `/members/${n.memberId}`} onClick={close} className="p-3.5 hover:bg-gyment-bg transition-colors flex gap-3 text-xs !text-gyment-text">
                     <div className="w-8 h-8 rounded-lg bg-primary-light text-primary-dark flex items-center justify-center shrink-0">
                       {n.type === 'EXPIRY' ? (
                         <Clock className="w-4 h-4" />

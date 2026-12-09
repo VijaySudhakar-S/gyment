@@ -36,7 +36,7 @@ export default function DashboardPage() {
     gymApi.reload();
   };
 
-  const firstName = (tokenStorage.getUser<{ name?: string }>()?.name || 'Admin').split(' ')[0];
+  const firstName = (tokenStorage.getUser<{ name?: string }>()?.name ?? '').split(' ')[0];
   const s = rev?.snapshot;
   const k = rev?.kpis;
   const p = rev?.projection;
@@ -82,7 +82,7 @@ export default function DashboardPage() {
   return (
     <>
       <Topbar
-        title={`${greetingFor()}, ${firstName}`}
+        title={firstName ? `${greetingFor()}, ${firstName}` : greetingFor()}
         subtitle={`${todayLabel()} · Here’s your business at a glance.`}
         actions={
           <button

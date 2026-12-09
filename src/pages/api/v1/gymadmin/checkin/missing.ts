@@ -1,4 +1,5 @@
 /** GET /api/v1/gymadmin/checkin/missing?days=5 — members with a running plan who haven't come in lately. */
+import { withPermission } from '@/lib/gymadmin/permissions';
 import type { NextApiResponse } from 'next';
 import { withPlan } from '@helpers/entitlements';
 import { withGymAuth, type GymAuthRequest } from '@helpers/withGymAuth';
@@ -15,4 +16,4 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
   }
 }
 
-export default withGymAuth(withPlan({ feature: 'attendance_front_desk' }, handler));
+export default withGymAuth(withPermission('checkin', withPlan({ feature: 'attendance_front_desk' }, handler)));

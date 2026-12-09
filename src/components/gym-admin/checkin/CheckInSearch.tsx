@@ -169,7 +169,7 @@ export function CheckInSearch({ onCheckIn, onUndo, onScan, version }: Props) {
             {!error && !loading && !items.length && (
               <li className="px-4 py-6 text-center text-[13.5px] text-gyment-muted">
                 No member matches “{q.trim()}”.{' '}
-                <Link href="/gym-admin/members?add=1" className="inline-flex items-center gap-1 font-semibold text-[#1f8954]">
+                <Link href="/members?add=1" className="inline-flex items-center gap-1 font-semibold text-[#1f8954]">
                   <UserPlus className="w-4 h-4" /> Add new member
                 </Link>
               </li>
@@ -182,7 +182,7 @@ export function CheckInSearch({ onCheckIn, onUndo, onScan, version }: Props) {
               >
                 <span className={`w-10 h-10 rounded-full flex items-center justify-center text-[14px] font-semibold shrink-0 ${m.state === 'blocked' ? 'bg-red-50 text-red-600' : 'bg-primary/10 text-primary-dark'}`}>{initials2(m.name, '?')}</span>
                 <div className="min-w-0 flex-1">
-                  <Link href={`/gym-admin/members/${m.id}`} className="text-[14.5px] font-semibold text-gyment-text hover:underline">{m.name}</Link>
+                  <Link href={`/members/${m.id}`} className="text-[14.5px] font-semibold text-gyment-text hover:underline">{m.name}</Link>
                   <div className="text-[12.5px] text-gyment-muted truncate">
                     {m.memberCode} · {m.phone}
                     {m.plan && <> · {m.plan}{m.daysLeft != null && <span className={m.daysLeft <= 7 ? 'text-amber-700 font-medium' : ''}> ({m.daysLeft} day{m.daysLeft === 1 ? '' : 's'} left)</span>}</>}
@@ -204,7 +204,7 @@ export function CheckInSearch({ onCheckIn, onUndo, onScan, version }: Props) {
                   {m.state === 'blocked' && (
                     <span className="inline-flex items-center gap-2">
                       <span className="text-[12.5px] font-medium text-red-600">{m.reason}</span>
-                      <Link href={`/gym-admin/members/${m.id}`} className="h-10 px-4 rounded-xl border border-gyment-text/10 text-[13px] font-semibold text-gyment-text inline-flex items-center hover:bg-gyment-text/[0.03]">
+                      <Link href={`/members/${m.id}`} className="h-10 px-4 rounded-xl border border-gyment-text/10 text-[13px] font-semibold text-gyment-text inline-flex items-center hover:bg-gyment-text/[0.03]">
                         {m.reason?.startsWith('Plan ended') || m.reason === 'No plan' ? 'Renew' : 'Open'}
                       </Link>
                     </span>
