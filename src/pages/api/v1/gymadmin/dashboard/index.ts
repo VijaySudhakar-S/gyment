@@ -10,7 +10,7 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
   try {
     const ent = await getGymEntitlements(req.user!.gymId);
     const on = (k: string) => Boolean((ent?.enabledFeatures as Record<string, boolean> | undefined)?.[k]);
-    return ok(res, await gymDashboard(req.db!, { payments: on('payments'), checkin: on('attendance_front_desk') }));
+    return ok(res, await gymDashboard(req.db!, { payments: on('payments'), checkin: on('attendance_front_desk'), owner: req.user!.role === 'GYM_ADMIN' }));
   } catch (e) {
     return sendTeamError(res, e, 'Could not load the dashboard.');
   }

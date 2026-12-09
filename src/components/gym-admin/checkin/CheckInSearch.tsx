@@ -147,7 +147,7 @@ export function CheckInSearch({ onCheckIn, onUndo, onScan, version }: Props) {
           onKeyDown={onKey}
           placeholder="Name, mobile or member code"
           aria-label="Find a member to check in"
-          className="w-full h-14 pl-12 pr-24 rounded-2xl border-2 border-primary/25 bg-white dark:bg-white/[0.04] text-[16px] text-gyment-text placeholder:text-gyment-muted/70 outline-none focus:border-primary focus:shadow-[0_0_0_4px_rgba(47,174,104,0.14)] transition-[border-color,box-shadow]"
+          className="w-full h-14 sm:h-16 pl-12 pr-24 rounded-2xl border-2 border-primary/25 shadow-[0_10px_30px_-20px_rgba(31,137,84,0.55)] bg-white dark:bg-white/[0.04] text-[16px] text-gyment-text placeholder:text-gyment-muted/70 outline-none focus:border-primary focus:shadow-[0_0_0_4px_rgba(47,174,104,0.14)] transition-[border-color,box-shadow]"
         />
         <span className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1">
           {(loading || scanning) && <Loader2 className="w-4 h-4 animate-spin text-gyment-muted" />}

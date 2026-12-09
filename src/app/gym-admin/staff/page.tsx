@@ -60,7 +60,7 @@ export default function GymAdminStaffPage() {
       <GymAdminTopbar
         title="Staff"
         fab={[{ icon: Plus, label: 'Add staff', onClick: () => setForm({ open: true, member: null }) }]}
-        subtitle={`People who can sign in to your gym portal · ${staffLimitText}`}
+        subtitle={`People who can sign in to your gym portal${staffLimitText ? ` · ${staffLimitText}` : ""}`}
         actions={
           <PillButton onClick={() => setForm({ open: true, member: null })} icon={Plus}>
             Add staff

@@ -12,6 +12,9 @@ import { ListToolbar } from '@/components/gym-admin/shared/list/ListToolbar';
 import { EmptyState, ListPagination, PillButton, SkeletonRows } from '@/components/gym-admin/shared/list/ListKit';
 import { ConfirmDialog } from '@/components/gym-admin/shared/list/ConfirmDialog';
 import { MembersTable } from '@/components/gym-admin/members/MembersTable';
+import Link from 'next/link';
+import { FileSpreadsheet } from 'lucide-react';
+import { enquiriesApi } from '@/lib/api/gymadmin/enquiries.api';
 import { AddMemberModal } from '@/components/gym-admin/members/AddMemberModal';
 import { EditMemberModal } from '@/components/gym-admin/members/EditMemberModal';
 import { useGymAdmin } from '@/context/GymAdminContext';
@@ -39,10 +42,13 @@ export default function MembersPage() {
   const trainers = useApi(() => (canAssignTrainer ? trainersApi.getTrainers() : Promise.resolve({ status: true, data: [] })), [canAssignTrainer]);
 
   const [addOpen, setAddOpen] = useState(false);
+  const { isAdmin: isOwner } = useGymRole();
+  const [fromEnquiry, setFromEnquiry] = useState<{ id: string; name: string; phone: string; notes: string } | null>(null);
   // dashboard quick action: ?add=1 opens the modal straight away
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     if (q.get('add') === '1') {
+      if (q.get('enquiry')) setFromEnquiry({ id: q.get('enquiry')!, name: q.get('name') ?? '', phone: q.get('phone') ?? '', notes: q.get('note') ?? '' });
       setAddOpen(true);
       window.history.replaceState(null, '', window.location.pathname);
     }
@@ -76,12 +82,19 @@ export default function MembersPage() {
     <>
       <GymAdminTopbar
         title="Members"
-        fab={[{ icon: Plus, label: 'Add member', onClick: openAdd }]}
+        fab={isOwner ? [{ icon: FileSpreadsheet, label: 'Import from Excel', href: '/gym-admin/members/import' }, { icon: Plus, label: 'Add member', onClick: openAdd }] : [{ icon: Plus, label: 'Add member', onClick: openAdd }]}
         subtitle="Everyone who trains at your gym — plans, dues and visits."
         actions={
-          <PillButton onClick={openAdd} icon={Plus}>
-            Add member
-          </PillButton>
+          <div className="flex items-center gap-2">
+            {isOwner && (
+              <Link href="/gym-admin/members/import" className="h-10 px-4 rounded-full g-glass border inline-flex items-center gap-2 text-[13.5px] font-semibold !text-gyment-text">
+                <FileSpreadsheet className="w-4 h-4" /> Import from Excel
+              </Link>
+            )}
+            <PillButton onClick={openAdd} icon={Plus}>
+              Add member
+            </PillButton>
+          </div>
         }
       />
 
@@ -174,8 +187,13 @@ export default function MembersPage() {
         plans={plans.data ?? []}
         trainers={trainers.data ?? []}
         canAssignTrainer={canAssignTrainer}
-        onClose={() => setAddOpen(false)}
-        onSaved={() => {
+        initial={fromEnquiry ?? undefined}
+        onClose={() => {
+          setAddOpen(false);
+          setFromEnquiry(null);
+        }}
+        onSaved={(r) => {
+          if (fromEnquiry) enquiriesApi.act(fromEnquiry.id, { action: 'joined', memberId: r.id }).catch(() => undefined);
           list.reload();
           plans.reload();
         }}

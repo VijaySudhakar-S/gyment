@@ -5,7 +5,7 @@ import { App } from 'antd';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Users, CalendarCheck, Wallet, BarChart3, Dumbbell, Sparkles, Infinity as InfinityIcon } from 'lucide-react';
 import { FEATURES_CONFIG, ANALYTICS_LEVEL_INFO } from '@/data/plans';
-import { applyDependencies, normalizePlanFeatures, ANALYTICS_LEVELS, type AnalyticsLevel, type FeatureKey } from '@/constants/planFeatures';
+import { ALWAYS_ON, applyDependencies, normalizePlanFeatures, ANALYTICS_LEVELS, type AnalyticsLevel, type FeatureKey } from '@/constants/planFeatures';
 import { FeatureLimits } from '@/types/plan';
 import { plansApi, PlanData } from '@/lib/api/superadmin/plans.api';
 import { FeatureEditorModalProps } from '@/types/modals';
@@ -21,9 +21,9 @@ import {
 
 const LIMIT_FIELDS = [
   { key: 'Max Members', label: 'Members', hint: 'Active members the gym can register' },
-  { key: 'Max Receptionists', label: 'Front desk staff', hint: 'Receptionist accounts' },
+  { key: 'Max Receptionists', label: 'Front desk staff', hint: 'Receptionist accounts', requires: 'attendance_front_desk' as const, offText: 'Turn on Front-desk check-in to set this limit.' },
   { key: 'Max Admins', label: 'Admins', hint: 'Gym admin accounts' },
-  { key: 'Max Trainers', label: 'Trainers', hint: 'Trainer accounts', requires: 'trainers' as const },
+  { key: 'Max Trainers', label: 'Trainers', hint: 'Trainer accounts', requires: 'trainers' as const, offText: 'Turn on the Trainers feature to set this limit.' },
 ];
 
 const GROUP_ICONS: Record<string, typeof Users> = {
@@ -36,8 +36,9 @@ const GROUP_ICONS: Record<string, typeof Users> = {
 const ALL_GROUPS = Array.from(new Set(FEATURES_CONFIG.map((f) => f.group))).map((title) => ({
   title,
   icon: GROUP_ICONS[title] || Sparkles,
-  keys: FEATURES_CONFIG.filter((f) => f.group === title).map((f) => f.key as string),
-}));
+  keys: FEATURES_CONFIG.filter((f) => f.group === title && !ALWAYS_ON.includes(f.key as FeatureKey)).map((f) => f.key as string),
+})).filter((g) => g.keys.length > 0);
+const CORE_LABELS = ALWAYS_ON.map((k) => FEATURES_CONFIG.find((f) => f.key === k)?.label ?? k);
 const FEATURE_BY_KEY = Object.fromEntries(FEATURES_CONFIG.map((f) => [f.key, f]));
 
 const isValidLimit = (v: string) => !v.trim() || /^unlimited$/i.test(v.trim()) || (/^\d+$/.test(v.trim()) && Number(v) <= 1_000_000);
@@ -80,7 +81,8 @@ export const FeatureEditorModal: React.FC<FeatureEditorModalProps> = ({ open, on
     }
   }, [open, editingPlanKey, loadPlan]);
 
-  const enabledCount = useMemo(() => Object.values(features).filter(Boolean).length, [features]);
+  const enabledCount = useMemo(() => Object.entries(features).filter(([k, v]) => v && !ALWAYS_ON.includes(k as FeatureKey)).length, [features]);
+  const optionalTotal = FEATURES_CONFIG.length - ALWAYS_ON.length;
   const limitErrors = useMemo(
     () =>
       Object.fromEntries(
@@ -130,7 +132,7 @@ export const FeatureEditorModal: React.FC<FeatureEditorModalProps> = ({ open, on
       footer={
         <>
           <span className="sm:mr-auto text-[12.5px] text-gyment-muted text-center sm:text-left">
-            {enabledCount} of {FEATURES_CONFIG.length} features on
+            {enabledCount} of {optionalTotal} extra features on
           </span>
           <button type="button" onClick={onClose} className={modalCancelBtn}>
             Cancel
@@ -148,7 +150,7 @@ export const FeatureEditorModal: React.FC<FeatureEditorModalProps> = ({ open, on
           value={tab}
           onChange={setTab}
           options={[
-            { value: 'features', label: `Features · ${enabledCount}/${FEATURES_CONFIG.length}` },
+            { value: 'features', label: `Features · ${enabledCount}/${optionalTotal}` },
             { value: 'limits', label: 'Limits' },
           ]}
         />
@@ -198,7 +200,7 @@ export const FeatureEditorModal: React.FC<FeatureEditorModalProps> = ({ open, on
                     <div className="rounded-xl border border-primary/15 dark:border-white/10 bg-white/60 dark:bg-white/[0.03] divide-y divide-primary/10 dark:divide-white/[0.06]">
                       {g.keys.map((k) => {
                         const f = FEATURE_BY_KEY[k];
-                        const blocked = f.requires && !features[f.requires];
+                        const blocked = !!f.requires?.some((r: string) => !features[r]);
                         return (
                           <label
                             key={k}
@@ -209,7 +211,7 @@ export const FeatureEditorModal: React.FC<FeatureEditorModalProps> = ({ open, on
                                 {f.label}
                                 {f.requires && (
                                   <span className="rounded-full bg-gyment-bg dark:bg-white/[0.06] px-2 py-0.5 text-[10.5px] font-medium text-gyment-muted">
-                                    Needs {FEATURE_BY_KEY[f.requires]?.label}
+                                    Needs {f.requires.map((r: string) => FEATURE_BY_KEY[r]?.label).join(' + ')}
                                   </span>
                                 )}
                               </span>
@@ -284,7 +286,7 @@ export const FeatureEditorModal: React.FC<FeatureEditorModalProps> = ({ open, on
                   return (
                     <div key={lim.key} className="rounded-xl border border-dashed border-gyment-border dark:border-white/10 p-3.5 opacity-70">
                       <div className="text-[13.5px] font-medium text-gyment-text">{lim.label}</div>
-                      <div className="text-[12px] text-gyment-muted">Turn on the Trainers feature to set this limit.</div>
+                      <div className="text-[12px] text-gyment-muted">{'offText' in lim ? lim.offText : ''}</div>
                       <div className={`${modalField} mt-3 flex items-center text-gyment-muted cursor-not-allowed`}>0 · disabled</div>
                     </div>
                   );

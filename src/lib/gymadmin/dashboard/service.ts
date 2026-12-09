@@ -6,6 +6,7 @@ import type { TenantPrismaClient } from '@/lib/db/prisma';
 import { paymentSummary, monthStart } from '@/lib/gymadmin/payments/service';
 import { todayBoard } from '@/lib/gymadmin/checkin/service';
 import { attentionNow } from '@/lib/gymadmin/analytics/service';
+import { monthBounds, profitBetween, thisMonth } from '@/lib/gymadmin/expenses/service';
 import type { GymDashboard } from '@/types/gymDashboard';
 
 const DAY = 86_400_000;
@@ -13,11 +14,12 @@ const istDay = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/K
 const dayStart = (s: string) => new Date(`${s}T00:00:00+05:30`);
 const LIVE = { status: { not: 'CANCELLED' as const } };
 
-export async function gymDashboard(db: TenantPrismaClient, opts: { payments: boolean; checkin: boolean }): Promise<GymDashboard> {
+export async function gymDashboard(db: TenantPrismaClient, opts: { payments: boolean; checkin: boolean; owner: boolean }): Promise<GymDashboard> {
   const now = new Date();
   const today = dayStart(istDay(now));
   const weekFrom = new Date(today.getTime() - 6 * DAY);
-  const [pay, board, attention, active, total, newMembers, weekRows] = await Promise.all([
+  const mb = monthBounds(thisMonth());
+  const [pay, board, attention, active, total, newMembers, weekRows, profit, followUps] = await Promise.all([
     opts.payments ? paymentSummary(db) : Promise.resolve(null),
     todayBoard(db),
     attentionNow(db),
@@ -25,6 +27,8 @@ export async function gymDashboard(db: TenantPrismaClient, opts: { payments: boo
     db.member.count(),
     db.member.count({ where: { createdAt: { gte: monthStart(now) } } }),
     db.attendance.findMany({ where: { checkIn: { gte: weekFrom } }, select: { checkIn: true } }),
+    opts.owner && opts.payments ? profitBetween(db, mb.from, mb.to).catch(() => null) : Promise.resolve(null),
+    Promise.resolve().then(() => db.enquiry.count({ where: { status: { in: ['NEW', 'FOLLOW_UP'] }, followUpDate: { lt: new Date(today.getTime() + DAY) } } })).catch(() => 0),
   ]);
   const week = Array.from({ length: 7 }, (_, i) => {
     const d = new Date(weekFrom.getTime() + i * DAY + 12 * 3600_000);
@@ -44,7 +48,9 @@ export async function gymDashboard(db: TenantPrismaClient, opts: { payments: boo
       busiestHour: board.stats.busiestHour,
       recent: board.items.slice(0, 6).map((i) => ({ id: i.id, memberId: i.memberId, name: i.name, at: i.at, method: i.method })),
     },
-    month: { collected: pay?.month.amount ?? 0, lastMonthSoFar: pay?.month.lastMonthSoFar ?? 0, newMembers },
+    month: { collected: pay?.month.amount ?? 0, lastMonthSoFar: pay?.month.lastMonthSoFar ?? 0, newMembers, label: new Intl.DateTimeFormat('en-IN', { month: 'long', timeZone: 'Asia/Kolkata' }).format(now) },
+    profit,
+    followUps,
     members: { active, endingSoon: attention.endingSoon.total, total },
     dues: { amount: pay?.dues.amount ?? attention.owes.amount, members: pay?.dues.members ?? attention.owes.total },
     week,

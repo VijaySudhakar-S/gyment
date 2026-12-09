@@ -19,25 +19,28 @@ const timeParts = (iso: string) => {
   return { hm, ap: (ap ?? '').toUpperCase() };
 };
 
-/** Heading of the check-in card: what to do, plus today's numbers as small tiles. */
+/** Heading of the check-in card: what to do, and one clear number for today. */
 export function DeskSummary({ board }: { board: CheckInBoard | null }) {
   const s = board?.stats;
-  const tiles: [string, React.ReactNode, string][] = [
-    ['Today', s ? <CountUp key="t" to={s.total} /> : '—', 'bg-primary/10 text-primary-dark dark:text-[#6fe0a0]'],
-    ['By QR', s ? <CountUp key="q" to={s.qr} /> : '—', 'bg-violet-50 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300'],
-    ['Desk', s ? <CountUp key="d" to={s.desk} /> : '—', 'bg-sky-50 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300'],
-  ];
   return (
-    <div className="flex flex-wrap items-start justify-between gap-4">
-      <h2 className="m-0 text-[18px] font-semibold text-gyment-text self-center">Check in a member</h2>
-      <dl className="m-0 flex gap-2">
-        {tiles.map(([k, v, tone]) => (
-          <div key={k} className={`min-w-[64px] rounded-xl px-3 py-1.5 ${tone}`}>
-            <dt className="text-[11.5px] opacity-80">{k}</dt>
-            <dd className="m-0 text-[18px] leading-tight font-semibold tabular-nums">{v}</dd>
-          </div>
-        ))}
-      </dl>
+    <div className="flex items-end justify-between gap-4">
+      <div className="min-w-0">
+        <h2 className="m-0 text-[20px] sm:text-[22px] font-semibold tracking-tight text-gyment-text">Who’s at the desk?</h2>
+        <p className="m-0 mt-1 text-[13px] text-gyment-muted">Type a name, mobile or member code, then tap <b className="font-semibold text-gyment-text">Check in</b>.</p>
+      </div>
+      <div className="shrink-0 text-right">
+        <div className="text-[28px] sm:text-[32px] font-bold tracking-tight tabular-nums leading-none text-[#0f3d26] dark:text-white">{s ? <CountUp to={s.total} /> : <span className="g-bone inline-block h-7 w-10" />}</div>
+        <div className="mt-1 text-[12px] text-gyment-muted whitespace-nowrap">
+          in today{s ? (
+            <>
+              {' · '}
+              <span className="inline-flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-violet-500" />{s.qr} QR</span>
+              {' · '}
+              <span className="inline-flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-sky-500" />{s.desk} desk</span>
+            </>
+          ) : null}
+        </div>
+      </div>
     </div>
   );
 }

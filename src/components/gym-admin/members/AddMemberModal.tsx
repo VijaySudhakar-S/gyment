@@ -49,7 +49,7 @@ const blank = () => ({
 });
 
 /** Add a member with their first plan and payment — one screen, live bill on the right/bottom. */
-export function AddMemberModal({ open, plans, trainers, canAssignTrainer, onClose, onSaved }: AddMemberModalProps) {
+export function AddMemberModal({ open, plans, trainers, canAssignTrainer, onClose, onSaved, initial }: AddMemberModalProps) {
   const { message } = App.useApp();
   const [f, setF] = useState(blank);
   const [errors, setErrors] = useState<FormErrors<Field>>({});
@@ -61,7 +61,7 @@ export function AddMemberModal({ open, plans, trainers, canAssignTrainer, onClos
   if (open !== wasOpen) {
     setWasOpen(open);
     if (open) {
-      setF({ ...blank(), planId: plans[0]?.id ?? '' });
+      setF({ ...blank(), planId: plans[0]?.id ?? '', ...(initial?.name ? { name: initial.name } : {}), ...(initial?.phone ? { phone: initial.phone } : {}), ...(initial?.notes ? { notes: initial.notes } : {}) });
       setErrors({});
       setMore(false);
       setStep(1);

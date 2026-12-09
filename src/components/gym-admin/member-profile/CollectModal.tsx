@@ -8,6 +8,7 @@ import { PAY_METHODS } from '@/constants/members';
 import { membersApi } from '@/lib/api/gymadmin/members.api';
 import { fmtDate, fmtMoney } from '@/lib/formatters';
 import type { MemberPayMethod } from '@/types/memberships';
+import { ReceiptReady } from '@/components/gym-admin/shared/ReceiptReady';
 import type { CollectModalProps } from '@/types/membershipsUi';
 
 /** Record a payment against one period's balance. */
@@ -20,9 +21,11 @@ export function CollectModal({ open, memberId, period, onClose, onDone }: Collec
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [wasOpen, setWasOpen] = useState(false);
+  const [doneId, setDoneId] = useState<string | null>(null);
 
   if (open !== wasOpen) {
     setWasOpen(open);
+    if (open) setDoneId(null);
     if (open && period) {
       setAmount(String(period.balance));
       setMethod('CASH');
@@ -44,9 +47,12 @@ export function CollectModal({ open, memberId, period, onClose, onDone }: Collec
       setBusy(true);
       const r = await membersApi.collect(memberId, period.id, { amount: n, paymentMethod: method, paymentRef: ref.trim() || undefined, note: note.trim() || undefined });
       if (r.status) {
-        message.success(r.message || 'Payment recorded');
         onDone();
-        onClose();
+        if (r.data?.id) setDoneId(r.data.id);
+        else {
+          message.success(r.message || 'Payment recorded');
+          onClose();
+        }
       }
     } catch (err) {
       const x = err as { message?: string };
@@ -62,10 +68,14 @@ export function CollectModal({ open, memberId, period, onClose, onDone }: Collec
     <ModalShell
       open={open}
       onClose={busy ? () => undefined : onClose}
-      title="Collect payment"
-      subtitle={period ? `${period.plan.name} · ${fmtDate(period.startDate)} – ${fmtDate(period.endDate)}` : undefined}
+      title={doneId ? 'Payment recorded' : 'Collect payment'}
+      subtitle={doneId ? 'Send the member their receipt.' : period ? `${period.plan.name} · ${fmtDate(period.startDate)} – ${fmtDate(period.endDate)}` : undefined}
       width={480}
-      footer={
+      footer={doneId ? (
+        <div className="flex justify-end">
+          <button type="button" className={modalPrimaryBtn} onClick={onClose}>Done</button>
+        </div>
+      ) : (
         <div className="flex justify-end gap-2">
           <button type="button" className={modalCancelBtn} onClick={onClose} disabled={busy}>
             Cancel
@@ -74,8 +84,9 @@ export function CollectModal({ open, memberId, period, onClose, onDone }: Collec
             {busy && <Loader2 className="w-4 h-4 animate-spin" />} Record {n > 0 ? fmtMoney(n) : 'payment'}
           </button>
         </div>
-      }
+      )}
     >
+      {doneId ? <ReceiptReady paymentId={doneId} /> : (
       <form id="collect-form" onSubmit={submit} noValidate className="space-y-4">
         <div className="grid grid-cols-3 gap-3 rounded-2xl bg-primary/[0.05] dark:bg-white/[0.03] p-4 text-[13px]">
           <div>
@@ -130,6 +141,7 @@ export function CollectModal({ open, memberId, period, onClose, onDone }: Collec
           <input id="cl-note" value={note} onChange={(e) => setNote(e.target.value)} className={modalField} placeholder="e.g. second instalment" />
         </div>
       </form>
+      )}
     </ModalShell>
   );
 }

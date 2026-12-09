@@ -32,6 +32,8 @@ export interface AddMemberModalProps {
   onClose: () => void;
   onSaved: (r: { id: string; name: string }) => void;
   onCreatePlan?: () => void;
+  /** Pre-fill (e.g. when an enquiry joins) */
+  initial?: { name?: string; phone?: string; notes?: string };
 }
 
 export interface EditMemberModalProps {

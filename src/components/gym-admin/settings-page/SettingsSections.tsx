@@ -24,9 +24,14 @@ function useForm<T extends object>(loaded: T | null | undefined) {
   const [base, setBase] = useState<T | null>(null);
   const [errors, setErrors] = useState<Errs>({});
   const [saving, setSaving] = useState(false);
-  if (loaded && base !== loaded && (form === null || JSON.stringify(form) === JSON.stringify(base))) {
-    setBase(loaded);
-    setForm(loaded);
+  // take fresh server data only when it actually changed (not after our own save)
+  const [seen, setSeen] = useState<T | null>(null);
+  if (loaded && seen !== loaded) {
+    setSeen(loaded);
+    if (form === null || JSON.stringify(form) === JSON.stringify(base)) {
+      setBase(loaded);
+      setForm(loaded);
+    }
   }
   const dirty = !!form && !!base && JSON.stringify(form) !== JSON.stringify(base);
   const set = <K extends keyof T>(k: K, v: T[K]) => {

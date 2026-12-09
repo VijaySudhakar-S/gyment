@@ -137,10 +137,19 @@ export default function CheckInPage() {
       <motion.main variants={dashStagger} initial="hidden" animate="show" className="w-full px-4 sm:px-6 lg:px-8 pt-1 pb-24 md:pb-12 space-y-4">
         <div className="grid grid-cols-1 xl:grid-cols-[1fr_340px] gap-4 items-start">
           <div className="space-y-4 min-w-0">
-            <motion.section variants={dashItem} className="relative z-10 g-card p-5 sm:p-6">
+            <motion.section variants={dashItem} className="relative z-10 rounded-3xl p-5 sm:p-7 bg-[#fbfdfb] dark:bg-[#0d2419] border border-[#2fae68]/12 shadow-[0_18px_40px_-26px_rgba(31,137,84,0.5)]">
+              {/* soft premium backdrop, same family as the dashboard's Today card */}
+              <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-3xl">
+                <span className="absolute inset-0 opacity-60 dark:opacity-30 [background-image:linear-gradient(rgba(31,137,84,0.07)_1px,transparent_1px),linear-gradient(90deg,rgba(31,137,84,0.07)_1px,transparent_1px)] [background-size:28px_28px] [mask-image:radial-gradient(ellipse_70%_90%_at_50%_40%,#000_15%,transparent_75%)]" />
+                <motion.span className="absolute -left-20 -top-24 w-[260px] h-[260px] rounded-full bg-[#2fae68]/25 blur-[70px] motion-reduce:hidden" animate={{ x: [0, 40, 0], y: [0, 20, 0] }} transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }} />
+                <motion.span className="absolute -right-16 -bottom-24 w-[240px] h-[240px] rounded-full bg-[#c6f36b]/25 dark:bg-[#1f8954]/30 blur-[70px] motion-reduce:hidden" animate={{ x: [0, -40, 0], y: [0, -20, 0] }} transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }} />
+              </span>
+              <div className="relative">
               <DeskSummary board={board} />
-              <div className="mt-4" />
+              <div className="mt-5" />
               <CheckInSearch onCheckIn={onCheckIn} onUndo={(m) => undo(m.id, m.name)} onScan={onScan} version={version} />
+              <p className="m-0 mt-3 text-[12px] text-gyment-muted hidden sm:block">Tip: press <kbd className="px-1.5 py-0.5 rounded-md border border-gyment-text/15 text-[11px]">/</kbd> anywhere to start typing. A barcode/QR scanner works here too.</p>
+              </div>
             </motion.section>
 
             <motion.section variants={dashItem} className="g-card p-4 sm:p-6">
@@ -164,7 +173,7 @@ export default function CheckInPage() {
             </motion.section>
           </div>
 
-          <motion.aside variants={dashItem} className="xl:sticky xl:top-4">
+          <motion.aside variants={dashItem} className="xl:sticky xl:top-23">
             <EntranceQrCard enabled={qrEnabled} gymName={gymName || 'Your gym'} latest={board?.items[0] ?? null} />
           </motion.aside>
         </div>

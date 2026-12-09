@@ -10,6 +10,8 @@ import { CalendarClock, Download, Loader2, UserX, Wallet } from 'lucide-react';
 import { GymAdminTopbar } from '@/components/gym-admin/layout/GymAdminTopbar';
 import { ReactEChart } from '@/components/charts/ReactEChart';
 import { CompareText, Empty, SectionHead } from '@/components/super-admin/analytics/AnalyticsKit';
+import { ProfitCard } from '@/components/gym-admin/analytics/ProfitCard';
+import { useGymRole } from '@/hooks/useGymRole';
 import { PeriodPicker } from '@/components/gym-admin/analytics/PeriodPicker';
 import { ActionList, Card, CohortTable, Heatmap, Locked, PeopleList, TrainerTable } from '@/components/gym-admin/analytics/AnalyticsBlocks';
 import { useGymAdmin } from '@/context/GymAdminContext';
@@ -44,6 +46,7 @@ export default function AnalyticsPage() {
   const { gymName, availablePlans, hasAnalytics } = useGymAdmin();
   const { isDark } = useTheme();
   const pay = useGymPayInfo();
+  const { isAdmin: isOwner } = useGymRole();
   const [q, setQ] = useState<AnalyticsQuery>({ range: 'month' });
   const [exporting, setExporting] = useState(false);
 
@@ -255,6 +258,7 @@ export default function AnalyticsPage() {
 
         {/* ── OVER TIME (not affected by the filter) ── */}
         <SectionHead title="Over time" hint="Long-term trends — not affected by the date filter." />
+        {isOwner && <ProfitCard />}
         {/* 3 — money over time */}
         <Card
           title="Money collected per month"

@@ -41,13 +41,13 @@ export const GymAdminProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const [planTier, setPlanTier] = useState<GymentPlanTier>('pro');
-  const [planName, setPlanName] = useState<string>('Pro');
+  const [planName, setPlanName] = useState<string>('');
   const [price, setPrice] = useState<number>(0);
   const [yearlyPrice, setYearlyPrice] = useState<number>(0);
-  const [billingCycle, setBillingCycle] = useState<string>('Monthly');
+  const [billingCycle, setBillingCycle] = useState<string>('');
   const [renewalDate, setRenewalDate] = useState<string>('');
-  const [membersText, setMembersText] = useState<string>('Unlimited members');
-  const [staffLimitText, setStaffLimitText] = useState<string>('Unlimited staff accounts');
+  const [membersText, setMembersText] = useState<string>('');
+  const [staffLimitText, setStaffLimitText] = useState<string>('');
   const [dynamicFeatures, setDynamicFeatures] = useState<Record<string, boolean>>({});
   const [analyticsLevel, setAnalyticsLevel] = useState<AnalyticsLevel>('basic');
   const [planLoaded, setPlanLoaded] = useState(false);
@@ -64,13 +64,13 @@ export const GymAdminProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         const sub = res.data.subscription;
         if (sub) {
           setPlanTier(sub.planTier || 'pro');
-          setPlanName(sub.planName || 'Pro');
+          setPlanName(sub.planName || '');
           setPrice(Number(sub.price || 0));
           setYearlyPrice(Number(sub.yearlyPrice || 0));
           setBillingCycle(sub.billingCycle || 'Monthly');
           setRenewalDate(sub.renewalDate || '');
-          setMembersText(sub.membersText || 'Unlimited members');
-          setStaffLimitText(sub.staffLimitText || 'Unlimited staff accounts');
+          setMembersText(sub.membersText || '');
+          setStaffLimitText(sub.staffLimitText || '');
           if (sub.enabledFeatures && typeof sub.enabledFeatures === 'object') {
             setDynamicFeatures(sub.enabledFeatures);
           }

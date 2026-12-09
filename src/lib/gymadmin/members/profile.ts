@@ -289,7 +289,7 @@ export async function collectPayment(db: TenantPrismaClient, memberId: string, s
     if (amount > bal + 1e-9) throw new InputError(`Only ₹${bal.toLocaleString('en-IN')} is due now.`, 409, 'amount');
     await tx.subscription.update({ where: { id: subId }, data: { paidAmount: r2(Number(fresh.paidAmount) + amount), balanceAmount: r2(bal - amount) } });
     const p = await addPayment(tx, { memberId, subscriptionId: subId, amount, method: m, ref, note, actor });
-    return { invoiceNumber: p.invoiceNumber, amount, balance: r2(bal - amount) };
+    return { id: p.id, invoiceNumber: p.invoiceNumber, amount, balance: r2(bal - amount) };
   });
 }
 

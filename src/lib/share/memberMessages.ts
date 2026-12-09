@@ -175,3 +175,19 @@ export function missYouReminder(gym: string, p: ReminderPerson) {
     `See you soon!`,
   ].join('\n');
 }
+
+/** WhatsApp follow-up for someone who enquired but hasn't joined. */
+export function enquiryFollowUp(gym: string, name: string, opts: { cheapest?: { name: string; price: number } | null; hours?: string | null; interest?: string | null }) {
+  const first = name.split(' ')[0];
+  return [
+    `Hi ${first}, this is ${gym} 👋`,
+    ``,
+    `Thanks for checking us out${opts.interest ? ` — great choice going for ${opts.interest.toLowerCase()}` : ''}!`,
+    opts.cheapest ? `Our ${opts.cheapest.name} plan is just ${fmtMoney(opts.cheapest.price)}.` : '',
+    `Come in for a free trial session${opts.hours ? ` anytime ${opts.hours}` : ''}.`,
+    ``,
+    `Any questions? Just reply here.`,
+  ]
+    .filter((l, i, a) => l !== '' || (i > 0 && a[i - 1] !== ''))
+    .join('\n');
+}

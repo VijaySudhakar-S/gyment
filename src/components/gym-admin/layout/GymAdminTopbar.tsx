@@ -1,5 +1,7 @@
 'use client';
 
+import Link from 'next/link';
+import { apiClient } from '@/lib/api/axiosClient';
 import React, { useState, useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import {
@@ -66,7 +68,17 @@ export const GymAdminTopbar: React.FC<GymAdminTopbarProps> = ({ title, subtitle,
   const { setMobileSidebarOpen } = useGymAdmin();
 
   // Notifications are not wired to an API yet — the panel shows its empty state.
-  const [notifications] = useState<any[]>([]);
+  const [notifications, setNotifications] = useState<{ id: string; type: string; memberId: string; href?: string; title: string; description: string; at: string }[]>([]);
+  useEffect(() => {
+    let alive = true;
+    const load = () => apiClient.get('/api/v1/gymadmin/notifications').then((r) => alive && setNotifications(r.data?.data ?? [])).catch(() => {});
+    load();
+    const t = setInterval(load, 120_000);
+    return () => {
+      alive = false;
+      clearInterval(t);
+    };
+  }, []);
 
   const currentPath = pathname || '/gym-admin';
   const headerInfo = PAGE_HEADERS[currentPath] || {
@@ -110,7 +122,7 @@ export const GymAdminTopbar: React.FC<GymAdminTopbarProps> = ({ title, subtitle,
             <div className="max-h-72 overflow-y-auto divide-y divide-gyment-border">
               {notifications.length > 0 ? (
                 notifications.map((n) => (
-                  <div key={n.id} className="p-3.5 hover:bg-gyment-bg transition-colors flex gap-3 text-xs">
+                  <Link key={n.id} href={n.href ?? `/gym-admin/members/${n.memberId}`} onClick={close} className="p-3.5 hover:bg-gyment-bg transition-colors flex gap-3 text-xs !text-gyment-text">
                     <div className="w-8 h-8 rounded-lg bg-primary-light text-primary-dark flex items-center justify-center shrink-0">
                       {n.type === 'EXPIRY' ? (
                         <Clock className="w-4 h-4" />
@@ -123,12 +135,11 @@ export const GymAdminTopbar: React.FC<GymAdminTopbarProps> = ({ title, subtitle,
                     <div className="min-w-0 flex-1">
                       <div className="font-bold text-gyment-text">{n.title}</div>
                       <div className="text-gyment-muted text-[11px] mt-0.5">{n.description}</div>
-                      <div className="text-gyment-muted text-[10px] mt-1">{n.timeAgo}</div>
                     </div>
-                  </div>
+                  </Link>
                 ))
               ) : (
-                <div className="p-6 text-center text-xs text-gyment-muted">No notifications yet</div>
+                <div className="p-6 text-center text-xs text-gyment-muted">You’re all caught up — nothing needs you right now.</div>
               )}
             </div>
           </div>

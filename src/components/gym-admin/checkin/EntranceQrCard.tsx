@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { App, QRCode } from 'antd';
-import { Download, Lock, Maximize2, QrCode as QrIcon, X } from 'lucide-react';
+import { Download, Lock, Maximize2, X } from 'lucide-react';
 import { checkinApi } from '@/lib/api/gymadmin/checkin.api';
 import type { TodayCheckIn } from '@/types/checkin';
 
@@ -159,22 +159,44 @@ export function EntranceQrCard({ enabled, gymName, latest }: { enabled: boolean;
 
   return (
     <>
-      <div className="g-card p-5">
-        <div className="flex items-center justify-between">
-          <h3 className="m-0 text-[15px] font-semibold text-gyment-text flex items-center gap-2"><QrIcon className="w-4 h-4 text-[#1f8954]" /> Entrance QR</h3>
-          <span className="text-[12px] text-gyment-muted">Members scan to check in</span>
+      <div className="g-card p-5 overflow-hidden relative">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h3 className="m-0 text-[16px] font-semibold text-gyment-text">Self check-in QR</h3>
+          </div>
+          <span className="shrink-0 h-6 px-2 rounded-full bg-[#2fae68]/12 text-[#1f8954] dark:text-[#6fe0a0] text-[11.5px] font-semibold inline-flex items-center gap-1.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#2fae68] animate-pulse" /> Live
+          </span>
         </div>
-        <div id="entrance-qr" className="mt-4 mx-auto w-fit rounded-2xl border border-gyment-text/[0.08] bg-white p-3" style={{ background: '#fff' }}>
-          {url ? <QRCode value={url} size={200} type="canvas" color="#14301f" bgColor="#ffffff" bordered={false} errorLevel="M" /> : <div className="w-[200px] h-[200px] flex items-center justify-center text-[12.5px] text-gyment-muted text-center px-4">{err || 'Loading…'}</div>}
-        </div>
+
+        <button
+          type="button"
+          disabled={!url}
+          onClick={() => setKiosk(true)}
+          aria-label="Show the QR full screen"
+          id="entrance-qr"
+          className="group relative mt-4 mx-auto block w-fit rounded-2xl border border-gyment-text/[0.08] p-3 cursor-zoom-in shadow-[0_10px_30px_-18px_rgba(31,137,84,0.5)] hover:shadow-[0_16px_36px_-16px_rgba(31,137,84,0.55)] transition-shadow"
+          style={{ background: '#fff' }}
+        >
+          {url ? <QRCode value={url} size={176} type="canvas" color="#14301f" bgColor="#ffffff" bordered={false} errorLevel="M" /> : <div className="w-[176px] h-[176px] flex items-center justify-center text-[12.5px] text-gyment-muted text-center px-4">{err || 'Loading…'}</div>}
+          <span className="absolute inset-0 rounded-2xl bg-black/0 group-hover:bg-black/[0.03] transition-colors" />
+        </button>
+
+        {latest?.method === 'QR_CODE' && (
+          <p className="m-0 mt-3 text-center text-[12.5px] text-gyment-muted">
+            Last scan: <b className="font-semibold text-gyment-text">{latest.name.split(' ')[0]}</b> · {new Date(latest.at).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' })}
+          </p>
+        )}
+
         <div className="mt-4 grid grid-cols-2 gap-2">
-          <button type="button" disabled={!url} onClick={() => setKiosk(true)} className="h-10 rounded-xl bg-[#1f8954] hover:bg-[#1a7547] text-white text-[13px] font-semibold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50">
-            <Maximize2 className="w-4 h-4" /> Full screen
+          <button type="button" disabled={!url} onClick={() => setKiosk(true)} className="h-11 rounded-xl bg-[#1f8954] hover:bg-[#1a7547] text-white text-[13px] font-semibold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 active:scale-[0.98] transition-transform">
+            <Maximize2 className="w-4 h-4" /> Show on screen
           </button>
-          <button type="button" disabled={!url} onClick={downloadPoster} className="h-10 rounded-xl border border-gyment-text/10 text-[13px] font-semibold text-gyment-text inline-flex items-center justify-center gap-2 cursor-pointer hover:bg-gyment-text/[0.03]">
-            <Download className="w-4 h-4" /> A4 poster
+          <button type="button" disabled={!url} onClick={downloadPoster} className="h-11 rounded-xl border border-gyment-text/10 text-[13px] font-semibold text-gyment-text inline-flex items-center justify-center gap-2 cursor-pointer hover:bg-gyment-text/[0.03] active:scale-[0.98] transition-transform">
+            <Download className="w-4 h-4" /> Print poster
           </button>
         </div>
+        <p className="m-0 mt-2 text-[11.5px] text-gyment-muted text-center">“Show on screen” turns a tablet at the door into a check-in stand.</p>
       </div>
 
       {kiosk && url && createPortal(

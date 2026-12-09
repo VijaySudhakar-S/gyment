@@ -1,6 +1,8 @@
 'use client';
 
 import React from 'react';
+import { Download } from 'lucide-react';
+import { useInstallApp } from '@/hooks/useInstallApp';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -21,6 +23,7 @@ const ROLE: Record<string, string> = { GYM_ADMIN: 'Owner', RECEPTIONIST: 'Front 
 export const GymAdminProfileMenu: React.FC<GymAdminProfileMenuProps> = ({ isOpen, onClose, className }) => {
   const router = useRouter();
   const { isDark, toggleTheme } = useTheme();
+  const app = useInstallApp();
   const { gymName, planName } = useGymAdmin();
   const user = typeof window !== 'undefined' ? tokenStorage.getUser() : null;
   const fromBottom = !!className; // sidebar footer opens upward
@@ -67,6 +70,11 @@ export const GymAdminProfileMenu: React.FC<GymAdminProfileMenuProps> = ({ isOpen
               <span className={`block w-3.5 h-3.5 rounded-full bg-white shadow transition-transform ${isDark ? 'translate-x-3.5' : ''}`} />
             </span>
           </button>
+          {app.canPrompt && !app.installed && (
+            <button type="button" onClick={() => { app.install(); onClose(); }} className={`${item} !text-[#1f8954]`} role="menuitem">
+              <Download className="w-4 h-4" /> Install GYMENT app
+            </button>
+          )}
           <div className="my-1 border-t border-gyment-text/[0.07]" />
           <button type="button" onClick={logout} className={`${item} !text-danger hover:!bg-red-50 dark:hover:!bg-red-500/10`} role="menuitem">
             <LogOut className="w-4 h-4" /> Log out

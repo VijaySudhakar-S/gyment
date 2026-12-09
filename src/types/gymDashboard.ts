@@ -10,7 +10,11 @@ export interface GymDashboard {
     busiestHour: string | null;
     recent: { id: string; memberId: string; name: string; at: string; method: 'QR_CODE' | 'MANUAL' }[];
   };
-  month: { collected: number; lastMonthSoFar: number; newMembers: number };
+  month: { collected: number; lastMonthSoFar: number; newMembers: number; label: string };
+  /** Owner only: this month's money in, out and profit */
+  profit: { moneyIn: number; moneyOut: number; profit: number } | null;
+  /** Enquiries to follow up today (or overdue) */
+  followUps: number;
   members: { active: number; endingSoon: number; total: number };
   dues: { amount: number; members: number };
   week: { date: string; label: string; count: number }[];

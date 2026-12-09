@@ -1,4 +1,5 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
+import { PwaSetup } from '@/components/pwa/PwaSetup';
 import Script from 'next/script';
 import './globals.css';
 import { ThemeProvider } from '@/context/ThemeContext';
@@ -11,6 +12,20 @@ export const metadata: Metadata = {
     template: 'GYMENT — %s',
   },
   description: 'GYMENT — Gym Management Platform',
+  applicationName: 'GYMENT',
+  appleWebApp: { capable: true, title: 'GYMENT', statusBarStyle: 'default' },
+  icons: { icon: '/icons/icon-192.png', apple: '/icons/apple-touch-icon.png' },
+  formatDetection: { telephone: false },
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#1f8954' },
+    { media: '(prefers-color-scheme: dark)', color: '#0b1a12' },
+  ],
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
 };
 
 export default function RootLayout({
@@ -58,6 +73,7 @@ export default function RootLayout({
         <ThemeProvider>
           <AntdProvider>
             <SuperAdminProvider>{children}</SuperAdminProvider>
+            <PwaSetup />
           </AntdProvider>
         </ThemeProvider>
       </body>

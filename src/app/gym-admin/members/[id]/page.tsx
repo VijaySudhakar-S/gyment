@@ -15,7 +15,7 @@ import { ProfileOverview } from '@/components/gym-admin/member-profile/ProfileOv
 import { VisitCalendar } from '@/components/gym-admin/member-profile/VisitCalendar';
 import { PeriodsList } from '@/components/gym-admin/member-profile/PeriodsList';
 import { DetailsPanel, HistoryList, PaymentsList, ProgressPanel, VisitsList } from '@/components/gym-admin/member-profile/ActivityLists';
-import { AddDaysModal, FreezeModal, HealthModal, MeasurementModal, MemberQrModal, TrainerModal } from '@/components/gym-admin/member-profile/MemberToolModals';
+import { AddDaysModal, FreezeModal, HealthModal, MeasurementModal, TrainerModal } from '@/components/gym-admin/member-profile/MemberToolModals';
 import { ChangePlanModal } from '@/components/gym-admin/member-profile/ChangePlanModal';
 import { RenewModal } from '@/components/gym-admin/member-profile/RenewModal';
 import { CollectModal } from '@/components/gym-admin/member-profile/CollectModal';
@@ -202,7 +202,6 @@ export default function MemberProfilePage({ params }: { params: Promise<{ id: st
       <TrainerModal open={tool === 'trainer'} member={m ?? null} trainers={trainers.data ?? []} onClose={() => setTool(null)} act={act} />
       <HealthModal open={tool === 'health'} member={m ?? null} onClose={() => setTool(null)} act={act} />
       <MeasurementModal open={tool === 'measure'} member={m ?? null} onClose={() => setTool(null)} act={act} />
-      <MemberQrModal open={tool === 'qr'} member={m ?? null} onClose={() => setTool(null)} />
       <CollectModal open={!!collectFor} memberId={id} period={collectFor} onClose={() => setCollectFor(null)} onDone={reload} />
       <EditMemberModal
         open={editOpen}

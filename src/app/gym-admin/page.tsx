@@ -4,6 +4,7 @@ import React, { useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { animate, motion } from 'framer-motion';
 import { ArrowRight, CalendarClock, CalendarPlus, QrCode, ScanLine, UserPlus, Users, UserX, Wallet, IndianRupee } from 'lucide-react';
+import { InstallAppCard } from '@/components/pwa/InstallAppCard';
 import { RowsSkeleton } from '@/components/gym-admin/shared/Skeletons';
 import { GymAdminTopbar } from '@/components/gym-admin/layout/GymAdminTopbar';
 import { ActionList } from '@/components/gym-admin/analytics/AnalyticsBlocks';
@@ -37,8 +38,8 @@ export default function GymAdminDashboardPage() {
   const actions = (
     <div className="flex items-center gap-2">
       {/* {can('attendance_front_desk') && <Quick href="/gym-admin/attendance" icon={ScanLine} label="Check in a member" short="Check in" primary />} */}
-      {can('member_management') && <Quick href="/gym-admin/members?add=1" icon={UserPlus} label="Add member" short="Member" />}
-      {money && <Quick href="/gym-admin/payments?record=1" icon={IndianRupee} label="Record payment" short="Payment" />}
+      {can('member_management') && <Quick href="/gym-admin/members?add=1" icon={UserPlus} label="Add member" short="Member" primary />}
+      {money && <Quick href="/gym-admin/payments?record=1" icon={IndianRupee} label="Record payment" short="Payment" primary />}
     </div>
   );
 
@@ -50,6 +51,7 @@ export default function GymAdminDashboardPage() {
           api.error ? <div className="g-card p-5 text-[13.5px] text-danger">{api.error.message}</div> : <DashSkeleton />
         ) : (
           <>
+            <div className="lg:hidden"><InstallAppCard /></div>
             {/* Today + money to collect */}
             <motion.div variants={fade} className="grid grid-cols-1 lg:grid-cols-3 gap-4">
               <TodayHero d={d} money={money} />
@@ -195,8 +197,8 @@ function Quick({ href, icon: Icon, label, short, primary }: { href: string; icon
     <Link
       href={href}
       aria-label={label}
-      className={`shrink-0 h-10 px-3 lg:px-4 rounded-2xl inline-flex items-center gap-2 text-[13.5px] font-semibold transition-all active:scale-[0.98] ${
-        primary ? 'bg-[#1f8954] hover:bg-[#1a7547] !text-white shadow-[0_8px_20px_-10px_rgba(31,137,84,0.8)]' : 'g-card !text-gyment-text hover:-translate-y-0.5'
+      className={`shrink-0 h-10 px-3 lg:px-4 rounded-full inline-flex items-center gap-2 text-[13.5px] font-semibold transition-all active:scale-[0.98] ${
+        primary ? 'bg-primary hover:bg-primary-dark !text-white shadow-[0_6px_16px_rgba(47,174,104,0.25)]' : 'g-glass border !text-gyment-text hover:border-primary/40'
       }`}
     >
       <Icon className="w-4 h-4" />
@@ -269,7 +271,7 @@ function TodayHero({ d, money }: { d: GymDashboard; money: boolean }) {
           <div className="mt-2 text-[13px] text-[#3d6b52] dark:text-white/70">
             {diff === 0 ? 'Same as yesterday by now' : `${Math.abs(diff)} ${diff > 0 ? 'more' : 'fewer'} than yesterday by now`}
           </div>
-          <Link href="/gym-admin/attendance" className="mt-3 h-8 px-3 sm:px-3.5 whitespace-nowrap rounded-full bg-[#adffbf] hover:bg-[#b8ea52] !text-[#0f3d26] text-[12.5px] font-semibold inline-flex items-center gap-1.5 transition-colors">
+          <Link href="/gym-admin/attendance" className="mt-3 h-8 px-3 sm:px-3.5 whitespace-nowrap rounded-full bg-[#adffbf] hover:bg-[#8dfda5] !text-[#0f3d26] text-[12.5px] font-semibold inline-flex items-center gap-1.5 transition-colors">
             <ScanLine className="w-3.5 h-3.5" /> <span className="sm:hidden">Check-in</span><span className="hidden sm:inline">Open check-in</span>
           </Link>
         </motion.div>

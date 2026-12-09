@@ -8,7 +8,8 @@ import { EmptyState } from '@/components/gym-admin/shared/list/ListKit';
 import { useGymPayInfo } from '@/hooks/useGymPayInfo';
 import { PAY_METHODS } from '@/constants/members';
 import { fmtDate, fmtMoney, initials2 } from '@/lib/formatters';
-import { printRowReceipt, rowReceiptText, waLink } from '@/lib/share/memberMessages';
+import { rowReceiptText, waLink } from '@/lib/share/memberMessages';
+import { openReceipt } from '@/lib/share/receipt';
 import type { DueRow, PaymentRow } from '@/types/paymentsPage';
 
 const METHOD_CHIP: Record<string, string> = {
@@ -42,7 +43,7 @@ export function ReceivedList({ items, gymName, compact = false }: { items: Payme
             <span className={`${compact ? 'hidden' : 'inline-flex'} h-7 px-2.5 rounded-full items-center text-[12px] font-semibold shrink-0 ${METHOD_CHIP[p.method]}`}>{methodLabel(p.method)}</span>
             <span className="w-[96px] text-right text-[15px] font-semibold tabular-nums text-gyment-text shrink-0">{fmtMoney(p.amount)}</span>
             <span className="flex items-center gap-0.5 shrink-0">
-              <button type="button" title="Print receipt" aria-label="Print receipt" onClick={() => printRowReceipt(r)} className={`${iconBtn} text-gyment-muted hover:text-gyment-text hover:bg-gyment-text/[0.05]`}>
+              <button type="button" title="Print receipt" aria-label="Print receipt" onClick={() => openReceipt(p.id)} className={`${iconBtn} text-gyment-muted hover:text-gyment-text hover:bg-gyment-text/[0.05]`}>
                 <Printer className="w-4 h-4" />
               </button>
               <a title="Send receipt on WhatsApp" aria-label="Send receipt on WhatsApp" href={waLink(p.phone, rowReceiptText(r))} target="_blank" rel="noreferrer" className={`${iconBtn} text-[#1f8954] hover:bg-primary/10`}>

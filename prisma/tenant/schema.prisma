@@ -288,3 +288,40 @@ model MemberActivity {
 
   @@index([memberId, createdAt])
 }
+
+/// Money the gym spends (rent, salaries, electricity…). Used for monthly profit.
+model Expense {
+  id               String   @id @default(uuid())
+  category         String
+  amount           Decimal  @db.Decimal(10, 2)
+  date             DateTime
+  paidTo           String?
+  method           String   @default("CASH")
+  note             String?
+  recordedByUserId String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([date])
+  @@index([category])
+}
+
+/// A walk-in or call from someone who hasn't joined yet.
+model Enquiry {
+  id            String    @id @default(uuid())
+  name          String
+  phone         String
+  interest      String?
+  source        String?
+  status        String    @default("NEW")
+  followUpDate  DateTime?
+  note          String?
+  lastContactAt DateTime?
+  memberId      String?
+  createdByName String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([status, followUpDate])
+  @@index([phone])
+}

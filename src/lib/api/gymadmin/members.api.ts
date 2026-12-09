@@ -11,7 +11,7 @@ export const membersApi = {
     (await apiClient.post<ApiResponse<{ id: string; plan: string; startDate: string; endDate: string; due: number }>>(`/api/v1/gymadmin/members/${id}/renew`, data)).data,
 
   collect: async (id: string, subId: string, data: CollectPayload) =>
-    (await apiClient.post<ApiResponse<{ invoiceNumber: string; amount: number; balance: number }>>(`/api/v1/gymadmin/members/${id}/subscriptions/${subId}/payments`, data)).data,
+    (await apiClient.post<ApiResponse<{ id: string; invoiceNumber: string; amount: number; balance: number }>>(`/api/v1/gymadmin/members/${id}/subscriptions/${subId}/payments`, data)).data,
 
   cancelPeriod: async (id: string, subId: string) =>
     (await apiClient.patch<ApiResponse<{ id: string; plan: string }>>(`/api/v1/gymadmin/members/${id}/subscriptions/${subId}`, { action: 'CANCEL' })).data,

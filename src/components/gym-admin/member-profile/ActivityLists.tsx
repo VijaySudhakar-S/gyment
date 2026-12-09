@@ -4,7 +4,8 @@ import { WhatsAppIcon } from '@/components/shared/WhatsAppIcon';
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { CalendarCheck, HeartPulse, History, Loader2, Pencil, Printer, QrCode, Receipt, Ruler, Target, Trash2, UserCheck } from 'lucide-react';
-import { printReceipt, receiptText, waLink } from '@/lib/share/memberMessages';
+import { receiptText, waLink } from '@/lib/share/memberMessages';
+import { openReceipt } from '@/lib/share/receipt';
 import type { RunMemberAction } from '@/types/membershipsUi';
 import { EmptyState } from '@/components/gym-admin/shared/list/ListKit';
 import { PAY_METHODS } from '@/constants/members';
@@ -35,7 +36,7 @@ export function PaymentsList({ member }: { member: MemberProfile }) {
           </div>
           <span className="text-[14px] font-semibold tabular-nums text-gyment-text">{fmtMoney(p.amount)}</span>
           <span className="flex items-center gap-1 ml-1">
-            <button type="button" title="Print receipt" aria-label="Print receipt" onClick={() => printReceipt(member, p)} className="w-8 h-8 rounded-lg flex items-center justify-center text-gyment-muted hover:text-gyment-text hover:bg-gyment-text/[0.05] cursor-pointer">
+            <button type="button" title="Print receipt" aria-label="Print receipt" onClick={() => openReceipt(p.id)} className="w-8 h-8 rounded-lg flex items-center justify-center text-gyment-muted hover:text-gyment-text hover:bg-gyment-text/[0.05] cursor-pointer">
               <Printer className="w-4 h-4" />
             </button>
             <a title="Send on WhatsApp" aria-label="Send receipt on WhatsApp" href={waLink(member.phone, receiptText(member, p))} target="_blank" rel="noreferrer" className="w-8 h-8 rounded-lg flex items-center justify-center text-[#1f8954] hover:bg-primary/10">

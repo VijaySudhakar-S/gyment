@@ -1,68 +1,48 @@
+/** GET /api/v1/gymadmin/notifications — bell list: plans ending soon (per the gym's reminder rule) and today's payments. Real data only. */
 import type { NextApiResponse } from 'next';
-import { withGymAuth, GymAuthRequest } from '@helpers/withGymAuth';
-import LoggerInstance from '@loaders/logger';
+import { withGymAuth, type GymAuthRequest } from '@helpers/withGymAuth';
+import { getRules } from '@/lib/gymadmin/settings/service';
+import { ok, sendTeamError } from '@/lib/gymadmin/http';
+
+const DAY = 86_400_000;
+const istDay = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(d);
 
 async function handler(req: GymAuthRequest, res: NextApiResponse) {
-  if (req.method !== 'GET') {
-    return res.status(405).json({ status: false, message: 'Method Not Allowed' });
-  }
-
+  if (req.method !== 'GET') return res.status(405).json({ status: false, message: 'Method Not Allowed' });
   try {
     const db = req.db!;
     const now = new Date();
-    const sevenDaysFromNow = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
-
-    const [expiringSubs, recentPayments] = await Promise.all([
+    const today = new Date(`${istDay(now)}T00:00:00+05:30`);
+    const rules = await getRules(db);
+    const until = new Date(today.getTime() + (rules.reminderDays + 1) * DAY);
+    const tomorrow = new Date(today.getTime() + DAY);
+    const [ending, paid, calls] = await Promise.all([
       db.subscription.findMany({
-        where: {
-          status: 'ACTIVE',
-          endDate: { gte: now, lte: sevenDaysFromNow },
-        },
-        take: 5,
-        include: { member: true, plan: true },
+        where: { status: { not: 'CANCELLED' }, startDate: { lte: now }, endDate: { gt: now, lte: until }, member: { status: { not: 'INACTIVE' }, subscriptions: { none: { status: { not: 'CANCELLED' }, endDate: { gt: until } } } } },
+        take: 8,
         orderBy: { endDate: 'asc' },
+        select: { id: true, memberId: true, endDate: true, plan: { select: { name: true } }, member: { select: { firstName: true, lastName: true } } },
       }),
       db.payment.findMany({
-        take: 5,
+        where: { status: 'COMPLETED', paymentDate: { gte: today } },
+        take: 8,
         orderBy: { paymentDate: 'desc' },
-        include: { member: true },
+        select: { id: true, memberId: true, amount: true, paymentMethod: true, paymentDate: true, member: { select: { firstName: true, lastName: true } } },
       }),
+      Promise.resolve().then(() => db.enquiry.findMany({ where: { status: { in: ['NEW', 'FOLLOW_UP'] }, followUpDate: { lt: tomorrow } }, take: 5, orderBy: { followUpDate: 'asc' }, select: { id: true, name: true, interest: true, followUpDate: true } })).catch(() => []),
     ]);
-
-    const notifications: any[] = [];
-
-    expiringSubs.forEach((sub) => {
-      const daysLeft = Math.ceil((sub.endDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
-      notifications.push({
-        id: `exp-${sub.id}`,
-        type: 'EXPIRY',
-        title: 'Membership Expiring',
-        description: `${sub.member.firstName}'s ${sub.plan.name} expires in ${daysLeft} day${daysLeft > 1 ? 's' : ''}`,
-        timeAgo: `${daysLeft}d left`,
-      });
-    });
-
-    recentPayments.forEach((p) => {
-      notifications.push({
-        id: `pay-${p.id}`,
-        type: 'PAYMENT',
-        title: 'Payment Received',
-        description: `₹${Number(p.amount)} received from ${p.member.firstName} via ${p.paymentMethod}`,
-        timeAgo: p.paymentDate.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }),
-      });
-    });
-
-    return res.status(200).json({
-      status: true,
-      message: 'Notifications retrieved successfully',
-      data: notifications,
-    });
-  } catch (error: any) {
-    LoggerInstance.error('Notifications API Error: %o', error?.message || error);
-    return res.status(500).json({
-      status: false,
-      message: error.message || 'Internal server error',
-    });
+    const method: Record<string, string> = { CASH: 'cash', UPI: 'UPI', CARD: 'card', BANK_TRANSFER: 'bank transfer' };
+    const items = [
+      ...calls.map((c) => ({ id: `enq-${c.id}`, type: 'ENQUIRY', memberId: '', href: '/gym-admin/enquiries', title: `Call ${c.name} back`, description: c.interest ? `Enquired about ${c.interest.toLowerCase()}` : 'Follow up on their enquiry', at: c.followUpDate?.toISOString() ?? '' })),
+      ...ending.map((s) => {
+        const d = Math.max(0, Math.ceil((s.endDate.getTime() - now.getTime()) / DAY));
+        return { id: `end-${s.id}`, type: 'EXPIRY', memberId: s.memberId, title: `${s.member.firstName}’s plan ends ${d <= 1 ? (d === 0 ? 'today' : 'tomorrow') : `in ${d} days`}`, description: `${s.plan.name} · remind them to renew`, at: s.endDate.toISOString() };
+      }),
+      ...paid.map((p) => ({ id: `pay-${p.id}`, type: 'PAYMENT', memberId: p.memberId, title: `₹${Number(p.amount).toLocaleString('en-IN')} received`, description: `${p.member.firstName} ${p.member.lastName}`.trim() + ` · ${method[p.paymentMethod] ?? p.paymentMethod}`, at: p.paymentDate.toISOString() })),
+    ];
+    return ok(res, items);
+  } catch (e) {
+    return sendTeamError(res, e, 'Could not load notifications.');
   }
 }
 

@@ -547,3 +547,216 @@
 {"level":"error","message":"Could not load the dashboard.: '((intermediate value) ?? []).includes is not a function'","timestamp":"2026-12-06 19:14:39"}
 {"level":"error","message":"Could not load the dashboard.: '((intermediate value) ?? []).includes is not a function'","timestamp":"2026-12-06 19:14:39"}
 {"level":"error","message":"Could not load the dashboard.: '((intermediate value) ?? []).includes is not a function'","timestamp":"2026-12-06 19:14:50"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:35:41"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:37:29"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:37:47"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:39:30"}
+{"level":"error","message":"Could not load the dashboard.: \"Cannot read properties of undefined (reading 'count')\"","timestamp":"2026-12-06 23:39:33"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:39:38"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:39:40"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:39:46"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:39:47"}
+{"level":"error","message":"Could not load the dashboard.: \"Cannot read properties of undefined (reading 'count')\"","timestamp":"2026-12-06 23:39:49"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:39:53"}
+{"level":"error","message":"Could not load the dashboard.: \"Cannot read properties of undefined (reading 'count')\"","timestamp":"2026-12-06 23:39:54"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:39:55"}
+{"level":"error","message":"Could not load the dashboard.: \"Cannot read properties of undefined (reading 'count')\"","timestamp":"2026-12-06 23:39:56"}
+{"level":"error","message":"Could not load the dashboard.: \"Cannot read properties of undefined (reading 'count')\"","timestamp":"2026-12-06 23:39:58"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:40:01"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:40:01"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:40:47"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:40:48"}
+{"level":"error","message":"Could not save the enquiry.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:40:48"}
+{"level":"error","message":"Could not save the enquiry.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:40:49"}
+{"level":"error","message":"Could not save the enquiry.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:41:52"}
+{"level":"error","message":"Could not save the enquiry.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:41:53"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:42:44"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:44:54"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:45:21"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:45:22"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:45:27"}
+{"level":"error","message":"Could not save the enquiry.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:45:27"}
+{"level":"error","message":"Could not save the enquiry.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:45:27"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:45:27"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:45:39"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:45:39"}
+{"level":"error","message":"Could not save the enquiry.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:46:07"}
+{"level":"error","message":"Could not save the enquiry.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:46:07"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:46:07"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:46:07"}
+{"level":"error","message":"Could not save the enquiry.: \"Cannot read properties of undefined (reading 'findFirst')\"","timestamp":"2026-12-06 23:46:48"}
+{"level":"error","message":"Could not save the enquiry.: \"Cannot read properties of undefined (reading 'findFirst')\"","timestamp":"2026-12-06 23:47:06"}
+{"level":"error","message":"Could not save the enquiry.: \"Cannot read properties of undefined (reading 'findFirst')\"","timestamp":"2026-12-06 23:47:07"}
+{"level":"error","message":"Could not save the enquiry.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:47:28"}
+{"level":"error","message":"Could not save the enquiry.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:47:28"}
+{"level":"error","message":"Could not save the enquiry.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:47:28"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:47:28"}
+{"level":"error","message":"Could not save the enquiry.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:47:29"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:47:29"}
+{"level":"error","message":"Could not save the enquiry.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:47:29"}
+{"level":"error","message":"Could not save the enquiry.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:47:29"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:47:29"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:47:29"}
+{"level":"error","message":"Could not save the enquiry.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:47:30"}
+{"level":"error","message":"Could not save the enquiry.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:47:31"}
+{"level":"error","message":"Could not save the enquiry.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:47:33"}
+{"level":"error","message":"Could not save the enquiry.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:47:36"}
+{"level":"error","message":"Could not save the enquiry.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:48:39"}
+{"level":"error","message":"Could not save the enquiry.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:48:40"}
+{"level":"error","message":"Could not save the enquiry.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:48:41"}
+{"level":"error","message":"Could not save the enquiry.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:48:43"}
+{"level":"error","message":"Could not save the enquiry.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:48:45"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:48:49"}
+{"level":"error","message":"Could not load the dashboard.: \"Cannot read properties of undefined (reading 'count')\"","timestamp":"2026-12-06 23:48:49"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:48:49"}
+{"level":"error","message":"Could not load the dashboard.: \"Cannot read properties of undefined (reading 'count')\"","timestamp":"2026-12-06 23:48:49"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:48:53"}
+{"level":"error","message":"Could not load the dashboard.: \"Cannot read properties of undefined (reading 'count')\"","timestamp":"2026-12-06 23:48:53"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:48:54"}
+{"level":"error","message":"Could not load the dashboard.: \"Cannot read properties of undefined (reading 'count')\"","timestamp":"2026-12-06 23:48:54"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:48:54"}
+{"level":"error","message":"Could not load the dashboard.: \"Cannot read properties of undefined (reading 'count')\"","timestamp":"2026-12-06 23:48:54"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:48:54"}
+{"level":"error","message":"Could not load the dashboard.: \"Cannot read properties of undefined (reading 'count')\"","timestamp":"2026-12-06 23:48:54"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:49:34"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:49:34"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:49:35"}
+{"level":"error","message":"Could not load the dashboard.: \"Cannot read properties of undefined (reading 'count')\"","timestamp":"2026-12-06 23:49:35"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:49:36"}
+{"level":"error","message":"Could not load the dashboard.: \"Cannot read properties of undefined (reading 'count')\"","timestamp":"2026-12-06 23:49:36"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:49:41"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:49:41"}
+{"level":"error","message":"Could not save the enquiry.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:50:18"}
+{"level":"error","message":"Could not save the enquiry.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:50:18"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:50:18"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:50:18"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:50:19"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:50:20"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:50:22"}
+{"level":"error","message":"Could not save the enquiry.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:50:22"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:50:23"}
+{"level":"error","message":"Could not save the enquiry.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:50:23"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:50:24"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:50:24"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:50:26"}
+{"level":"error","message":"Could not load the dashboard.: \"Cannot read properties of undefined (reading 'count')\"","timestamp":"2026-12-06 23:50:26"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:50:26"}
+{"level":"error","message":"Could not load the dashboard.: \"Cannot read properties of undefined (reading 'count')\"","timestamp":"2026-12-06 23:50:26"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:50:37"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:50:37"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:52:11"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:52:12"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:52:12"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:52:12"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:52:15"}
+{"level":"error","message":"Could not load the dashboard.: \"Cannot read properties of undefined (reading 'count')\"","timestamp":"2026-12-06 23:52:15"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:52:16"}
+{"level":"error","message":"Could not load the dashboard.: \"Cannot read properties of undefined (reading 'count')\"","timestamp":"2026-12-06 23:52:16"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:52:25"}
+{"level":"error","message":"Could not load the dashboard.: \"Cannot read properties of undefined (reading 'count')\"","timestamp":"2026-12-06 23:52:25"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:52:25"}
+{"level":"error","message":"Could not load the dashboard.: \"Cannot read properties of undefined (reading 'count')\"","timestamp":"2026-12-06 23:52:25"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:52:25"}
+{"level":"error","message":"Could not load the dashboard.: \"Cannot read properties of undefined (reading 'count')\"","timestamp":"2026-12-06 23:52:25"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:52:26"}
+{"level":"error","message":"Could not load the dashboard.: \"Cannot read properties of undefined (reading 'count')\"","timestamp":"2026-12-06 23:52:26"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:52:28"}
+{"level":"error","message":"Could not load the dashboard.: \"Cannot read properties of undefined (reading 'count')\"","timestamp":"2026-12-06 23:52:28"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:52:28"}
+{"level":"error","message":"Could not load the dashboard.: \"Cannot read properties of undefined (reading 'count')\"","timestamp":"2026-12-06 23:52:28"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:52:29"}
+{"level":"error","message":"Could not load the dashboard.: \"Cannot read properties of undefined (reading 'count')\"","timestamp":"2026-12-06 23:52:29"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:52:29"}
+{"level":"error","message":"Could not load the dashboard.: \"Cannot read properties of undefined (reading 'count')\"","timestamp":"2026-12-06 23:52:29"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:53:43"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:53:43"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:53:46"}
+{"level":"error","message":"Could not load the dashboard.: \"Cannot read properties of undefined (reading 'count')\"","timestamp":"2026-12-06 23:53:46"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:53:46"}
+{"level":"error","message":"Could not load the dashboard.: \"Cannot read properties of undefined (reading 'count')\"","timestamp":"2026-12-06 23:53:46"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:53:51"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:53:51"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:53:52"}
+{"level":"error","message":"Could not load the dashboard.: \"Cannot read properties of undefined (reading 'count')\"","timestamp":"2026-12-06 23:53:52"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:53:52"}
+{"level":"error","message":"Could not load the dashboard.: \"Cannot read properties of undefined (reading 'count')\"","timestamp":"2026-12-06 23:53:52"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:53:54"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:53:54"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:53:56"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:53:56"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:54:00"}
+{"level":"error","message":"Could not save the enquiry.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:54:00"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:54:00"}
+{"level":"error","message":"Could not save the enquiry.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:54:00"}
+{"level":"error","message":"Could not save the enquiry.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:54:06"}
+{"level":"error","message":"Could not save the enquiry.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:54:07"}
+{"level":"error","message":"Could not save the enquiry.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:54:11"}
+{"level":"error","message":"Could not save the enquiry.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:54:11"}
+{"level":"error","message":"Could not save the enquiry.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:54:28"}
+{"level":"error","message":"Could not save the enquiry.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:54:29"}
+{"level":"error","message":"Could not save the enquiry.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:54:29"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:54:30"}
+{"level":"error","message":"Could not save the enquiry.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:54:30"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:54:30"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:54:31"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:54:31"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:54:45"}
+{"level":"error","message":"Could not save the enquiry.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:54:46"}
+{"level":"error","message":"Could not save the enquiry.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:54:47"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:54:47"}
+{"level":"error","message":"Could not save the enquiry.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:54:48"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:54:48"}
+{"level":"error","message":"Could not save the enquiry.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:54:49"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:54:49"}
+{"level":"error","message":"Could not save the enquiry.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:54:49"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:54:50"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:54:57"}
+{"level":"error","message":"Could not save the expense.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:54:57"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:54:57"}
+{"level":"error","message":"Could not save the expense.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:54:57"}
+{"level":"error","message":"Could not save the enquiry.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:55:24"}
+{"level":"error","message":"Could not save the enquiry.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:55:24"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:55:24"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:55:24"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:55:29"}
+{"level":"error","message":"Could not load the dashboard.: \"Cannot read properties of undefined (reading 'count')\"","timestamp":"2026-12-06 23:55:29"}
+{"level":"error","message":"Could not load the dashboard.: \"Cannot read properties of undefined (reading 'count')\"","timestamp":"2026-12-06 23:55:30"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:55:30"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:55:34"}
+{"level":"error","message":"Could not save the expense.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:55:34"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:55:34"}
+{"level":"error","message":"Could not save the expense.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:55:34"}
+{"level":"error","message":"Could not load the dashboard.: \"Cannot read properties of undefined (reading 'count')\"","timestamp":"2026-12-06 23:56:16"}
+{"level":"error","message":"Could not load the dashboard.: \"Cannot read properties of undefined (reading 'count')\"","timestamp":"2026-12-06 23:56:16"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:56:16"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:56:17"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:56:18"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:56:18"}
+{"level":"error","message":"Could not save the expense.: \"Cannot read properties of undefined (reading 'aggregate')\"","timestamp":"2026-12-06 23:56:19"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:56:19"}
+{"level":"error","message":"Could not save the expense.: \"Cannot read properties of undefined (reading 'aggregate')\"","timestamp":"2026-12-06 23:56:19"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:56:19"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:56:21"}
+{"level":"error","message":"Could not load notifications.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:56:22"}
+{"level":"error","message":"Could not save the enquiry.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:57:38"}
+{"level":"error","message":"Could not save the enquiry.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-06 23:57:38"}
+{"level":"error","message":"Could not save the enquiry.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-07 00:03:34"}
+{"level":"error","message":"Could not save the enquiry.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-07 00:03:34"}
+{"level":"error","message":"Could not save the enquiry.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-07 00:03:34"}
+{"level":"error","message":"Could not save the enquiry.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-07 00:03:34"}
+{"level":"error","message":"Could not save the enquiry.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-07 00:06:07"}
+{"level":"error","message":"Could not save the enquiry.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-07 00:06:07"}
+{"level":"error","message":"Could not save the expense.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-07 00:06:14"}
+{"level":"error","message":"Could not save the expense.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-07 00:06:14"}
+{"level":"error","message":"Could not save the expense.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-07 00:06:54"}
+{"level":"error","message":"Could not save the expense.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-07 00:06:54"}
+{"level":"error","message":"Could not save the expense.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-07 00:06:54"}
+{"level":"error","message":"Could not save the expense.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-07 00:06:54"}
+{"level":"error","message":"Could not save the enquiry.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-07 00:08:41"}
+{"level":"error","message":"Could not save the enquiry.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-07 00:08:41"}
+{"level":"error","message":"Could not save the expense.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-07 00:08:46"}
+{"level":"error","message":"Could not save the expense.: \"Cannot read properties of undefined (reading 'findMany')\"","timestamp":"2026-12-07 00:08:46"}
+{"level":"info","message":"SuperAdmin login attempt: vijaysudhakar760@gmail.com","timestamp":"2026-12-09 21:00:29"}
+{"level":"error","message":"SuperAdmin login error: 'Invalid email or password.'","timestamp":"2026-12-09 21:00:29"}
+{"level":"info","message":"SuperAdmin login attempt: vijaysudhakar760@gmail.com","timestamp":"2026-12-09 21:02:07"}
+{"level":"error","message":"SuperAdmin login error: 'Invalid email or password.'","timestamp":"2026-12-09 21:02:08"}

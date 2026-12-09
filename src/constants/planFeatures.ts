@@ -23,11 +23,14 @@ export const VALID_FEATURE_KEYS = [
 
 export type FeatureKey = (typeof VALID_FEATURE_KEYS)[number];
 
-/** A feature that only works when another one is on. */
-export const FEATURE_DEPENDENCIES: Partial<Record<FeatureKey, FeatureKey>> = {
-  attendance_qr: 'member_app',
-  trainer_workouts: 'trainers',
+/** A feature that only works when all the listed ones are on. */
+export const FEATURE_DEPENDENCIES: Partial<Record<FeatureKey, FeatureKey[]>> = {
+  attendance_qr: ['member_app'],
+  trainer_workouts: ['trainers', 'member_app'],
 };
+
+/** Core features every plan always has — not shown as switches. */
+export const ALWAYS_ON: FeatureKey[] = ['member_management', 'membership_management', 'payments'];
 
 export const ANALYTICS_LEVELS = ['basic', 'moderate', 'advanced'] as const;
 export type AnalyticsLevel = (typeof ANALYTICS_LEVELS)[number];
@@ -69,8 +72,9 @@ function legacyAnalytics(f: Record<string, unknown>): AnalyticsLevel {
 /** Applies dependency rules: a dependent feature is off if its parent is off. */
 export function applyDependencies(features: Record<FeatureKey, boolean>): Record<FeatureKey, boolean> {
   const out = { ...features };
-  for (const [child, parent] of Object.entries(FEATURE_DEPENDENCIES) as [FeatureKey, FeatureKey][]) {
-    if (!out[parent]) out[child] = false;
+  for (const k of ALWAYS_ON) out[k] = true;
+  for (const [child, parents] of Object.entries(FEATURE_DEPENDENCIES) as [FeatureKey, FeatureKey[]][]) {
+    if (parents.some((p) => !out[p])) out[child] = false;
   }
   return out;
 }
@@ -101,6 +105,7 @@ export function normalizePlanFeatures(raw: unknown): PlanFeatureSet {
 
   const finalFeatures = applyDependencies(enabledFeatures);
   if (!finalFeatures.trainers) limits['Max Trainers'] = '0';
+  if (!finalFeatures.attendance_front_desk) limits['Max Receptionists'] = '0';
   return { enabledFeatures: finalFeatures, analyticsLevel, limits };
 }
 
@@ -174,6 +179,8 @@ export function sanitizeFeaturesPayload(
   const enabledFeatures = applyDependencies(enabled);
   // No trainers feature => no trainer accounts allowed
   if (!enabledFeatures.trainers) cleanLimits['Max Trainers'] = '0';
+  // No front desk => no receptionist accounts
+  if (!enabledFeatures.attendance_front_desk) cleanLimits['Max Receptionists'] = '0';
 
   return {
     enabledFeatures,

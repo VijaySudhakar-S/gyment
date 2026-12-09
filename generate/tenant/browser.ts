@@ -77,3 +77,13 @@ export type MemberMeasurement = Prisma.MemberMeasurementModel
  * Who did what on a member's account (renewed, collected, froze, checked in …).
  */
 export type MemberActivity = Prisma.MemberActivityModel
+/**
+ * Model Expense
+ * Money the gym spends (rent, salaries, electricity…). Used for monthly profit.
+ */
+export type Expense = Prisma.ExpenseModel
+/**
+ * Model Enquiry
+ * A walk-in or call from someone who hasn't joined yet.
+ */
+export type Enquiry = Prisma.EnquiryModel

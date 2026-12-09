@@ -62,7 +62,9 @@ export const ModelName = {
   MembershipFreeze: 'MembershipFreeze',
   MemberNote: 'MemberNote',
   MemberMeasurement: 'MemberMeasurement',
-  MemberActivity: 'MemberActivity'
+  MemberActivity: 'MemberActivity',
+  Expense: 'Expense',
+  Enquiry: 'Enquiry'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -276,6 +278,41 @@ export const MemberActivityScalarFieldEnum = {
 } as const
 
 export type MemberActivityScalarFieldEnum = (typeof MemberActivityScalarFieldEnum)[keyof typeof MemberActivityScalarFieldEnum]
+
+
+export const ExpenseScalarFieldEnum = {
+  id: 'id',
+  category: 'category',
+  amount: 'amount',
+  date: 'date',
+  paidTo: 'paidTo',
+  method: 'method',
+  note: 'note',
+  recordedByUserId: 'recordedByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ExpenseScalarFieldEnum = (typeof ExpenseScalarFieldEnum)[keyof typeof ExpenseScalarFieldEnum]
+
+
+export const EnquiryScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  phone: 'phone',
+  interest: 'interest',
+  source: 'source',
+  status: 'status',
+  followUpDate: 'followUpDate',
+  note: 'note',
+  lastContactAt: 'lastContactAt',
+  memberId: 'memberId',
+  createdByName: 'createdByName',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EnquiryScalarFieldEnum = (typeof EnquiryScalarFieldEnum)[keyof typeof EnquiryScalarFieldEnum]
 
 
 export const SortOrder = {

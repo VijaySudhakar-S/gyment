@@ -80,7 +80,6 @@ export function ProfileOverview(props: ProfileHeaderProps) {
     ...(live ? [{ key: 'days', label: 'Add free days', onClick: () => onOpen('days') }] : []),
     { type: 'divider' as const },
     ...(canAssignTrainer ? [{ key: 'trainer', label: 'Change trainer', onClick: () => onOpen('trainer') }] : []),
-    ...(can.qr ? [{ key: 'qr', label: 'Check-in QR', onClick: () => onOpen('qr') }] : []),
     { key: 'remind', label: <a href={waLink(m.phone, reminderText(m, pay.upiId))} target="_blank" rel="noreferrer">Send WhatsApp reminder</a> },
     { type: 'divider' as const },
     { key: 'edit', label: 'Edit details', onClick: onEdit },
