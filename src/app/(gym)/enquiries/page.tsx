@@ -41,6 +41,7 @@ export default function EnquiriesPage() {
   const [tab, setTab] = useState<EnquiryTab>('today');
   const [q, setQ] = useState('');
   const [search, setSearch] = useState('');
+  const [pg, setPg] = useState({ page: 1, pageSize: 10 });
   useEffect(() => {
     const t = setTimeout(() => {
       setSearch(q);
@@ -48,7 +49,6 @@ export default function EnquiriesPage() {
     }, 300);
     return () => clearTimeout(t);
   }, [q]);
-  const [pg, setPg] = useState({ page: 1, pageSize: 10 });
   const api = useApi(() => enquiriesApi.list(tab, search, pg.page, pg.pageSize), [tab, search, pg]);
   const plans = useApi(() => membershipPlansApi.planOptions(), []);
   const profile = useApi(() => gymSettingsApi.profile(), []);
@@ -142,7 +142,7 @@ export default function EnquiriesPage() {
                     <div className="flex items-center gap-2 sm:gap-1.5 sm:justify-end [&>a]:max-sm:w-11 [&>a]:max-sm:h-11">
                       {open ? (
                         <>
-                          <a href={`tel:${r.phone}`} onClick={() => act(r, { action: 'contacted', next: plusDays(3) }, 'Marked as called · follow up in 3 days')} aria-label={`Call ${r.name}`} className="w-9 h-9 rounded-full border border-gyment-text/10 flex items-center justify-center text-gyment-text hover:bg-gyment-text/[0.04]">
+                          <a href={`tel:${r.phone}`} onClick={() => act(r, { action: 'contacted', next: plusDays(3) }, 'Marked as called · follow up in 3 days')} aria-label={`Call ${r.name}`} className="w-9 h-9 rounded-full border border-gyment-text/10 flex items-center justify-center text-gyment-text hover:bg-gyment-text/4">
                             <Phone className="w-4 h-4" />
                           </a>
                           <a

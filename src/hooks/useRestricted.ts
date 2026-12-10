@@ -2,10 +2,8 @@
 
 import { App } from 'antd';
 import { usePermissions } from '@/hooks/usePermissions';
-import type { PermissionKey } from '@/constants/staffPermissions';
+import type { RestrictKey } from '@/types/permissions';
 
-/** `'owner'` = things only the gym owner can ever do (not a switch). */
-export type RestrictKey = PermissionKey | 'owner';
 
 /**
  * Staff see every button; ones the owner hasn't allowed explain themselves instead of hiding.

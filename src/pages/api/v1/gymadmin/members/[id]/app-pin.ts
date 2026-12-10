@@ -21,7 +21,7 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
 
   try {
     const id = String(req.query.id);
-    const db = req.db! as any; // appPin* columns: regenerate the tenant Prisma client for types
+    const db = req.db!; // appPin* columns: regenerate the tenant Prisma client for types
     const member = await db.member.findUnique({ where: { id }, select: { id: true, phone: true, firstName: true } });
     if (!member) return res.status(404).json({ status: false, message: 'Member not found' });
 
@@ -41,8 +41,8 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
       message: 'App PIN generated. Share it with the member — it will not be shown again.',
       data: { pin, phone: member.phone },
     });
-  } catch (error: any) {
-    LoggerInstance.error('Member app PIN error: %o', error?.message || error);
+  } catch (error) {
+    LoggerInstance.error('Member app PIN error: %o', (error as Error)?.message || error);
     return res.status(500).json({ status: false, message: 'Could not update app access.' });
   }
 }

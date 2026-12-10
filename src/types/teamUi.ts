@@ -27,3 +27,17 @@ export interface PasswordResetModalProps {
   onSubmit: (password: string, confirmPassword: string) => Promise<void>;
 }
 
+export interface StaffTableProps {
+  items: StaffMember[];
+  onEdit: (m: StaffMember) => void;
+  onToggle: (m: StaffMember) => void;
+  onReset: (m: StaffMember) => void;
+  onRemove: (m: StaffMember) => void;
+}
+
+export interface TrainerTableProps {
+  items: TrainerItem[];
+  onEdit: (t: TrainerItem) => void;
+  onReset: (t: TrainerItem) => void;
+  onRemove: (t: TrainerItem) => void;
+}

@@ -68,8 +68,8 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
         payTo: isOwner ? { upiId: cfg.upiId, payeeName: cfg.payeeName, bankDetails: cfg.bankDetails } : null,
       },
     });
-  } catch (error: any) {
-    LoggerInstance.error('Gym billing status error: %o', error?.message || error);
+  } catch (error) {
+    LoggerInstance.error('Gym billing status error: %o', (error as Error)?.message || error);
     return res.status(500).json({ status: false, message: 'Failed to load billing status' });
   }
 }

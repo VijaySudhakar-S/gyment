@@ -87,7 +87,7 @@ export async function listPlans(db: TenantPrismaClient, q: Required<Pick<PlanLis
 }
 
 export async function planOptions(db: TenantPrismaClient): Promise<PlanOption[]> {
-  const rows = await db.membershipPlan.findMany({ where: { isActive: true }, orderBy: [{ durationMonths: 'asc' }, { price: 'asc' }] });
+  const rows = await db.membershipPlan.findMany({ where: { isActive: true }, orderBy: [{ durationMonths: 'asc' }, { price: 'asc' }], take: 100, select: { id: true, name: true, durationMonths: true, price: true, admissionFee: true } });
   return rows.map((p) => ({ id: p.id, name: p.name, durationMonths: p.durationMonths, price: Number(p.price), admissionFee: Number(p.admissionFee ?? 0) }));
 }
 

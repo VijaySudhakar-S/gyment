@@ -3,7 +3,7 @@
  * "Money in" = completed member payments, the same number the Payments page shows.
  */
 import type { TenantPrismaClient } from '@/lib/db/prisma';
-import { InputError } from '@/lib/gymadmin/http';
+import { InputError, pageMeta } from '@/lib/gymadmin/http';
 import { EXPENSE_CATEGORIES, EXPENSE_METHODS, type ExpenseMonth, type ExpensePayload, type ExpenseRow, type ProfitPoint } from '@/types/expenses';
 
 const istDay = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(d);
@@ -65,22 +65,31 @@ const row = (e: { id: string; category: string; amount: unknown; date: Date; pai
   note: e.note,
 });
 
-export async function expenseMonth(db: TenantPrismaClient, month: string): Promise<ExpenseMonth> {
+export async function expenseMonth(db: TenantPrismaClient, month: string, q: { page: number; pageSize: number }): Promise<ExpenseMonth> {
   const { from, to } = monthBounds(month);
   const prev = shiftMonth(month, -1);
   const pb = monthBounds(prev);
-  const [items, cur, last] = await Promise.all([
-    db.expense.findMany({ where: { date: { gte: from, lt: to } }, orderBy: [{ date: 'desc' }, { createdAt: 'desc' }] }),
+  const where = { date: { gte: from, lt: to } };
+  const [total, cats, cur, last] = await Promise.all([
+    db.expense.count({ where }),
+    db.expense.groupBy({ by: ['category'], where, _sum: { amount: true } }),
     profitBetween(db, from, to),
     profitBetween(db, pb.from, pb.to),
   ]);
-  const cats = new Map<string, number>();
-  for (const e of items) cats.set(e.category, r2((cats.get(e.category) ?? 0) + Number(e.amount)));
+  const meta = pageMeta(total, q.page, q.pageSize);
+  const items = await db.expense.findMany({
+    where,
+    orderBy: [{ date: 'desc' }, { createdAt: 'desc' }],
+    skip: (meta.page - 1) * meta.pageSize,
+    take: meta.pageSize,
+    select: { id: true, category: true, amount: true, date: true, paidTo: true, method: true, note: true },
+  });
   return {
     month,
     label: monthLabel(month),
+    ...meta,
     items: items.map(row),
-    byCategory: [...cats.entries()].map(([category, amount]) => ({ category, amount })).sort((a, b) => b.amount - a.amount),
+    byCategory: cats.map((c) => ({ category: c.category, amount: r2(Number(c._sum.amount ?? 0)) })).sort((a, b) => b.amount - a.amount),
     ...cur,
     last: { label: monthLabel(prev), ...last },
   };
@@ -118,7 +127,7 @@ export async function deleteExpense(db: TenantPrismaClient, id: string) {
 /** Copy last month's entries of the given categories (e.g. rent, salaries) into this month, dated the same day of month. */
 export async function copyLastMonth(db: TenantPrismaClient, userId: string, month: string, categories: string[]) {
   const prev = monthBounds(shiftMonth(month, -1));
-  const src = await db.expense.findMany({ where: { date: { gte: prev.from, lt: prev.to }, category: { in: categories } } });
+  const src = await db.expense.findMany({ where: { date: { gte: prev.from, lt: prev.to }, category: { in: categories } }, take: 200, select: { category: true, amount: true, date: true, paidTo: true, method: true, note: true } });
   if (!src.length) throw new InputError('Nothing to copy from last month.', 400);
   const [y, m] = month.split('-').map(Number);
   const daysIn = new Date(Date.UTC(y, m, 0)).getUTCDate();

@@ -1,4 +1,7 @@
-export type GymentPlanTier = 'starter' | 'growth' | 'pro';
+import type { AnalyticsLevel } from '@/constants/planFeatures';
+
+/** 'none' = the gym has no GYMENT plan yet. */
+export type GymentPlanTier = 'none' | 'starter' | 'growth' | 'pro';
 
 export type GymMemberStatus = 'Active' | 'Expiring Soon' | 'Expired' | 'Inactive';
 
@@ -273,3 +276,39 @@ export type UpdateTrainerDto = UpdateTrainerPayload;
 export type GymStaff = StaffMember;
 export type CreateStaffDto = CreateStaffPayload;
 export type StaffRole = StaffRoleKey;
+
+/** GET /gymadmin/subscription — the gym's GYMENT plan + plans it can switch to. */
+export interface GymPlanSubscription {
+  planId: string;
+  planTier: GymentPlanTier;
+  planName: string;
+  billingCycle: '' | 'Monthly' | 'Yearly';
+  price: number;
+  yearlyPrice: number;
+  renewalDate: string;
+  membersText: string;
+  staffLimit: number;
+  staffLimitText: string;
+  status: string;
+  enabledFeatures: Record<string, boolean>;
+  analyticsLevel: AnalyticsLevel;
+  limits: Record<string, string>;
+}
+export interface GymAvailablePlan {
+  id: string;
+  name: string;
+  description: string | null;
+  monthlyPrice: number;
+  yearlyPrice: number;
+  features: Record<string, boolean>;
+  analyticsLevel: AnalyticsLevel;
+  limits: Record<string, string>;
+  memberLimitText: string;
+  staffLimit: number;
+  staffLimitText: string;
+}
+export interface GymSubscriptionResponse {
+  gymName: string | null;
+  subscription: GymPlanSubscription;
+  availablePlans: GymAvailablePlan[];
+}

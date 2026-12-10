@@ -81,19 +81,19 @@ export function applyDependencies(features: Record<FeatureKey, boolean>): Record
 
 /** Converts any stored Plan.features value (new or legacy) into the current shape. */
 export function normalizePlanFeatures(raw: unknown): PlanFeatureSet {
-  const obj = raw && typeof raw === 'object' && !Array.isArray(raw) ? (raw as Record<string, any>) : {};
-  const stored = obj.enabledFeatures && typeof obj.enabledFeatures === 'object' ? obj.enabledFeatures : {};
+  const obj = raw && typeof raw === 'object' && !Array.isArray(raw) ? (raw as Record<string, unknown>) : {};
+  const stored = (obj.enabledFeatures && typeof obj.enabledFeatures === 'object' ? obj.enabledFeatures : {}) as Record<string, unknown>;
 
   const enabledFeatures = Object.fromEntries(
     VALID_FEATURE_KEYS.map((k) => [k, LEGACY_MAP[k].some((legacyKey) => Boolean(stored[legacyKey]))])
   ) as Record<FeatureKey, boolean>;
 
-  const analyticsLevel: AnalyticsLevel = (ANALYTICS_LEVELS as readonly string[]).includes(obj.analyticsLevel)
-    ? obj.analyticsLevel
+  const analyticsLevel: AnalyticsLevel = (ANALYTICS_LEVELS as readonly unknown[]).includes(obj.analyticsLevel)
+    ? (obj.analyticsLevel as AnalyticsLevel)
     : legacyAnalytics(stored);
 
   const limits: Partial<Record<LimitKey, string>> = {};
-  const rawLimits = obj.limits && typeof obj.limits === 'object' ? obj.limits : {};
+  const rawLimits = (obj.limits && typeof obj.limits === 'object' ? obj.limits : {}) as Record<string, unknown>;
   for (const k of VALID_LIMIT_KEYS) {
     try {
       const v = normalizeLimitValue(k, rawLimits[k]);
@@ -122,8 +122,7 @@ export function limitNumber(limits: Partial<Record<LimitKey, string>>, key: Limi
 /* ------------------------------------------------------------------ */
 
 function badRequest(message: string) {
-  const err: any = new Error(message);
-  err.statusCode = 400;
+  const err = Object.assign(new Error(message), { statusCode: 400 });
   return err;
 }
 

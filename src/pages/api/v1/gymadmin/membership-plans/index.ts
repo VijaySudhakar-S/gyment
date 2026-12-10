@@ -1,4 +1,5 @@
 import { withPermission } from '@/lib/gymadmin/permissions';
+import type { Prisma } from '@tenantDB/index';
 import type { NextApiResponse } from 'next';
 import { withPlan } from '@helpers/entitlements';
 import { withGymAuth, GymAuthRequest } from '@helpers/withGymAuth';
@@ -19,7 +20,7 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
       }
       // Legacy array (members detail / payments screens)
       const { status } = req.query;
-      const whereClause: any = {};
+      const whereClause: Prisma.MembershipPlanWhereInput = {};
       if (status === 'Active') {
         whereClause.isActive = true;
       } else if (status === 'Disabled') {
@@ -78,11 +79,11 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
     }
 
     return res.status(405).json({ status: false, message: 'Method Not Allowed' });
-  } catch (error: any) {
-    LoggerInstance.error('Membership Plans Error: %o', error?.message || error);
+  } catch (error) {
+    LoggerInstance.error('Membership Plans Error: %o', (error as Error)?.message || error);
     return res.status(500).json({
       status: false,
-      message: error.message || 'Internal server error',
+      message: (error as Error).message || 'Internal server error',
     });
   }
 }

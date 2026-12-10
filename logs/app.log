@@ -766,3 +766,5 @@
 {"level":"error","message":"SuperAdmin login error: 'Invalid email or password.'","timestamp":"2026-12-09 21:56:44"}
 {"level":"info","message":"SuperAdmin login attempt: ajith@gmail.com","timestamp":"2026-12-09 21:56:45"}
 {"level":"error","message":"SuperAdmin login error: 'Invalid email or password.'","timestamp":"2026-12-09 21:56:45"}
+{"level":"info","message":"SuperAdmin login attempt: vijaysudhakar434@gmail.com","timestamp":"2026-12-10 20:59:16"}
+{"level":"info","message":"Fetching SuperAdmin profile: 530d055c-2dd8-4440-a61a-fd5b4e3db98b","timestamp":"2026-12-10 20:59:21"}

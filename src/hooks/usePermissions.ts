@@ -2,16 +2,11 @@
 
 import { useEffect, useState } from 'react';
 import { apiClient } from '@/lib/api/axiosClient';
-import type { PermissionKey, StaffPermissions } from '@/constants/staffPermissions';
+import type { PermissionKey } from '@/constants/staffPermissions';
+import type { MyPermissions } from '@/types/permissions';
 import type { ApiResponse } from '@/types/api';
 import { useGymRole } from '@/hooks/useGymRole';
 
-export interface MyPermissions {
-  role: string;
-  can: Record<PermissionKey, boolean>;
-  discountMax: number | null;
-  staff: StaffPermissions | null;
-}
 
 let cache: { at: number; p: Promise<MyPermissions | null> } | null = null;
 const subs = new Set<(p: MyPermissions | null) => void>();

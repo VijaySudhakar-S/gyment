@@ -6,7 +6,7 @@ import type { Prisma } from '@tenantDB/index';
 import type { TenantPrismaClient } from '@/lib/db/prisma';
 import { pageMeta } from '@/lib/gymadmin/http';
 import type { MemberPayMethod } from '@/types/memberships';
-import type { DueRow, PaymentList, PaymentRange, PaymentSummary } from '@/types/paymentsPage';
+import type { DueList, PaymentList, PaymentRange, PaymentSummary } from '@/types/paymentsPage';
 
 const DAY = 86_400_000;
 const METHODS: MemberPayMethod[] = ['CASH', 'UPI', 'CARD', 'BANK_TRANSFER'];
@@ -141,24 +141,29 @@ export async function listPayments(
   };
 }
 
-export async function listDues(db: TenantPrismaClient, search: string): Promise<DueRow[]> {
+/** Periods with money still owed, paged; plans that already ended (overdue) come first. */
+export async function listDues(db: TenantPrismaClient, q: { page: number; pageSize: number; search: string }): Promise<DueList> {
   const now = new Date();
-  const t = search.trim();
+  const t = q.search;
+  const where: Prisma.SubscriptionWhereInput = {
+    status: { not: 'CANCELLED' },
+    balanceAmount: { gt: 0 },
+    ...(t ? { member: { OR: [{ firstName: { contains: t, mode: 'insensitive' } }, { lastName: { contains: t, mode: 'insensitive' } }, { memberCode: { contains: t, mode: 'insensitive' } }, { phone: { contains: t } }] } } : {}),
+  };
+  const total = await db.subscription.count({ where });
+  const meta = pageMeta(total, q.page, q.pageSize);
   const rows = await db.subscription.findMany({
-    where: {
-      status: { not: 'CANCELLED' },
-      balanceAmount: { gt: 0 },
-      ...(t ? { member: { OR: [{ firstName: { contains: t, mode: 'insensitive' } }, { lastName: { contains: t, mode: 'insensitive' } }, { memberCode: { contains: t, mode: 'insensitive' } }, { phone: { contains: t } }] } } : {}),
-    },
-    orderBy: [{ endDate: 'asc' }],
-    take: 200,
+    where,
+    orderBy: [{ endDate: 'asc' }, { balanceAmount: 'desc' }],
+    skip: (meta.page - 1) * meta.pageSize,
+    take: meta.pageSize,
     select: {
       id: true, startDate: true, endDate: true, totalAmount: true, paidAmount: true, balanceAmount: true, memberId: true,
       plan: { select: { id: true, name: true, durationMonths: true } },
       member: { select: { firstName: true, lastName: true, memberCode: true, phone: true } },
     },
   });
-  const out = rows.map((s) => ({
+  const items = rows.map((s) => ({
     periodId: s.id,
     memberId: s.memberId,
     memberName: name(s.member),
@@ -172,7 +177,7 @@ export async function listDues(db: TenantPrismaClient, search: string): Promise<
     balance: Number(s.balanceAmount),
     overdue: s.endDate <= now,
   }));
-  return out.sort((a, b) => Number(b.overdue) - Number(a.overdue) || b.balance - a.balance);
+  return { ...meta, items, counts: { all: total } };
 }
 
 export const isMethod = (v: unknown): v is MemberPayMethod => METHODS.includes(v as MemberPayMethod);

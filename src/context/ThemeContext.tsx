@@ -22,20 +22,6 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [theme, setThemeState] = useState<ThemeMode>('light');
   const [mounted, setMounted] = useState<boolean>(false);
 
-  useEffect(() => {
-    try {
-      const savedTheme = localStorage.getItem(THEME_STORAGE_KEY) as ThemeMode | null;
-      if (savedTheme === 'dark' || savedTheme === 'light') {
-        setThemeState(savedTheme);
-        applyTheme(savedTheme);
-      } else {
-        applyTheme('light');
-      }
-    } catch {
-      applyTheme('light');
-    }
-    setMounted(true);
-  }, []);
 
   const applyTheme = (mode: ThemeMode) => {
     const root = document.documentElement;
@@ -49,6 +35,24 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       root.style.colorScheme = 'light';
     }
   };
+
+  useEffect(() => {
+    const h = setTimeout(() => {
+    try {
+      const savedTheme = localStorage.getItem(THEME_STORAGE_KEY) as ThemeMode | null;
+      if (savedTheme === 'dark' || savedTheme === 'light') {
+        setThemeState(savedTheme);
+        applyTheme(savedTheme);
+      } else {
+        applyTheme('light');
+      }
+    } catch {
+      applyTheme('light');
+    }
+    setMounted(true);
+    }, 0);
+    return () => clearTimeout(h);
+  }, []);
 
   const setTheme = (mode: ThemeMode) => {
     setThemeState(mode);

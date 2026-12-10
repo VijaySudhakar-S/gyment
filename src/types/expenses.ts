@@ -15,7 +15,12 @@ export interface ExpenseRow {
 export interface ExpenseMonth {
   month: string; // YYYY-MM
   label: string; // "December 2026"
+  /** this page of the month's expenses (newest first) */
   items: ExpenseRow[];
+  page: number;
+  pageSize: number;
+  total: number;
+  totalPages: number;
   byCategory: { category: string; amount: number }[];
   moneyIn: number;
   moneyOut: number;

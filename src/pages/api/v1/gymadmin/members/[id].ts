@@ -180,11 +180,11 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
     }
 
     return res.status(405).json({ status: false, message: 'Method Not Allowed' });
-  } catch (error: any) {
-    LoggerInstance.error('Member By ID Error: %o', error?.message || error);
+  } catch (error) {
+    LoggerInstance.error('Member By ID Error: %o', (error as Error)?.message || error);
     return res.status(500).json({
       status: false,
-      message: error.message || 'Internal server error',
+      message: (error as Error).message || 'Internal server error',
     });
   }
 }

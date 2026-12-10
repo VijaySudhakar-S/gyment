@@ -21,9 +21,4 @@ export const membershipPlansApi = {
   deletePlan: async (id: string) => (await apiClient.delete<ApiResponse<{ id: string; name: string }>>(`${BASE}/${id}`)).data,
 
   /* ── Legacy (members detail / payments screens) ── */
-  getMembershipPlans: async (params?: { status?: 'Active' | 'Disabled' }): Promise<ApiResponse<GymMembershipPlan[]>> =>
-    (await apiClient.get<ApiResponse<GymMembershipPlan[]>>(BASE, { params })).data,
-  /** @deprecated use createPlan */
-  createMembershipPlan: async (data: CreateMembershipPlanDto) =>
-    (await apiClient.post<ApiResponse<MembershipPlanItem>>(BASE, { name: data.name, price: data.price, durationMonths: Math.max(1, Math.round((data.durationDays || 30) / 30)), description: data.desc, features: data.features, isActive: data.status !== 'Disabled' })).data,
 };

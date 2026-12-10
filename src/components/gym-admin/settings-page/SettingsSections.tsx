@@ -283,13 +283,8 @@ export function PasswordSection() {
 
 /* ───────── Rules ───────── */
 
-export function RulesSection({ canEdit }: { canEdit: boolean }) {
-  const { message } = App.useApp();
-  const api = useApi(() => gymSettingsApi.rules(), []);
-  const f = useForm<GymRules>(api.data);
-  const v = f.form;
-  if (!v) return <SettingsSkeleton fields={4} />;
-  const Row = ({ title, hint, children }: { title: string; hint: string; children: React.ReactNode }) => (
+function RuleRow({ title, hint, canEdit, children }: { title: string; hint: string; canEdit: boolean; children: React.ReactNode }) {
+  return (
     <div className="py-4 first:pt-0 last:pb-0 flex flex-wrap items-center justify-between gap-4">
       <div className="min-w-0 max-w-[520px]">
         <div className="text-[14px] font-semibold text-gyment-text">{title}</div>
@@ -298,21 +293,29 @@ export function RulesSection({ canEdit }: { canEdit: boolean }) {
       <div className={canEdit ? '' : 'pointer-events-none opacity-60'}>{children}</div>
     </div>
   );
+}
+
+export function RulesSection({ canEdit }: { canEdit: boolean }) {
+  const { message } = App.useApp();
+  const api = useApi(() => gymSettingsApi.rules(), []);
+  const f = useForm<GymRules>(api.data);
+  const v = f.form;
+  if (!v) return <SettingsSkeleton fields={4} />;
   return (
     <Section title="Rules" hint="How the app treats your members. Changes apply straight away." dirty={f.dirty} saving={f.saving} onReset={f.reset} readOnly={canEdit ? undefined : 'Only the gym owner can change rules.'} onSave={() => f.save(gymSettingsApi.saveRules, message.success)}>
       <div className="divide-y divide-gyment-text/[0.06]">
-        <Row title="Remind before plan ends" hint="Members show in “Plan ends soon” lists this many days before their plan ends.">
+        <RuleRow canEdit={canEdit} title="Remind before plan ends" hint="Members show in “Plan ends soon” lists this many days before their plan ends.">
           <Stepper id="r-remind" value={v.reminderDays} onChange={(x) => f.set('reminderDays', x)} min={1} max={30} suffix="days before" />
-        </Row>
-        <Row title="Grace days after plan ends" hint="Let members check in for a few days after their plan ends. 0 = blocked on the day it ends.">
+        </RuleRow>
+        <RuleRow canEdit={canEdit} title="Grace days after plan ends" hint="Let members check in for a few days after their plan ends. 0 = blocked on the day it ends.">
           <Stepper id="r-grace" value={v.graceDays} onChange={(x) => f.set('graceDays', x)} min={0} max={15} suffix="days" />
-        </Row>
-        <Row title="Block check-in when money is due" hint="If on, members with pending payment can’t check in until they pay.">
+        </RuleRow>
+        <RuleRow canEdit={canEdit} title="Block check-in when money is due" hint="If on, members with pending payment can’t check in until they pay.">
           <Toggle checked={v.blockWithDues} onChange={(x) => f.set('blockWithDues', x)} label="Block check-in when money is due" />
-        </Row>
-        <Row title="Mark as “Not coming” after" hint="Members who haven’t checked in for this many days appear in the “Not coming” list.">
+        </RuleRow>
+        <RuleRow canEdit={canEdit} title="Mark as “Not coming” after" hint="Members who haven’t checked in for this many days appear in the “Not coming” list.">
           <Stepper id="r-away" value={v.awayDays} onChange={(x) => f.set('awayDays', x)} min={3} max={60} suffix="days" />
-        </Row>
+        </RuleRow>
       </div>
       {f.errors._ && <p className="m-0 mt-4 text-[12.5px] text-danger">{f.errors._}</p>}
     </Section>

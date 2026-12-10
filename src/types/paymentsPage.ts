@@ -55,47 +55,6 @@ export interface DueRow {
   overdue: boolean;
 }
 
-export type OverviewRange = '7d' | 'month' | 'last_month' | '90d';
+/** Dues tab — counts.all = periods with money owed (matching the search). */
+export type DueList = PagedList<DueRow, { all: number }>;
 
-export interface CollectItem {
-  key: string;
-  kind: 'owes' | 'renews' | 'lapsed';
-  memberId: string;
-  memberName: string;
-  phone: string;
-  plan: string;
-  amount: number;
-  /** owes: plan end; renews: end date; lapsed: ended on */
-  date: string;
-  /** For "owes": the period to collect against */
-  due?: DueRow;
-}
-
-export interface PaymentsOverview {
-  now: {
-    today: number;
-    todayCount: number;
-    month: number;
-    lastMonthSoFar: number;
-    dues: number;
-    duesMembers: number;
-    next30: number;
-    next30Count: number;
-  };
-  collect: CollectItem[];
-  received: {
-    label: string;
-    previousLabel: string;
-    total: number;
-    count: number;
-    previous: number;
-    /** Plans sold in the period: total billed and how much of it is still unpaid */
-    billed: number;
-    unpaid: number;
-    trend: { label: string; amount: number; previous: number }[];
-    byPlan: { label: string; value: number }[];
-    byMethod: { label: string; value: number }[];
-    /** First payment from a member who joined in the period vs everyone else */
-    newVsRenewal: { label: string; value: number }[];
-  };
-}

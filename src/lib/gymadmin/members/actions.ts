@@ -102,9 +102,9 @@ export async function removeCheckIn(db: TenantPrismaClient, memberId: string, ac
 
 /** Push one period's end and every later live period by `days` (negative pulls back). */
 async function shiftFrom(tx: Prisma.TransactionClient, memberId: string, subId: string, days: number) {
-  const sub = await tx.subscription.findUniqueOrThrow({ where: { id: subId } });
+  const sub = await tx.subscription.findUniqueOrThrow({ where: { id: subId }, select: { endDate: true } });
   const ms = days * DAY;
-  const later = await tx.subscription.findMany({ where: { memberId, id: { not: subId }, status: { not: 'CANCELLED' }, startDate: { gte: sub.endDate } } });
+  const later = await tx.subscription.findMany({ where: { memberId, id: { not: subId }, status: { not: 'CANCELLED' }, startDate: { gte: sub.endDate } }, select: { id: true, startDate: true, endDate: true } });
   await tx.subscription.update({ where: { id: subId }, data: { endDate: new Date(sub.endDate.getTime() + ms) } });
   for (const s of later) {
     await tx.subscription.update({ where: { id: s.id }, data: { startDate: new Date(s.startDate.getTime() + ms), endDate: new Date(s.endDate.getTime() + ms) } });

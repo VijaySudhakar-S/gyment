@@ -1,4 +1,5 @@
 import type { NextApiResponse } from 'next';
+import type { Prisma } from '@tenantDB/index';
 import { withPlan } from '@helpers/entitlements';
 import { withGymAuth, GymAuthRequest } from '@helpers/withGymAuth';
 import LoggerInstance from '@loaders/logger';
@@ -19,7 +20,7 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
   try {
     const memberId = String(req.query.id);
     const db = req.db!;
-    const workouts = (db as any).workoutPlan; // regenerate tenant Prisma client for types
+    const workouts = db.workoutPlan; // regenerate tenant Prisma client for types
 
     const member = await db.member.findUnique({ where: { id: memberId }, select: { id: true, assignedTrainerId: true } });
     if (!member) return res.status(404).json({ status: false, message: 'Member not found' });
@@ -49,7 +50,7 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
       }
       const data = parseWorkoutBody(req.body);
       const created = await workouts.create({
-        data: { ...data, memberId, trainerId: trainerId ?? member.assignedTrainerId ?? null },
+        data: { ...data, title: data.title!, exercises: data.exercises as unknown as Prisma.InputJsonValue, memberId, trainerId: trainerId ?? member.assignedTrainerId ?? null },
         include: { trainer: { select: { id: true, name: true } } },
       });
       return res.status(201).json({ status: true, message: 'Workout plan created', data: created });
@@ -57,10 +58,10 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
 
     res.setHeader('Allow', ['GET', 'POST']);
     return res.status(405).json({ status: false, message: 'Method Not Allowed' });
-  } catch (error: any) {
-    const code = error?.statusCode || 500;
-    if (code === 500) LoggerInstance.error('Workouts API error: %o', error?.message || error);
-    return res.status(code).json({ status: false, message: code === 500 ? 'Could not load workout plans.' : error.message });
+  } catch (error) {
+    const code = (error as { statusCode?: number })?.statusCode || 500;
+    if (code === 500) LoggerInstance.error('Workouts API error: %o', (error as Error)?.message || error);
+    return res.status(code).json({ status: false, message: code === 500 ? 'Could not load workout plans.' : (error as Error).message });
   }
 }
 

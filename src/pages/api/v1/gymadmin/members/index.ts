@@ -1,4 +1,5 @@
 import { requireDiscountAllowed, withPermission } from '@/lib/gymadmin/permissions';
+import type { Prisma } from '@tenantDB/index';
 import type { NextApiResponse } from 'next';
 import { withPlan } from '@helpers/entitlements';
 import { withGymAuth, GymAuthRequest } from '@helpers/withGymAuth';
@@ -13,7 +14,7 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
     if (req.method === 'GET') {
       const { search, status, trainer, plan, limit } = req.query;
 
-      const whereClause: any = {};
+      const whereClause: Prisma.MemberWhereInput = {};
 
       if (search && typeof search === 'string') {
         const query = search.trim();
@@ -29,7 +30,7 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
       if (status && typeof status === 'string' && status !== 'All') {
         const statusUpper = status.toUpperCase();
         if (['ACTIVE', 'INACTIVE', 'FROZEN', 'EXPIRED'].includes(statusUpper)) {
-          whereClause.status = statusUpper;
+          whereClause.status = statusUpper as Prisma.MemberWhereInput['status'];
         }
       }
 
@@ -213,11 +214,11 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
     }
 
     return res.status(405).json({ status: false, message: 'Method Not Allowed' });
-  } catch (error: any) {
-    LoggerInstance.error('Members API Error: %o', error?.message || error);
+  } catch (error) {
+    LoggerInstance.error('Members API Error: %o', (error as Error)?.message || error);
     return res.status(500).json({
       status: false,
-      message: error.message || 'Internal server error',
+      message: (error as Error).message || 'Internal server error',
     });
   }
 }

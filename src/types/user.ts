@@ -81,3 +81,6 @@ export interface UserListResponse {
   counts: UserRoleCounts;
   pagination: { page: number; limit: number; total: number; totalPages: number };
 }
+
+/** The signed-in gym user as kept in local storage after login. */
+export type StoredUser = { name?: string; role?: string; gymName?: string; gym?: { name?: string } } | null;

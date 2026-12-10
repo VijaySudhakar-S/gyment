@@ -118,3 +118,20 @@ export interface UpgradePreview extends UpgradeQuote {
   cycle: 'MONTHLY' | 'YEARLY';
   newEnds: string;
 }
+
+/** GET /gymadmin/billing — the gym's GYMENT bill, shown in the banner. */
+export type GymBillingState = 'OK' | 'DUE_SOON' | 'PAYMENT_DUE' | 'GRACE' | 'EXPIRED';
+
+export interface GymBillingStatus {
+  isOwner: boolean;
+  state: GymBillingState;
+  planName: string | null;
+  subscriptionStatus: string;
+  isTrial: boolean;
+  renewalDate: string | null;
+  deadline: string | null;
+  daysLeft: number | null;
+  amountDue: number | null;
+  invoiceNo: string | null;
+  payTo: { upiId: string | null; payeeName: string | null; bankDetails: string | null } | null;
+}

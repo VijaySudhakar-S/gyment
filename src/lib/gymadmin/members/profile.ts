@@ -41,7 +41,7 @@ const method = (v: unknown): MemberPayMethod => METHODS.find((m) => m === str(v)
 
 /* ───────── read ───────── */
 
-type SubRow = Prisma.SubscriptionGetPayload<{ include: { plan: true; payments: true } }>;
+type SubRow = Prisma.SubscriptionGetPayload<{ include: { plan: { select: { id: true; name: true; durationMonths: true; price: true; isActive: true } }; payments: true } }>;
 
 function paymentView(p: SubRow['payments'][number], planName: string | null): MemberPaymentItem {
   return {
@@ -88,7 +88,7 @@ export async function getMemberProfile(db: TenantPrismaClient, id: string, ctx: 
     where: { id },
     include: {
       assignedTrainer: { select: { id: true, name: true } },
-      subscriptions: { orderBy: { startDate: 'desc' }, include: { plan: true, payments: { orderBy: { paymentDate: 'desc' } } } },
+      subscriptions: { orderBy: { startDate: 'desc' }, take: 40, include: { plan: { select: { id: true, name: true, durationMonths: true, price: true, isActive: true } }, payments: { orderBy: { paymentDate: 'desc' }, take: 50 } } },
       attendances: { orderBy: { checkIn: 'desc' }, take: 30, select: { id: true, checkIn: true, method: true } },
       freezes: { orderBy: { startDate: 'desc' }, take: 10 },
       memberNotes: { orderBy: { createdAt: 'desc' }, take: 30 },
@@ -101,7 +101,7 @@ export async function getMemberProfile(db: TenantPrismaClient, id: string, ctx: 
   const [visitsTotal, visitsMonth, loosePayments, recentDays] = await Promise.all([
     db.attendance.count({ where: { memberId: id } }),
     db.attendance.count({ where: { memberId: id, checkIn: { gte: monthStart } } }),
-    db.payment.findMany({ where: { memberId: id, subscriptionId: null }, orderBy: { paymentDate: 'desc' } }),
+    db.payment.findMany({ where: { memberId: id, subscriptionId: null }, orderBy: { paymentDate: 'desc' }, take: 50 }),
     db.attendance.findMany({ where: { memberId: id, checkIn: { gte: since } }, select: { checkIn: true } }),
   ]);
 

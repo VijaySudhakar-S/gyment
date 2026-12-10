@@ -134,7 +134,7 @@ export interface GymData {
   contactPhone: string | null;
   ownerName: string | null;
   ownerPhone: string | null;
-  status: any;
+  status: string;
   activeSubscription?: GymSubscriptionData | null;
   primaryAdmin?: PrimaryAdminData | null;
   /** Present on the list endpoint */

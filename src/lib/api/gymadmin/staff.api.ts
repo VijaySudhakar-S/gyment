@@ -17,6 +17,5 @@ export const staffApi = {
 
   resetStaffPassword: async (id: string, data: ResetPasswordPayload) => (await apiClient.post<ApiResponse<{ id: string }>>(`${BASE}/${id}/password`, data)).data,
 
-  /** Does a Gyment account already exist for this email or mobile? */
   checkAccount: async (params: { email?: string; phone?: string }) => (await apiClient.get<ApiResponse<AccountCheck>>(`${BASE}/check-user`, { params })).data,
 };

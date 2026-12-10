@@ -7,4 +7,3 @@ export * from './payments.api';
 export * from './trainers.api';
 export * from './staff.api';
 export * from './settings.api';
-export * from './gymAdmin.api';

@@ -1,4 +1,5 @@
 import type { NextApiResponse } from 'next';
+import type { Prisma } from '@tenantDB/index';
 import { withPlan } from '@helpers/entitlements';
 import { withGymAuth, GymAuthRequest } from '@helpers/withGymAuth';
 import LoggerInstance from '@loaders/logger';
@@ -16,7 +17,7 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
       return res.status(403).json({ status: false, message: 'Only admins and trainers can change workout plans.' });
     }
     const db = req.db!;
-    const workouts = (db as any).workoutPlan;
+    const workouts = db.workoutPlan;
     const id = String(req.query.workoutId);
 
     const plan = await workouts.findUnique({
@@ -40,14 +41,14 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
     const data = parseWorkoutBody(req.body, true);
     const updated = await workouts.update({
       where: { id },
-      data,
+      data: { ...data, exercises: data.exercises as unknown as Prisma.InputJsonValue | undefined },
       include: { trainer: { select: { id: true, name: true } } },
     });
     return res.status(200).json({ status: true, message: 'Workout plan updated', data: updated });
-  } catch (error: any) {
-    const code = error?.statusCode || 500;
-    if (code === 500) LoggerInstance.error('Workout update error: %o', error?.message || error);
-    return res.status(code).json({ status: false, message: code === 500 ? 'Could not save the workout plan.' : error.message });
+  } catch (error) {
+    const code = (error as { statusCode?: number })?.statusCode || 500;
+    if (code === 500) LoggerInstance.error('Workout update error: %o', (error as Error)?.message || error);
+    return res.status(code).json({ status: false, message: code === 500 ? 'Could not save the workout plan.' : (error as Error).message });
   }
 }
 

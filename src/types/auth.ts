@@ -87,7 +87,7 @@ export interface tokenDTO {
   name: string;
   domain?: string;
   role: RoleType;
-  permissions?: any;
+  permissions?: unknown;
 }
 
 export interface MemberAuthUser {

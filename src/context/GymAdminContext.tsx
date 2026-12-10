@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { GymAdminContextType } from '@/types/gymAdminContext';
-import { GymentPlanTier, GymFeatureName } from '@/types/gymAdmin';
+import type { GymAvailablePlan, GymentPlanTier, GymFeatureName } from '@/types/gymAdmin';
 import { analyticsAtLeast, type AnalyticsLevel } from '@/constants/planFeatures';
 import { hasPlanFeature } from '@/utils/gymAdminHelpers';
 import { subscriptionApi } from '@/lib/api/gymadmin/settings.api';
@@ -19,7 +19,10 @@ export const GymAdminProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     try {
       const u = JSON.parse(localStorage.getItem('gyment_user') || '{}');
       const n = u.gymName || u.gym?.name;
-      if (n) setGymNameState(n);
+      if (n) {
+        const h = setTimeout(() => setGymNameState(n), 0);
+        return () => clearTimeout(h);
+      }
     } catch {
       /* ignore */
     }
@@ -52,7 +55,7 @@ export const GymAdminProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [analyticsLevel, setAnalyticsLevel] = useState<AnalyticsLevel>('basic');
   const [planLoaded, setPlanLoaded] = useState(false);
   const [featureLimits, setFeatureLimits] = useState<Record<string, string>>({});
-  const [availablePlans, setAvailablePlans] = useState<any[]>([]);
+  const [availablePlans, setAvailablePlans] = useState<GymAvailablePlan[]>([]);
   const [isCompareModalOpen, setIsCompareModalOpen] = useState<boolean>(false);
 
   const refreshSubscription = useCallback(async () => {
@@ -91,7 +94,8 @@ export const GymAdminProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, []);
 
   useEffect(() => {
-    refreshSubscription();
+    const h = setTimeout(refreshSubscription, 0);
+    return () => clearTimeout(h);
   }, [refreshSubscription]);
 
   // Tablets (768–1279px): start with the slim icon sidebar so content gets the room

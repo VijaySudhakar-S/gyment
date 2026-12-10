@@ -5,14 +5,8 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { KeyRound, Trash2, Users } from 'lucide-react';
 import { Chip, PersonCell, RowActions, StatusDot, rowMotion } from '@/components/gym-admin/shared/list/ListKit';
 import { TRAINER_STATUS_META } from '@/constants/team';
-import type { TrainerItem } from '@/types/team';
+import type { TrainerTableProps } from '@/types/teamUi';
 
-export interface TrainerTableProps {
-  items: TrainerItem[];
-  onEdit: (t: TrainerItem) => void;
-  onReset: (t: TrainerItem) => void;
-  onRemove: (t: TrainerItem) => void;
-}
 
 const GRID = 'md:grid md:grid-cols-[minmax(220px,1.6fr)_130px_minmax(130px,1fr)_120px_120px_150px] md:items-center md:gap-4';
 

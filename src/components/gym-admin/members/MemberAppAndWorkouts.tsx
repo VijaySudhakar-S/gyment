@@ -17,7 +17,10 @@ import {
 } from '@/components/shared/ModalShell';
 
 const card = 'g-card p-5 sm:p-6';
-const errMsg = (e: any, fallback: string) => e?.response?.data?.message || e?.message || fallback;
+const errMsg = (e: unknown, fallback: string) => {
+  const x = e as { response?: { data?: { message?: string } }; message?: string } | null;
+  return x?.response?.data?.message || x?.message || fallback;
+};
 
 /* ------------------------------------------------------------------ */
 /* Member app access (PIN)                                             */
@@ -146,10 +149,13 @@ function WorkoutEditor({
 
   useEffect(() => {
     if (!open) return;
-    setTitle(plan?.title || '');
-    setNotes(plan?.notes || '');
-    setActive(plan?.isActive === false ? 'off' : 'on');
-    setRows(plan?.exercises?.length ? plan.exercises.map((e) => ({ ...emptyExercise(), ...e })) : [emptyExercise()]);
+    const h = setTimeout(() => {
+      setTitle(plan?.title || '');
+      setNotes(plan?.notes || '');
+      setActive(plan?.isActive === false ? 'off' : 'on');
+      setRows(plan?.exercises?.length ? plan.exercises.map((e) => ({ ...emptyExercise(), ...e })) : [emptyExercise()]);
+    }, 0);
+    return () => clearTimeout(h);
   }, [open, plan]);
 
   const update = (i: number, patch: Partial<WorkoutExercise>) => setRows((r) => r.map((row, j) => (j === i ? { ...row, ...patch } : row)));
@@ -265,7 +271,9 @@ export function MemberWorkoutsCard({ memberId }: { memberId: string }) {
   }, [memberId]);
 
   useEffect(() => {
-    if (enabled) load();
+    if (!enabled) return;
+    const h = setTimeout(load, 0);
+    return () => clearTimeout(h);
   }, [enabled, load]);
 
   if (!enabled) return null;

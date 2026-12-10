@@ -1,5 +1,6 @@
 'use client';
 
+import type { StoredUser } from '@/types/user';
 import Link from 'next/link';
 import { apiClient } from '@/lib/api/axiosClient';
 import React, { useState, useEffect } from 'react';
@@ -10,7 +11,7 @@ import {
  Users as UsersIcon,
 } from 'lucide-react';
 import { useGymAdmin } from '@/context/GymAdminContext';
-import type { FabItem } from '@/components/layout/MobileFab';
+import type { GymAdminTopbarProps, GymNotice } from '@/types/header';
 import { AppTopbar } from '@/components/layout/AppTopbar';
 import { getInitials } from '@/utils/gymAdminHelpers';
 import { tokenStorage } from '@/lib/auth/tokenStorage';
@@ -55,22 +56,14 @@ const PAGE_HEADERS: Record<string, { title: string; subtitle: string }> = {
  },
 };
 
-type StoredUser = { name?: string; role?: string; gymName?: string; gym?: { name?: string } } | null;
 
-export interface GymAdminTopbarProps {
-  title?: string;
-  subtitle?: string;
-  actions?: React.ReactNode;
-  /** Floating button(s) on phones */
-  fab?: FabItem[];
-}
 
 export const GymAdminTopbar: React.FC<GymAdminTopbarProps> = ({ title, subtitle, actions, fab }) => {
   const pathname = usePathname();
   const { setMobileSidebarOpen } = useGymAdmin();
 
   // Notifications are not wired to an API yet — the panel shows its empty state.
-  const [notifications, setNotifications] = useState<{ id: string; type: string; memberId: string; href?: string; title: string; description: string; at: string }[]>([]);
+  const [notifications, setNotifications] = useState<GymNotice[]>([]);
   useEffect(() => {
     let alive = true;
     const load = () => apiClient.get('/api/v1/gymadmin/notifications').then((r) => alive && setNotifications(r.data?.data ?? [])).catch(() => {});

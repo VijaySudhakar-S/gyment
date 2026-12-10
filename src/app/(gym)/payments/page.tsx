@@ -1,7 +1,7 @@
 'use client';
 
 import { CountUp } from '@/components/shared/CountUp';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { DatePicker, Select } from 'antd';
 import dayjs from 'dayjs';
 import { motion } from 'framer-motion';
@@ -22,7 +22,7 @@ import { membershipPlansApi } from '@/lib/api/gymadmin/membershipPlans.api';
 import { PAY_METHODS } from '@/constants/members';
 import { fmtMoney, plural } from '@/lib/formatters';
 import type { MemberPeriod, MemberProfile } from '@/types/memberships';
-import type { DueRow, PaymentList } from '@/types/paymentsPage';
+import type { DueList, DueRow, PaymentList } from '@/types/paymentsPage';
 
 type Tab = 'dues' | 'payments';
 type Filters = { range: string; method: string; from: string; to: string };
@@ -46,7 +46,6 @@ export default function PaymentsPage() {
   const { gymName, hasFeature } = useGymAdmin();
   const canCollect = hasFeature('payments');
   const [tab, setTab] = useState<Tab>('dues');
-  const [dueSearch, setDueSearch] = useState('');
   const [collect, setCollect] = useState<{ memberId: string; period: MemberPeriod } | null>(null);
   const [renew, setRenew] = useState<MemberProfile | null>(null);
   const [record, setRecord] = useState(false);
@@ -60,17 +59,12 @@ export default function PaymentsPage() {
   }, []);
 
   const summary = useApi(() => paymentsPageApi.summary(), []);
-  const dues = useApi(() => paymentsPageApi.dues(), []);
   const plans = useApi(() => membershipPlansApi.planOptions(), []);
+  const dues = usePagedQuery<DueList, Record<string, string>>((q) => paymentsPageApi.dues(q), {});
   const list = usePagedQuery<PaymentList, Filters>((q) => paymentsPageApi.list(q), { range: 'today', method: 'all', from: '', to: '' });
 
   const s = summary.data;
   const mine = s?.scope === "mine";
-  const dueItems = useMemo(() => {
-    const t = dueSearch.trim().toLowerCase();
-    const all = dues.data ?? [];
-    return t ? all.filter((d) => `${d.memberName} ${d.memberCode} ${d.phone}`.toLowerCase().includes(t)) : all;
-  }, [dues.data, dueSearch]);
 
   const refresh = () => {
     summary.reload();
@@ -127,7 +121,7 @@ export default function PaymentsPage() {
               value={tab}
               onChange={setTab}
               tabs={[
-                { value: 'dues', label: `Dues${dues.data ? ` (${dues.data.length})` : ''}` },
+                { value: 'dues', label: `Dues${dues.data ? ` (${dues.data.total})` : ''}` },
                 { value: 'payments', label: 'Payments' },
               ]}
             />
@@ -135,9 +129,10 @@ export default function PaymentsPage() {
 
           {tab === 'dues' ? (
             <>
-              <input value={dueSearch} onChange={(e) => setDueSearch(e.target.value)} placeholder="Find a member" aria-label="Find a member with dues" className="mt-1 w-full sm:w-[320px] h-10 px-4 rounded-full border border-primary/15 bg-white/80 dark:bg-white/[0.04] text-[14px] outline-none focus:border-primary" />
+              <input value={dues.search} onChange={(e) => dues.setSearch(e.target.value)} placeholder="Find a member" aria-label="Find a member with dues" className="mt-1 w-full sm:w-[320px] h-10 px-4 rounded-full border border-primary/15 bg-white/80 dark:bg-white/[0.04] text-[14px] outline-none focus:border-primary" />
               <div className="mt-2">
-                {dues.loading && !dues.data ? <SkeletonRows rows={4} /> : <DuesList items={dueItems} gymName={gymName} canCollect={canCollect} onCollect={(d) => setCollect({ memberId: d.memberId, period: toPeriod(d) })} />}
+                {dues.loading && !dues.data ? <SkeletonRows rows={4} /> : <DuesList items={dues.data?.items ?? []} gymName={gymName} canCollect={canCollect} onCollect={(d) => setCollect({ memberId: d.memberId, period: toPeriod(d) })} />}
+                {dues.data && dues.data.total > dues.data.pageSize && <ListPagination page={dues.data.page} pageSize={dues.data.pageSize} total={dues.data.total} noun="dues" onChange={dues.setPage} />}
               </div>
             </>
           ) : (

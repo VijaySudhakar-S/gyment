@@ -106,11 +106,11 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
         availablePlans: formattedPlans,
       },
     });
-  } catch (error: any) {
-    LoggerInstance.error('Gym Subscription API Error: %o', error?.message || error);
+  } catch (error) {
+    LoggerInstance.error('Gym Subscription API Error: %o', (error as Error)?.message || error);
     return res.status(500).json({
       status: false,
-      message: error.message || 'Internal server error',
+      message: (error as Error).message || 'Internal server error',
     });
   }
 }

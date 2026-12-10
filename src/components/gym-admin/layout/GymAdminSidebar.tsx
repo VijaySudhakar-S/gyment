@@ -1,5 +1,6 @@
 'use client';
 
+import type { StoredUser } from '@/types/user';
 import React, { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { useGymAdmin } from '@/context/GymAdminContext';
@@ -11,7 +12,6 @@ import { useGymRole } from '@/hooks/useGymRole';
 import { usePermissions } from '@/hooks/usePermissions';
 import { GYM_ADMIN_NAV, GYM_ROUTE_REQUIREMENTS, routeAllowed, isGymAdminRouteActive } from './navigation';
 
-type StoredUser = { name?: string; role?: string; gymName?: string; gym?: { name?: string } } | null;
 
 export const GymAdminSidebar: React.FC = () => {
   const pathname = usePathname();

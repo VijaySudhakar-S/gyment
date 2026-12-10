@@ -6,15 +6,8 @@ import { Crown, KeyRound, Power, Trash2 } from 'lucide-react';
 import { Chip, PersonCell, RowActions, StatusDot, rowMotion } from '@/components/gym-admin/shared/list/ListKit';
 import { ACCOUNT_STATUS_META, STAFF_ROLE_META } from '@/constants/team';
 import { timeAgo } from '@/lib/formatters';
-import type { StaffMember } from '@/types/team';
+import type { StaffTableProps } from '@/types/teamUi';
 
-export interface StaffTableProps {
-  items: StaffMember[];
-  onEdit: (m: StaffMember) => void;
-  onToggle: (m: StaffMember) => void;
-  onReset: (m: StaffMember) => void;
-  onRemove: (m: StaffMember) => void;
-}
 
 const GRID = 'md:grid md:grid-cols-[minmax(220px,1.6fr)_minmax(140px,1fr)_130px_130px_110px_150px] md:items-center md:gap-4';
 
