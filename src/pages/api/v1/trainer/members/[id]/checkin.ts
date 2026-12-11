@@ -6,6 +6,7 @@ import type { NextApiResponse } from 'next';
 import { withTrainerAuth, type TrainerAuthRequest } from '@/lib/auth/withTrainerAuth';
 import { assertMyMember } from '@/lib/trainer/service';
 import { getStaffPermissions } from '@/lib/gymadmin/permissions';
+import { publishGymEvent } from '@/lib/realtime/gymEvents';
 import { checkIn } from '@/lib/gymadmin/members/actions';
 import { InputError, ok, sendTeamError } from '@/lib/gymadmin/http';
 
@@ -18,7 +19,9 @@ async function handler(req: TrainerAuthRequest, res: NextApiResponse) {
       throw new InputError('Checking members in is turned off for trainers. Ask the gym owner to allow it in Settings → Staff permissions.', 403, null, 'NO_PERMISSION');
     }
     await assertMyMember(db, req.trainer.id, memberId);
-    return ok(res, await checkIn(db, memberId, req.trainer.name, {}, 'trainer'), 'Checked in.', 201);
+    const c = await checkIn(db, memberId, req.trainer.name, {}, 'trainer');
+    publishGymEvent(req.user!.gymId, { type: 'checkin', id: c.id, memberId });
+    return ok(res, c, 'Checked in.', 201);
   } catch (e) {
     return sendTeamError(res, e, 'Could not check this member in.');
   }

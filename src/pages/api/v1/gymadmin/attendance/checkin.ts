@@ -1,3 +1,4 @@
+import { publishGymEvent } from '@/lib/realtime/gymEvents';
 import { withPermission } from '@/lib/gymadmin/permissions';
 import type { NextApiResponse } from 'next';
 import { withPlan } from '@helpers/entitlements';
@@ -113,6 +114,7 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
       },
     });
 
+    publishGymEvent(req.user!.gymId, { type: 'checkin', id: newAttendance.id, memberId: targetMember.id });
     await logActivity(db, targetMember.id, 'checkin', attMethod === 'QR_CODE' ? 'Checked in (QR)' : 'Checked in at the front desk', req.user!.name);
 
     const activeSub = targetMember.subscriptions[0];

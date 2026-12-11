@@ -1,3 +1,4 @@
+import { publishGymEvent } from '@/lib/realtime/gymEvents';
 import type { NextApiResponse } from 'next';
 import LoggerInstance from '@loaders/logger';
 import { withMemberAuth, MemberAuthRequest } from '@/lib/auth/memberAuth';
@@ -66,6 +67,7 @@ async function handler(req: MemberAuthRequest, res: NextApiResponse) {
     const attendance = await db.attendance.create({
       data: { memberId: member.id, date: now, checkIn: now, method: 'QR_CODE', status: 'PRESENT' },
     });
+    publishGymEvent(req.member.gymId, { type: 'checkin', id: attendance.id, memberId: member.id });
     await logActivity(db, member.id, 'checkin', 'Checked in by scanning the entrance QR', `${member.firstName} (member app)`);
 
     return res.status(201).json({

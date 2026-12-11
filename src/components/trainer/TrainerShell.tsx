@@ -179,7 +179,13 @@ function SideRail() {
   const tabs = useTabs();
   if (!me) return null;
   return (
-    <aside className="hidden lg:flex fixed inset-y-3 left-3 z-40 w-[240px] flex-col rounded-[26px] app-sidebar-surface text-white p-4">
+    <aside className="hidden lg:flex fixed inset-y-3 left-3 z-40 w-[240px] flex-col rounded-[26px] app-sidebar-surface isolate text-white p-4">
+      <div aria-hidden className="absolute inset-0 -z-10 overflow-hidden rounded-[26px] pointer-events-none">
+        <div className="sb-blob sb-blob-1 w-[110%] aspect-square -top-[15%] -left-[45%] bg-[#6ee7a0]/45" />
+        <div className="sb-blob sb-blob-2 w-[95%] aspect-square top-[30%] -right-[50%] bg-[#bef264]/30" />
+        <div className="sb-blob sb-blob-3 w-[120%] aspect-square -bottom-[25%] -left-[30%] bg-[#04391f]/70" />
+        <div className="sb-blob sb-blob-4 w-[70%] aspect-square top-[55%] left-[10%] bg-[#34d399]/35" />
+      </div>
       <div className="flex items-center gap-3 px-1 pb-4 border-b border-white/12">
         <GymMark size={40} />
         <div className="min-w-0">

@@ -1018,3 +1018,84 @@ html { -webkit-tap-highlight-color: transparent; }
 @media (max-width: 639px) {
   .ant-modal-wrap .ant-modal button { white-space: nowrap; }
 }
+
+/* Soft light sweep across a button every ~4.5s (dashboard "Open check-in") */
+.btn-shine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  transform: translateX(-160%) skewX(-20deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  animation: btn-shine 4.5s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes btn-shine {
+  0%, 70% { transform: translateX(-160%) skewX(-20deg); }
+  100% { transform: translateX(320%) skewX(-20deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn-shine::after { animation: none; display: none; }
+}
+
+/* Soft ping ring behind the notification badge */
+@keyframes badge-ping {
+  0% { transform: scale(1); opacity: 0.6; }
+  60%, 100% { transform: scale(2.1); opacity: 0; }
+}
+
+/* Sidebar: soft blurred colour blobs drifting behind the menu */
+.sb-blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(48px);
+  will-change: transform;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sb-blob-1 { animation: sb-drift-a 11s ease-in-out infinite; }
+  .sb-blob-2 { animation: sb-drift-b 13s ease-in-out infinite; }
+  .sb-blob-3 { animation: sb-drift-c 15s ease-in-out infinite; }
+  .sb-blob-4 { animation: sb-drift-d 9s ease-in-out infinite; }
+}
+@keyframes sb-drift-a {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  33% { transform: translate3d(70%, 35%, 0) scale(1.2); }
+  66% { transform: translate3d(25%, 80%, 0) scale(0.9); }
+}
+@keyframes sb-drift-b {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  40% { transform: translate3d(-75%, -40%, 0) scale(1.25); }
+  75% { transform: translate3d(-30%, 45%, 0) scale(0.9); }
+}
+@keyframes sb-drift-c {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(45%, -70%, 0) scale(1.15); }
+}
+@keyframes sb-drift-d {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.6; }
+  50% { transform: translate3d(-40%, -90%, 0) scale(1.3); opacity: 1; }
+}
+
+/* Login panel headline: the highlighted words get a slow light sweep */
+.auth-title span {
+  background-image: linear-gradient(100deg, #a7f3c5 20%, #ffffff 40%, #d9f99d 55%, #a7f3c5 75%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .auth-title span { animation: auth-title-sweep 5s ease-in-out infinite; }
+}
+@keyframes auth-title-sweep {
+  0%, 100% { background-position: 100% 0; }
+  50% { background-position: 0% 0; }
+}
+
+/* Slower drift (login illustration panel) */
+@media (prefers-reduced-motion: no-preference) {
+  .sb-blob.sb-slow { animation-duration: 28s; }
+  .sb-blob.sb-slow.sb-blob-2 { animation-duration: 34s; }
+  .sb-blob.sb-slow.sb-blob-3 { animation-duration: 40s; }
+  .sb-blob.sb-slow.sb-blob-4 { animation-duration: 24s; }
+}

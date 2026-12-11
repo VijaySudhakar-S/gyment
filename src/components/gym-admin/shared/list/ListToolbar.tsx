@@ -9,7 +9,7 @@ import type { ListToolbarProps } from '@/types/listUi';
 export function ListToolbar<V extends string>({ search, onSearch, placeholder, filter, onFilter, filters, right, id, searching }: ListToolbarProps<V> & { searching?: boolean }) {
   return (
     <div className="flex flex-col lg:flex-row lg:items-center gap-3">
-      <div className="relative w-full lg:max-w-[340px]">
+      <div className="relative w-full lg:w-[260px] xl:w-[300px] lg:shrink-0">
         <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gyment-muted pointer-events-none" />
         <input
           value={search}

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { motion, type Variants } from 'framer-motion';
+import { motion, useAnimate, useReducedMotion, type Variants } from 'framer-motion';
 import { Bell, Menu, Moon, Sun } from 'lucide-react';
 import { useTheme } from '@/context/ThemeContext';
 
@@ -51,6 +51,17 @@ export function AppTopbar({
   const [profileOpen, setProfileOpen] = useState(false);
   const notifRef = useRef<HTMLDivElement>(null);
   const profileRef = useRef<HTMLDivElement>(null);
+
+  // bell swings when the unread count goes up
+  const [bellScope, animateBell] = useAnimate();
+  const reduceMotion = useReducedMotion();
+  const lastCount = useRef(0);
+  useEffect(() => {
+    const prev = lastCount.current;
+    lastCount.current = unreadCount;
+    if (reduceMotion || unreadCount <= prev || !bellScope.current) return;
+    animateBell(bellScope.current, { rotate: [0, -18, 15, -11, 7, -3, 0] }, { duration: 0.9, ease: 'easeInOut' });
+  }, [unreadCount, reduceMotion, animateBell, bellScope]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -136,7 +147,10 @@ export function AppTopbar({
               className={iconBtn}
               aria-label="View notifications"
             >
-              <Bell className="w-4.25 h-4.25" />
+              <span ref={bellScope} className="inline-flex origin-top"><Bell className="w-4.25 h-4.25" /></span>
+              {unreadCount > 0 && (
+                <span aria-hidden className="absolute -top-1 -right-1 w-4.5 h-4.5 rounded-full bg-danger/50 animate-[badge-ping_2.4s_cubic-bezier(0,0,0.2,1)_infinite] motion-reduce:hidden" />
+              )}
               {unreadCount > 0 && (
                 <span className="absolute -top-1 -right-1 min-w-4.5 h-4.5 px-1 rounded-full bg-danger text-white text-[10px] font-bold leading-4.5 text-center tabular-nums ring-2 ring-white dark:ring-[#141414]">
                   {unreadCount > 99 ? '99+' : unreadCount}

@@ -1,8 +1,10 @@
 'use client';
 
-import React, { useSyncExternalStore } from 'react';
+import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
-import { animate, motion } from 'framer-motion';
+import { animate, AnimatePresence, motion, useAnimate, useReducedMotion } from 'framer-motion';
+import { useLiveEvents } from '@/hooks/useLiveEvents';
+import HeroBackdrop from '@/components/gym-admin/dashboard/HeroBackdrop';
 import { ArrowRight, CalendarClock, CalendarPlus, QrCode, ScanLine, UserPlus, Users, UserX, Wallet, IndianRupee } from 'lucide-react';
 import { InstallAppCard } from '@/components/pwa/InstallAppCard';
 import { RowsSkeleton } from '@/components/gym-admin/shared/Skeletons';
@@ -17,6 +19,7 @@ import { tokenStorage } from '@/lib/auth/tokenStorage';
 import { fmtDate, fmtMoney } from '@/lib/formatters';
 import { duesReminder, missYouReminder, renewalReminder } from '@/lib/share/memberMessages';
 import type { GymDashboard } from '@/types/gymDashboard';
+import type { GymLiveEvent } from '@/types/realtime';
 
 const noop = () => () => {};
 const fade = { hidden: { opacity: 0, y: 10 }, show: { opacity: 1, y: 0, transition: { duration: 0.3 } } };
@@ -35,6 +38,29 @@ export default function GymAdminDashboardPage() {
   const can = (k: Parameters<typeof hasFeature>[0]) => !planLoaded || hasFeature(k);
   const money = can('payments') && (d ? d.money : true);
 
+  // live: SSE says "someone checked in" → mark it fresh, then quietly refetch (no skeleton flash)
+  const [fresh, setFresh] = useState<Set<string>>(() => new Set());
+  const refetchTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const { setData } = api;
+  const onLive = useCallback((e: GymLiveEvent) => {
+    if (e.type === 'checkin') setFresh((s) => new Set(s).add(e.id));
+    clearTimeout(refetchTimer.current);
+    refetchTimer.current = setTimeout(() => {
+      dashboardApi.getDashboard().then((r) => {
+        if (!r?.data) return;
+        // anyone who arrived while the tab was in the background also slides in
+        setData((old) => {
+          const seen = new Set(old?.today.recent.map((x) => x.id) ?? []);
+          const added = r.data.today.recent.filter((x) => !seen.has(x.id)).map((x) => x.id);
+          if (added.length) setFresh((s) => { const n = new Set(s); added.forEach((id) => n.add(id)); return n; });
+          return r.data;
+        });
+      }).catch(() => {});
+    }, e.type === 'resync' ? 0 : 400);
+  }, [setData]);
+  useEffect(() => () => clearTimeout(refetchTimer.current), []);
+  useLiveEvents('/api/v1/gymadmin/dashboard/stream', onLive, Boolean(d));
+
   const actions = (
     <div className="flex items-center gap-2">
       {/* {can('attendance_front_desk') && <Quick href="/attendance" icon={ScanLine} label="Check in a member" short="Check in" primary />} */}
@@ -45,7 +71,7 @@ export default function GymAdminDashboardPage() {
 
   return (
     <>
-      <GymAdminTopbar title={first ? <>{greetingFor()}, {first} <motion.span className="inline-block origin-[70%_70%]" initial={{ opacity: 0, scale: 0.4 }} animate={{ opacity: 1, scale: 1, rotate: [0, 18, -10, 14, 0] }} transition={{ duration: 1.2, delay: 0.45 }}>👋</motion.span></> : 'Dashboard'} subtitle={`${todayLabel()}${gymName ? ` · ${gymName}` : ''}`} actions={actions} fab={[...(can('attendance_front_desk') ? [{ icon: ScanLine, label: 'Check in a member', href: '/attendance' }] : []), ...(can('member_management') ? [{ icon: UserPlus, label: 'Add member', href: '/members?add=1' }] : []), ...(money ? [{ icon: IndianRupee, label: 'Record payment', href: '/payments?record=1' }] : [])]} />
+      <GymAdminTopbar title={first ? <>{greetingFor()}, {first} <WavingHand /></> : 'Dashboard'} subtitle={`${todayLabel()}${gymName ? ` · ${gymName}` : ''}`} actions={actions} fab={[...(can('attendance_front_desk') ? [{ icon: ScanLine, label: 'Check in a member', href: '/attendance' }] : []), ...(can('member_management') ? [{ icon: UserPlus, label: 'Add member', href: '/members?add=1' }] : []), ...(money ? [{ icon: IndianRupee, label: 'Record payment', href: '/payments?record=1' }] : [])]} />
       <motion.main variants={stagger} initial="hidden" animate="show" className="w-full px-4 sm:px-6 lg:px-8 pt-1 pb-24 md:pb-12 space-y-5">
         {!d ? (
           api.error ? <div className="g-card p-5 text-[13.5px] text-danger">{api.error.message}</div> : <DashSkeleton />
@@ -105,8 +131,17 @@ export default function GymAdminDashboardPage() {
                 </div>
                 {d.today.recent.length ? (
                   <ul className="m-0 mt-3 p-0 list-none divide-y divide-gyment-text/[0.06]">
+                    <AnimatePresence initial={false}>
                     {d.today.recent.map((r, i) => (
-                      <motion.li key={r.id} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.35 + i * 0.06 }}>
+                      <motion.li
+                        key={r.id}
+                        layout
+                        className="rounded-lg"
+                        initial={fresh.has(r.id) ? { opacity: 0, y: -16, scale: 0.97, backgroundColor: 'rgba(47,174,104,0.22)' } : { opacity: 0, x: -10 }}
+                        animate={fresh.has(r.id) ? { opacity: 1, y: 0, scale: 1, backgroundColor: 'rgba(47,174,104,0)' } : { opacity: 1, x: 0 }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={fresh.has(r.id) ? { type: 'spring', stiffness: 420, damping: 30, backgroundColor: { duration: 2.4, delay: 0.5, ease: 'easeOut' } } : { delay: 0.35 + i * 0.06 }}
+                      >
                         <Link href={`/members/${r.memberId}`} className="py-2.5 flex items-center gap-3 !text-gyment-text hover:bg-gyment-text/[0.02] rounded-lg -mx-2 px-2">
                           <span className="w-9 h-9 rounded-full bg-[#2fae68]/12 text-[#1f8954] text-[12px] font-semibold flex items-center justify-center shrink-0">{initials(r.name)}</span>
                           <span className="flex-1 min-w-0 text-[14px] font-medium truncate">{r.name}</span>
@@ -115,6 +150,7 @@ export default function GymAdminDashboardPage() {
                         </Link>
                       </motion.li>
                     ))}
+                    </AnimatePresence>
                   </ul>
                 ) : (
                   <div className="mt-6 mb-4 text-center text-[13.5px] text-gyment-muted">Check-ins will show up here as members arrive.</div>
@@ -235,25 +271,17 @@ function TodayHero({ d, money }: { d: GymDashboard; money: boolean }) {
   return (
     <motion.section
       className="lg:col-span-2 relative overflow-hidden rounded-3xl p-5 sm:p-7 bg-[#fbfdfb] dark:bg-[#0d2419] border border-[#2fae68]/12 shadow-[0_18px_40px_-26px_rgba(31,137,84,0.5)]">
-      {/* premium backdrop: fine grid fading to the centre + two theme-green glows that drift */}
-      <span
-        aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-70 dark:opacity-40 [background-image:linear-gradient(rgba(31,137,84,0.07)_1px,transparent_1px),linear-gradient(90deg,rgba(31,137,84,0.07)_1px,transparent_1px)] [background-size:28px_28px] [mask-image:radial-gradient(ellipse_70%_80%_at_50%_50%,#000_20%,transparent_75%)]"
-      />
-      <motion.span aria-hidden className="pointer-events-none absolute -left-24 -bottom-28 w-[300px] h-[300px] rounded-full bg-[#2fae68]/35 dark:bg-[#2fae68]/30 blur-[70px] motion-reduce:hidden" animate={{ x: [0, 60, 0], y: [0, -40, 0], scale: [1, 1.15, 1] }} transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }} />
-      <motion.span aria-hidden className="pointer-events-none absolute -right-20 -top-24 w-[280px] h-[280px] rounded-full bg-[#35c477]/40 dark:bg-[#1f8954]/35 blur-[70px] motion-reduce:hidden" animate={{ x: [0, -50, 0], y: [0, 40, 0], scale: [1, 1.2, 1] }} transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }} />
-      <motion.span aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 w-[220px] h-[220px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#c6f36b]/25 dark:bg-[#2fae68]/10 blur-[80px] motion-reduce:hidden" animate={{ opacity: [0.4, 0.9, 0.4] }} transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }} />
+      {/* photo backdrop + a soft wash so the numbers stay readable */}
+      <HeroBackdrop />
+      <span aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-r from-white/85 via-white/55 to-white/10 dark:from-[#0d2419]/90 dark:via-[#0d2419]/65 dark:to-[#0d2419]/20" />
 
-      <div className="relative flex items-center justify-between gap-3">
-        <span className={pill}><span className="w-1.5 h-1.5 rounded-full bg-[#2fae68] animate-pulse" /> Today</span>
-        {d.today.busiestHour && <span className={pill}>Busiest {d.today.busiestHour}</span>}
-      </div>
-      <div className={`relative mt-5 grid gap-4 sm:gap-6 ${money ? 'grid-cols-2' : ''}`}>
+
+      <div className={`relative mt-5 grid gap-4 sm:gap-6 sm:max-w-[58%] lg:max-w-[52%] ${money ? 'grid-cols-2' : ''}`}>
         {money && (
           <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
-            <div className="text-[13.5px] text-[#3d6b52] dark:text-white/70">Money received</div>
-            <div className="mt-1 text-[28px] sm:text-[46px] font-bold tracking-tight tabular-nums leading-none text-[#0f3d26] dark:text-white"><CountUp to={d.today.collected} money /></div>
-            <div className="mt-2 text-[13px] text-[#3d6b52] dark:text-white/70">{d.today.payments ? `${d.today.payments} payment${d.today.payments === 1 ? '' : 's'}` : 'No payments yet'}</div>
+            <div className="text-[13.5px] text-[#123d28] font-medium dark:text-white/70">Money received</div>
+            <div className="mt-1 text-[28px] sm:text-[46px] font-bold tracking-tight tabular-nums leading-none text-[#06291a] dark:text-white"><CountUp to={d.today.collected} money /></div>
+            <div className="mt-2 text-[13px] text-[#123d28] font-medium dark:text-white/70">{d.today.payments ? `${d.today.payments} payment${d.today.payments === 1 ? '' : 's'}` : 'No payments yet'}</div>
             {methods.length > 0 && (
               <div className="mt-3 flex flex-wrap gap-1.5">
                 {methods.map(([k, v]) => (
@@ -266,12 +294,9 @@ function TodayHero({ d, money }: { d: GymDashboard; money: boolean }) {
           </motion.div>
         )}
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.18 }} className={money ? 'pl-4 sm:pl-6 border-l border-[#1f8954]/15 dark:border-white/10' : ''}>
-          <div className="text-[13.5px] text-[#3d6b52] dark:text-white/70">Members came in</div>
-          <div className="mt-1 text-[28px] sm:text-[46px] font-bold tracking-tight tabular-nums leading-none text-[#0f3d26] dark:text-white"><CountUp to={d.today.checkins} /></div>
-          <div className="mt-2 text-[13px] text-[#3d6b52] dark:text-white/70">
-            {diff === 0 ? 'Same as yesterday by now' : `${Math.abs(diff)} ${diff > 0 ? 'more' : 'fewer'} than yesterday by now`}
-          </div>
-          <Link href="/attendance" className="mt-3 h-8 px-3 sm:px-3.5 whitespace-nowrap rounded-full bg-[#adffbf] hover:bg-[#8dfda5] !text-[#0f3d26] text-[12.5px] font-semibold inline-flex items-center gap-1.5 transition-colors">
+          <div className="text-[13.5px] text-[#123d28] font-medium dark:text-white/70">Members came in</div>
+          <div className="mt-1 text-[28px] sm:text-[46px] font-bold tracking-tight tabular-nums leading-none text-[#06291a] dark:text-white"><RollNumber value={d.today.checkins} /></div>
+          <Link href="/attendance" className="btn-shine relative overflow-hidden mt-3 h-9 px-3.5 sm:px-4 whitespace-nowrap rounded-full bg-primary hover:bg-primary-dark !text-white shadow-[0_6px_16px_rgba(47,174,104,0.25)] text-[13px] font-semibold inline-flex items-center gap-1.5 transition-colors">
             <ScanLine className="w-3.5 h-3.5" /> <span className="sm:hidden">Check-in</span><span className="hidden sm:inline">Open check-in</span>
           </Link>
         </motion.div>
@@ -330,5 +355,43 @@ function DashSkeleton() {
         {[0, 1, 2].map((i) => <div key={i} className="g-card p-4 space-y-3"><Bone className="h-5 w-36" />{[0, 1].map((j) => <Bone key={j} className="h-14 w-full !rounded-xl" />)}</div>)}
       </div>
     </div>
+  );
+}
+
+/** 👋 waves twice on load, then once every ~20 seconds. Still if the device asks for less motion. */
+function WavingHand() {
+  const [scope, run] = useAnimate();
+  const reduce = useReducedMotion();
+  useEffect(() => {
+    if (reduce) return;
+    const wave = [0, 18, -10, 16, -6, 0];
+    let alive = true;
+    const t0 = setTimeout(async () => {
+      if (!alive || !scope.current) return;
+      await run(scope.current, { rotate: [...wave, 18, -10, 16, -6, 0] }, { duration: 1.6, ease: 'easeInOut' });
+    }, 500);
+    const t = setInterval(() => { if (scope.current) run(scope.current, { rotate: wave }, { duration: 0.9, ease: 'easeInOut' }); }, 20_000);
+    return () => { alive = false; clearTimeout(t0); clearInterval(t); };
+  }, [reduce, run, scope]);
+  return <motion.span ref={scope} className="inline-block origin-[70%_70%]" initial={{ opacity: 0, scale: 0.4 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.3 }}>👋</motion.span>;
+}
+
+/** Number that rolls like an odometer when it changes: old value slides up and out, new one rises from below. */
+function RollNumber({ value }: { value: number }) {
+  return (
+    <span className="relative inline-flex overflow-hidden align-bottom py-[0.08em] -my-[0.08em]">
+      <AnimatePresence mode="popLayout" initial={false}>
+        <motion.span
+          key={value}
+          className="inline-block"
+          initial={{ y: '100%', opacity: 0, filter: 'blur(4px)' }}
+          animate={{ y: '0%', opacity: 1, filter: 'blur(0px)' }}
+          exit={{ y: '-100%', opacity: 0, filter: 'blur(4px)' }}
+          transition={{ type: 'spring', stiffness: 260, damping: 24 }}
+        >
+          {value}
+        </motion.span>
+      </AnimatePresence>
+    </span>
   );
 }

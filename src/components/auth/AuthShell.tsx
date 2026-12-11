@@ -49,7 +49,7 @@ export function GymentLogo({ onDark = false, size = 'md' }: { onDark?: boolean; 
         className={`${tile} shrink-0 flex items-center justify-center bg-[#ffffff] ${
           onDark
             ? 'shadow-[0_8px_24px_-8px_rgba(0,0,0,0.35)]'
-            : 'border dark:border-white/10 shadow-[0_8px_22px_-10px_rgba(47,174,104,0.55)]'
+            : 'border border-[#2fae68]/20 dark:border-white/10 shadow-[0_8px_22px_-10px_rgba(47,174,104,0.55)]'
         }`}
       >
         <Image
@@ -117,22 +117,51 @@ export function AuthShell({ panel, children }: AuthShellProps) {
     mx.set((e.clientX - rect.left) / rect.width - 0.5);
     my.set((e.clientY - rect.top) / rect.height - 0.5);
   };
+  // Form side: light-green glow follows the cursor, the ambient blobs lean the other way
+  const px = useMotionValue(-9999);
+  const py = useMotionValue(-9999);
+  const fx = useSpring(px, { stiffness: 60, damping: 20, mass: 0.8 });
+  const fy = useSpring(py, { stiffness: 60, damping: 20, mass: 0.8 });
+  const nx = useMotionValue(0);
+  const ny = useMotionValue(0);
+  const ambX = useSpring(useTransform(nx, (v) => v * -70), { stiffness: 40, damping: 18 });
+  const ambY = useSpring(useTransform(ny, (v) => v * -50), { stiffness: 40, damping: 18 });
+  const handlePagePointer = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (reduceMotion || e.pointerType !== 'mouse') return;
+    const r = e.currentTarget.getBoundingClientRect();
+    px.set(e.clientX - r.left);
+    py.set(e.clientY - r.top);
+    nx.set((e.clientX - r.left) / r.width - 0.5);
+    ny.set((e.clientY - r.top) / r.height - 0.5);
+  };
+
   const resetPointer = () => {
     mx.set(0);
     my.set(0);
   };
 
   return (
-    <div className="relative w-full min-h-dvh lg:h-dvh overflow-x-hidden lg:overflow-hidden bg-gyment-bg dark:bg-[#0A0A0A] flex flex-col lg:grid lg:grid-cols-[1.05fr_1fr] lg:p-3 xl:p-4">
+    <div onPointerMove={handlePagePointer} className="relative w-full min-h-dvh lg:h-dvh overflow-x-hidden lg:overflow-hidden bg-gyment-bg dark:bg-[#0A0A0A] flex flex-col lg:grid lg:grid-cols-[1.05fr_1fr] lg:p-3 xl:p-4">
       {/* Ambient page glows (desktop form side) */}
       <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden hidden lg:block">
-        <div className="auth-blob auth-blob-b w-130 h-130 -top-40 -right-32 bg-primary/20" />
-        <div className="auth-blob auth-blob-c w-105 h-105 -bottom-48 right-[20%] dark:bg-emerald-500/10" />
+        <motion.div
+          style={{ x: fx, y: fy }}
+          className="absolute left-0 top-0 -ml-[260px] -mt-[260px] w-[520px] h-[520px] rounded-full bg-[radial-gradient(circle,rgba(110,231,160,0.38),rgba(167,243,197,0.18)_45%,transparent_70%)] dark:bg-[radial-gradient(circle,rgba(47,174,104,0.18),transparent_70%)] blur-2xl"
+        />
+        <motion.div style={{ x: ambX, y: ambY }} className="absolute inset-0">
+        <div className="sb-blob sb-blob-1 w-130 h-130 -top-40 right-[10%] bg-[#2fae68]/22 dark:bg-[#2fae68]/12" />
+        <div className="sb-blob sb-blob-2 w-115 h-115 top-[35%] -right-40 bg-[#a7f3c5]/45 dark:bg-emerald-500/10" />
+        <div className="sb-blob sb-blob-3 w-105 h-105 -bottom-48 right-[25%] bg-[#bef264]/20 dark:bg-emerald-500/10" />
+        <div className="sb-blob sb-blob-4 w-80 h-80 top-[15%] right-[30%] bg-[#6ee7a0]/25 dark:bg-[#2fae68]/8" />
+        </motion.div>
       </div>
 
       {/* Theme toggle */}
-      <button
+      <motion.button
         type="button"
+        initial={{ opacity: 0, scale: 0.6, rotate: -90 }}
+        animate={{ opacity: 1, scale: 1, rotate: 0 }}
+        transition={{ type: 'spring', stiffness: 260, damping: 18, delay: 0.7 }}
         onClick={toggleTheme}
         className="absolute lg:fixed top-4 right-4 sm:top-5 sm:right-5 z-50 w-10 h-10 rounded-xl border border-white/30 lg:border-gyment-border bg-white/20 lg:bg-white/80 dark:bg-white/5 backdrop-blur-md flex items-center justify-center cursor-pointer transition-all duration-200 hover:scale-105 hover:border-primary/40 active:scale-95"
         aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
@@ -142,7 +171,7 @@ export function AuthShell({ panel, children }: AuthShellProps) {
         ) : (
           <Moon className="w-4 h-4 text-white lg:text-gyment-text" />
         )}
-      </button>
+      </motion.button>
 
       {/* ---------------- Illustration panel / mobile hero ---------------- */}
       <motion.section
@@ -157,9 +186,10 @@ export function AuthShell({ panel, children }: AuthShellProps) {
       >
         {/* Moving light blobs */}
         <div aria-hidden className="absolute inset-0 -z-10">
-          <div className="auth-blob auth-blob-a w-[60%] aspect-square top-[-15%] left-[-10%] bg-[#4ade80]/35" />
-          <div className="auth-blob auth-blob-b w-[55%] aspect-square top-[30%] right-[-20%] bg-[#a3e635]/20" />
-          <div className="auth-blob auth-blob-c w-[70%] aspect-square bottom-[-30%] left-[10%] bg-[#065f46]/60" />
+          <div className="sb-blob sb-slow sb-blob-1 w-[60%] aspect-square top-[-15%] left-[-15%] bg-[#6ee7a0]/45" />
+          <div className="sb-blob sb-slow sb-blob-2 w-[55%] aspect-square top-[30%] right-[-20%] bg-[#bef264]/30" />
+          <div className="sb-blob sb-slow sb-blob-3 w-[70%] aspect-square bottom-[-30%] left-[5%] bg-[#04391f]/70" />
+          <div className="sb-blob sb-slow sb-blob-4 w-[40%] aspect-square top-[45%] left-[25%] bg-[#34d399]/35" />
           <div className="auth-dots absolute inset-0" />
         </div>
 
@@ -167,15 +197,21 @@ export function AuthShell({ panel, children }: AuthShellProps) {
           <motion.div variants={authItem} className="mb-5 sm:mb-7 lg:mb-9 lg:[@media(max-height:760px)]:mb-5">
             <GymentLogo onDark size="sm" />
           </motion.div>
-          <motion.h2
-            variants={authItem}
-            className="max-w-[17ch] sm:max-w-none text-[23px] sm:text-[30px] lg:text-[36px] xl:text-[42px] lg:[@media(max-height:760px)]:text-[32px] font-extrabold leading-[1.1] tracking-[-0.025em]"
-          >
-            {panel.title}
-          </motion.h2>
+          <div className="overflow-hidden pb-1">
+            <motion.h2
+              initial={{ y: '105%', opacity: 0 }}
+              animate={{ y: '0%', opacity: 1 }}
+              transition={{ duration: 0.9, delay: 0.15, ease: EASE }}
+              className="auth-title max-w-[17ch] sm:max-w-none text-[25px] sm:text-[33px] lg:text-[40px] xl:text-[48px] lg:[@media(max-height:760px)]:text-[35px] font-extrabold leading-[1.08] tracking-[-0.025em]"
+            >
+              {panel.title}
+            </motion.h2>
+          </div>
           <motion.p
-            variants={authItem}
-            className="hidden sm:block mt-3 lg:mt-4 text-[14px] lg:text-[15px] leading-relaxed text-white/70 max-w-100"
+            initial={{ opacity: 0, y: 12, filter: 'blur(6px)' }}
+            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+            transition={{ duration: 0.8, delay: 0.55, ease: EASE }}
+            className="hidden sm:block mt-3 lg:mt-4 text-[15px] lg:text-[16.5px] leading-relaxed text-white/80 max-w-110"
           >
             {panel.subtitle}
           </motion.p>
@@ -189,7 +225,7 @@ export function AuthShell({ panel, children }: AuthShellProps) {
           className="relative mt-3 sm:mt-5 lg:mt-4 h-47.5 sm:h-70 md:h-80 lg:h-auto lg:flex-1 lg:min-h-0 @container-size flex items-end justify-center"
         >
           {/* A 3:2 box that is as large as possible while fitting the container */}
-          <div className="relative w-[min(100cqw,150cqh)] aspect-3/2">
+          <div className="relative w-[min(86cqw,129cqh)] aspect-3/2">
             <motion.div
               aria-hidden
               style={{ x: glowX }}
@@ -250,9 +286,14 @@ export function AuthShell({ panel, children }: AuthShellProps) {
           px-5 pt-8 pb-10 sm:px-10 sm:pt-11 sm:pb-14 lg:px-14 lg:py-8 xl:px-20"
       >
         <div className="w-full max-w-105 mx-auto">
-          <div className="hidden lg:flex justify-center mb-9 lg:[@media(max-height:760px)]:mb-6">
+          <motion.div
+            initial={{ opacity: 0, y: -14, scale: 0.92, filter: 'blur(6px)' }}
+            animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
+            transition={{ duration: 0.7, delay: 0.1, ease: EASE }}
+            className="hidden lg:flex justify-center mb-9 lg:[@media(max-height:760px)]:mb-6"
+          >
             <GymentLogo />
-          </div>
+          </motion.div>
           {children}
         </div>
       </section>

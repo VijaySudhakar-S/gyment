@@ -76,9 +76,10 @@ function SidebarBody({
     <div className="app-sidebar-surface relative isolate h-full flex flex-col rounded-[22px] text-white border border-white/6">
       {/* Slow drifting light — clipped here so menus and tooltips can still overflow */}
       <div aria-hidden className="absolute inset-0 -z-10 overflow-hidden rounded-[22px] pointer-events-none">
-        <div className="auth-blob auth-blob-a w-[90%] aspect-square top-[-12%] left-[-25%] bg-[#4ade80]/35" />
-        <div className="auth-blob auth-blob-b w-[80%] aspect-square top-[35%] right-[-35%] bg-[#a3e635]/20" />
-        <div className="auth-blob auth-blob-c w-full aspect-square bottom-[-20%] left-[-20%] bg-[#065f46]/60" />
+        <div className="sb-blob sb-blob-1 w-[110%] aspect-square -top-[15%] -left-[45%] bg-[#6ee7a0]/45" />
+        <div className="sb-blob sb-blob-2 w-[95%] aspect-square top-[30%] -right-[50%] bg-[#bef264]/30" />
+        <div className="sb-blob sb-blob-3 w-[120%] aspect-square -bottom-[25%] -left-[30%] bg-[#04391f]/70" />
+        <div className="sb-blob sb-blob-4 w-[70%] aspect-square top-[55%] left-[10%] bg-[#34d399]/35" />
       </div>
       {/* Brand */}
       <div

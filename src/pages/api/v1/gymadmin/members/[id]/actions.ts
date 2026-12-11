@@ -3,6 +3,7 @@
  * Every non-money action on the member page (check-in, freeze, free days, plan change,
  * trainer, health info, notes, measurements). Each one is written to the activity history.
  */
+import { publishGymEvent } from '@/lib/realtime/gymEvents';
 import type { NextApiResponse } from 'next';
 import { withPlan } from '@helpers/entitlements';
 import { withGymAuth, type GymAuthRequest } from '@helpers/withGymAuth';
@@ -64,7 +65,7 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
     }
     let r: unknown;
     switch (action) {
-      case 'checkin': r = await A.checkIn(db, id, who, body); break;
+      case 'checkin': { const c = await A.checkIn(db, id, who, body); publishGymEvent(req.user!.gymId, { type: 'checkin', id: c.id, memberId: id }); r = c; break; }
       case 'remove_checkin': r = await A.removeCheckIn(db, id, who, body); break;
       case 'freeze': r = await A.freezeMembership(db, id, who, body); break;
       case 'end_freeze': r = await A.endFreeze(db, id, who); break;
