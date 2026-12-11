@@ -82,7 +82,7 @@ export default function DashboardPage() {
   return (
     <>
       <Topbar
-        title={firstName ? `${greetingFor()}, ${firstName}` : greetingFor()}
+        title={<>{firstName ? `${greetingFor()}, ${firstName}` : greetingFor()} <motion.span className="inline-block origin-[70%_70%]" initial={{ opacity: 0, scale: 0.4 }} animate={{ opacity: 1, scale: 1, rotate: [0, 18, -10, 14, 0] }} transition={{ duration: 1.2, delay: 0.45 }}>👋</motion.span></>}
         subtitle={`${todayLabel()} · Here’s your business at a glance.`}
         actions={
           <button

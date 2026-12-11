@@ -3,18 +3,16 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { App, Tooltip } from 'antd';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Smartphone, KeyRound, Copy, Check, Dumbbell, Plus, Pencil, Trash2, X } from 'lucide-react';
+import { Smartphone, KeyRound, Copy, Check, ClipboardList, Dumbbell, Plus, Pencil, Trash2 } from 'lucide-react';
+import { WorkoutEditor, type EditorStart } from '@/components/trainer/WorkoutEditor';
+import { TemplatePicker } from '@/components/trainer/TemplatePicker';
+import { adminTemplatesApi } from '@/lib/api/gymadmin/templates.api';
+import { waTo, workoutPlanText } from '@/lib/share/workoutMessages';
+import { WhatsAppIcon } from '@/components/shared/WhatsAppIcon';
 import { useGymAdmin } from '@/context/GymAdminContext';
 import { tokenStorage } from '@/lib/auth/tokenStorage';
-import { memberAppApi, workoutsApi, WorkoutExercise, WorkoutPlanItem } from '@/lib/api/gymadmin/workouts.api';
-import {
-  ModalShell,
-  Segmented,
-  modalCancelBtn,
-  modalField,
-  modalLabel,
-  modalPrimaryBtn,
-} from '@/components/shared/ModalShell';
+import { memberAppApi, workoutsApi, WorkoutPlanItem } from '@/lib/api/gymadmin/workouts.api';
+import { modalCancelBtn, modalPrimaryBtn } from '@/components/shared/ModalShell';
 
 const card = 'g-card p-5 sm:p-6';
 const errMsg = (e: unknown, fallback: string) => {
@@ -125,139 +123,16 @@ export function MemberAppAccessCard({ memberId, memberName }: { memberId: string
 /* Workout plans                                                       */
 /* ------------------------------------------------------------------ */
 
-const emptyExercise = (): WorkoutExercise => ({ day: '', name: '', sets: 3, reps: '10', weight: '', restSec: 60, notes: '' });
-
-function WorkoutEditor({
-  open,
-  onClose,
-  memberId,
-  plan,
-  onSaved,
-}: {
-  open: boolean;
-  onClose: () => void;
-  memberId: string;
-  plan: WorkoutPlanItem | null;
-  onSaved: () => void;
-}) {
-  const { message } = App.useApp();
-  const [title, setTitle] = useState('');
-  const [notes, setNotes] = useState('');
-  const [active, setActive] = useState<'on' | 'off'>('on');
-  const [rows, setRows] = useState<WorkoutExercise[]>([emptyExercise()]);
-  const [saving, setSaving] = useState(false);
-
-  useEffect(() => {
-    if (!open) return;
-    const h = setTimeout(() => {
-      setTitle(plan?.title || '');
-      setNotes(plan?.notes || '');
-      setActive(plan?.isActive === false ? 'off' : 'on');
-      setRows(plan?.exercises?.length ? plan.exercises.map((e) => ({ ...emptyExercise(), ...e })) : [emptyExercise()]);
-    }, 0);
-    return () => clearTimeout(h);
-  }, [open, plan]);
-
-  const update = (i: number, patch: Partial<WorkoutExercise>) => setRows((r) => r.map((row, j) => (j === i ? { ...row, ...patch } : row)));
-
-  const save = async () => {
-    const exercises = rows.filter((r) => r.name.trim());
-    if (!title.trim()) return message.error('Give the plan a title');
-    if (exercises.length === 0) return message.error('Add at least one exercise');
-    try {
-      setSaving(true);
-      const body = { title: title.trim(), notes: notes.trim() || null, exercises, isActive: active === 'on' };
-      if (plan) await workoutsApi.update(plan.id, body);
-      else await workoutsApi.create(memberId, body);
-      message.success(plan ? 'Workout plan updated' : 'Workout plan created');
-      onSaved();
-      onClose();
-    } catch (e) {
-      message.error(errMsg(e, 'Could not save the workout plan'));
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const small = `${modalField} h-9 px-2.5 text-[13px]`;
-
-  return (
-    <ModalShell
-      open={open}
-      onClose={onClose}
-      width={820}
-      title={plan ? 'Edit workout plan' : 'New workout plan'}
-      subtitle="Exercises the member sees in their app, grouped by day."
-      bodyMaxHeight="min(66dvh, 620px)"
-      footer={
-        <>
-          <button type="button" onClick={onClose} className={modalCancelBtn}>Cancel</button>
-          <button type="button" onClick={save} disabled={saving} className={modalPrimaryBtn}>
-            {saving ? 'Saving…' : plan ? 'Save changes' : 'Create plan'}
-          </button>
-        </>
-      }
-    >
-      <div className="grid grid-cols-1 sm:grid-cols-[1fr_200px] gap-4">
-        <div>
-          <label className={modalLabel}>Title</label>
-          <input className={modalField} value={title} maxLength={80} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. 4-week strength" autoFocus />
-        </div>
-        <div>
-          <span className={modalLabel}>Status</span>
-          <Segmented id="workout-active" value={active} onChange={setActive} options={[{ value: 'on', label: 'Active' }, { value: 'off', label: 'Paused' }]} />
-        </div>
-      </div>
-      <div className="mt-3.5">
-        <label className={modalLabel}>Notes <span className="font-normal text-gyment-muted">· optional</span></label>
-        <input className={modalField} value={notes} maxLength={1000} onChange={(e) => setNotes(e.target.value)} placeholder="Warm up 10 min before each session" />
-      </div>
-
-      <div className="mt-5">
-        <div className="hidden md:grid grid-cols-[110px_1fr_64px_80px_90px_70px_32px] gap-2 px-1 pb-1.5 text-[11.5px] font-medium text-gyment-muted">
-          <span>Day</span><span>Exercise</span><span>Sets</span><span>Reps</span><span>Weight</span><span>Rest (s)</span><span />
-        </div>
-        <div className="space-y-2">
-          {rows.map((r, i) => (
-            <div key={i} className="grid grid-cols-2 md:grid-cols-[110px_1fr_64px_80px_90px_70px_32px] gap-2 rounded-xl md:rounded-none p-2.5 md:p-0 bg-white/50 md:bg-transparent dark:bg-white/[0.03] md:dark:bg-transparent border md:border-0 border-primary/10">
-              <input className={small} value={r.day} maxLength={20} onChange={(e) => update(i, { day: e.target.value })} placeholder="Day 1 / Mon" />
-              <input className={`${small} col-span-2 md:col-span-1 order-first md:order-none`} value={r.name} maxLength={80} onChange={(e) => update(i, { name: e.target.value })} placeholder="Bench press" />
-              <input className={small} inputMode="numeric" value={r.sets ?? ''} onChange={(e) => update(i, { sets: e.target.value === '' ? null : Math.min(100, Number(e.target.value.replace(/\D/g, ''))) })} placeholder="Sets" />
-              <input className={small} value={r.reps} maxLength={20} onChange={(e) => update(i, { reps: e.target.value })} placeholder="8-10" />
-              <input className={small} value={r.weight} maxLength={20} onChange={(e) => update(i, { weight: e.target.value })} placeholder="40 kg" />
-              <input className={small} inputMode="numeric" value={r.restSec ?? ''} onChange={(e) => update(i, { restSec: e.target.value === '' ? null : Math.min(1800, Number(e.target.value.replace(/\D/g, ''))) })} placeholder="60" />
-              <button
-                type="button"
-                aria-label="Remove exercise"
-                onClick={() => setRows((rs) => (rs.length > 1 ? rs.filter((_, j) => j !== i) : rs))}
-                className="h-9 w-9 md:w-8 rounded-lg flex items-center justify-center text-gyment-muted hover:text-danger hover:bg-danger-light cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-          ))}
-        </div>
-        <button
-          type="button"
-          onClick={() => setRows((rs) => (rs.length < 60 ? [...rs, { ...emptyExercise(), day: rs[rs.length - 1]?.day || '' }] : rs))}
-          className="mt-3 inline-flex items-center gap-1.5 text-[13px] font-medium text-primary-dark cursor-pointer hover:underline"
-        >
-          <Plus className="w-4 h-4" /> Add exercise
-        </button>
-      </div>
-    </ModalShell>
-  );
-}
-
-export function MemberWorkoutsCard({ memberId }: { memberId: string }) {
+export function MemberWorkoutsCard({ memberId, member }: { memberId: string; member: { name: string; phone: string; gymName: string } }) {
   const { message, modal } = App.useApp();
   const { hasFeature } = useGymAdmin();
   const role = tokenStorage.getUser<{ role?: string }>()?.role;
   const canEdit = role !== 'RECEPTIONIST';
   const [plans, setPlans] = useState<WorkoutPlanItem[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [editing, setEditing] = useState<WorkoutPlanItem | null>(null);
-  const [editorOpen, setEditorOpen] = useState(false);
+  // editor: a plan to edit, or a fresh one (optionally started from a template)
+  const [editor, setEditor] = useState<{ n: number; plan: WorkoutPlanItem | null; start: EditorStart | null } | null>(null);
+  const [picking, setPicking] = useState(false);
   const enabled = hasFeature('trainer_workouts');
 
   const load = useCallback(async () => {
@@ -309,16 +184,14 @@ export function MemberWorkoutsCard({ memberId }: { memberId: string }) {
           </div>
         </div>
         {canEdit && !error && (
-          <button
-            type="button"
-            onClick={() => {
-              setEditing(null);
-              setEditorOpen(true);
-            }}
-            className={`${modalPrimaryBtn} h-9 px-4 text-[13px]`}
-          >
-            <Plus className="w-4 h-4" /> New plan
-          </button>
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={() => setPicking(true)} className="h-9 px-3.5 rounded-full text-[13px] font-semibold text-primary-dark dark:text-primary hover:bg-primary/10 inline-flex items-center gap-1.5 cursor-pointer">
+              <ClipboardList className="w-4 h-4" /> From template
+            </button>
+            <button type="button" onClick={() => setEditor({ n: Date.now(), plan: null, start: null })} className={`${modalPrimaryBtn} h-9 px-4 text-[13px]`}>
+              <Plus className="w-4 h-4" /> New plan
+            </button>
+          </div>
         )}
       </div>
 
@@ -343,10 +216,21 @@ export function MemberWorkoutsCard({ memberId }: { memberId: string }) {
                     {new Date(p.updatedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
                   </div>
                 </div>
+                <Tooltip title="Share on WhatsApp">
+                  <a
+                    href={waTo(member.phone, workoutPlanText({ firstName: member.name.split(' ')[0], gymName: member.gymName, trainerName: p.trainer?.name, title: p.title, notes: p.notes, exercises: p.exercises as EditorStart['exercises'] }))}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label="Share plan on WhatsApp"
+                    className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-primary/10"
+                  >
+                    <WhatsAppIcon className="w-4 h-4" />
+                  </a>
+                </Tooltip>
                 {canEdit && (
                   <div className="flex items-center gap-1">
                     <Tooltip title="Edit">
-                      <button type="button" onClick={() => { setEditing(p); setEditorOpen(true); }} className="w-8 h-8 rounded-full flex items-center justify-center text-gyment-muted hover:text-gyment-text hover:bg-gyment-bg cursor-pointer">
+                      <button type="button" onClick={() => setEditor({ n: Date.now(), plan: p, start: { title: p.title, notes: p.notes ?? null, exercises: p.exercises as EditorStart['exercises'] } })} className="w-8 h-8 rounded-full flex items-center justify-center text-gyment-muted hover:text-gyment-text hover:bg-gyment-bg cursor-pointer">
                         <Pencil className="w-3.5 h-3.5" />
                       </button>
                     </Tooltip>
@@ -363,7 +247,33 @@ export function MemberWorkoutsCard({ memberId }: { memberId: string }) {
         )}
       </div>
 
-      <WorkoutEditor open={editorOpen} onClose={() => setEditorOpen(false)} memberId={memberId} plan={editing} onSaved={load} />
+      <TemplatePicker
+        open={picking}
+        api={adminTemplatesApi}
+        onClose={() => setPicking(false)}
+        onPick={(t) => {
+          setPicking(false);
+          setEditor({ n: Date.now(), plan: null, start: { title: t.title, notes: t.notes, exercises: t.exercises } });
+        }}
+      />
+      {editor && (
+        <WorkoutEditor
+          key={editor.n}
+          open
+          kind="workout"
+          editing={!!editor.plan}
+          initial={editor.start}
+          offerTemplate={!editor.plan && !editor.start}
+          onClose={() => setEditor(null)}
+          onSave={async (p, alsoTemplate) => {
+            if (editor.plan) await workoutsApi.update(editor.plan.id, p);
+            else await workoutsApi.create(memberId, { ...p, notes: p.notes ?? null, isActive: p.isActive ?? true });
+            if (alsoTemplate) await adminTemplatesApi.create(p).catch((e) => message.warning(errMsg(e, 'Plan saved, but the template could not be saved.')));
+            message.success(editor.plan ? 'Workout plan updated' : 'Workout plan created');
+            load();
+          }}
+        />
+      )}
     </section>
   );
 }

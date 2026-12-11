@@ -6,6 +6,7 @@
 import type { NextApiResponse } from 'next';
 import { withGymAuth, withGymRole, type GymAuthRequest } from '@helpers/withGymAuth';
 import { createStaff, listStaff } from '@/lib/gymadmin/team/staff';
+import { coachUserIds } from '@/lib/gymadmin/team/trainers';
 import { ok, parsePaging, pick, sendTeamError } from '@/lib/gymadmin/team/http';
 
 async function handler(req: GymAuthRequest, res: NextApiResponse) {
@@ -18,7 +19,8 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
         status: pick(req.query.status, ['all', 'active', 'inactive'] as const, 'all'),
         role: pick(req.query.role, ['all', 'GYM_ADMIN', 'RECEPTIONIST'] as const, 'all'),
       });
-      return ok(res, data, 'Staff fetched');
+      const coaches = await coachUserIds(req.db!, data.items.filter((m) => m.role === 'GYM_ADMIN').map((m) => m.userId));
+      return ok(res, { ...data, items: data.items.map((m) => ({ ...m, coach: coaches.has(m.userId) })) }, 'Staff fetched');
     }
     if (req.method === 'POST') {
       const { member, linkedExisting } = await createStaff(gymId, meId, req.body || {});

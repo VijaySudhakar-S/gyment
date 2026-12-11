@@ -33,6 +33,10 @@ export function withSuperAdminAuth(handler: NextApiHandler): NextApiHandler {
       } catch (err: any) {
         return res.status(401).json({ status: false, message: 'Unauthorized: Invalid or expired token' });
       }
+      // a refresh token must never be accepted as an access token
+      if (decoded?.typ === 'refresh') {
+        return res.status(401).json({ status: false, message: 'Unauthorized: Invalid or expired token' });
+      }
 
       if (decoded.role !== 'SUPER_ADMIN') {
         return res.status(403).json({ status: false, message: 'Forbidden: Super Admin access required' });

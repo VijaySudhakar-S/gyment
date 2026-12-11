@@ -38,13 +38,9 @@ const PAGE_HEADERS: Record<string, { title: string; subtitle: string }> = {
  title: 'Payments',
  subtitle: 'Track collections and payment history.',
  },
- '/trainers': {
- title: 'Trainers',
- subtitle: 'Manage trainers and their assigned members.',
- },
- '/staff': {
- title: 'Staff',
- subtitle: 'Manage staff accounts for your gym.',
+ '/team': {
+ title: 'Team',
+ subtitle: 'Admins, front desk and trainers.',
  },
  '/reports': {
  title: 'Analytics',

@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: 'GYMENT — Gym Manager',
     short_name: 'GYMENT',
     description: 'Run your gym from your phone: members, check-ins, payments and reminders.',
-    start_url: '/dashboard',
+    start_url: '/',
     scope: '/',
     display: 'standalone',
     orientation: 'portrait',

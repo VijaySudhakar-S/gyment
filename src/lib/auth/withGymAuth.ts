@@ -37,6 +37,14 @@ export function withGymAuth(handler: (req: GymAuthRequest, res: NextApiResponse)
       } catch (err: any) {
         return res.status(401).json({ status: false, message: 'Unauthorized: Invalid or expired token' });
       }
+      // a refresh token must never be accepted as an access token
+      if (decoded?.typ === 'refresh') {
+        return res.status(401).json({ status: false, message: 'Unauthorized: Invalid or expired token' });
+      }
+      // super admin and member tokens are for other portals
+      if (decoded?.role === 'SUPER_ADMIN' || decoded?.role === 'MEMBER') {
+        return res.status(403).json({ status: false, message: 'Forbidden: Please sign in with your gym staff account.' });
+      }
 
       // Check if user still exists and is active
       const user = await adminDB.user.findUnique({

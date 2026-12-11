@@ -92,6 +92,7 @@ model Member {
   memberNotes       MemberNote[]
   measurements      MemberMeasurement[]
   activities        MemberActivity[]
+  workoutLogs       WorkoutLog[]
 
   @@index([status])
   @@index([phone])
@@ -114,6 +115,7 @@ model Trainer {
   updatedAt      DateTime      @updatedAt
 
   assignedMembers Member[]
+  templates       WorkoutTemplate[]
   workoutPlans    WorkoutPlan[]
 
   @@index([status])
@@ -250,6 +252,8 @@ model MemberNote {
   memberId   String
   body       String   @db.Text
   authorName String?
+  /// login (user id) that wrote the note — who may delete it
+  authorId   String?
   createdAt  DateTime @default(now())
 
   member     Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
@@ -324,4 +328,37 @@ model Enquiry {
 
   @@index([status, followUpDate])
   @@index([phone])
+}
+
+
+model WorkoutTemplate {
+  id          String   @id @default(uuid())
+  title       String
+  notes       String?  @db.Text
+  exercises   Json     @default("[]")
+  createdById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  createdBy Trainer? @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([title])
+}
+
+/// One exercise a member did on a day (written from the member app; trainers read it).
+model WorkoutLog {
+  id        String   @id @default(uuid())
+  memberId  String
+  planId    String?
+  day       DateTime @db.Date
+  exercise  String
+  sets      Int      @default(0)
+  reps      String?
+  weight    String?
+  note      String?
+  createdAt DateTime @default(now())
+
+  member Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([memberId, day])
 }

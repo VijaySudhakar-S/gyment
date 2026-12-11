@@ -6,6 +6,12 @@ import { generateLoginToken } from '@helpers/index';
 import { RoleType } from '@interface/auth';
 import { getBillingConfig } from '@/lib/billing/service';
 
+const startOfToday = () => {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  return d;
+};
+
 /** Expired / unpaid: tell the gym how to pay instead of a dead end. */
 async function expiredMessage(gymId: string) {
   const [cfg, last] = await Promise.all([
@@ -40,9 +46,15 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
             gym: {
               include: {
                 subscriptions: {
-                  where: { status: { in: ['ACTIVE', 'TRIAL', 'PAST_DUE'] } },
+                  // Same rule as getGymEntitlements: current ACTIVE/TRIAL period, or PAST_DUE (grace)
+                  where: {
+                    OR: [
+                      { status: { in: ['ACTIVE', 'TRIAL'] }, renewalDate: { gte: startOfToday() }, startDate: { lte: new Date() } },
+                      { status: 'PAST_DUE' },
+                    ],
+                  },
                   include: { plan: true },
-                  orderBy: { createdAt: 'desc' },
+                  orderBy: { startDate: 'desc' },
                   take: 1,
                 },
               },

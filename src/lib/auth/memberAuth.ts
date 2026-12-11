@@ -34,6 +34,10 @@ export function withMemberAuth(handler: Handler, options: { feature?: FeatureKey
       } catch {
         return res.status(401).json({ status: false, message: 'Session expired. Please sign in again.' });
       }
+      // a refresh token must never be accepted as an access token
+      if (decoded?.typ === 'refresh') {
+        return res.status(401).json({ status: false, message: 'Session expired. Please sign in again.' });
+      }
       if (decoded?.role !== 'MEMBER' || !decoded.id || !decoded.domain) {
         return res.status(401).json({ status: false, message: 'Please sign in with your member account.' });
       }

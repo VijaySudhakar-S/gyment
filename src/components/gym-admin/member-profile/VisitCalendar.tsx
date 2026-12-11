@@ -6,9 +6,17 @@ const DAY = 86_400_000;
 const istDay = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(d);
 const WEEKDAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
-/** Six weeks of check-ins, Monday first. Filled square = came in that day. Click a past day to add or remove a visit. */
+/** Gym admin / front desk member profile. */
 export function VisitCalendar({ member, onDay }: { member: MemberProfile; onDay?: (day: string, checkedIn: boolean) => void }) {
-  const visited = new Set(member.visits.days);
+  return <CheckInCalendar days={member.visits.days} thisMonth={member.visits.thisMonth} perWeek={member.stats.perWeek} streak={member.stats.streak} onDay={onDay} />;
+}
+
+/**
+ * Six weeks of check-ins, Monday first. Filled square = came in that day. Click a past day to add or remove a visit (when onDay is given).
+ * Shared by the gym app and the trainer app so both look and read the same.
+ */
+export function CheckInCalendar({ days, thisMonth, perWeek, streak, onDay }: { days: string[]; thisMonth: number; perWeek: number; streak: number; onDay?: (day: string, checkedIn: boolean) => void }) {
+  const visited = new Set(days);
   const today = new Date();
   const todayKey = istDay(today);
   // start on the Monday 5 weeks before this week's Monday
@@ -26,9 +34,9 @@ export function VisitCalendar({ member, onDay }: { member: MemberProfile; onDay?
       </div>
       <dl className="m-0 mt-3 grid grid-cols-3 gap-2">
         {[
-          ['This month', member.visits.thisMonth],
-          ['Per week', member.stats.perWeek],
-          ['Streak', `${member.stats.streak} day${member.stats.streak === 1 ? '' : 's'}`],
+          ['This month', thisMonth],
+          ['Per week', perWeek],
+          ['Streak', `${streak} day${streak === 1 ? '' : 's'}`],
         ].map(([k, v]) => (
           <div key={k} className="rounded-xl bg-gyment-text/[0.035] px-3 py-2">
             <dt className="text-[11.5px] text-gyment-muted">{k}</dt>

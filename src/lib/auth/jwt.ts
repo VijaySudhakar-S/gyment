@@ -17,6 +17,11 @@ const resolvePublicKey = (key?: string, role?: RoleType) => {
   return config.adminkeys.public_key;
 };
 
+// Access and refresh tokens carry a `typ` claim so one can never be used as the other.
+export type TokenType = "access" | "refresh";
+export const ACCESS_TOKEN_TTL = "8h";
+export const REFRESH_TOKEN_TTL = "3d";
+
 // generate login token
 export const generateLoginToken = (
   data: tokenDTO,
@@ -26,15 +31,44 @@ export const generateLoginToken = (
   if (!privateKey) {
     throw new Error("Private key is not configured for signing JWT.");
   }
-  const token = jwt.sign(data, privateKey, {
-    expiresIn: "8h",
+  // strip claims from a decoded token that's being re-issued
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { iat: _iat, exp: _exp, typ: _typ, ...claims } = data as tokenDTO & { iat?: number; exp?: number; typ?: string };
+  const token = jwt.sign({ ...claims, typ: "access" }, privateKey, {
+    expiresIn: ACCESS_TOKEN_TTL,
     algorithm: "RS256",
   });
-  const refreshtoken = jwt.sign(data, privateKey, {
-    expiresIn: "3d",
+  const refreshtoken = jwt.sign({ ...claims, typ: "refresh" }, privateKey, {
+    expiresIn: REFRESH_TOKEN_TTL,
     algorithm: "RS256",
   });
   return { token, refreshtoken };
+};
+
+/**
+ * Verify a bearer token for API access. Returns the payload, or null when the token is
+ * missing, invalid, expired, or is a refresh token.
+ */
+export const verifyAccessToken = (token: string | null | undefined): (tokenDTO & { typ?: string }) | null => {
+  if (!token) return null;
+  const publicKey = resolvePublicKey();
+  if (!publicKey) throw new Error("Server misconfiguration: missing public key");
+  try {
+    const decoded = jwt.verify(token, publicKey, { algorithms: ["RS256"] }) as tokenDTO & { typ?: string };
+    if (!decoded || typeof decoded !== "object" || decoded.typ === "refresh") return null;
+    return decoded;
+  } catch {
+    return null;
+  }
+};
+
+/** Verify a refresh token. Only tokens issued as `typ: "refresh"` are accepted. */
+export const verifyRefreshToken = async (token: string): Promise<tokenDTO & { typ?: string }> => {
+  const { tokenDetails } = await verifyToken(token);
+  if (!tokenDetails || tokenDetails.typ !== "refresh") {
+    throw new RefreshTokenError({ error: true, message: "Invalid refresh token", errormessage: "not a refresh token" });
+  }
+  return tokenDetails;
 };
 
 // generate reset password token

@@ -28,7 +28,7 @@ import { trainersApi } from '@/lib/api/gymadmin/trainers.api';
 import type { MemberList, MemberListItem } from '@/types/memberships';
 import type { MemberStateFilter } from '@/types/membershipsUi';
 
-type Filters = { state: MemberStateFilter; planId: string; trainerId: string; dues: 'all' | 'yes' };
+type Filters = { state: MemberStateFilter; planId: string; trainerId: string; dues: 'all' | 'yes'; workout: 'all' | 'none' };
 type Confirm = { kind: 'toggle' | 'delete'; member: MemberListItem } | null;
 
 export default function MembersPage() {
@@ -38,7 +38,7 @@ export default function MembersPage() {
   const perm = usePermissions();
   const canAssignTrainer = hasFeature('trainer_workouts');
 
-  const list = usePagedQuery<MemberList, Filters>((q) => membersApi.listMembers(q), { state: 'all', planId: '', trainerId: '', dues: 'all' });
+  const list = usePagedQuery<MemberList, Filters>((q) => membersApi.listMembers(q), { state: 'all', planId: '', trainerId: '', dues: 'all', workout: 'all' });
   const plans = useApi(() => membershipPlansApi.planOptions(), []);
   const trainers = useApi(() => (canAssignTrainer ? trainersApi.getTrainers() : Promise.resolve({ status: true, data: [] })), [canAssignTrainer]);
 
@@ -158,6 +158,12 @@ export default function MembersPage() {
                   <Toggle checked={list.filters.dues === 'yes'} onChange={(v) => list.setFilter('dues', v ? 'yes' : 'all')} label="Only with dues" />
                   Only with dues {c ? <span className="text-gyment-muted tabular-nums">{c.withDues}</span> : null}
                 </label>
+                {hasFeature('trainer_workouts') && (
+                  <label className="shrink-0 inline-flex items-center gap-2 h-10 px-3.5 rounded-full g-glass border text-[13px] text-gyment-text cursor-pointer whitespace-nowrap">
+                    <Toggle checked={list.filters.workout === 'none'} onChange={(v) => list.setFilter('workout', v ? 'none' : 'all')} label="No workout plan" />
+                    No workout plan {c ? <span className="text-gyment-muted tabular-nums">{c.noWorkout}</span> : null}
+                  </label>
+                )}
               </div>
             }
           />

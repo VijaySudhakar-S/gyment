@@ -1,4 +1,5 @@
 import type { NextApiResponse } from 'next';
+import { logActivity } from '@/lib/gymadmin/members/actions';
 import type { Prisma } from '@tenantDB/index';
 import { withPlan } from '@helpers/entitlements';
 import { withGymAuth, GymAuthRequest } from '@helpers/withGymAuth';
@@ -13,7 +14,7 @@ import { parseWorkoutBody } from '@/lib/workouts/validate';
  * Front desk can view.
  */
 export async function trainerRecordFor(req: GymAuthRequest) {
-  return req.db!.trainer.findFirst({ where: { userId: req.user!.id }, select: { id: true } });
+  return req.db!.trainer.findFirst({ where: { userId: req.user!.id, status: { not: 'INACTIVE' } }, select: { id: true } });
 }
 
 async function handler(req: GymAuthRequest, res: NextApiResponse) {
@@ -53,6 +54,7 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
         data: { ...data, title: data.title!, exercises: data.exercises as unknown as Prisma.InputJsonValue, memberId, trainerId: trainerId ?? member.assignedTrainerId ?? null },
         include: { trainer: { select: { id: true, name: true } } },
       });
+      await logActivity(db, memberId, 'workout', `Created the workout plan “${created.title}”`, req.user!.name);
       return res.status(201).json({ status: true, message: 'Workout plan created', data: created });
     }
 

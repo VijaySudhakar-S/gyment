@@ -92,6 +92,7 @@ export interface MemberCounts {
   no_plan: number;
   inactive: number;
   withDues: number;
+  noWorkout: number;
 }
 
 export type MemberList = PagedList<MemberListItem, MemberCounts>;
@@ -105,6 +106,8 @@ export interface MemberListQuery {
   /** trainer id, or 'none' for unassigned */
   trainerId?: string;
   dues?: 'all' | 'yes';
+  /** 'none' = members with no active workout plan */
+  workout?: 'all' | 'none';
 }
 
 export interface CreateMemberPayload {
@@ -320,3 +323,32 @@ export type MemberAction =
   | { action: 'delete_note'; noteId: string }
   | ({ action: 'add_measurement' } & MeasurementPayload)
   | { action: 'delete_measurement'; measurementId: string };
+
+/* ── Member check-in log (month calendar) ── */
+
+export interface CheckInLogDay {
+  day: string; // YYYY-MM-DD (India)
+  at: string; // ISO time of the first check-in that day
+  method: 'MANUAL' | 'QR_CODE';
+}
+
+export interface CheckInMonth {
+  month: string; // YYYY-MM
+  label: string; // "December 2026"
+  /** earliest month with a check-in or the join month (YYYY-MM) — the calendar can't go before it */
+  firstMonth: string;
+  days: CheckInLogDay[];
+  summary: {
+    daysCame: number;
+    /** days of this month so far (or the whole month for past months) */
+    daysSoFar: number;
+    qr: number;
+    frontDesk: number;
+    longestStreak: number;
+    /** e.g. "Mornings · around 7 am" */
+    usualTime: string | null;
+    busiestDay: string | null; // "Monday"
+  };
+  /** last 6 months ending with this month, oldest first */
+  trend: { month: string; label: string; days: number }[];
+}

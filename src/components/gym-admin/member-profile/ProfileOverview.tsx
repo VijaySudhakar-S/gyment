@@ -80,7 +80,7 @@ export function ProfileOverview(props: ProfileHeaderProps) {
     ...(live ? [{ key: 'days', label: 'Add free days', onClick: () => onOpen('days') }] : []),
     { type: 'divider' as const },
     ...(canAssignTrainer ? [{ key: 'trainer', label: 'Change trainer', onClick: () => onOpen('trainer') }] : []),
-    { key: 'remind', label: <a href={waLink(m.phone, reminderText(m, pay.upiId))} target="_blank" rel="noreferrer">Send WhatsApp reminder</a> },
+    { key: 'remind', label: <a href={waLink(m.phone, reminderText(m, pay.upiId))} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2"><WhatsAppIcon className="w-4 h-4" /> Send WhatsApp reminder</a> },
     { type: 'divider' as const },
     { key: 'edit', label: 'Edit details', onClick: onEdit },
     { key: 'health', label: 'Health & emergency', onClick: () => onOpen('health') },
@@ -97,9 +97,9 @@ export function ProfileOverview(props: ProfileHeaderProps) {
   else if (m.freeze && !m.freeze.active)
     banner = { tone: 'bg-sky-50 text-sky-800 dark:bg-sky-500/10 dark:text-sky-200', icon: Snowflake, text: <>Freeze booked {fmtDate(m.freeze.startDate)} – {fmtDate(m.freeze.endDate)}{m.freeze.reason ? ` — ${m.freeze.reason}` : ''}.</> };
   else if (m.state === 'expired' && lastEnded)
-    banner = { tone: 'bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-200', icon: AlertTriangle, text: <>Plan ended {daysSinceEnd === 0 ? 'today' : `${daysSinceEnd} day${daysSinceEnd === 1 ? '' : 's'} ago`} ({fmtDate(lastEnded.endDate)}). Check-in is blocked until they renew.</>, action: <a href={waLink(m.phone, reminderText(m, pay.upiId))} target="_blank" rel="noreferrer" className="font-semibold underline underline-offset-2">Remind on WhatsApp</a> };
+    banner = { tone: 'bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-200', icon: AlertTriangle, text: <>Plan ended {daysSinceEnd === 0 ? 'today' : `${daysSinceEnd} day${daysSinceEnd === 1 ? '' : 's'} ago`} ({fmtDate(lastEnded.endDate)}). Check-in is blocked until they renew.</>, action: <a href={waLink(m.phone, reminderText(m, pay.upiId))} target="_blank" rel="noreferrer" className="font-semibold underline underline-offset-2 inline-flex items-center gap-1"><WhatsAppIcon className="w-3.5 h-3.5" /> Remind on WhatsApp</a> };
   else if (m.state === 'expiring' && c)
-    banner = { tone: 'bg-amber-50 text-amber-800 dark:bg-amber-500/10 dark:text-amber-200', icon: AlertTriangle, text: <>Ends in {c.daysLeft} day{c.daysLeft === 1 ? '' : 's'} on {fmtDate(c.endDate)} and no renewal is booked.</>, action: <a href={waLink(m.phone, reminderText(m, pay.upiId))} target="_blank" rel="noreferrer" className="font-semibold underline underline-offset-2">Remind on WhatsApp</a> };
+    banner = { tone: 'bg-amber-50 text-amber-800 dark:bg-amber-500/10 dark:text-amber-200', icon: AlertTriangle, text: <>Ends in {c.daysLeft} day{c.daysLeft === 1 ? '' : 's'} on {fmtDate(c.endDate)} and no renewal is booked.</>, action: <a href={waLink(m.phone, reminderText(m, pay.upiId))} target="_blank" rel="noreferrer" className="font-semibold underline underline-offset-2 inline-flex items-center gap-1"><WhatsAppIcon className="w-3.5 h-3.5" /> Remind on WhatsApp</a> };
   else if (m.state === 'no_plan')
     banner = { tone: 'bg-stone-100 text-stone-700 dark:bg-white/[0.05] dark:text-stone-300', icon: AlertTriangle, text: <>No plan yet. Use Renew to give them a plan before they can check in.</> };
 

@@ -180,7 +180,7 @@ export default function SubscriptionsPage() {
       key: 'gym',
       render: (_, s) => (
         <div className="min-w-0">
-          <div className="font-semibold text-gyment-text truncate max-w-[220px]">{s.gymName}</div>
+          <Link href={`/super-admin/gyms/${s.gymId}`} className="block font-semibold !text-gyment-text hover:!text-primary-dark hover:underline underline-offset-2 truncate max-w-[220px]">{s.gymName}</Link>
           <div className="text-[12px] text-gyment-muted">{s.gymCode}{s.ownerName ? ` · ${s.ownerName}` : ''}</div>
         </div>
       ),
@@ -498,7 +498,7 @@ export default function SubscriptionsPage() {
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <div className="font-semibold text-[14.5px] text-gyment-text truncate">{s.gymName}</div>
+                        <Link href={`/super-admin/gyms/${s.gymId}`} className="block font-semibold text-[14.5px] !text-gyment-text hover:!text-primary-dark truncate">{s.gymName}</Link>
                         <div className="text-[12px] text-gyment-muted">
                           {s.planName} · {s.billingCycle === 'YEARLY' ? 'Yearly' : 'Monthly'} · {s.gymCode}
                         </div>

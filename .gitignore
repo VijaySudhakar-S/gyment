@@ -39,3 +39,12 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# temporary per-gym copies made by tenant auto-migration (src/lib/db/prisma.ts)
+prisma/tenant/*.prisma
+!prisma/tenant/schema.prisma
+
+# secrets & runtime files (never commit)
+/config/*.key
+/config/*.key.old
+/logs/

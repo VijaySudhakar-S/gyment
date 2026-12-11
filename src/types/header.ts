@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { FabItem } from '@/components/layout/MobileFab';
 
 export interface TopbarProps {
-  title: string;
+  title: ReactNode;
   subtitle?: string;
   actions?: React.ReactNode;
 }
@@ -20,7 +20,7 @@ export interface NotificationPanelProps {
 
 
 export interface GymAdminTopbarProps {
-  title?: string;
+  title?: ReactNode;
   subtitle?: string;
   actions?: ReactNode;
   /** Floating button(s) on phones */
@@ -33,7 +33,7 @@ export interface GymNotice {
   type: string;
   memberId: string;
   href?: string;
-  title: string;
+  title: ReactNode;
   description: string;
   at: string;
 }

@@ -1,6 +1,8 @@
 const TOKEN_KEY = 'gyment_token';
 const REFRESH_TOKEN_KEY = 'gyment_refreshtoken';
 const USER_KEY = 'gyment_user';
+/** The cookie only tells the middleware someone is signed in; keep it as long as the refresh token (3 days). */
+const COOKIE_MAX_AGE = 60 * 60 * 24 * 3;
 
 export const tokenStorage = {
   getToken: (): string | null => {
@@ -11,7 +13,7 @@ export const tokenStorage = {
   setToken: (token: string): void => {
     if (typeof window === 'undefined') return;
     localStorage.setItem(TOKEN_KEY, token);
-    document.cookie = `${TOKEN_KEY}=${encodeURIComponent(token)}; path=/; SameSite=Lax; max-age=28800`;
+    document.cookie = `${TOKEN_KEY}=${encodeURIComponent(token)}; path=/; SameSite=Lax; max-age=${COOKIE_MAX_AGE}`;
   },
 
   getRefreshToken: (): string | null => {
@@ -44,7 +46,7 @@ export const tokenStorage = {
     if (typeof window === 'undefined') return;
     localStorage.setItem(TOKEN_KEY, params.token);
     // Sync cookie for Next.js middleware protection
-    document.cookie = `${TOKEN_KEY}=${encodeURIComponent(params.token)}; path=/; SameSite=Lax; max-age=28800`;
+    document.cookie = `${TOKEN_KEY}=${encodeURIComponent(params.token)}; path=/; SameSite=Lax; max-age=${COOKIE_MAX_AGE}`;
 
     if (params.refreshToken) {
       localStorage.setItem(REFRESH_TOKEN_KEY, params.refreshToken);

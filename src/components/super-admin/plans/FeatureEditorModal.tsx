@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { App } from 'antd';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Users, CalendarCheck, Wallet, BarChart3, Dumbbell, Sparkles, Infinity as InfinityIcon } from 'lucide-react';
+import { Users, CalendarCheck, Wallet, BarChart3, Dumbbell, Smartphone, Sparkles, Infinity as InfinityIcon } from 'lucide-react';
 import { FEATURES_CONFIG, ANALYTICS_LEVEL_INFO } from '@/data/plans';
 import { ALWAYS_ON, applyDependencies, normalizePlanFeatures, ANALYTICS_LEVELS, type AnalyticsLevel, type FeatureKey } from '@/constants/planFeatures';
 import { FeatureLimits } from '@/types/plan';
@@ -21,7 +21,7 @@ import {
 
 const LIMIT_FIELDS = [
   { key: 'Max Members', label: 'Members', hint: 'Active members the gym can register' },
-  { key: 'Max Receptionists', label: 'Front desk staff', hint: 'Receptionist accounts', requires: 'attendance_front_desk' as const, offText: 'Turn on Front-desk check-in to set this limit.' },
+  { key: 'Max Receptionists', label: 'Front desk staff', hint: 'Receptionist accounts' },
   { key: 'Max Admins', label: 'Admins', hint: 'Gym admin accounts' },
   { key: 'Max Trainers', label: 'Trainers', hint: 'Trainer accounts', requires: 'trainers' as const, offText: 'Turn on the Trainers feature to set this limit.' },
 ];
@@ -31,6 +31,7 @@ const GROUP_ICONS: Record<string, typeof Users> = {
   Attendance: CalendarCheck,
   Payments: Wallet,
   Team: Dumbbell,
+  'Member app': Smartphone,
   Branding: Sparkles,
 };
 const ALL_GROUPS = Array.from(new Set(FEATURES_CONFIG.map((f) => f.group))).map((title) => ({

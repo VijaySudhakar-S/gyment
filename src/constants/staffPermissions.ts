@@ -27,6 +27,8 @@ export interface StaffPermissions {
   allow: Record<StaffPermissionKey, boolean>;
   /** largest discount (₹) front desk may give per member; 0 = no limit */
   discountMax: number;
+  /** Trainer app switches (trainers only ever see members assigned to them). */
+  trainer: { checkin: boolean; phone: boolean; health: boolean };
 }
 
 export const STRICT_PERMISSIONS: StaffPermissions = {
@@ -44,11 +46,13 @@ export const STRICT_PERMISSIONS: StaffPermissions = {
     'dashboard.money': true,
   },
   discountMax: 0,
+  trainer: { checkin: false, phone: true, health: false },
 };
 
 export const TRUSTED_PERMISSIONS: StaffPermissions = {
   allow: { ...STRICT_PERMISSIONS.allow, 'members.manage': true, 'members.import': true, 'payments.discount': true, 'payments.view_all': true, 'checkin.undo_any': true, 'reports.view': true, 'dashboard.money': true },
   discountMax: 0,
+  trainer: { checkin: false, phone: true, health: false },
 };
 
 /** Money access is always on for the front desk (not a switch); only the discount limit is set by the owner. */
@@ -80,12 +84,20 @@ export const PERMISSION_GROUPS: { title: string; items: { key: StaffPermissionKe
 
 /** Merge stored values over the strict defaults (unknown keys ignored). */
 export function cleanPermissions(raw: unknown): StaffPermissions {
-  const o = raw && typeof raw === 'object' ? (raw as { allow?: Record<string, unknown>; discountMax?: unknown }) : {};
+  const o = raw && typeof raw === 'object' ? (raw as { allow?: Record<string, unknown>; discountMax?: unknown; trainer?: Record<string, unknown> }) : {};
   const allow = { ...STRICT_PERMISSIONS.allow };
   for (const k of STAFF_PERMISSION_KEYS) if (typeof o.allow?.[k] === 'boolean') allow[k] = o.allow[k] as boolean;
   for (const k of ALWAYS_ON) allow[k] = true;
   const max = Number(o.discountMax);
-  return { allow, discountMax: Number.isFinite(max) && max >= 0 && max <= 1_000_000 ? Math.round(max) : STRICT_PERMISSIONS.discountMax };
+  return {
+    allow,
+    discountMax: Number.isFinite(max) && max >= 0 && max <= 1_000_000 ? Math.round(max) : STRICT_PERMISSIONS.discountMax,
+    trainer: {
+      checkin: o.trainer?.checkin === true,
+      phone: o.trainer?.phone !== false,
+      health: o.trainer?.health === true,
+    },
+  };
 }
 
 /** What a role can do, given the gym's front-desk settings. */
@@ -98,7 +110,8 @@ export function permissionsFor(role: string, staff: StaffPermissions): { can: Re
       discountMax: staff.allow['payments.discount'] ? (staff.discountMax || null) : 0,
     };
   }
-  // trainers and anything else: only look up members and plans
-  const can = Object.fromEntries(all.map((k) => [k, k === 'members.view' || k === 'plans.view' || k === 'trainers.view'])) as Record<PermissionKey, boolean>;
+  // Trainers (and anything else) use the trainer app (/api/v1/trainer/*), which only shows
+  // their assigned members — so they get nothing on the owner/front-desk endpoints.
+  const can = Object.fromEntries(all.map((k) => [k, false])) as Record<PermissionKey, boolean>;
   return { can, discountMax: 0 };
 }

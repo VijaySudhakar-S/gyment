@@ -15,13 +15,27 @@ const resolvedPublicKey = path.isAbsolute(publicKeyPath)
   ? publicKeyPath
   : path.join(process.cwd(), "config", path.basename(publicKeyPath));
 
-const adminPrivateKey = fs.existsSync(resolvedPrivateKey)
-  ? fs.readFileSync(resolvedPrivateKey, "utf8")
-  : "";
+/** A PEM key from an env var (raw PEM, "\n"-escaped PEM, or base64 of the PEM). */
+const keyFromEnv = (raw?: string) => {
+  if (!raw) return "";
+  const v = raw.trim();
+  if (v.includes("-----BEGIN")) return v.replace(/\\n/g, "\n");
+  try {
+    const decoded = Buffer.from(v, "base64").toString("utf8");
+    return decoded.includes("-----BEGIN") ? decoded : "";
+  } catch {
+    return "";
+  }
+};
 
-const adminPublicKey = fs.existsSync(resolvedPublicKey)
-  ? fs.readFileSync(resolvedPublicKey, "utf8")
-  : "";
+// Prefer env vars (hosting / CI), fall back to the git-ignored files in /config.
+const adminPrivateKey =
+  keyFromEnv(process.env.JWT_PRIVATE_KEY) ||
+  (fs.existsSync(resolvedPrivateKey) ? fs.readFileSync(resolvedPrivateKey, "utf8") : "");
+
+const adminPublicKey =
+  keyFromEnv(process.env.JWT_PUBLIC_KEY) ||
+  (fs.existsSync(resolvedPublicKey) ? fs.readFileSync(resolvedPublicKey, "utf8") : "");
 
 export const appConfig = {
   host: process.env.HOST || "localhost",

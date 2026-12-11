@@ -90,8 +90,12 @@ apiClient.interceptors.response.use(
       }
 
       try {
+        // Super admin and gym staff have separate refresh endpoints
+        const storedUser = tokenStorage.getUser<{ role?: string }>();
+        const isSuperAdmin = storedUser?.role === 'SUPER_ADMIN' || window.location.pathname.startsWith('/super-admin');
+        const refreshPath = isSuperAdmin ? '/api/v1/superadmin/auth/refreshtoken' : '/api/v1/gym/auth/refreshtoken';
         const response = await axios.post(
-          `${env.apiUrl}/api/v1/superadmin/auth/refreshtoken`,
+          `${env.apiUrl}${refreshPath}`,
           { refreshToken },
           { headers: { 'Content-Type': 'application/json' } }
         );
@@ -99,6 +103,10 @@ apiClient.interceptors.response.use(
         const newTokens = response.data?.data;
         if (!newTokens?.token) {
           throw new Error('Invalid token refresh response');
+        }
+        // keep the stored role in step if the owner changed it
+        if (!isSuperAdmin && storedUser && newTokens.role && newTokens.role !== storedUser.role) {
+          tokenStorage.setUser({ ...storedUser, role: newTokens.role });
         }
 
         tokenStorage.setToken(newTokens.token);
@@ -114,6 +122,7 @@ apiClient.interceptors.response.use(
         return apiClient(originalRequest);
       } catch (refreshErr) {
         processQueue(new Error('Session expired. Please log in again.'), null);
+        tokenStorage.clearSession();
         const isSuperAdminRoute = typeof window !== 'undefined' && window.location.pathname.startsWith('/super-admin');
         const loginUrl = isSuperAdminRoute ? '/super-admin/login' : '/login';
         if (typeof window !== 'undefined' && !window.location.pathname.includes('/login')) {

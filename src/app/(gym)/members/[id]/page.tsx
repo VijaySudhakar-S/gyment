@@ -13,9 +13,11 @@ import { PanelTabs } from '@/components/super-admin/analytics/AnalyticsKit';
 import { EmptyState, PillButton } from '@/components/gym-admin/shared/list/ListKit';
 import { ConfirmDialog } from '@/components/gym-admin/shared/list/ConfirmDialog';
 import { ProfileOverview } from '@/components/gym-admin/member-profile/ProfileOverview';
+import { CheckInLog } from '@/components/gym-admin/member-profile/CheckInLog';
 import { VisitCalendar } from '@/components/gym-admin/member-profile/VisitCalendar';
 import { PeriodsList } from '@/components/gym-admin/member-profile/PeriodsList';
-import { DetailsPanel, HistoryList, PaymentsList, ProgressPanel, VisitsList } from '@/components/gym-admin/member-profile/ActivityLists';
+import { DetailsPanel, HistoryList, PaymentsList } from '@/components/gym-admin/member-profile/ActivityLists';
+import { ProgressPanel } from '@/components/gym-admin/member-profile/ProgressPanel';
 import { AddDaysModal, FreezeModal, HealthModal, MeasurementModal, TrainerModal } from '@/components/gym-admin/member-profile/MemberToolModals';
 import { ChangePlanModal } from '@/components/gym-admin/member-profile/ChangePlanModal';
 import { RenewModal } from '@/components/gym-admin/member-profile/RenewModal';
@@ -181,14 +183,14 @@ export default function MemberProfilePage({ params }: { params: Promise<{ id: st
                 </div>
                 {tab === 'membership' && <PeriodsList periods={m.periods} onCollect={can.payments ? setCollectFor : undefined} onCancel={r.lock('members.manage', 'Cancelling a period', (p: Parameters<NonNullable<React.ComponentProps<typeof PeriodsList>['onCancel']>>[0]) => setConfirm({ kind: 'cancel', period: p }))} />}
                 {tab === 'payments' && <PaymentsList member={m} />}
-                {tab === 'visits' && <VisitsList member={m} />}
+                {tab === 'visits' && <CheckInLog memberId={m.id} />}
                 {tab === 'progress' && <ProgressPanel member={m} act={act} onAdd={() => setTool('measure')} />}
                 {tab === 'details' && <DetailsPanel member={m} act={act} onEditHealth={() => setTool('health')} />}
                 {tab === 'history' && <HistoryList member={m} />}
                 {tab === 'app' && (
                   <div className="grid grid-cols-1 2xl:grid-cols-2 gap-4 pt-2">
                     <MemberAppAccessCard memberId={m.id} memberName={m.name} />
-                    <MemberWorkoutsCard memberId={m.id} />
+                    <MemberWorkoutsCard memberId={m.id} member={{ name: m.name, phone: m.phone, gymName: m.gymName }} />
                   </div>
                 )}
               </motion.section>

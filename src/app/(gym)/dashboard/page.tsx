@@ -45,7 +45,7 @@ export default function GymAdminDashboardPage() {
 
   return (
     <>
-      <GymAdminTopbar title={first ? `${greetingFor()}, ${first}` : 'Dashboard'} subtitle={`${todayLabel()}${gymName ? ` · ${gymName}` : ''}`} actions={actions} fab={[...(can('attendance_front_desk') ? [{ icon: ScanLine, label: 'Check in a member', href: '/attendance' }] : []), ...(can('member_management') ? [{ icon: UserPlus, label: 'Add member', href: '/members?add=1' }] : []), ...(money ? [{ icon: IndianRupee, label: 'Record payment', href: '/payments?record=1' }] : [])]} />
+      <GymAdminTopbar title={first ? <>{greetingFor()}, {first} <motion.span className="inline-block origin-[70%_70%]" initial={{ opacity: 0, scale: 0.4 }} animate={{ opacity: 1, scale: 1, rotate: [0, 18, -10, 14, 0] }} transition={{ duration: 1.2, delay: 0.45 }}>👋</motion.span></> : 'Dashboard'} subtitle={`${todayLabel()}${gymName ? ` · ${gymName}` : ''}`} actions={actions} fab={[...(can('attendance_front_desk') ? [{ icon: ScanLine, label: 'Check in a member', href: '/attendance' }] : []), ...(can('member_management') ? [{ icon: UserPlus, label: 'Add member', href: '/members?add=1' }] : []), ...(money ? [{ icon: IndianRupee, label: 'Record payment', href: '/payments?record=1' }] : [])]} />
       <motion.main variants={stagger} initial="hidden" animate="show" className="w-full px-4 sm:px-6 lg:px-8 pt-1 pb-24 md:pb-12 space-y-5">
         {!d ? (
           api.error ? <div className="g-card p-5 text-[13.5px] text-danger">{api.error.message}</div> : <DashSkeleton />

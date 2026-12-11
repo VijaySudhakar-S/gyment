@@ -7,6 +7,7 @@ import { GymRole, UserStatus } from '@adminDB/index';
 import { hashPassword } from '@helpers/index';
 import crypto from 'crypto';
 import { withSuperAdminAuth } from '@helpers/withSuperAdminAuth';
+import { assertCanBeTrainer, ensureTrainerProfile } from '@/lib/gymadmin/team/trainerSync';
 import { UserResponseDTO } from '@interface/user';
 
 async function handler(req: NextApiRequest, res: NextApiResponse) {
@@ -304,6 +305,9 @@ async function handleCreate(req: NextApiRequest, res: NextApiResponse) {
         linkedExistingAccount = true;
       }
 
+      // A trainer login also needs a trainer profile inside the gym (Trainers page, workouts, trainer app)
+      if (role === GymRole.TRAINER) await assertCanBeTrainer(gym.schemaName, user);
+
       const gymUser = await adminDB.gymUser.create({
         data: {
           gymId: gym.id,
@@ -313,6 +317,17 @@ async function handleCreate(req: NextApiRequest, res: NextApiResponse) {
           isPrimary: role === GymRole.GYM_ADMIN,
         },
       });
+
+      if (role === GymRole.TRAINER) {
+        try {
+          await ensureTrainerProfile(gym.schemaName, user);
+        } catch (e) {
+          // undo, so nothing is left half-made
+          await adminDB.gymUser.delete({ where: { id: gymUser.id } }).catch(() => undefined);
+          if (!linkedExistingAccount) await adminDB.user.delete({ where: { id: user.id } }).catch(() => undefined);
+          throw e;
+        }
+      }
 
       data = {
         id: user.id,

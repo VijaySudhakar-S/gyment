@@ -1,5 +1,6 @@
 'use client';
 
+import { InstallSheet } from '@/components/pwa/InstallSheet';
 import { AppBackdrop } from '@/components/layout/AppBackdrop';
 import React, { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, LayoutGroup } from 'framer-motion';
@@ -36,6 +37,7 @@ export function GymAdminLayoutClient({
 
         {/* Global Modals */}
         <ComparePlansModal />
+        <InstallSheet />
       </div>
     </GymAdminProvider>
   );

@@ -4,8 +4,7 @@ import {
   CreditCard,
   CheckCircle2,
   ReceiptIndianRupee,
-  Dumbbell,
-  Briefcase,
+  UsersRound,
   BarChart3,
   Settings,
   PhoneCall,
@@ -26,12 +25,7 @@ export const GYM_ADMIN_NAV: AppNavSection[] = [
       { label: 'Membership Plans', href: '/memberships', icon: CreditCard }
     ],
   },
-  {
-    items: [
-      { label: 'Trainers', href: '/trainers', icon: Dumbbell },
-      { label: 'Staff', href: '/staff', icon: Briefcase },
-    ],
-  },
+  { items: [{ label: 'Team', href: '/team', icon: UsersRound }] },
   {
     items: [
       { label: 'Analytics', href: '/reports', icon: BarChart3 },
@@ -54,7 +48,6 @@ export const GYM_ROUTE_REQUIREMENTS: Record<string, { feature?: FeatureKey; anal
   '/memberships': { feature: 'membership_management' },
   '/attendance': { feature: 'attendance_front_desk' },
   '/payments': { feature: 'payments' },
-  '/trainers': { feature: 'trainers' },
   '/reports': { analytics: 'basic' },
 };
 
@@ -66,7 +59,7 @@ export function isGymAdminRouteActive(pathname: string | null, href: string) {
 }
 
 /** Pages only the gym owner can open. */
-export const OWNER_ONLY_ROUTES = ['/expenses', '/staff', '/members/import'];
+export const OWNER_ONLY_ROUTES = ['/expenses', '/members/import'];
 
 /** Staff permission each page needs (owner always has all). */
 export const ROUTE_PERMISSIONS: Record<string, PermissionKey> = {
@@ -75,7 +68,7 @@ export const ROUTE_PERMISSIONS: Record<string, PermissionKey> = {
   '/enquiries': 'enquiries',
   '/payments': 'payments.collect',
   '/memberships': 'plans.view',
-  '/trainers': 'trainers.view',
+  '/team': 'trainers.view',
   '/reports': 'reports.view',
 };
 

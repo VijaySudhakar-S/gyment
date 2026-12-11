@@ -22,6 +22,7 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
         ...p,
         state: pick(req.query.state, ['all', 'active', 'expiring', 'expired', 'no_plan', 'inactive', 'frozen'] as const, 'all'),
         dues: pick(req.query.dues, ['all', 'yes'] as const, 'all'),
+        workout: pick(req.query.workout, ['all', 'none'] as const, 'all'),
         planId: one(req.query.planId),
         trainerId: one(req.query.trainerId),
       }),

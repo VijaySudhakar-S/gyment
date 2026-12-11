@@ -72,7 +72,7 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
       case 'change_plan': r = await A.changePlan(db, id, who, req.user!.id, body); break;
       case 'set_trainer': r = await A.setTrainer(db, id, who, body); break;
       case 'health': r = await A.updateHealth(db, id, who, body); break;
-      case 'add_note': r = await A.addNote(db, id, who, body); break;
+      case 'add_note': r = await A.addNote(db, id, who, body, req.user!.id); break;
       case 'delete_note': r = await A.deleteNote(db, id, body); break;
       case 'add_measurement': r = await A.addMeasurement(db, id, who, body); break;
       case 'delete_measurement': r = await A.deleteMeasurement(db, id, body); break;

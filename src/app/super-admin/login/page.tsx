@@ -1,5 +1,6 @@
 'use client';
 
+import { markJustLoggedIn } from '@/components/pwa/InstallSheet';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
@@ -48,6 +49,7 @@ export default function SuperAdminLoginPage() {
     try {
       const data = await loginSuperAdmin({ email: cleanEmail, password });
       tokenStorage.setSession({ token: data.token, refreshToken: data.refreshtoken, user: data.user });
+      markJustLoggedIn();
       message.success(data.user.name ? `Welcome back, ${data.user.name}!` : 'Welcome back!');
       router.push('/super-admin');
     } catch (err: any) {

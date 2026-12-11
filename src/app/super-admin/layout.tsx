@@ -1,5 +1,6 @@
 'use client';
 
+import { InstallSheet } from '@/components/pwa/InstallSheet';
 import { AppBackdrop } from '@/components/layout/AppBackdrop';
 import React, { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
@@ -88,6 +89,7 @@ export default function SuperAdminLayout({
         {children}
         <MobileBottomNav />
       </div>
+      <InstallSheet title="Get GYMENT Admin" body="Check gyms, subscriptions and payments from your home screen." />
     </div>
   );
 }

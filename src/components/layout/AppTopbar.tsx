@@ -13,7 +13,7 @@ interface AppTopbarProps {
   fab?: FabItem[];
   /** Shared-layout id so a welcome screen can fly its greeting into this title. */
   titleLayoutId?: string;
-  title: string;
+  title: React.ReactNode;
   subtitle?: string;
   actions?: React.ReactNode;
   onOpenMobileNav: () => void;
@@ -83,7 +83,7 @@ export function AppTopbar({
         </button>
 
         {/* Title — title, then subtitle, then actions glide in */}
-        <motion.div key={title} initial="hidden" animate="show" variants={headStagger} className="flex-1 min-w-0">
+        <motion.div key={typeof title === 'string' ? title : 'node'} initial="hidden" animate="show" variants={headStagger} className="flex-1 min-w-0">
           <motion.h1
             variants={headItem}
             layoutId={titleLayoutId}

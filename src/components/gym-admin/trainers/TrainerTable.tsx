@@ -28,7 +28,7 @@ export function TrainerTable({ items, onEdit, onReset, onRemove, readOnly }: Tra
               <PersonCell
                 name={t.name}
                 sub={t.email ?? (t.canLogin ? 'Signs in with mobile' : 'No login')}
-                badge={!t.canLogin && t.status !== 'INACTIVE' ? <Chip className="bg-red-50 text-red-600 !h-5 !px-2">Login off</Chip> : undefined}
+                badge={t.adminCoach ? <Chip className="bg-violet-50 text-violet-700 dark:bg-violet-500/10 dark:text-violet-300 !h-5 !px-2">Admin too</Chip> : !t.canLogin && t.status !== 'INACTIVE' ? <Chip className="bg-red-50 text-red-600 !h-5 !px-2">Login off</Chip> : undefined}
               />
               <span className="text-[13px] text-gyment-text tabular-nums">
                 <span className="md:hidden text-gyment-muted">Mobile · </span>

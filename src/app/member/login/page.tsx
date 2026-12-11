@@ -1,5 +1,6 @@
 'use client';
 
+import { markJustLoggedIn } from '@/components/pwa/InstallSheet';
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { memberApi } from '@/lib/api/member/member.api';
@@ -42,6 +43,7 @@ export default function MemberLoginPage() {
 
       if (res.status && res.data) {
         message.success(`Welcome, ${res.data.member.firstName}!`);
+        markJustLoggedIn();
         const pendingQr = sessionStorage.getItem('gyment_pending_qr');
         sessionStorage.removeItem('gyment_pending_qr');
         router.push(pendingQr ? `/member?qr=${encodeURIComponent(pendingQr)}` : '/member');

@@ -1,5 +1,6 @@
 'use client';
 
+import { InstallSheet } from '@/components/pwa/InstallSheet';
 import React, { useEffect, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { memberApi } from '@/lib/api/member/member.api';
@@ -223,6 +224,7 @@ export default function MemberPassPage() {
 
   return (
     <div className="min-h-screen bg-[#0A0F0D] text-white font-sans pb-16 selection:bg-emerald-500 selection:text-black">
+      <InstallSheet title="Get your gym pass app" body="Open your membership and check-in pass from your home screen." />
       {/* Top Navbar */}
       <nav className="bg-[#121A15]/80 border-b border-emerald-950 backdrop-blur-md sticky top-0 z-30 px-4 sm:px-6 py-3.5 flex items-center justify-between">
         <div className="flex items-center gap-2.5">

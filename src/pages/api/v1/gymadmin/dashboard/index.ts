@@ -8,6 +8,7 @@ import { can } from '@/lib/gymadmin/permissions';
 
 async function handler(req: GymAuthRequest, res: NextApiResponse) {
   if (req.method !== 'GET') return res.status(405).json({ status: false, message: 'Method Not Allowed' });
+  if (req.user!.role === 'TRAINER') return res.status(403).json({ status: false, code: 'NOT_ALLOWED', message: 'Trainers use the trainer app.' });
   try {
     const ent = await getGymEntitlements(req.user!.gymId);
     const on = (k: string) => Boolean((ent?.enabledFeatures as Record<string, boolean> | undefined)?.[k]);

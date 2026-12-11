@@ -34,6 +34,13 @@ const t12 = (t: string) => {
 };
 
 /** Enquiries: people who visited or called but haven't joined — call them back and turn them into members. */
+/** Follow-up chip colours (late / today / later). */
+const DUE_TONE = {
+  late: 'bg-red-50 text-red-600 dark:bg-red-500/10',
+  today: 'bg-amber-50 text-amber-700 dark:bg-amber-500/10',
+  later: 'bg-sky-50 text-sky-700 dark:bg-sky-500/10',
+} as const;
+
 export default function EnquiriesPage() {
   const { message, modal } = App.useApp();
   const router = useRouter();
@@ -73,13 +80,13 @@ export default function EnquiriesPage() {
 
   const followChip = (r: EnquiryRow) => {
     if (r.status === 'JOINED') return <span className="h-6 px-2 rounded-full bg-[#2fae68]/12 text-[#1f8954] text-[11.5px] font-semibold inline-flex items-center gap-1"><UserCheck className="w-3 h-3" /> Joined</span>;
-    if (r.status === 'LOST') return <span className="h-6 px-2 rounded-full bg-gyment-text/[0.06] text-gyment-muted text-[11.5px] font-semibold inline-flex items-center">Not interested</span>;
-    if (!r.followUpDate) return <span className="h-6 px-2 rounded-full bg-gyment-text/[0.06] text-gyment-muted text-[11.5px] inline-flex items-center">No follow-up set</span>;
+    if (r.status === 'LOST') return <span className="h-6 px-2 rounded-full bg-gyment-text/6 text-gyment-muted text-[11.5px] font-semibold inline-flex items-center">Not interested</span>;
+    if (!r.followUpDate) return <span className="h-6 px-2 rounded-full bg-gyment-text/6 text-gyment-muted text-[11.5px] inline-flex items-center">No follow-up set</span>;
     const t = todayStr();
     const late = r.followUpDate < t;
     const today = r.followUpDate === t;
     return (
-      <span className={`h-6 px-2 rounded-full text-[11.5px] font-semibold inline-flex items-center gap-1 ${late ? 'bg-red-50 text-red-600 dark:bg-red-500/10' : today ? 'bg-amber-50 text-amber-700 dark:bg-amber-500/10' : 'bg-sky-50 text-sky-700 dark:bg-sky-500/10'}`}>
+      <span className={`h-6 px-2 rounded-full text-[11.5px] font-semibold inline-flex items-center gap-1 ${DUE_TONE[late ? 'late' : today ? 'today' : 'later']}`}>
         <CalendarClock className="w-3 h-3" /> {late ? `Was due ${fmtDate(r.followUpDate, false)}` : today ? 'Call today' : `Call ${fmtDate(r.followUpDate, false)}`}
       </span>
     );
@@ -95,7 +102,7 @@ export default function EnquiriesPage() {
       />
       <motion.main variants={dashStagger} initial="hidden" animate="show" className="w-full px-4 sm:px-6 lg:px-8 pt-1 pb-24 md:pb-12 space-y-4">
         <motion.div variants={dashItem} className="flex flex-col sm:flex-row sm:items-center gap-3">
-          <div className="-mx-4 px-4 sm:mx-0 sm:px-0 overflow-x-auto [scrollbar-width:none]"><div className="inline-flex gap-1 p-1 rounded-full g-glass border">
+          <div className="-mx-4 px-4 sm:mx-0 sm:px-0 overflow-x-auto scrollbar-none"><div className="inline-flex gap-1 p-1 rounded-full g-glass border">
             {TABS.map((t) => {
               const on = tab === t.value;
               const n = d?.counts[t.value];
@@ -107,7 +114,7 @@ export default function EnquiriesPage() {
               );
             })}
           </div></div>
-          <div className="relative sm:ml-auto sm:w-[280px]">
+          <div className="relative sm:ml-auto sm:w-70">
             <Search className="absolute z-10 pointer-events-none left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gyment-muted" />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name or mobile" className="w-full h-10 pl-10 pr-3 rounded-full g-glass border text-[14px] text-gyment-text outline-none focus:border-primary" />
           </div>
@@ -117,7 +124,7 @@ export default function EnquiriesPage() {
           {!d ? (
             <RowsSkeleton rows={5} />
           ) : d.items.length ? (
-            <ul className="g-stagger m-0 p-0 list-none divide-y divide-gyment-text/[0.06]">
+            <ul className="g-stagger m-0 p-0 list-none divide-y divide-gyment-text/6">
               {d.items.map((r) => {
                 const open = r.status === 'NEW' || r.status === 'FOLLOW_UP';
                 return (
@@ -181,7 +188,7 @@ export default function EnquiriesPage() {
                           ],
                         }}
                       >
-                        <button type="button" aria-label="More" className="w-9 h-9 rounded-full flex items-center justify-center text-gyment-muted hover:bg-gyment-text/[0.05] cursor-pointer">⋯</button>
+                        <button type="button" aria-label="More" className="w-9 h-9 rounded-full flex items-center justify-center text-gyment-muted hover:bg-gyment-text/5 cursor-pointer">⋯</button>
                       </Dropdown>
                     </div>
                   </li>

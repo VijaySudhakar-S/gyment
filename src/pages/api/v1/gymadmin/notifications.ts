@@ -10,6 +10,7 @@ const istDay = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/K
 
 async function handler(req: GymAuthRequest, res: NextApiResponse) {
   if (req.method !== 'GET') return res.status(405).json({ status: false, message: 'Method Not Allowed' });
+  if (req.user!.role === 'TRAINER') return res.status(403).json({ status: false, code: 'NOT_ALLOWED', message: 'Trainers use the trainer app.' });
   try {
     const db = req.db!;
     const now = new Date();

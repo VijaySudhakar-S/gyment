@@ -11,6 +11,13 @@ import { SettingsSkeleton } from './SettingsKit';
 
 const same = (a: StaffPermissions, b: StaffPermissions) => JSON.stringify(a) === JSON.stringify(b);
 
+/** Trainer app switches (trainers only ever see members assigned to them). */
+const TRAINER_SWITCHES: { key: keyof StaffPermissions['trainer']; label: string; hint: string }[] = [
+  { key: 'checkin', label: 'Check in their members', hint: 'Mark today’s visit for members assigned to them.' },
+  { key: 'phone', label: 'See member phone numbers', hint: 'Call or WhatsApp their members from the trainer app.' },
+  { key: 'health', label: 'Edit health notes', hint: 'Update injuries and medical notes. They can always read them.' },
+];
+
 /** Owner: what front-desk staff may do. Applies to every receptionist login straight away. */
 export function StaffPermissionsSection() {
   const { message } = App.useApp();
@@ -53,8 +60,8 @@ export function StaffPermissionsSection() {
       <div className="px-5 sm:px-6 pt-5 pb-4 border-b border-gyment-text/[0.06] flex items-start gap-3">
         <span className="w-10 h-10 rounded-xl bg-[#2fae68]/12 text-[#1f8954] flex items-center justify-center shrink-0"><ShieldCheck className="w-5 h-5" /></span>
         <div>
-          <h2 className="m-0 text-[16px] font-semibold text-gyment-text">Front desk permissions</h2>
-          <p className="m-0 mt-0.5 text-[13px] text-gyment-muted">What receptionists can do. They can always check members in, add and edit members, collect dues and handle enquiries.</p>
+          <h2 className="m-0 text-[16px] font-semibold text-gyment-text">Staff permissions</h2>
+          <p className="m-0 mt-0.5 text-[13px] text-gyment-muted">What receptionists and trainers can do. Receptionists can always check members in, add and edit members, collect dues and handle enquiries. Trainers only see members assigned to them.</p>
         </div>
       </div>
 
@@ -100,6 +107,20 @@ export function StaffPermissionsSection() {
             </div>
           </div>
         ))}
+        <div>
+          <h3 className="m-0 mb-2 text-[13px] font-semibold text-gyment-muted">Trainers</h3>
+          <div className="rounded-xl border border-gyment-text/[0.08] divide-y divide-gyment-text/[0.06]">
+            {TRAINER_SWITCHES.map((t) => (
+              <label key={t.key} className="flex items-center gap-3 px-4 py-3 cursor-pointer">
+                <span className="flex-1 min-w-0">
+                  <span className="block text-[14px] font-medium text-gyment-text">{t.label}</span>
+                  <span className="block text-[12.5px] text-gyment-muted">{t.hint}</span>
+                </span>
+                <Toggle checked={v.trainer[t.key]} onChange={(on) => setV((x) => (x ? { ...x, trainer: { ...x.trainer, [t.key]: on } } : x))} label={t.label} />
+              </label>
+            ))}
+          </div>
+        </div>
         <p className="m-0 text-[12.5px] text-gyment-muted">Always owner-only: expenses & profit, staff logins, gym details, rules, the GYMENT subscription and this page.</p>
       </div>
 

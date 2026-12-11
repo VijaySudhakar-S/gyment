@@ -19,7 +19,9 @@ const loginStatus = (s: TrainerStatusKey) => (s === 'INACTIVE' ? 'INACTIVE' : 'A
 
 type TrainerRow = Awaited<ReturnType<TenantPrismaClient['trainer']['findFirst']>> & { _count?: { assignedMembers: number } };
 
-function view(t: NonNullable<TrainerRow>, login: Map<string, string>, shared: Set<string>): TrainerItem {
+function view(t: NonNullable<TrainerRow>, login: Map<string, { role: string; status: string }>, shared: Set<string>): TrainerItem {
+  const acc = t.userId ? login.get(t.userId) : undefined;
+  const adminCoach = acc?.role === 'GYM_ADMIN';
   return {
     id: t.id,
     userId: t.userId ?? null,
@@ -30,16 +32,24 @@ function view(t: NonNullable<TrainerRow>, login: Map<string, string>, shared: Se
     bio: t.bio ?? null,
     status: t.status as TrainerStatusKey,
     assignedMembersCount: t._count?.assignedMembers ?? 0,
-    canLogin: !!t.userId && login.get(t.userId) === 'ACTIVE',
-    canResetPassword: !!t.userId && !shared.has(t.userId),
+    canLogin: !!acc && acc.status === 'ACTIVE',
+    // an admin who also coaches changes their password in their own Settings
+    canResetPassword: !!t.userId && !adminCoach && !shared.has(t.userId),
+    adminCoach,
     joinedDate: new Date(t.joinedDate).toISOString(),
   };
 }
 
+/** Each trainer's login at this gym: a TRAINER login, or an admin who also coaches. */
 async function loginMap(gymId: string, userIds: string[]) {
-  if (!userIds.length) return new Map<string, string>();
-  const rows = await adminDB.gymUser.findMany({ where: { gymId, userId: { in: userIds }, role: 'TRAINER' }, select: { userId: true, status: true } });
-  return new Map(rows.map((r) => [r.userId, r.status]));
+  if (!userIds.length) return new Map<string, { role: string; status: string }>();
+  const rows = await adminDB.gymUser.findMany({ where: { gymId, userId: { in: userIds }, role: { in: ['TRAINER', 'GYM_ADMIN'] } }, select: { userId: true, status: true, role: true } });
+  return new Map(rows.map((r) => [r.userId, { role: r.role, status: r.status }]));
+}
+
+/** User ids of this gym's admins (admins who also coach don't count toward the trainer limit). */
+async function adminUserIds(gymId: string) {
+  return (await adminDB.gymUser.findMany({ where: { gymId, role: 'GYM_ADMIN' }, select: { userId: true } })).map((r) => r.userId);
 }
 
 async function decorate(gymId: string, rows: NonNullable<TrainerRow>[]) {
@@ -53,7 +63,8 @@ export async function assertTrainerLimit(db: TenantPrismaClient, gymId: string) 
   if (!ent) throw new TeamError('This gym has no active subscription.', 402, null, 'NO_SUBSCRIPTION');
   const max = limitNumber(ent.limits, 'Max Trainers');
   if (max === null) return;
-  const current = await db.trainer.count({ where: { status: { not: 'INACTIVE' } } });
+  const admins = await adminUserIds(gymId);
+  const current = await db.trainer.count({ where: { status: { not: 'INACTIVE' }, OR: [{ userId: null }, { userId: { notIn: admins } }] } });
   if (current >= max) throw new TeamError(`Your ${ent.planName} plan allows up to ${max} trainers. Upgrade the plan to add more.`, 403, null, 'PLAN_LIMIT_REACHED');
 }
 
@@ -204,4 +215,40 @@ export async function resetTrainerPassword(db: TenantPrismaClient, gymId: string
   }
   await setPassword(t.userId, password, confirm);
   return { id };
+}
+
+/* ───────── admins who also coach ───────── */
+
+/**
+ * Turn "also works as a trainer" on or off for an admin. Same login — a trainer profile is linked to their account.
+ * Off: the profile is removed and their members become unassigned. Doesn't count toward the plan's trainer limit.
+ */
+export async function setAdminCoach(db: TenantPrismaClient, gymId: string, gymUserId: string, on: boolean) {
+  const gu = await adminDB.gymUser.findFirst({ where: { id: gymUserId, gymId }, include: { user: { select: { id: true, name: true, email: true, phone: true } } } });
+  if (!gu) throw new TeamError('Team member not found.', 404);
+  if (gu.role !== 'GYM_ADMIN') throw new TeamError('Only admins can also work as a trainer. Add front-desk staff as trainers separately.', 400);
+  const existing = await db.trainer.findUnique({ where: { userId: gu.userId }, include: { _count: { select: { assignedMembers: true } } } });
+  if (!on) {
+    if (!existing) return { on: false, unassignedMembers: 0 };
+    await db.trainer.delete({ where: { id: existing.id } });
+    return { on: false, unassignedMembers: existing._count.assignedMembers };
+  }
+  if (existing) {
+    if (existing.status === 'INACTIVE') await db.trainer.update({ where: { id: existing.id }, data: { status: 'ACTIVE' } });
+    return { on: true, unassignedMembers: 0 };
+  }
+  const phone = gu.user.phone ? cleanPhone(gu.user.phone) : null;
+  if (!phone) throw new TeamError('Add a 10-digit mobile number to this admin first — trainers need one.', 400, 'phone');
+  await assertPhoneFree(db, phone);
+  await db.trainer.create({
+    data: { userId: gu.userId, name: gu.user.name, email: gu.user.email && !gu.user.email.endsWith('@gyment.internal') ? gu.user.email : null, phone, status: 'ACTIVE' },
+  });
+  return { on: true, unassignedMembers: 0 };
+}
+
+/** Which of these logins also coach (have a linked trainer profile). */
+export async function coachUserIds(db: TenantPrismaClient, userIds: string[]) {
+  if (!userIds.length) return new Set<string>();
+  const rows = await db.trainer.findMany({ where: { userId: { in: userIds }, status: { not: 'INACTIVE' } }, select: { userId: true } });
+  return new Set(rows.map((r) => r.userId!));
 }

@@ -1,10 +1,12 @@
 import { apiClient } from '@/lib/api/axiosClient';
 import type { ApiResponse } from '@/types/api';
-import type { AccountCheck, AccountStatus, CreateStaffPayload, ResetPasswordPayload, StaffList, StaffListQuery, StaffMember, UpdateStaffPayload } from '@/types/team';
+import type { TeamList, TeamListQuery, AccountCheck, AccountStatus, CreateStaffPayload, ResetPasswordPayload, StaffList, StaffListQuery, StaffMember, UpdateStaffPayload } from '@/types/team';
 
 const BASE = '/api/v1/gymadmin/staff';
 
 export const staffApi = {
+  setCoach: async (id: string, on: boolean) => (await apiClient.post<ApiResponse<{ on: boolean; unassignedMembers: number }>>(`${BASE}/${id}/coach`, { on })).data,
+  listTeam: async (q: TeamListQuery) => (await apiClient.get<ApiResponse<TeamList>>('/api/v1/gymadmin/team', { params: q })).data,
   listStaff: async (q: StaffListQuery) => (await apiClient.get<ApiResponse<StaffList>>(BASE, { params: q })).data,
 
   createStaff: async (data: CreateStaffPayload) => (await apiClient.post<ApiResponse<StaffMember>>(BASE, data)).data,

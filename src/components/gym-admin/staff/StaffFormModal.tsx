@@ -18,7 +18,7 @@ const phoneOk = (v: string) => /^(?:\+?91[\s-]?|0)?[6-9]\d{9}$/.test(v.replace(/
 const empty = { name: '', email: '', phone: '', designation: '', role: 'RECEPTIONIST' as StaffRoleKey, password: '', confirmPassword: '' };
 
 /** Add a staff login, or edit one (member != null). */
-export function StaffFormModal({ open, member, onClose, onSaved }: StaffFormModalProps) {
+export function StaffFormModal({ open, member, onClose, onSaved, defaultRole = 'RECEPTIONIST' }: StaffFormModalProps) {
   const { message } = App.useApp();
   const { openCompareModal } = useGymAdmin();
   const isEdit = !!member;
@@ -34,7 +34,7 @@ export function StaffFormModal({ open, member, onClose, onSaved }: StaffFormModa
     if (open) {
       setErrors({});
       setShowPw(false);
-      setF(member ? { ...empty, name: member.name, email: member.email, phone: member.phone, designation: member.designation ?? '', role: member.role } : empty);
+      setF(member ? { ...empty, name: member.name, email: member.email, phone: member.phone, designation: member.designation ?? '', role: member.role } : { ...empty, role: defaultRole });
     }
   }
 

@@ -6,6 +6,7 @@ import { HttpError, BadRequestError, ConflictError } from '@errors/index';
 import config from '@config/index';
 import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
+import { passwordProblem } from '@/lib/auth/password';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'POST') {
@@ -25,6 +26,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     if (confirmPassword !== newPassword) {
       throw new ConflictError(LOGIN.ERROR.PASSWORD_MISMATCH);
     }
+    const weak = passwordProblem(String(newPassword));
+    if (weak) throw new BadRequestError(weak);
 
     const tokenHash = crypto.createHash('sha256').update(id).digest('hex');
     const token = await adminDB.superAdminPasswordResetToken.findFirst({
@@ -47,10 +50,14 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const salt = await bcrypt.genSalt(config.auth.salt || 12);
     const passwordHash = await bcrypt.hash(newPassword, salt);
 
-    await adminDB.superAdminPasswordResetToken.update({
-      where: { id: token.id },
+    // Claim the token atomically so the same link can't be used twice in parallel
+    const claimed = await adminDB.superAdminPasswordResetToken.updateMany({
+      where: { id: token.id, used: false },
       data: { used: true },
     });
+    if (claimed.count !== 1) {
+      throw new BadRequestError(LOGIN.ERROR.INVALID_REFRESH_TOKEN);
+    }
 
     const updated = await adminDB.superAdmin.update({
       where: { id: token.superAdmin.id },

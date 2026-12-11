@@ -3,7 +3,7 @@
 import { WhatsAppIcon } from '@/components/shared/WhatsAppIcon';
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { CalendarCheck, HeartPulse, History, Loader2, Pencil, Printer, QrCode, Receipt, Ruler, Target, Trash2, UserCheck } from 'lucide-react';
+import { HeartPulse, History, Loader2, Pencil, Printer, Receipt, Target, Trash2, UserCheck } from 'lucide-react';
 import { receiptText, waLink } from '@/lib/share/memberMessages';
 import { openReceipt } from '@/lib/share/receipt';
 import type { RunMemberAction } from '@/types/membershipsUi';
@@ -49,23 +49,6 @@ export function PaymentsList({ member }: { member: MemberProfile }) {
   );
 }
 
-export function VisitsList({ member }: { member: MemberProfile }) {
-  if (!member.visits.recent.length) return <EmptyState icon={CalendarCheck} title="No visits yet" body="Check-ins from the Attendance page or the member’s QR code show up here." />;
-  return (
-    <>
-      <p className="m-0 mb-2 text-[12.5px] text-gyment-muted">Last {member.visits.recent.length} check-ins</p>
-      <ul className="g-stagger m-0 p-0 list-none divide-y divide-primary/10">
-        {member.visits.recent.map((v, i) => (
-          <motion.li key={v.id} {...row(i)} className="py-2.5 flex items-center gap-3 text-[13px]">
-            {v.method === 'QR_CODE' ? <QrCode className="w-4 h-4 text-gyment-muted" /> : <UserCheck className="w-4 h-4 text-gyment-muted" />}
-            <span className="flex-1 text-gyment-text">{new Date(v.checkIn).toLocaleString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' })}</span>
-            <span className="text-gyment-muted">{v.method === 'QR_CODE' ? 'QR' : 'Front desk'} · {timeAgo(v.checkIn)}</span>
-          </motion.li>
-        ))}
-      </ul>
-    </>
-  );
-}
 
 export function DetailsPanel({ member, act, onEditHealth }: { member: MemberProfile; act: RunMemberAction; onEditHealth: () => void }) {
   const rows: [string, React.ReactNode][] = [
@@ -151,90 +134,11 @@ function NotesPanel({ member, act }: { member: MemberProfile; act: RunMemberActi
 
 /* ───────── body measurements ───────── */
 
-const MCOLS = [
-  ['weightKg', 'Weight', 'kg'],
-  ['bodyFat', 'Fat', '%'],
-  ['chestCm', 'Chest', 'cm'],
-  ['waistCm', 'Waist', 'cm'],
-  ['hipsCm', 'Hips', 'cm'],
-  ['armsCm', 'Arms', 'cm'],
-] as const;
-
-function WeightChart({ points }: { points: { date: string; v: number }[] }) {
-  if (points.length < 2) return null;
-  const W = 600, H = 150, P = 24;
-  const vs = points.map((p) => p.v);
-  const min = Math.min(...vs) - 1, max = Math.max(...vs) + 1;
-  const x = (i: number) => P + (i * (W - 2 * P)) / (points.length - 1);
-  const y = (v: number) => P / 2 + ((max - v) * (H - P)) / (max - min);
-  const d = points.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.v).toFixed(1)}`).join(' ');
-  return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-37.5" role="img" aria-label="Weight over time">
-      <path d={`${d} L${x(points.length - 1)},${H} L${x(0)},${H} Z`} fill="#2fae68" opacity="0.1" />
-      <motion.path d={d} fill="none" stroke="#1f8954" strokeWidth="2.5" strokeLinejoin="round" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.8 }} />
-      {points.map((p, i) => (
-        <g key={p.date}>
-          <circle cx={x(i)} cy={y(p.v)} r="4" fill="#fff" stroke="#1f8954" strokeWidth="2" />
-          {(i === 0 || i === points.length - 1) && <text x={x(i)} y={y(p.v) - 10} textAnchor={i === 0 ? 'start' : 'end'} fontSize="12" fontWeight="600" fill="currentColor">{p.v} kg</text>}
-        </g>
-      ))}
-    </svg>
-  );
-}
-
-export function ProgressPanel({ member, act, onAdd }: { member: MemberProfile; act: RunMemberAction; onAdd: () => void }) {
-  const list = member.measurements;
-  const weights = list.filter((x) => x.weightKg != null).map((x) => ({ date: x.date, v: x.weightKg! }));
-  const change = weights.length >= 2 ? Math.round((weights[weights.length - 1].v - weights[0].v) * 10) / 10 : null;
-  const addBtn = (
-    <button type="button" onClick={onAdd} className="h-9 px-4 rounded-xl bg-[#1f8954] hover:bg-[#1a7547] text-white text-[13px] font-semibold inline-flex items-center gap-1.5 cursor-pointer">
-      <Ruler className="w-4 h-4" /> Record
-    </button>
-  );
-  if (!list.length) return <EmptyState icon={Ruler} title="No measurements yet" body="Record weight and body measurements to track the member’s progress over time." action={addBtn} />;
-  return (
-    <div className="space-y-4 pt-1">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="text-[13.5px] text-gyment-text">
-          {weights.length ? <>Now <b>{weights[weights.length - 1].v} kg</b></> : 'No weight recorded'}
-          {change != null && <span className={`ml-2 font-semibold ${change < 0 ? 'text-[#1f8954]' : change > 0 ? 'text-amber-600' : 'text-gyment-muted'}`}>{change > 0 ? '+' : ''}{change} kg since {fmtDate(`${weights[0].date}T00:00:00+05:30`)}</span>}
-        </div>
-        {addBtn}
-      </div>
-      <div className="text-gyment-text"><WeightChart points={weights} /></div>
-      <div className="overflow-x-auto">
-        <table className="w-full text-[13px] tabular-nums">
-          <thead>
-            <tr className="text-left text-[12px] text-gyment-muted">
-              <th className="py-2 font-medium">Date</th>
-              {MCOLS.map(([k, l, u]) => <th key={k} className="py-2 font-medium">{l} <span className="font-normal">({u})</span></th>)}
-              <th />
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-primary/10">
-            {[...list].reverse().map((r) => (
-              <tr key={r.id} className="group">
-                <td className="py-2.5 text-gyment-text whitespace-nowrap">{fmtDate(`${r.date}T00:00:00+05:30`)}</td>
-                {MCOLS.map(([k]) => <td key={k} className="py-2.5 text-gyment-text">{r[k] ?? <span className="text-gyment-muted">—</span>}</td>)}
-                <td className="py-2.5 text-right">
-                  <button type="button" aria-label="Delete entry" onClick={() => act({ action: 'delete_measurement', measurementId: r.id })} className="w-7 h-7 rounded-lg inline-flex items-center justify-center text-gyment-muted opacity-0 group-hover:opacity-100 focus:opacity-100 hover:text-danger cursor-pointer">
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  );
-}
-
 /* ───────── history ───────── */
 
 const TONE: Record<string, string> = {
   renew: 'bg-primary', payment: 'bg-[#2fae68]', plan_change: 'bg-primary', cancel: 'bg-stone-400', freeze: 'bg-sky-500', unfreeze: 'bg-sky-300',
-  extend: 'bg-violet-500', trainer: 'bg-violet-400', checkin: 'bg-gyment-text/30', checkin_removed: 'bg-red-300', health: 'bg-red-400', measure: 'bg-amber-400',
+  extend: 'bg-violet-500', trainer: 'bg-violet-400', checkin: 'bg-gyment-text/30', checkin_removed: 'bg-red-300', health: 'bg-red-400', measure: 'bg-amber-400', workout: 'bg-emerald-500', note: 'bg-sky-400', profile: 'bg-violet-300',
 };
 
 export function HistoryList({ member }: { member: MemberProfile }) {

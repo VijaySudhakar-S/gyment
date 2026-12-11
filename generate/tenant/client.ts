@@ -111,3 +111,8 @@ export type Expense = Prisma.ExpenseModel
  * A walk-in or call from someone who hasn't joined yet.
  */
 export type Enquiry = Prisma.EnquiryModel
+/**
+ * Model WorkoutTemplate
+ * A ready-made workout plan any trainer in the gym can copy onto a member in one tap.
+ */
+export type WorkoutTemplate = Prisma.WorkoutTemplateModel

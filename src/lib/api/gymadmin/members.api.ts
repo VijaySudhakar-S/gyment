@@ -1,9 +1,10 @@
 import { apiClient } from '@/lib/api/axiosClient';
 import { ApiResponse } from '@/types/api';
 import { GymMember } from '@/types/gymAdmin';
-import type { MemberAction, CollectPayload, CreateMemberPayload, MemberList, MemberListQuery, MemberProfile, RenewPayload, UpdateMemberPayload } from '@/types/memberships';
+import type { CheckInMonth, MemberAction, CollectPayload, CreateMemberPayload, MemberList, MemberListQuery, MemberProfile, RenewPayload, UpdateMemberPayload } from '@/types/memberships';
 
 export const membersApi = {
+  checkIns: async (id: string, month: string) => (await apiClient.get<ApiResponse<CheckInMonth>>(`/api/v1/gymadmin/members/${id}/checkins`, { params: { month } })).data,
   /** Everything the member page needs. */
   getProfile: async (id: string) => (await apiClient.get<ApiResponse<MemberProfile>>(`/api/v1/gymadmin/members/${id}/profile`)).data,
 

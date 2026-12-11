@@ -49,6 +49,8 @@ export interface StaffMember {
   canResetPassword: boolean;
   lastLogin: string | null;
   createdAt: string;
+  /** admin who also works as a trainer (has a linked trainer profile) */
+  coach?: boolean;
 }
 
 export interface StaffCounts {
@@ -109,6 +111,8 @@ export interface TrainerItem {
   assignedMembersCount: number;
   canLogin: boolean;
   canResetPassword: boolean;
+  /** a gym admin who also coaches (same login) */
+  adminCoach: boolean;
   joinedDate: string;
 }
 
@@ -153,4 +157,26 @@ export interface UpdateTrainerPayload {
   specialization?: string | null;
   bio?: string | null;
   status?: TrainerStatusKey;
+}
+
+/* ── Team (All tab): staff and trainers in one list ── */
+
+export type TeamRow = { kind: 'trainer'; item: TrainerItem } | { kind: 'staff'; item: StaffMember };
+
+export interface TeamCounts {
+  all: number;
+  active: number;
+  inactive: number;
+  trainers: number;
+  frontDesk: number;
+  admins: number;
+}
+
+export type TeamList = PagedList<TeamRow, TeamCounts>;
+
+export interface TeamListQuery {
+  page?: number;
+  pageSize?: number;
+  search?: string;
+  status?: 'all' | 'active' | 'inactive';
 }

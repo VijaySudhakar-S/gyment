@@ -92,7 +92,7 @@ function searchWhere(search: string): Prisma.MemberWhereInput {
 
 export async function listMembers(
   db: TenantPrismaClient,
-  q: Required<Pick<MemberListQuery, 'state' | 'dues'>> & { planId: string; trainerId: string; search: string; page: number; pageSize: number },
+  q: Required<Pick<MemberListQuery, 'state' | 'dues' | 'workout'>> & { planId: string; trainerId: string; search: string; page: number; pageSize: number },
 ): Promise<MemberList> {
   const now = new Date();
   const SOON_DAYS = (await getRules(db)).reminderDays;
@@ -101,17 +101,19 @@ export async function listMembers(
   if (q.planId) filters.push({ subscriptions: { some: { planId: q.planId, status: { in: ['ACTIVE', 'PENDING'] }, endDate: { gte: now } } } });
   if (q.trainerId) filters.push(q.trainerId === 'none' ? { assignedTrainerId: null } : { assignedTrainerId: q.trainerId });
   if (q.dues === 'yes') filters.push({ subscriptions: { some: { ...LIVE, balanceAmount: { gt: 0 } } } });
+  if (q.workout === 'none') filters.push({ status: { not: 'INACTIVE' }, workoutPlans: { none: { isActive: true } } });
   const base: Prisma.MemberWhereInput = filters.length ? { AND: filters } : {};
   const where: Prisma.MemberWhereInput = q.state === 'all' ? base : { AND: [base, stateWhere(q.state, now, SOON_DAYS)] };
 
   const states: MemberStateKey[] = ['active', 'expiring', 'expired', 'no_plan', 'inactive'];
-  const [total, all, withDues, ...perState] = await Promise.all([
+  const [total, all, withDues, noWorkout, ...perState] = await Promise.all([
     db.member.count({ where }),
     db.member.count({ where: base }),
     db.member.count({ where: { AND: [base, { subscriptions: { some: { ...LIVE, balanceAmount: { gt: 0 } } } }] } }),
+    db.member.count({ where: { AND: [base, { status: { not: 'INACTIVE' }, workoutPlans: { none: { isActive: true } } }] } }),
     ...states.map((s) => db.member.count({ where: { AND: [base, stateWhere(s, now, SOON_DAYS)] } })),
   ]);
-  const counts = { all, withDues, ...Object.fromEntries(states.map((s, i) => [s, perState[i]])) } as MemberCounts;
+  const counts = { all, withDues, noWorkout, ...Object.fromEntries(states.map((s, i) => [s, perState[i]])) } as MemberCounts;
 
   const meta = pageMeta(total, q.page, q.pageSize);
   const rows = await db.member.findMany({

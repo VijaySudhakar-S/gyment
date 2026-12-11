@@ -70,7 +70,7 @@ export async function checkInBlock(db: Db, memberId: string): Promise<string | n
 const dayRange = (day: string) => ({ gte: dayStart(day), lt: new Date(dayStart(day).getTime() + DAY) });
 
 /** Mark a visit for today (default) or a missed day in the last 6 weeks. */
-export async function checkIn(db: TenantPrismaClient, memberId: string, actor: string, body: { day?: string }) {
+export async function checkIn(db: TenantPrismaClient, memberId: string, actor: string, body: { day?: string }, via: 'desk' | 'trainer' = 'desk') {
   const todayKey = istDay(new Date());
   const day = str(body.day) || todayKey;
   const d = parseDay(day, 'day');
@@ -84,7 +84,7 @@ export async function checkIn(db: TenantPrismaClient, memberId: string, actor: s
   if (exists) throw new InputError(`Already checked in on ${nice(d)}.`, 409);
   const at = day === todayKey ? new Date() : new Date(`${day}T12:00:00+05:30`);
   const a = await db.attendance.create({ data: { memberId, date: at, checkIn: at, method: 'MANUAL', status: 'PRESENT', notes: day === todayKey ? null : 'Added later' } });
-  await logActivity(db, memberId, 'checkin', day === todayKey ? 'Checked in at the front desk' : `Added a missed check-in for ${nice(d)}`, actor);
+  await logActivity(db, memberId, 'checkin', day === todayKey ? (via === 'trainer' ? 'Checked in by their trainer' : 'Checked in at the front desk') : `Added a missed check-in for ${nice(d)}`, actor);
   return { id: a.id, checkIn: a.checkIn.toISOString(), day };
 }
 
@@ -248,10 +248,10 @@ export async function updateHealth(db: TenantPrismaClient, memberId: string, act
   return { ok: true };
 }
 
-export async function addNote(db: TenantPrismaClient, memberId: string, actor: string, body: { body?: unknown }) {
+export async function addNote(db: TenantPrismaClient, memberId: string, actor: string, body: { body?: unknown }, authorId?: string) {
   const text = str(body.body);
   if (!text) throw new InputError('Write something first.', 400, 'body');
-  const n = await db.memberNote.create({ data: { memberId, body: text.slice(0, 1000), authorName: actor } });
+  const n = await db.memberNote.create({ data: { memberId, body: text.slice(0, 1000), authorName: actor, authorId: authorId ?? null } });
   return { id: n.id };
 }
 

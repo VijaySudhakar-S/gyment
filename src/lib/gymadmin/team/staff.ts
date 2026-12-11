@@ -90,9 +90,12 @@ export async function listStaff(gymId: string, meId: string, q: Required<Pick<St
   const counts: StaffCounts = { all: 0, active: 0, inactive: 0, admins: 0, frontDesk: 0 };
   for (const g of grouped) {
     const n = g._count._all;
-    counts.all += n;
-    if (g.status === 'ACTIVE') counts.active += n;
-    else counts.inactive += n;
+    // all/active/inactive follow the role tab; admins/frontDesk always cover everyone
+    if (q.role === 'all' || g.role === q.role) {
+      counts.all += n;
+      if (g.status === 'ACTIVE') counts.active += n;
+      else counts.inactive += n;
+    }
     if (g.role === 'GYM_ADMIN') counts.admins += n;
     else counts.frontDesk += n;
   }

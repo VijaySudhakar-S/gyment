@@ -1,5 +1,6 @@
 'use client';
 
+import { markJustLoggedIn } from '@/components/pwa/InstallSheet';
 import { loadLogo } from '@/lib/gymadmin/logoCache';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -61,11 +62,12 @@ export default function GymLoginPage() {
 
       const { data } = result;
       tokenStorage.setSession({ token: data.token, refreshToken: data.refreshtoken, user: data.user });
+      markJustLoggedIn();
       try { sessionStorage.setItem('gyment_intro', '1'); localStorage.removeItem('gyment_logo'); } catch {}
       void loadLogo();
 
       if (data.user.role === 'RECEPTIONIST') router.push('/attendance');
-      else if (data.user.role === 'TRAINER') router.push('/trainers');
+      else if (data.user.role === 'TRAINER') router.push('/trainer');
       else router.push('/dashboard');
     } catch (err: any) {
       const msg = err?.message || 'Invalid email or password.';
@@ -83,10 +85,11 @@ export default function GymLoginPage() {
       if (result.requiresGymSelection) return;
       const { data } = result;
       tokenStorage.setSession({ token: data.token, refreshToken: data.refreshtoken, user: data.user });
+      markJustLoggedIn();
       try { sessionStorage.setItem('gyment_intro', '1'); localStorage.removeItem('gyment_logo'); } catch {}
       void loadLogo();
       if (data.user.role === 'RECEPTIONIST') router.push('/attendance');
-      else if (data.user.role === 'TRAINER') router.push('/trainers');
+      else if (data.user.role === 'TRAINER') router.push('/trainer');
       else router.push('/dashboard');
     } catch (err: any) {
       setFormError(err?.message || 'Failed to select gym. Please try again.');

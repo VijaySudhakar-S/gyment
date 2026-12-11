@@ -1,4 +1,5 @@
 import type { NextApiResponse } from 'next';
+import { logActivity } from '@/lib/gymadmin/members/actions';
 import type { Prisma } from '@tenantDB/index';
 import { withPlan } from '@helpers/entitlements';
 import { withGymAuth, GymAuthRequest } from '@helpers/withGymAuth';
@@ -22,12 +23,12 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
 
     const plan = await workouts.findUnique({
       where: { id },
-      select: { id: true, member: { select: { assignedTrainerId: true } } },
+      select: { id: true, title: true, memberId: true, member: { select: { assignedTrainerId: true } } },
     });
     if (!plan) return res.status(404).json({ status: false, message: 'Workout plan not found' });
 
     if (role === 'TRAINER') {
-      const t = await db.trainer.findFirst({ where: { userId: req.user!.id }, select: { id: true } });
+      const t = await db.trainer.findFirst({ where: { userId: req.user!.id, status: { not: 'INACTIVE' } }, select: { id: true } });
       if (!t || plan.member.assignedTrainerId !== t.id) {
         return res.status(403).json({ status: false, message: 'You can only manage workouts for members assigned to you.' });
       }
@@ -35,6 +36,7 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
 
     if (req.method === 'DELETE') {
       await workouts.delete({ where: { id } });
+      await logActivity(db, plan.memberId, 'workout', `Deleted the workout plan “${plan.title}”`, req.user!.name);
       return res.status(200).json({ status: true, message: 'Workout plan deleted' });
     }
 
@@ -44,6 +46,7 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
       data: { ...data, exercises: data.exercises as unknown as Prisma.InputJsonValue | undefined },
       include: { trainer: { select: { id: true, name: true } } },
     });
+    await logActivity(db, plan.memberId, 'workout', `Updated the workout plan “${updated.title}”`, req.user!.name);
     return res.status(200).json({ status: true, message: 'Workout plan updated', data: updated });
   } catch (error) {
     const code = (error as { statusCode?: number })?.statusCode || 500;

@@ -4,7 +4,6 @@ import React, { useState } from 'react';
 import { App } from 'antd';
 import { motion } from 'framer-motion';
 import { Plus, RefreshCw, UsersRound } from 'lucide-react';
-import { GymAdminTopbar } from '@/components/gym-admin/layout/GymAdminTopbar';
 import { dashItem, dashStagger } from '@/components/shared/DashboardKit';
 import { ListToolbar } from '@/components/gym-admin/shared/list/ListToolbar';
 import { EmptyState, PillButton, SkeletonRows, ListPagination } from '@/components/gym-admin/shared/list/ListKit';
@@ -13,21 +12,31 @@ import { PasswordResetModal } from '@/components/gym-admin/team/PasswordResetMod
 import { StaffTable } from '@/components/gym-admin/staff/StaffTable';
 import { StaffFormModal } from '@/components/gym-admin/staff/StaffFormModal';
 import { useGymAdmin } from '@/context/GymAdminContext';
+import { useCoachToggle } from '@/hooks/useCoachToggle';
 import { usePagedQuery } from '@/hooks/usePagedQuery';
 import { staffApi } from '@/lib/api/gymadmin/staff.api';
-import type { StaffList, StaffMember } from '@/types/team';
+import type { StaffList, StaffMember, StaffRoleKey } from '@/types/team';
 
 type StatusFilter = 'all' | 'active' | 'inactive';
 type Confirm = { kind: 'toggle' | 'remove'; member: StaffMember } | null;
 
-export default function GymAdminStaffPage() {
+export function StaffView({ addReq, role: only = 'all' }: { addReq: { n: number; role: StaffRoleKey } | null; role?: 'all' | StaffRoleKey }) {
   const { message } = App.useApp();
-  const { staffLimitText, openCompareModal } = useGymAdmin();
-  const list = usePagedQuery<StaffList, { status: StatusFilter }>((q) => staffApi.listStaff(q), { status: 'all' });
+  const { openCompareModal } = useGymAdmin();
+  const list = usePagedQuery<StaffList, { status: StatusFilter; role: 'all' | StaffRoleKey }>((q) => staffApi.listStaff(q), { status: 'all', role: only });
+  const coach = useCoachToggle(() => list.reload());
 
   const [form, setForm] = useState<{ open: boolean; member: StaffMember | null }>({ open: false, member: null });
   const [confirm, setConfirm] = useState<Confirm>(null);
   const [pwFor, setPwFor] = useState<StaffMember | null>(null);
+  const [role, setRole] = useState<StaffRoleKey>('RECEPTIONIST');
+  // "Add to team" on the Team page asks for a role, then opens this form
+  const [seenReq, setSeenReq] = useState(0);
+  if (addReq && addReq.n !== seenReq) {
+    setSeenReq(addReq.n);
+    setRole(addReq.role);
+    setForm({ open: true, member: null });
+  }
 
   const data = list.data;
   const counts = data?.counts;
@@ -57,21 +66,11 @@ export default function GymAdminStaffPage() {
 
   return (
     <>
-      <GymAdminTopbar
-        title="Staff"
-        fab={[{ icon: Plus, label: 'Add staff', onClick: () => setForm({ open: true, member: null }) }]}
-        subtitle={`People who can sign in to your gym portal${staffLimitText ? ` · ${staffLimitText}` : ""}`}
-        actions={
-          <PillButton onClick={() => setForm({ open: true, member: null })} icon={Plus}>
-            Add staff
-          </PillButton>
-        }
-      />
 
-      <motion.main variants={dashStagger} initial="hidden" animate="show" className="w-full px-4 sm:px-6 lg:px-8 pt-1 pb-24 md:pb-12 space-y-4">
+      <motion.div variants={dashStagger} initial="hidden" animate="show" className="space-y-4">
         <motion.div variants={dashItem}>
           <ListToolbar
-            id="staff"
+            id={`staff-${only}`}
             search={list.search}
             onSearch={list.setSearch}
             searching={list.searching}
@@ -116,7 +115,7 @@ export default function GymAdminStaffPage() {
                 title="No staff yet"
                 body="Add front-desk staff or another admin so they can sign in and help run the gym."
                 action={
-                  <PillButton onClick={() => setForm({ open: true, member: null })} icon={Plus}>
+                  <PillButton onClick={() => { setRole('RECEPTIONIST'); setForm({ open: true, member: null }); }} icon={Plus}>
                     Add staff
                   </PillButton>
                 }
@@ -125,6 +124,7 @@ export default function GymAdminStaffPage() {
           ) : (
             <>
               <StaffTable
+                onCoach={coach}
                 items={items}
                 onEdit={(m) => setForm({ open: true, member: m })}
                 onToggle={(m) => setConfirm({ kind: 'toggle', member: m })}
@@ -135,9 +135,9 @@ export default function GymAdminStaffPage() {
             </>
           )}
         </motion.section>
-      </motion.main>
+      </motion.div>
 
-      <StaffFormModal open={form.open} member={form.member} onClose={() => setForm({ open: false, member: null })} onSaved={() => list.reload()} />
+      <StaffFormModal open={form.open} member={form.member} defaultRole={role} onClose={() => setForm({ open: false, member: null })} onSaved={() => list.reload()} />
 
       <ConfirmDialog
         open={!!confirm}

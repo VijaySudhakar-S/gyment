@@ -6,6 +6,10 @@ import { HttpError, NotFoundError, ConflictError, BadRequestError } from '@error
 import { UserStatus, GymRole } from '@adminDB/index';
 import { withSuperAdminAuth } from '@helpers/withSuperAdminAuth';
 import { UserResponseDTO } from '@interface/user';
+import { assertCanBeTrainer, ensureTrainerProfile, removeTrainerProfile, syncTrainerProfile } from '@/lib/gymadmin/team/trainerSync';
+
+const schemaOf = async (gymId: string) =>
+  (await adminDB.gym.findUnique({ where: { id: gymId }, select: { schemaName: true } }))?.schemaName ?? null;
 
 async function handler(req: NextApiRequest, res: NextApiResponse) {
   const { id } = req.query;
@@ -207,7 +211,7 @@ async function handleUpdate(id: string, req: NextApiRequest, res: NextApiRespons
 
       const user = await adminDB.user.findUnique({
         where: { id },
-        select: { id: true, email: true, phone: true, gymMemberships: { select: { id: true, gymId: true, role: true } } },
+        select: { id: true, name: true, email: true, phone: true, gymMemberships: { select: { id: true, gymId: true, role: true } } },
       });
       if (!user) throw new NotFoundError(USER_MANAGEMENT.ERROR.NOT_FOUND);
 
@@ -225,6 +229,21 @@ async function handleUpdate(id: string, req: NextApiRequest, res: NextApiRespons
         (membershipGymId && user.gymMemberships.find((m) => m.gymId === membershipGymId)) ||
         (!membershipGymId && user.gymMemberships.length === 1 ? user.gymMemberships[0] : undefined);
       if (membershipGymId && !target) throw new NotFoundError('This user is not a member of that gym');
+
+      // Work out the gym role before and after this edit, to keep trainer profiles in step
+      const before = target ? { gymId: target.gymId, role: target.role as string } : null;
+      let after = before;
+      if (target && (role || gymId)) after = { gymId: gymId || target.gymId, role: role || target.role };
+      else if (!target && user.gymMemberships.length === 0 && gymId) after = { gymId, role: role || 'GYM_ADMIN' };
+      const sameTrainer = before?.role === 'TRAINER' && after?.role === 'TRAINER' && before.gymId === after.gymId;
+      const account = {
+        id: user.id,
+        name: updateUserData.name ?? user.name,
+        email: updateUserData.email ?? user.email,
+        phone: updateUserData.phone ?? user.phone,
+      };
+      const afterSchema = after?.role === 'TRAINER' && !sameTrainer ? await schemaOf(after.gymId) : null;
+      if (afterSchema) await assertCanBeTrainer(afterSchema, account);
 
       const resultGymId = await adminDB.$transaction(async (tx) => {
         if (Object.keys(updateUserData).length) {
@@ -259,6 +278,19 @@ async function handleUpdate(id: string, req: NextApiRequest, res: NextApiRespons
         }
         return target?.gymId ?? null;
       });
+
+      // Trainer profiles live in each gym's own schema (outside the transaction above)
+      if (before?.role === 'TRAINER' && !sameTrainer) {
+        const oldSchema = await schemaOf(before.gymId);
+        if (oldSchema) await removeTrainerProfile(oldSchema, id);
+      }
+      if (afterSchema) await ensureTrainerProfile(afterSchema, account);
+      if (updateUserData.name || updateUserData.email || updateUserData.phone) {
+        for (const m of user.gymMemberships.filter((x) => x.role === 'TRAINER' && !(before?.gymId === x.gymId && !sameTrainer))) {
+          const sch = await schemaOf(m.gymId);
+          if (sch) await syncTrainerProfile(sch, account);
+        }
+      }
 
       const finalUser = await adminDB.user.findUnique({
         where: { id },
@@ -416,6 +448,7 @@ async function handleDelete(id: string, req: NextApiRequest, res: NextApiRespons
       // gym only; the login is deleted when it was their last gym (or no gymId).
       const gymIdParam = typeof req.query.gymId === 'string' && req.query.gymId ? req.query.gymId : '';
 
+      const removedTrainerGyms: string[] = [];
       const message = await adminDB.$transaction(async (tx) => {
         const user = await tx.user.findUnique({
           where: { id },
@@ -428,13 +461,21 @@ async function handleDelete(id: string, req: NextApiRequest, res: NextApiRespons
           if (!membership) throw new NotFoundError('This user is not a member of that gym');
           await assertNotLastGymAdmin(tx, membership);
           await tx.gymUser.delete({ where: { id: membership.id } });
+          if (membership.role === 'TRAINER') removedTrainerGyms.push(membership.gymId);
           return `Removed from ${membership.gym.name}. Their login stays active for their other gyms.`;
         }
 
         for (const m of user.gymMemberships) await assertNotLastGymAdmin(tx, m);
         await tx.user.delete({ where: { id } }); // memberships cascade
+        removedTrainerGyms.push(...user.gymMemberships.filter((m) => m.role === 'TRAINER').map((m) => m.gymId));
         return USER_MANAGEMENT.SUCCESS.DELETED;
       });
+
+      // Same as "Remove trainer" on the gym's Trainers page: profile removed, members unassigned
+      for (const gid of removedTrainerGyms) {
+        const sch = await schemaOf(gid);
+        if (sch) await removeTrainerProfile(sch, id).catch((e) => LoggerInstance.error('Trainer profile cleanup failed: %o', e?.message || e));
+      }
 
       return res.status(200).json({ status: true, message, data: { id } });
     }

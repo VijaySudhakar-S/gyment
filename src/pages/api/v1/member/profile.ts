@@ -29,6 +29,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     } catch (err: any) {
       return res.status(401).json({ status: false, message: 'Session expired. Please log in again.' });
     }
+      // a refresh token must never be accepted as an access token
+      if (decoded?.typ === 'refresh') {
+        return res.status(401).json({ status: false, message: 'Session expired. Please log in again.' });
+      }
 
     const { id: memberId, domain: gymId } = decoded;
 

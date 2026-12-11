@@ -1,12 +1,10 @@
 'use client';
 
 import { useRestricted } from '@/hooks/useRestricted';
-import { useGymRole } from '@/hooks/useGymRole';
 import React, { useState } from 'react';
 import { App } from 'antd';
 import { motion } from 'framer-motion';
 import { Dumbbell, Plus, RefreshCw } from 'lucide-react';
-import { GymAdminTopbar } from '@/components/gym-admin/layout/GymAdminTopbar';
 import { dashItem, dashStagger } from '@/components/shared/DashboardKit';
 import { ListToolbar } from '@/components/gym-admin/shared/list/ListToolbar';
 import { EmptyState, PillButton, SkeletonRows, ListPagination } from '@/components/gym-admin/shared/list/ListKit';
@@ -20,37 +18,31 @@ import type { TrainerItem, TrainerList } from '@/types/team';
 
 type StatusFilter = 'all' | 'active' | 'on_leave' | 'inactive';
 
-export default function GymAdminTrainersPage() {
+export function TrainersView({ addReq }: { addReq: { n: number } | null }) {
   const { message } = App.useApp();
   const list = usePagedQuery<TrainerList, { status: StatusFilter }>((q) => trainersApi.listTrainers(q), { status: 'all' });
 
   const [form, setForm] = useState<{ open: boolean; trainer: TrainerItem | null }>({ open: false, trainer: null });
   const [removing, setRemoving] = useState<TrainerItem | null>(null);
   const [pwFor, setPwFor] = useState<TrainerItem | null>(null);
+  const [seenReq, setSeenReq] = useState(0);
+  if (addReq && addReq.n !== seenReq) {
+    setSeenReq(addReq.n);
+    setForm({ open: true, trainer: null });
+  }
 
   const data = list.data;
   const counts = data?.counts;
   const items = data?.items ?? [];
   const filtered = !!list.search || list.filters.status !== 'all';
   const openAdd = () => setForm({ open: true, trainer: null });
-  const { isAdmin: isOwner } = useGymRole();
   const r = useRestricted();
   const add = r.lock('owner', 'Adding and editing trainers', openAdd);
 
   return (
     <>
-      <GymAdminTopbar
-        title="Trainers"
-        fab={[{ icon: Plus, label: 'Add trainer', onClick: add }]}
-        subtitle="Your coaches, their logins and the members assigned to them."
-        actions={
-          <PillButton onClick={add} icon={Plus}>
-            Add trainer
-          </PillButton>
-        }
-      />
 
-      <motion.main variants={dashStagger} initial="hidden" animate="show" className="w-full px-4 sm:px-6 lg:px-8 pt-1 pb-24 md:pb-12 space-y-4">
+      <motion.div variants={dashStagger} initial="hidden" animate="show" className="space-y-4">
         <motion.div variants={dashItem}>
           <ListToolbar
             id="trainers"
@@ -105,7 +97,7 @@ export default function GymAdminTrainersPage() {
             </>
           )}
         </motion.section>
-      </motion.main>
+      </motion.div>
 
       <TrainerFormModal open={form.open} trainer={form.trainer} onClose={() => setForm({ open: false, trainer: null })} onSaved={() => list.reload()} />
 

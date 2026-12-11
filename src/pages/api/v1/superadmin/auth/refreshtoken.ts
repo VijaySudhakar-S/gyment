@@ -3,7 +3,7 @@ import LoggerInstance from '@loaders/logger';
 import { adminDB } from '@loaders/prisma';
 import { LOGIN } from '@responseMessages/superadmin';
 import { HttpError, NotFoundError } from '@errors/index';
-import { generateLoginToken, verifyToken } from '@helpers/index';
+import { generateLoginToken, verifyRefreshToken } from '@helpers/index';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'POST') {
@@ -17,7 +17,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     }
 
     LoggerInstance.info('Refreshing SuperAdmin Token');
-    const { tokenDetails } = await verifyToken(refreshToken);
+    const tokenDetails = await verifyRefreshToken(refreshToken);
+    if (tokenDetails.role !== 'SUPER_ADMIN') {
+      throw new NotFoundError(LOGIN.ERROR.USER_NOT_FOUND);
+    }
 
     const admin = await adminDB.superAdmin.findUnique({
       where: { id: tokenDetails.id, isActive: true },

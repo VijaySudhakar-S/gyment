@@ -1,7 +1,8 @@
 'use client';
 
-import React from 'react';
-import { Download } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Download, Dumbbell } from 'lucide-react';
+import { trainerApi } from '@/lib/api/trainer/trainer.api';
 import { useInstallApp } from '@/hooks/useInstallApp';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -28,6 +29,16 @@ export const GymAdminProfileMenu: React.FC<GymAdminProfileMenuProps> = ({ isOpen
   const user = typeof window !== 'undefined' ? tokenStorage.getUser() : null;
   const fromBottom = !!className; // sidebar footer opens upward
   const role = ROLE[String(user?.role)] ?? '';
+  // admins who also coach get a shortcut to the trainer app (same login)
+  const [coach, setCoach] = useState(false);
+  useEffect(() => {
+    if (!isOpen || user?.role !== 'GYM_ADMIN') return;
+    let alive = true;
+    trainerApi.me().then(() => alive && setCoach(true)).catch(() => alive && setCoach(false));
+    return () => {
+      alive = false;
+    };
+  }, [isOpen, user?.role]);
 
   const logout = () => {
     onClose();
@@ -57,6 +68,11 @@ export const GymAdminProfileMenu: React.FC<GymAdminProfileMenuProps> = ({ isOpen
             </div>
           </div>
           <div className="my-1 border-t border-gyment-text/[0.07]" />
+          {coach && (
+            <button type="button" role="menuitem" onClick={() => { onClose(); router.push('/trainer'); }} className={item}>
+              <Dumbbell className="w-4 h-4 text-gyment-muted" /> Open trainer app
+            </button>
+          )}
           {user?.role === 'GYM_ADMIN' && (
             <Link href="/settings?tab=gym" onClick={onClose} className={`${item} !text-gyment-text`} role="menuitem">
               <Building2 className="w-4 h-4 text-gyment-muted" /> Gym profile

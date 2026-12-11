@@ -1,9 +1,16 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import LoggerInstance from '@loaders/logger';
 import { adminDB } from '@loaders/prisma';
-import { LOGIN } from '@responseMessages/superadmin';
-import { HttpError, BadRequestError } from '@errors/index';
+import config from '@config/index';
 import crypto from 'crypto';
+
+/**
+ * POST { email } — starts a super admin password reset.
+ * The reset token is NEVER returned in the response: it must reach the admin by email.
+ * The reply is the same whether or not the email exists, so this can't be used to find accounts.
+ * Until an email sender is wired up, the reset link is written to the server log in development only.
+ */
+const GENERIC = 'If this email belongs to a Super Admin, a password reset link has been sent.';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'POST') {
@@ -17,49 +24,32 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     }
 
     const trimmedEmail = String(email).trim().toLowerCase();
-    LoggerInstance.info('SuperAdmin forgot password request: %s', trimmedEmail);
+    const admin = await adminDB.superAdmin.findUnique({ where: { email: trimmedEmail } });
 
-    const admin = await adminDB.superAdmin.findUnique({
-      where: { email: trimmedEmail },
-    });
+    if (admin && admin.isActive) {
+      const rawToken = crypto.randomBytes(32).toString('hex');
+      const tokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
+      const expiresAt = new Date(Date.now() + 15 * 60 * 1000); // 15 mins expiry
 
-    if (!admin) {
-      throw new BadRequestError(LOGIN.ERROR.USER_NOT_FOUND);
+      // One live link at a time
+      await adminDB.superAdminPasswordResetToken.updateMany({
+        where: { superAdminId: admin.id, used: false },
+        data: { used: true },
+      });
+      await adminDB.superAdminPasswordResetToken.create({
+        data: { superAdminId: admin.id, tokenHash, expiresAt },
+      });
+
+      const link = `${config.client.webHost}/super-admin/reset-password?token=${rawToken}`;
+      // TODO: send `link` by email (no mail provider is configured yet).
+      if (config.environment !== 'production') {
+        LoggerInstance.info('[dev only] SuperAdmin password reset link: %s', link);
+      }
     }
 
-    const rawToken = crypto.randomBytes(32).toString('hex');
-    const tokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
-    const expiresAt = new Date(Date.now() + 15 * 60 * 1000); // 15 mins expiry
-
-    await adminDB.superAdminPasswordResetToken.create({
-      data: {
-        superAdminId: admin.id,
-        tokenHash,
-        expiresAt,
-      },
-    });
-
-    const data = {
-      user: {
-        id: admin.id,
-        email: admin.email,
-        name: admin.name,
-      },
-      token: rawToken,
-    };
-
-    return res.status(200).json({
-      status: true,
-      message: LOGIN.SUCCESS.RESET_PASSWORD_LINK,
-      data,
-    });
-  } catch (error: any) {
-    LoggerInstance.error('SuperAdmin forgotPassword error: %o', error?.message || error);
-    const statusCode = error instanceof HttpError ? error.httpCode : (error.statusCode || error.status || 400);
-
-    return res.status(statusCode).json({
-      status: false,
-      message: error.message || 'Forgot password failed',
-    });
+    return res.status(200).json({ status: true, message: GENERIC });
+  } catch (error) {
+    LoggerInstance.error('SuperAdmin forgotPassword error: %o', (error as Error)?.message || error);
+    return res.status(500).json({ status: false, message: 'Could not start the password reset. Please try again.' });
   }
 }

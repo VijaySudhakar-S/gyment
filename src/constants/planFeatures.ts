@@ -19,6 +19,10 @@ export const VALID_FEATURE_KEYS = [
   'trainers',
   'trainer_workouts',
   'custom_branding',
+  'member_streaks',
+  'workout_logging',
+  'member_progress',
+  'member_leaderboard',
 ] as const;
 
 export type FeatureKey = (typeof VALID_FEATURE_KEYS)[number];
@@ -27,10 +31,14 @@ export type FeatureKey = (typeof VALID_FEATURE_KEYS)[number];
 export const FEATURE_DEPENDENCIES: Partial<Record<FeatureKey, FeatureKey[]>> = {
   attendance_qr: ['member_app'],
   trainer_workouts: ['trainers', 'member_app'],
+  member_streaks: ['member_app'],
+  workout_logging: ['trainer_workouts'],
+  member_progress: ['member_app'],
+  member_leaderboard: ['member_streaks'],
 };
 
 /** Core features every plan always has — not shown as switches. */
-export const ALWAYS_ON: FeatureKey[] = ['member_management', 'membership_management', 'payments'];
+export const ALWAYS_ON: FeatureKey[] = ['member_management', 'membership_management', 'payments', 'attendance_front_desk'];
 
 export const ANALYTICS_LEVELS = ['basic', 'moderate', 'advanced'] as const;
 export type AnalyticsLevel = (typeof ANALYTICS_LEVELS)[number];
@@ -61,6 +69,10 @@ const LEGACY_MAP: Record<FeatureKey, string[]> = {
   trainers: ['trainers', 'trainer_management'],
   trainer_workouts: ['trainer_workouts', 'trainer_member_assignment'],
   custom_branding: ['custom_branding', 'custom_gym_branding'],
+  member_streaks: ['member_streaks'],
+  workout_logging: ['workout_logging'],
+  member_progress: ['member_progress'],
+  member_leaderboard: ['member_leaderboard'],
 };
 
 function legacyAnalytics(f: Record<string, unknown>): AnalyticsLevel {
@@ -195,6 +207,7 @@ export const RECOMMENDED_PLANS: Record<string, PlanFeatureSet> = {
       member_management: true, membership_management: true, attendance_front_desk: true,
       member_app: false, attendance_qr: false, payments: true, trainers: true,
       trainer_workouts: false, custom_branding: false,
+      member_streaks: false, workout_logging: false, member_progress: false, member_leaderboard: false,
     },
     analyticsLevel: 'basic',
     limits: { 'Max Members': '100', 'Max Receptionists': '1', 'Max Trainers': '1', 'Max Admins': '1' },
@@ -204,6 +217,7 @@ export const RECOMMENDED_PLANS: Record<string, PlanFeatureSet> = {
       member_management: true, membership_management: true, attendance_front_desk: true,
       member_app: true, attendance_qr: true, payments: true, trainers: true,
       trainer_workouts: true, custom_branding: false,
+      member_streaks: true, workout_logging: false, member_progress: false, member_leaderboard: false,
     },
     analyticsLevel: 'moderate',
     limits: { 'Max Members': '500', 'Max Receptionists': '3', 'Max Trainers': '5', 'Max Admins': '2' },
@@ -213,6 +227,7 @@ export const RECOMMENDED_PLANS: Record<string, PlanFeatureSet> = {
       member_management: true, membership_management: true, attendance_front_desk: true,
       member_app: true, attendance_qr: true, payments: true, trainers: true,
       trainer_workouts: true, custom_branding: true,
+      member_streaks: true, workout_logging: true, member_progress: true, member_leaderboard: true,
     },
     analyticsLevel: 'advanced',
     limits: { 'Max Members': 'Unlimited', 'Max Receptionists': 'Unlimited', 'Max Trainers': 'Unlimited', 'Max Admins': 'Unlimited' },
