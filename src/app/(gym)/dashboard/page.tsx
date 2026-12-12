@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { animate, AnimatePresence, motion, useAnimate, useReducedMotion } from 'framer-motion';
 import { useLiveEvents } from '@/hooks/useLiveEvents';
 import HeroBackdrop from '@/components/gym-admin/dashboard/HeroBackdrop';
+import { GetStarted } from '@/components/gym-admin/dashboard/GetStarted';
 import { ArrowRight, CalendarClock, CalendarPlus, QrCode, ScanLine, UserPlus, Users, UserX, Wallet, IndianRupee } from 'lucide-react';
 import { InstallAppCard } from '@/components/pwa/InstallAppCard';
 import { RowsSkeleton } from '@/components/gym-admin/shared/Skeletons';
@@ -78,6 +79,7 @@ export default function GymAdminDashboardPage() {
         ) : (
           <>
             <div className="lg:hidden"><InstallAppCard /></div>
+            {d.setup && <motion.div variants={fade}><GetStarted setup={d.setup} /></motion.div>}
             {/* Today + money to collect */}
             <motion.div variants={fade} className="grid grid-cols-1 lg:grid-cols-3 gap-4">
               <TodayHero d={d} money={money} />

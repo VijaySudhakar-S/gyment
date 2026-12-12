@@ -1,5 +1,6 @@
 'use client';
 
+import { useLiveEvents } from '@/hooks/useLiveEvents';
 import React, { useCallback, useEffect, useState } from 'react';
 import { App } from 'antd';
 import { motion } from 'framer-motion';
@@ -39,7 +40,14 @@ export default function CheckInPage() {
     }
   }, []);
 
-  // live list: poll while the tab is visible, refresh on focus
+  // instant: any check-in anywhere (desk, QR, trainer) refreshes the list and the "not coming" tab
+  const onLive = useCallback(() => {
+    loadBoard();
+    setVersion((v) => v + 1);
+  }, [loadBoard]);
+  useLiveEvents('/api/v1/gymadmin/dashboard/stream', onLive);
+
+  // backup: poll while the tab is visible, refresh on focus
   useEffect(() => {
     let t: ReturnType<typeof setInterval> | null = null;
     const start = () => {

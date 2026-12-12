@@ -128,6 +128,9 @@ export interface GymBillingStatus {
   planName: string | null;
   subscriptionStatus: string;
   isTrial: boolean;
+  /** only free trials so far — show "trial ended, contact us" instead of payment wording */
+  wasTrial: boolean;
+  contact: import('./support').SupportContact;
   renewalDate: string | null;
   deadline: string | null;
   daysLeft: number | null;

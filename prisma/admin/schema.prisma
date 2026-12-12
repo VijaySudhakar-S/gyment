@@ -308,6 +308,9 @@ model PlatformConfig {
   billingUpiId       String?
   billingPayeeName   String?
   billingBankDetails String?  @db.Text
+  signupEnabled      Boolean  @default(true)
+  trialDays          Int      @default(14)
+  trialPlanId        String?
   updatedAt          DateTime @updatedAt
 }
 

@@ -11,6 +11,8 @@ import { MobileFab } from './MobileFab';
 interface AppTopbarProps {
   /** Phone/tablet floating button(s). When set, the inline actions are hidden below lg. */
   fab?: FabItem[];
+  /** small status chip next to the icons (e.g. "Trial · 9 days left") */
+  badge?: React.ReactNode;
   /** Shared-layout id so a welcome screen can fly its greeting into this title. */
   titleLayoutId?: string;
   title: React.ReactNode;
@@ -44,6 +46,7 @@ export function AppTopbar({
   renderProfileMenu,
   titleLayoutId,
   fab,
+  badge,
 }: AppTopbarProps) {
   const { isDark, toggleTheme } = useTheme();
   const [scrolled, setScrolled] = useState(false);
@@ -128,6 +131,7 @@ export function AppTopbar({
 
         {/* Utilities */}
         <div className="flex items-center gap-2">
+          {badge}
           <button
             type="button"
             onClick={toggleTheme}

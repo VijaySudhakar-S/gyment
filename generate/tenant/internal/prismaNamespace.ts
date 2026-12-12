@@ -411,7 +411,8 @@ export const ModelName = {
   MemberActivity: 'MemberActivity',
   Expense: 'Expense',
   Enquiry: 'Enquiry',
-  WorkoutTemplate: 'WorkoutTemplate'
+  WorkoutTemplate: 'WorkoutTemplate',
+  WorkoutLog: 'WorkoutLog'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -427,7 +428,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "member" | "trainer" | "membershipPlan" | "subscription" | "attendance" | "payment" | "gymSetting" | "workoutPlan" | "membershipFreeze" | "memberNote" | "memberMeasurement" | "memberActivity" | "expense" | "enquiry" | "workoutTemplate"
+    modelProps: "member" | "trainer" | "membershipPlan" | "subscription" | "attendance" | "payment" | "gymSetting" | "workoutPlan" | "membershipFreeze" | "memberNote" | "memberMeasurement" | "memberActivity" | "expense" | "enquiry" | "workoutTemplate" | "workoutLog"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1541,6 +1542,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    WorkoutLog: {
+      payload: Prisma.$WorkoutLogPayload<ExtArgs>
+      fields: Prisma.WorkoutLogFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.WorkoutLogFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkoutLogPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.WorkoutLogFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkoutLogPayload>
+        }
+        findFirst: {
+          args: Prisma.WorkoutLogFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkoutLogPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.WorkoutLogFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkoutLogPayload>
+        }
+        findMany: {
+          args: Prisma.WorkoutLogFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkoutLogPayload>[]
+        }
+        create: {
+          args: Prisma.WorkoutLogCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkoutLogPayload>
+        }
+        createMany: {
+          args: Prisma.WorkoutLogCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.WorkoutLogCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkoutLogPayload>[]
+        }
+        delete: {
+          args: Prisma.WorkoutLogDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkoutLogPayload>
+        }
+        update: {
+          args: Prisma.WorkoutLogUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkoutLogPayload>
+        }
+        deleteMany: {
+          args: Prisma.WorkoutLogDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.WorkoutLogUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.WorkoutLogUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkoutLogPayload>[]
+        }
+        upsert: {
+          args: Prisma.WorkoutLogUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkoutLogPayload>
+        }
+        aggregate: {
+          args: Prisma.WorkoutLogAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateWorkoutLog>
+        }
+        groupBy: {
+          args: Prisma.WorkoutLogGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WorkoutLogGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.WorkoutLogCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WorkoutLogCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1742,6 +1817,7 @@ export const MemberNoteScalarFieldEnum = {
   memberId: 'memberId',
   body: 'body',
   authorName: 'authorName',
+  authorId: 'authorId',
   createdAt: 'createdAt'
 } as const
 
@@ -1823,6 +1899,22 @@ export const WorkoutTemplateScalarFieldEnum = {
 } as const
 
 export type WorkoutTemplateScalarFieldEnum = (typeof WorkoutTemplateScalarFieldEnum)[keyof typeof WorkoutTemplateScalarFieldEnum]
+
+
+export const WorkoutLogScalarFieldEnum = {
+  id: 'id',
+  memberId: 'memberId',
+  planId: 'planId',
+  day: 'day',
+  exercise: 'exercise',
+  sets: 'sets',
+  reps: 'reps',
+  weight: 'weight',
+  note: 'note',
+  createdAt: 'createdAt'
+} as const
+
+export type WorkoutLogScalarFieldEnum = (typeof WorkoutLogScalarFieldEnum)[keyof typeof WorkoutLogScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -2247,6 +2339,7 @@ export type GlobalOmitConfig = {
   expense?: Prisma.ExpenseOmit
   enquiry?: Prisma.EnquiryOmit
   workoutTemplate?: Prisma.WorkoutTemplateOmit
+  workoutLog?: Prisma.WorkoutLogOmit
 }
 
 /* Types for Logging */

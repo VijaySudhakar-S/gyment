@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useApi } from '@/hooks/useApi';
 import { App } from 'antd';
 import { motion } from 'framer-motion';
-import { Building2, CreditCard, KeyRound, UserRound, type LucideIcon } from 'lucide-react';
+import { Building2, CreditCard, KeyRound, UserPlus, UserRound, type LucideIcon } from 'lucide-react';
 import { Topbar } from '@/components/super-admin/header/Topbar';
 import { FormSkeleton } from '@/components/shared/skeletons';
 import { modalPrimaryBtn } from '@/components/shared/ModalShell';
@@ -14,12 +14,14 @@ import { AccountSection } from '@/components/super-admin/settings/AccountSection
 import { PasswordSection } from '@/components/super-admin/settings/PasswordSection';
 import { BillingSection } from '@/components/super-admin/settings/BillingSection';
 import { BusinessSection } from '@/components/super-admin/settings/BusinessSection';
+import { SignupSection } from '@/components/super-admin/settings/SignupSection';
 
 const TABS: { key: SettingsTab; label: string; hint: string; icon: LucideIcon }[] = [
   { key: 'account', label: 'My account', hint: 'Name, email and mobile', icon: UserRound },
   { key: 'password', label: 'Password', hint: 'Change your password', icon: KeyRound },
   { key: 'billing', label: 'Billing & payments', hint: 'Grace period and how gyms pay you', icon: CreditCard },
   { key: 'business', label: 'Business details', hint: 'Shown on invoices', icon: Building2 },
+  { key: 'signup', label: 'Sign-ups', hint: 'Free trial for new gyms', icon: UserPlus },
 ];
 
 /* ───────── small building blocks ───────── */
@@ -101,6 +103,7 @@ export default function SettingsPage() {
                 {tab === 'password' && <PasswordSection />}
                 {tab === 'billing' && <BillingSection data={data} onSaved={(b) => setData({ ...data, billing: b })} />}
                 {tab === 'business' && <BusinessSection data={data} onSaved={setData} />}
+                {tab === 'signup' && <SignupSection data={data} onSaved={setData} />}
               </motion.div>
             )}
           </div>

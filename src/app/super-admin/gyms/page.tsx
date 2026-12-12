@@ -186,6 +186,7 @@ export default function GymsPage() {
           <span className="min-w-0">
             <span className="flex items-center gap-1 font-semibold text-gyment-text group-hover:text-primary-dark truncate max-w-[220px]">
               {g.name}
+              {g.selfSignup && <span className="shrink-0 ml-1 px-1.5 py-0.5 rounded-full bg-sky-500/10 text-sky-700 dark:text-sky-300 text-[10.5px] font-semibold">Self signup</span>}
               <ArrowUpRight className="w-3.5 h-3.5 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
             </span>
             <span className="block text-[12px] text-gyment-muted truncate">
@@ -463,7 +464,7 @@ export default function GymsPage() {
                     <button type="button" onClick={() => router.push(`/super-admin/gyms/${g.id}`)} className="flex items-start gap-3 text-left cursor-pointer">
                       <Avatar name={g.name} />
                       <span className="min-w-0 flex-1">
-                        <span className="block font-semibold text-[14.5px] text-gyment-text truncate">{g.name}</span>
+                        <span className="flex items-center font-semibold text-[14.5px] text-gyment-text truncate">{g.name}{g.selfSignup && <span className="shrink-0 ml-1 px-1.5 py-0.5 rounded-full bg-sky-500/10 text-sky-700 dark:text-sky-300 text-[10.5px] font-semibold">Self signup</span>}</span>
                         <span className="block text-[12px] text-gyment-muted truncate">
                           {g.ownerName || g.primaryAdmin?.name || '—'} · {g.code}
                         </span>

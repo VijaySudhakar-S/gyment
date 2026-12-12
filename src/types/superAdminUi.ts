@@ -14,7 +14,7 @@ export type RevenueBreakdownTab = 'type' | 'method' | 'plan' | 'gyms';
 
 export type CollectRow = { id: string; gymId: string; name: string; badge: string; tone: BadgeTone; when: string; amount: number; order: number };
 
-export type SettingsTab = 'account' | 'password' | 'billing' | 'business';
+export type SettingsTab = 'account' | 'password' | 'billing' | 'business' | 'signup';
 
 export type FieldErrors = Record<string, string>;
 

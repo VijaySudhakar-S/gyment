@@ -121,6 +121,8 @@ export interface GymCreateResponse extends GymData {
 
 export interface GymData {
   id: string;
+  /** created by the owner from the website (landing page → Sign up) */
+  selfSignup?: boolean;
   code: string;
   schemaName: string;
   name: string;
@@ -193,6 +195,8 @@ export interface OwnerLogin {
   userId: string;
   name: string;
   email: string;
+  /** for "Send on WhatsApp" */
+  phone: string | null;
   status: string;
   gyms: string[];
 }

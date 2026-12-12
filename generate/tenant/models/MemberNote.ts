@@ -29,6 +29,7 @@ export type MemberNoteMinAggregateOutputType = {
   memberId: string | null
   body: string | null
   authorName: string | null
+  authorId: string | null
   createdAt: Date | null
 }
 
@@ -37,6 +38,7 @@ export type MemberNoteMaxAggregateOutputType = {
   memberId: string | null
   body: string | null
   authorName: string | null
+  authorId: string | null
   createdAt: Date | null
 }
 
@@ -45,6 +47,7 @@ export type MemberNoteCountAggregateOutputType = {
   memberId: number
   body: number
   authorName: number
+  authorId: number
   createdAt: number
   _all: number
 }
@@ -55,6 +58,7 @@ export type MemberNoteMinAggregateInputType = {
   memberId?: true
   body?: true
   authorName?: true
+  authorId?: true
   createdAt?: true
 }
 
@@ -63,6 +67,7 @@ export type MemberNoteMaxAggregateInputType = {
   memberId?: true
   body?: true
   authorName?: true
+  authorId?: true
   createdAt?: true
 }
 
@@ -71,6 +76,7 @@ export type MemberNoteCountAggregateInputType = {
   memberId?: true
   body?: true
   authorName?: true
+  authorId?: true
   createdAt?: true
   _all?: true
 }
@@ -152,6 +158,7 @@ export type MemberNoteGroupByOutputType = {
   memberId: string
   body: string
   authorName: string | null
+  authorId: string | null
   createdAt: Date
   _count: MemberNoteCountAggregateOutputType | null
   _min: MemberNoteMinAggregateOutputType | null
@@ -181,6 +188,7 @@ export type MemberNoteWhereInput = {
   memberId?: Prisma.StringFilter<"MemberNote"> | string
   body?: Prisma.StringFilter<"MemberNote"> | string
   authorName?: Prisma.StringNullableFilter<"MemberNote"> | string | null
+  authorId?: Prisma.StringNullableFilter<"MemberNote"> | string | null
   createdAt?: Prisma.DateTimeFilter<"MemberNote"> | Date | string
   member?: Prisma.XOR<Prisma.MemberScalarRelationFilter, Prisma.MemberWhereInput>
 }
@@ -190,6 +198,7 @@ export type MemberNoteOrderByWithRelationInput = {
   memberId?: Prisma.SortOrder
   body?: Prisma.SortOrder
   authorName?: Prisma.SortOrderInput | Prisma.SortOrder
+  authorId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   member?: Prisma.MemberOrderByWithRelationInput
 }
@@ -202,6 +211,7 @@ export type MemberNoteWhereUniqueInput = Prisma.AtLeast<{
   memberId?: Prisma.StringFilter<"MemberNote"> | string
   body?: Prisma.StringFilter<"MemberNote"> | string
   authorName?: Prisma.StringNullableFilter<"MemberNote"> | string | null
+  authorId?: Prisma.StringNullableFilter<"MemberNote"> | string | null
   createdAt?: Prisma.DateTimeFilter<"MemberNote"> | Date | string
   member?: Prisma.XOR<Prisma.MemberScalarRelationFilter, Prisma.MemberWhereInput>
 }, "id">
@@ -211,6 +221,7 @@ export type MemberNoteOrderByWithAggregationInput = {
   memberId?: Prisma.SortOrder
   body?: Prisma.SortOrder
   authorName?: Prisma.SortOrderInput | Prisma.SortOrder
+  authorId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.MemberNoteCountOrderByAggregateInput
   _max?: Prisma.MemberNoteMaxOrderByAggregateInput
@@ -225,6 +236,7 @@ export type MemberNoteScalarWhereWithAggregatesInput = {
   memberId?: Prisma.StringWithAggregatesFilter<"MemberNote"> | string
   body?: Prisma.StringWithAggregatesFilter<"MemberNote"> | string
   authorName?: Prisma.StringNullableWithAggregatesFilter<"MemberNote"> | string | null
+  authorId?: Prisma.StringNullableWithAggregatesFilter<"MemberNote"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"MemberNote"> | Date | string
 }
 
@@ -232,6 +244,7 @@ export type MemberNoteCreateInput = {
   id?: string
   body: string
   authorName?: string | null
+  authorId?: string | null
   createdAt?: Date | string
   member: Prisma.MemberCreateNestedOneWithoutMemberNotesInput
 }
@@ -241,6 +254,7 @@ export type MemberNoteUncheckedCreateInput = {
   memberId: string
   body: string
   authorName?: string | null
+  authorId?: string | null
   createdAt?: Date | string
 }
 
@@ -248,6 +262,7 @@ export type MemberNoteUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   body?: Prisma.StringFieldUpdateOperationsInput | string
   authorName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   member?: Prisma.MemberUpdateOneRequiredWithoutMemberNotesNestedInput
 }
@@ -257,6 +272,7 @@ export type MemberNoteUncheckedUpdateInput = {
   memberId?: Prisma.StringFieldUpdateOperationsInput | string
   body?: Prisma.StringFieldUpdateOperationsInput | string
   authorName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -265,6 +281,7 @@ export type MemberNoteCreateManyInput = {
   memberId: string
   body: string
   authorName?: string | null
+  authorId?: string | null
   createdAt?: Date | string
 }
 
@@ -272,6 +289,7 @@ export type MemberNoteUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   body?: Prisma.StringFieldUpdateOperationsInput | string
   authorName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -280,6 +298,7 @@ export type MemberNoteUncheckedUpdateManyInput = {
   memberId?: Prisma.StringFieldUpdateOperationsInput | string
   body?: Prisma.StringFieldUpdateOperationsInput | string
   authorName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -298,6 +317,7 @@ export type MemberNoteCountOrderByAggregateInput = {
   memberId?: Prisma.SortOrder
   body?: Prisma.SortOrder
   authorName?: Prisma.SortOrder
+  authorId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -306,6 +326,7 @@ export type MemberNoteMaxOrderByAggregateInput = {
   memberId?: Prisma.SortOrder
   body?: Prisma.SortOrder
   authorName?: Prisma.SortOrder
+  authorId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -314,6 +335,7 @@ export type MemberNoteMinOrderByAggregateInput = {
   memberId?: Prisma.SortOrder
   body?: Prisma.SortOrder
   authorName?: Prisma.SortOrder
+  authorId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -363,6 +385,7 @@ export type MemberNoteCreateWithoutMemberInput = {
   id?: string
   body: string
   authorName?: string | null
+  authorId?: string | null
   createdAt?: Date | string
 }
 
@@ -370,6 +393,7 @@ export type MemberNoteUncheckedCreateWithoutMemberInput = {
   id?: string
   body: string
   authorName?: string | null
+  authorId?: string | null
   createdAt?: Date | string
 }
 
@@ -407,6 +431,7 @@ export type MemberNoteScalarWhereInput = {
   memberId?: Prisma.StringFilter<"MemberNote"> | string
   body?: Prisma.StringFilter<"MemberNote"> | string
   authorName?: Prisma.StringNullableFilter<"MemberNote"> | string | null
+  authorId?: Prisma.StringNullableFilter<"MemberNote"> | string | null
   createdAt?: Prisma.DateTimeFilter<"MemberNote"> | Date | string
 }
 
@@ -414,6 +439,7 @@ export type MemberNoteCreateManyMemberInput = {
   id?: string
   body: string
   authorName?: string | null
+  authorId?: string | null
   createdAt?: Date | string
 }
 
@@ -421,6 +447,7 @@ export type MemberNoteUpdateWithoutMemberInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   body?: Prisma.StringFieldUpdateOperationsInput | string
   authorName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -428,6 +455,7 @@ export type MemberNoteUncheckedUpdateWithoutMemberInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   body?: Prisma.StringFieldUpdateOperationsInput | string
   authorName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -435,6 +463,7 @@ export type MemberNoteUncheckedUpdateManyWithoutMemberInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   body?: Prisma.StringFieldUpdateOperationsInput | string
   authorName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -445,6 +474,7 @@ export type MemberNoteSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   memberId?: boolean
   body?: boolean
   authorName?: boolean
+  authorId?: boolean
   createdAt?: boolean
   member?: boolean | Prisma.MemberDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["memberNote"]>
@@ -454,6 +484,7 @@ export type MemberNoteSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ex
   memberId?: boolean
   body?: boolean
   authorName?: boolean
+  authorId?: boolean
   createdAt?: boolean
   member?: boolean | Prisma.MemberDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["memberNote"]>
@@ -463,6 +494,7 @@ export type MemberNoteSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
   memberId?: boolean
   body?: boolean
   authorName?: boolean
+  authorId?: boolean
   createdAt?: boolean
   member?: boolean | Prisma.MemberDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["memberNote"]>
@@ -472,10 +504,11 @@ export type MemberNoteSelectScalar = {
   memberId?: boolean
   body?: boolean
   authorName?: boolean
+  authorId?: boolean
   createdAt?: boolean
 }
 
-export type MemberNoteOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "memberId" | "body" | "authorName" | "createdAt", ExtArgs["result"]["memberNote"]>
+export type MemberNoteOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "memberId" | "body" | "authorName" | "authorId" | "createdAt", ExtArgs["result"]["memberNote"]>
 export type MemberNoteInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   member?: boolean | Prisma.MemberDefaultArgs<ExtArgs>
 }
@@ -496,6 +529,10 @@ export type $MemberNotePayload<ExtArgs extends runtime.Types.Extensions.Internal
     memberId: string
     body: string
     authorName: string | null
+    /**
+     * login (user id) that wrote the note — who may delete it
+     */
+    authorId: string | null
     createdAt: Date
   }, ExtArgs["result"]["memberNote"]>
   composites: {}
@@ -925,6 +962,7 @@ export interface MemberNoteFieldRefs {
   readonly memberId: Prisma.FieldRef<"MemberNote", 'String'>
   readonly body: Prisma.FieldRef<"MemberNote", 'String'>
   readonly authorName: Prisma.FieldRef<"MemberNote", 'String'>
+  readonly authorId: Prisma.FieldRef<"MemberNote", 'String'>
   readonly createdAt: Prisma.FieldRef<"MemberNote", 'DateTime'>
 }
     

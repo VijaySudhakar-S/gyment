@@ -34,12 +34,29 @@ export function workoutPlanText(p: { firstName: string; gymName: string; trainer
 }
 
 /** Short ready messages a trainer can send in one tap. */
-export function trainerMessages(p: { firstName: string; gymName: string; trainerName: string; awayDays: number | null; planEnds: string | null }) {
-  const out: { key: string; label: string; text: string }[] = [
-    { key: 'miss', label: 'We miss you', text: `Hi ${p.firstName}, we missed you at ${p.gymName}${p.awayDays ? ` — it's been ${p.awayDays} days` : ''}! Come in for a session this week, I'll be there. — ${p.trainerName}` },
-    { key: 'plan', label: 'New plan is ready', text: `Hi ${p.firstName}, your new workout plan is ready at ${p.gymName}. See you at the gym and let's start! — ${p.trainerName}` },
-    { key: 'great', label: 'Great work', text: `Hi ${p.firstName}, great work in the gym lately — keep it up! 💪 — ${p.trainerName}` },
-  ];
-  if (p.planEnds) out.push({ key: 'renew', label: 'Plan ending soon', text: `Hi ${p.firstName}, your ${p.gymName} membership ends on ${p.planEnds}. Renew at the front desk so we can keep going! — ${p.trainerName}` });
+export type MessageLang = 'en' | 'ta';
+
+/** Ready-made trainer → member WhatsApp messages, in English or Tamil (Tanglish-free, simple Tamil). */
+export function trainerMessages(p: { firstName: string; gymName: string; trainerName: string; awayDays: number | null; planEnds: string | null }, lang: MessageLang = 'en') {
+  const sign = ` — ${p.trainerName}`;
+  const out: { key: string; label: string; text: string }[] =
+    lang === 'ta'
+      ? [
+          { key: 'miss', label: 'உங்களை மிஸ் பண்றோம்', text: `வணக்கம் ${p.firstName}, ${p.gymName}-ல் உங்களைப் பார்க்கவில்லை${p.awayDays ? ` — ${p.awayDays} நாட்கள் ஆகிவிட்டது` : ''}! இந்த வாரம் ஒரு session-க்கு வாங்க, நான் இருப்பேன்.${sign}` },
+          { key: 'plan', label: 'புதிய plan தயார்', text: `வணக்கம் ${p.firstName}, உங்கள் புதிய workout plan ${p.gymName}-ல் தயாராக உள்ளது. Gym-ல் சந்திப்போம், ஆரம்பிக்கலாம்!${sign}` },
+          { key: 'great', label: 'சூப்பர் வேலை', text: `வணக்கம் ${p.firstName}, சமீபத்தில் gym-ல் அருமையாக செய்கிறீர்கள் — தொடருங்கள்! 💪${sign}` },
+        ]
+      : [
+          { key: 'miss', label: 'We miss you', text: `Hi ${p.firstName}, we missed you at ${p.gymName}${p.awayDays ? ` — it's been ${p.awayDays} days` : ''}! Come in for a session this week, I'll be there.${sign}` },
+          { key: 'plan', label: 'New plan is ready', text: `Hi ${p.firstName}, your new workout plan is ready at ${p.gymName}. See you at the gym and let's start!${sign}` },
+          { key: 'great', label: 'Great work', text: `Hi ${p.firstName}, great work in the gym lately — keep it up! 💪${sign}` },
+        ];
+  if (p.planEnds) {
+    out.push(
+      lang === 'ta'
+        ? { key: 'renew', label: 'Plan விரைவில் முடிகிறது', text: `வணக்கம் ${p.firstName}, உங்கள் ${p.gymName} membership ${p.planEnds} அன்று முடிகிறது. Front desk-ல் renew செய்யுங்கள், தொடர்ந்து பயிற்சி செய்யலாம்!${sign}` }
+        : { key: 'renew', label: 'Plan ending soon', text: `Hi ${p.firstName}, your ${p.gymName} membership ends on ${p.planEnds}. Renew at the front desk so we can keep going!${sign}` },
+    );
+  }
   return out;
 }

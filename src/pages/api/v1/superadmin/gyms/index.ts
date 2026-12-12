@@ -38,6 +38,7 @@ function formatGym(gym: any): GymResponseDTO {
     id: gym.id,
     code: gym.code,
     schemaName: gym.schemaName,
+    selfSignup: (gym.meta as { source?: string } | null)?.source === 'self_signup',
     name: gym.name,
     location: gym.location,
     address: gym.address ?? null,

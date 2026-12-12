@@ -3,6 +3,7 @@
  * Billing service — the ONLY place that changes invoice / payment state.
  * Manual entry (Super Admin) and the future Razorpay webhook both call recordPayment().
  */
+import { TRIAL_WAIVE_REASON } from '@/lib/billing/trial';
 import { adminDB } from '@/lib/db/prisma';
 import { clearEntitlementsCache } from '@/lib/auth/entitlements';
 import {
@@ -69,7 +70,10 @@ export async function nextDocNo(tx: Tx, kind: 'INV' | 'RCT'): Promise<string> {
 }
 
 export async function getBillingConfig(): Promise<BillingConfig> {
-  const c = await db.platformConfig.findUnique({ where: { key: 'platform' } }).catch(() => null);
+  // explicit columns: keeps working even when a newer migration hasn't been applied yet
+  const c = await db.platformConfig
+    .findUnique({ where: { key: 'platform' }, select: { graceDays: true, dueSoonDays: true, billingUpiId: true, billingPayeeName: true, billingBankDetails: true, platformName: true } })
+    .catch(() => null);
   return {
     graceDays: c?.graceDays ?? 7,
     dueSoonDays: c?.dueSoonDays ?? 7,
@@ -85,7 +89,7 @@ export async function newPeriodBilling(tx: Tx, opts: { price: number; startDate:
   const now = new Date();
   const due = opts.startDate > now ? opts.startDate : now;
   if (opts.trial) {
-    return { paymentStatus: 'WAIVED', amountPaid: 0, dueDate: due, waivedReason: 'Free trial', waivedAt: new Date(), invoiceNo: null };
+    return { paymentStatus: 'WAIVED', amountPaid: 0, dueDate: due, waivedReason: TRIAL_WAIVE_REASON, waivedAt: new Date(), invoiceNo: null };
   }
   if (!(pricePaise > 0)) return { paymentStatus: 'PAID', amountPaid: 0, dueDate: due, invoiceNo: null };
   return { paymentStatus: 'PENDING', amountPaid: 0, dueDate: due, invoiceNo: await nextDocNo(tx, 'INV') };

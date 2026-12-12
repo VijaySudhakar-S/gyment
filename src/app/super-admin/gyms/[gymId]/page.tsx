@@ -1,5 +1,7 @@
 'use client';
 
+import { WhatsAppIcon } from '@/components/shared/WhatsAppIcon';
+import { waTo } from '@/lib/share/workoutMessages';
 import { use, useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -224,10 +226,21 @@ export default function GymDetailPage({ params }: { params: Promise<{ gymId: str
                 {phone && (
                   <Row icon={Phone} label="Mobile">
                     <a href={`tel:${phone}`} className="hover:text-primary-dark">{phone}</a>
+                    <a
+                      href={waTo(phone, `Hi ${owner.split(' ')[0]}, this is the Gyment team. `)}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="ml-2 translate-y-0.5 inline-flex items-center gap-1 text-[12px] font-semibold !text-[#1a9e52]"
+                    >
+                      <WhatsAppIcon className="w-3.5 h-3.5" /> WhatsApp
+                    </a>
                   </Row>
                 )}
                 <Row icon={MapPin} label="Address">{address || <span className="text-gyment-muted">Not added</span>}</Row>
-                <Row icon={CalendarDays} label="Joined">{fmtDate(gym.createdAt)}</Row>
+                <Row icon={CalendarDays} label="Joined">
+                  {fmtDate(gym.createdAt)}
+                  <span className="block text-[12px] text-gyment-muted">{gym.selfSignup ? 'Signed up on the website (self signup)' : 'Added by super admin'}</span>
+                </Row>
                 <Row label="Database">
                   <CopyChip value={gym.schemaName} label="schema name" />
                 </Row>

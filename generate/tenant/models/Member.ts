@@ -385,6 +385,7 @@ export type MemberWhereInput = {
   memberNotes?: Prisma.MemberNoteListRelationFilter
   measurements?: Prisma.MemberMeasurementListRelationFilter
   activities?: Prisma.MemberActivityListRelationFilter
+  workoutLogs?: Prisma.WorkoutLogListRelationFilter
 }
 
 export type MemberOrderByWithRelationInput = {
@@ -422,6 +423,7 @@ export type MemberOrderByWithRelationInput = {
   memberNotes?: Prisma.MemberNoteOrderByRelationAggregateInput
   measurements?: Prisma.MemberMeasurementOrderByRelationAggregateInput
   activities?: Prisma.MemberActivityOrderByRelationAggregateInput
+  workoutLogs?: Prisma.WorkoutLogOrderByRelationAggregateInput
 }
 
 export type MemberWhereUniqueInput = Prisma.AtLeast<{
@@ -462,6 +464,7 @@ export type MemberWhereUniqueInput = Prisma.AtLeast<{
   memberNotes?: Prisma.MemberNoteListRelationFilter
   measurements?: Prisma.MemberMeasurementListRelationFilter
   activities?: Prisma.MemberActivityListRelationFilter
+  workoutLogs?: Prisma.WorkoutLogListRelationFilter
 }, "id" | "memberCode" | "phone">
 
 export type MemberOrderByWithAggregationInput = {
@@ -562,6 +565,7 @@ export type MemberCreateInput = {
   memberNotes?: Prisma.MemberNoteCreateNestedManyWithoutMemberInput
   measurements?: Prisma.MemberMeasurementCreateNestedManyWithoutMemberInput
   activities?: Prisma.MemberActivityCreateNestedManyWithoutMemberInput
+  workoutLogs?: Prisma.WorkoutLogCreateNestedManyWithoutMemberInput
 }
 
 export type MemberUncheckedCreateInput = {
@@ -598,6 +602,7 @@ export type MemberUncheckedCreateInput = {
   memberNotes?: Prisma.MemberNoteUncheckedCreateNestedManyWithoutMemberInput
   measurements?: Prisma.MemberMeasurementUncheckedCreateNestedManyWithoutMemberInput
   activities?: Prisma.MemberActivityUncheckedCreateNestedManyWithoutMemberInput
+  workoutLogs?: Prisma.WorkoutLogUncheckedCreateNestedManyWithoutMemberInput
 }
 
 export type MemberUpdateInput = {
@@ -634,6 +639,7 @@ export type MemberUpdateInput = {
   memberNotes?: Prisma.MemberNoteUpdateManyWithoutMemberNestedInput
   measurements?: Prisma.MemberMeasurementUpdateManyWithoutMemberNestedInput
   activities?: Prisma.MemberActivityUpdateManyWithoutMemberNestedInput
+  workoutLogs?: Prisma.WorkoutLogUpdateManyWithoutMemberNestedInput
 }
 
 export type MemberUncheckedUpdateInput = {
@@ -670,6 +676,7 @@ export type MemberUncheckedUpdateInput = {
   memberNotes?: Prisma.MemberNoteUncheckedUpdateManyWithoutMemberNestedInput
   measurements?: Prisma.MemberMeasurementUncheckedUpdateManyWithoutMemberNestedInput
   activities?: Prisma.MemberActivityUncheckedUpdateManyWithoutMemberNestedInput
+  workoutLogs?: Prisma.WorkoutLogUncheckedUpdateManyWithoutMemberNestedInput
 }
 
 export type MemberCreateManyInput = {
@@ -1048,6 +1055,20 @@ export type MemberUpdateOneRequiredWithoutActivitiesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.MemberUpdateToOneWithWhereWithoutActivitiesInput, Prisma.MemberUpdateWithoutActivitiesInput>, Prisma.MemberUncheckedUpdateWithoutActivitiesInput>
 }
 
+export type MemberCreateNestedOneWithoutWorkoutLogsInput = {
+  create?: Prisma.XOR<Prisma.MemberCreateWithoutWorkoutLogsInput, Prisma.MemberUncheckedCreateWithoutWorkoutLogsInput>
+  connectOrCreate?: Prisma.MemberCreateOrConnectWithoutWorkoutLogsInput
+  connect?: Prisma.MemberWhereUniqueInput
+}
+
+export type MemberUpdateOneRequiredWithoutWorkoutLogsNestedInput = {
+  create?: Prisma.XOR<Prisma.MemberCreateWithoutWorkoutLogsInput, Prisma.MemberUncheckedCreateWithoutWorkoutLogsInput>
+  connectOrCreate?: Prisma.MemberCreateOrConnectWithoutWorkoutLogsInput
+  upsert?: Prisma.MemberUpsertWithoutWorkoutLogsInput
+  connect?: Prisma.MemberWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.MemberUpdateToOneWithWhereWithoutWorkoutLogsInput, Prisma.MemberUpdateWithoutWorkoutLogsInput>, Prisma.MemberUncheckedUpdateWithoutWorkoutLogsInput>
+}
+
 export type MemberCreateWithoutAssignedTrainerInput = {
   id?: string
   globalMemberId?: string | null
@@ -1081,6 +1102,7 @@ export type MemberCreateWithoutAssignedTrainerInput = {
   memberNotes?: Prisma.MemberNoteCreateNestedManyWithoutMemberInput
   measurements?: Prisma.MemberMeasurementCreateNestedManyWithoutMemberInput
   activities?: Prisma.MemberActivityCreateNestedManyWithoutMemberInput
+  workoutLogs?: Prisma.WorkoutLogCreateNestedManyWithoutMemberInput
 }
 
 export type MemberUncheckedCreateWithoutAssignedTrainerInput = {
@@ -1116,6 +1138,7 @@ export type MemberUncheckedCreateWithoutAssignedTrainerInput = {
   memberNotes?: Prisma.MemberNoteUncheckedCreateNestedManyWithoutMemberInput
   measurements?: Prisma.MemberMeasurementUncheckedCreateNestedManyWithoutMemberInput
   activities?: Prisma.MemberActivityUncheckedCreateNestedManyWithoutMemberInput
+  workoutLogs?: Prisma.WorkoutLogUncheckedCreateNestedManyWithoutMemberInput
 }
 
 export type MemberCreateOrConnectWithoutAssignedTrainerInput = {
@@ -1208,6 +1231,7 @@ export type MemberCreateWithoutSubscriptionsInput = {
   memberNotes?: Prisma.MemberNoteCreateNestedManyWithoutMemberInput
   measurements?: Prisma.MemberMeasurementCreateNestedManyWithoutMemberInput
   activities?: Prisma.MemberActivityCreateNestedManyWithoutMemberInput
+  workoutLogs?: Prisma.WorkoutLogCreateNestedManyWithoutMemberInput
 }
 
 export type MemberUncheckedCreateWithoutSubscriptionsInput = {
@@ -1243,6 +1267,7 @@ export type MemberUncheckedCreateWithoutSubscriptionsInput = {
   memberNotes?: Prisma.MemberNoteUncheckedCreateNestedManyWithoutMemberInput
   measurements?: Prisma.MemberMeasurementUncheckedCreateNestedManyWithoutMemberInput
   activities?: Prisma.MemberActivityUncheckedCreateNestedManyWithoutMemberInput
+  workoutLogs?: Prisma.WorkoutLogUncheckedCreateNestedManyWithoutMemberInput
 }
 
 export type MemberCreateOrConnectWithoutSubscriptionsInput = {
@@ -1294,6 +1319,7 @@ export type MemberUpdateWithoutSubscriptionsInput = {
   memberNotes?: Prisma.MemberNoteUpdateManyWithoutMemberNestedInput
   measurements?: Prisma.MemberMeasurementUpdateManyWithoutMemberNestedInput
   activities?: Prisma.MemberActivityUpdateManyWithoutMemberNestedInput
+  workoutLogs?: Prisma.WorkoutLogUpdateManyWithoutMemberNestedInput
 }
 
 export type MemberUncheckedUpdateWithoutSubscriptionsInput = {
@@ -1329,6 +1355,7 @@ export type MemberUncheckedUpdateWithoutSubscriptionsInput = {
   memberNotes?: Prisma.MemberNoteUncheckedUpdateManyWithoutMemberNestedInput
   measurements?: Prisma.MemberMeasurementUncheckedUpdateManyWithoutMemberNestedInput
   activities?: Prisma.MemberActivityUncheckedUpdateManyWithoutMemberNestedInput
+  workoutLogs?: Prisma.WorkoutLogUncheckedUpdateManyWithoutMemberNestedInput
 }
 
 export type MemberCreateWithoutAttendancesInput = {
@@ -1364,6 +1391,7 @@ export type MemberCreateWithoutAttendancesInput = {
   memberNotes?: Prisma.MemberNoteCreateNestedManyWithoutMemberInput
   measurements?: Prisma.MemberMeasurementCreateNestedManyWithoutMemberInput
   activities?: Prisma.MemberActivityCreateNestedManyWithoutMemberInput
+  workoutLogs?: Prisma.WorkoutLogCreateNestedManyWithoutMemberInput
 }
 
 export type MemberUncheckedCreateWithoutAttendancesInput = {
@@ -1399,6 +1427,7 @@ export type MemberUncheckedCreateWithoutAttendancesInput = {
   memberNotes?: Prisma.MemberNoteUncheckedCreateNestedManyWithoutMemberInput
   measurements?: Prisma.MemberMeasurementUncheckedCreateNestedManyWithoutMemberInput
   activities?: Prisma.MemberActivityUncheckedCreateNestedManyWithoutMemberInput
+  workoutLogs?: Prisma.WorkoutLogUncheckedCreateNestedManyWithoutMemberInput
 }
 
 export type MemberCreateOrConnectWithoutAttendancesInput = {
@@ -1450,6 +1479,7 @@ export type MemberUpdateWithoutAttendancesInput = {
   memberNotes?: Prisma.MemberNoteUpdateManyWithoutMemberNestedInput
   measurements?: Prisma.MemberMeasurementUpdateManyWithoutMemberNestedInput
   activities?: Prisma.MemberActivityUpdateManyWithoutMemberNestedInput
+  workoutLogs?: Prisma.WorkoutLogUpdateManyWithoutMemberNestedInput
 }
 
 export type MemberUncheckedUpdateWithoutAttendancesInput = {
@@ -1485,6 +1515,7 @@ export type MemberUncheckedUpdateWithoutAttendancesInput = {
   memberNotes?: Prisma.MemberNoteUncheckedUpdateManyWithoutMemberNestedInput
   measurements?: Prisma.MemberMeasurementUncheckedUpdateManyWithoutMemberNestedInput
   activities?: Prisma.MemberActivityUncheckedUpdateManyWithoutMemberNestedInput
+  workoutLogs?: Prisma.WorkoutLogUncheckedUpdateManyWithoutMemberNestedInput
 }
 
 export type MemberCreateWithoutPaymentsInput = {
@@ -1520,6 +1551,7 @@ export type MemberCreateWithoutPaymentsInput = {
   memberNotes?: Prisma.MemberNoteCreateNestedManyWithoutMemberInput
   measurements?: Prisma.MemberMeasurementCreateNestedManyWithoutMemberInput
   activities?: Prisma.MemberActivityCreateNestedManyWithoutMemberInput
+  workoutLogs?: Prisma.WorkoutLogCreateNestedManyWithoutMemberInput
 }
 
 export type MemberUncheckedCreateWithoutPaymentsInput = {
@@ -1555,6 +1587,7 @@ export type MemberUncheckedCreateWithoutPaymentsInput = {
   memberNotes?: Prisma.MemberNoteUncheckedCreateNestedManyWithoutMemberInput
   measurements?: Prisma.MemberMeasurementUncheckedCreateNestedManyWithoutMemberInput
   activities?: Prisma.MemberActivityUncheckedCreateNestedManyWithoutMemberInput
+  workoutLogs?: Prisma.WorkoutLogUncheckedCreateNestedManyWithoutMemberInput
 }
 
 export type MemberCreateOrConnectWithoutPaymentsInput = {
@@ -1606,6 +1639,7 @@ export type MemberUpdateWithoutPaymentsInput = {
   memberNotes?: Prisma.MemberNoteUpdateManyWithoutMemberNestedInput
   measurements?: Prisma.MemberMeasurementUpdateManyWithoutMemberNestedInput
   activities?: Prisma.MemberActivityUpdateManyWithoutMemberNestedInput
+  workoutLogs?: Prisma.WorkoutLogUpdateManyWithoutMemberNestedInput
 }
 
 export type MemberUncheckedUpdateWithoutPaymentsInput = {
@@ -1641,6 +1675,7 @@ export type MemberUncheckedUpdateWithoutPaymentsInput = {
   memberNotes?: Prisma.MemberNoteUncheckedUpdateManyWithoutMemberNestedInput
   measurements?: Prisma.MemberMeasurementUncheckedUpdateManyWithoutMemberNestedInput
   activities?: Prisma.MemberActivityUncheckedUpdateManyWithoutMemberNestedInput
+  workoutLogs?: Prisma.WorkoutLogUncheckedUpdateManyWithoutMemberNestedInput
 }
 
 export type MemberCreateWithoutWorkoutPlansInput = {
@@ -1676,6 +1711,7 @@ export type MemberCreateWithoutWorkoutPlansInput = {
   memberNotes?: Prisma.MemberNoteCreateNestedManyWithoutMemberInput
   measurements?: Prisma.MemberMeasurementCreateNestedManyWithoutMemberInput
   activities?: Prisma.MemberActivityCreateNestedManyWithoutMemberInput
+  workoutLogs?: Prisma.WorkoutLogCreateNestedManyWithoutMemberInput
 }
 
 export type MemberUncheckedCreateWithoutWorkoutPlansInput = {
@@ -1711,6 +1747,7 @@ export type MemberUncheckedCreateWithoutWorkoutPlansInput = {
   memberNotes?: Prisma.MemberNoteUncheckedCreateNestedManyWithoutMemberInput
   measurements?: Prisma.MemberMeasurementUncheckedCreateNestedManyWithoutMemberInput
   activities?: Prisma.MemberActivityUncheckedCreateNestedManyWithoutMemberInput
+  workoutLogs?: Prisma.WorkoutLogUncheckedCreateNestedManyWithoutMemberInput
 }
 
 export type MemberCreateOrConnectWithoutWorkoutPlansInput = {
@@ -1762,6 +1799,7 @@ export type MemberUpdateWithoutWorkoutPlansInput = {
   memberNotes?: Prisma.MemberNoteUpdateManyWithoutMemberNestedInput
   measurements?: Prisma.MemberMeasurementUpdateManyWithoutMemberNestedInput
   activities?: Prisma.MemberActivityUpdateManyWithoutMemberNestedInput
+  workoutLogs?: Prisma.WorkoutLogUpdateManyWithoutMemberNestedInput
 }
 
 export type MemberUncheckedUpdateWithoutWorkoutPlansInput = {
@@ -1797,6 +1835,7 @@ export type MemberUncheckedUpdateWithoutWorkoutPlansInput = {
   memberNotes?: Prisma.MemberNoteUncheckedUpdateManyWithoutMemberNestedInput
   measurements?: Prisma.MemberMeasurementUncheckedUpdateManyWithoutMemberNestedInput
   activities?: Prisma.MemberActivityUncheckedUpdateManyWithoutMemberNestedInput
+  workoutLogs?: Prisma.WorkoutLogUncheckedUpdateManyWithoutMemberNestedInput
 }
 
 export type MemberCreateWithoutFreezesInput = {
@@ -1832,6 +1871,7 @@ export type MemberCreateWithoutFreezesInput = {
   memberNotes?: Prisma.MemberNoteCreateNestedManyWithoutMemberInput
   measurements?: Prisma.MemberMeasurementCreateNestedManyWithoutMemberInput
   activities?: Prisma.MemberActivityCreateNestedManyWithoutMemberInput
+  workoutLogs?: Prisma.WorkoutLogCreateNestedManyWithoutMemberInput
 }
 
 export type MemberUncheckedCreateWithoutFreezesInput = {
@@ -1867,6 +1907,7 @@ export type MemberUncheckedCreateWithoutFreezesInput = {
   memberNotes?: Prisma.MemberNoteUncheckedCreateNestedManyWithoutMemberInput
   measurements?: Prisma.MemberMeasurementUncheckedCreateNestedManyWithoutMemberInput
   activities?: Prisma.MemberActivityUncheckedCreateNestedManyWithoutMemberInput
+  workoutLogs?: Prisma.WorkoutLogUncheckedCreateNestedManyWithoutMemberInput
 }
 
 export type MemberCreateOrConnectWithoutFreezesInput = {
@@ -1918,6 +1959,7 @@ export type MemberUpdateWithoutFreezesInput = {
   memberNotes?: Prisma.MemberNoteUpdateManyWithoutMemberNestedInput
   measurements?: Prisma.MemberMeasurementUpdateManyWithoutMemberNestedInput
   activities?: Prisma.MemberActivityUpdateManyWithoutMemberNestedInput
+  workoutLogs?: Prisma.WorkoutLogUpdateManyWithoutMemberNestedInput
 }
 
 export type MemberUncheckedUpdateWithoutFreezesInput = {
@@ -1953,6 +1995,7 @@ export type MemberUncheckedUpdateWithoutFreezesInput = {
   memberNotes?: Prisma.MemberNoteUncheckedUpdateManyWithoutMemberNestedInput
   measurements?: Prisma.MemberMeasurementUncheckedUpdateManyWithoutMemberNestedInput
   activities?: Prisma.MemberActivityUncheckedUpdateManyWithoutMemberNestedInput
+  workoutLogs?: Prisma.WorkoutLogUncheckedUpdateManyWithoutMemberNestedInput
 }
 
 export type MemberCreateWithoutMemberNotesInput = {
@@ -1988,6 +2031,7 @@ export type MemberCreateWithoutMemberNotesInput = {
   freezes?: Prisma.MembershipFreezeCreateNestedManyWithoutMemberInput
   measurements?: Prisma.MemberMeasurementCreateNestedManyWithoutMemberInput
   activities?: Prisma.MemberActivityCreateNestedManyWithoutMemberInput
+  workoutLogs?: Prisma.WorkoutLogCreateNestedManyWithoutMemberInput
 }
 
 export type MemberUncheckedCreateWithoutMemberNotesInput = {
@@ -2023,6 +2067,7 @@ export type MemberUncheckedCreateWithoutMemberNotesInput = {
   freezes?: Prisma.MembershipFreezeUncheckedCreateNestedManyWithoutMemberInput
   measurements?: Prisma.MemberMeasurementUncheckedCreateNestedManyWithoutMemberInput
   activities?: Prisma.MemberActivityUncheckedCreateNestedManyWithoutMemberInput
+  workoutLogs?: Prisma.WorkoutLogUncheckedCreateNestedManyWithoutMemberInput
 }
 
 export type MemberCreateOrConnectWithoutMemberNotesInput = {
@@ -2074,6 +2119,7 @@ export type MemberUpdateWithoutMemberNotesInput = {
   freezes?: Prisma.MembershipFreezeUpdateManyWithoutMemberNestedInput
   measurements?: Prisma.MemberMeasurementUpdateManyWithoutMemberNestedInput
   activities?: Prisma.MemberActivityUpdateManyWithoutMemberNestedInput
+  workoutLogs?: Prisma.WorkoutLogUpdateManyWithoutMemberNestedInput
 }
 
 export type MemberUncheckedUpdateWithoutMemberNotesInput = {
@@ -2109,6 +2155,7 @@ export type MemberUncheckedUpdateWithoutMemberNotesInput = {
   freezes?: Prisma.MembershipFreezeUncheckedUpdateManyWithoutMemberNestedInput
   measurements?: Prisma.MemberMeasurementUncheckedUpdateManyWithoutMemberNestedInput
   activities?: Prisma.MemberActivityUncheckedUpdateManyWithoutMemberNestedInput
+  workoutLogs?: Prisma.WorkoutLogUncheckedUpdateManyWithoutMemberNestedInput
 }
 
 export type MemberCreateWithoutMeasurementsInput = {
@@ -2144,6 +2191,7 @@ export type MemberCreateWithoutMeasurementsInput = {
   freezes?: Prisma.MembershipFreezeCreateNestedManyWithoutMemberInput
   memberNotes?: Prisma.MemberNoteCreateNestedManyWithoutMemberInput
   activities?: Prisma.MemberActivityCreateNestedManyWithoutMemberInput
+  workoutLogs?: Prisma.WorkoutLogCreateNestedManyWithoutMemberInput
 }
 
 export type MemberUncheckedCreateWithoutMeasurementsInput = {
@@ -2179,6 +2227,7 @@ export type MemberUncheckedCreateWithoutMeasurementsInput = {
   freezes?: Prisma.MembershipFreezeUncheckedCreateNestedManyWithoutMemberInput
   memberNotes?: Prisma.MemberNoteUncheckedCreateNestedManyWithoutMemberInput
   activities?: Prisma.MemberActivityUncheckedCreateNestedManyWithoutMemberInput
+  workoutLogs?: Prisma.WorkoutLogUncheckedCreateNestedManyWithoutMemberInput
 }
 
 export type MemberCreateOrConnectWithoutMeasurementsInput = {
@@ -2230,6 +2279,7 @@ export type MemberUpdateWithoutMeasurementsInput = {
   freezes?: Prisma.MembershipFreezeUpdateManyWithoutMemberNestedInput
   memberNotes?: Prisma.MemberNoteUpdateManyWithoutMemberNestedInput
   activities?: Prisma.MemberActivityUpdateManyWithoutMemberNestedInput
+  workoutLogs?: Prisma.WorkoutLogUpdateManyWithoutMemberNestedInput
 }
 
 export type MemberUncheckedUpdateWithoutMeasurementsInput = {
@@ -2265,6 +2315,7 @@ export type MemberUncheckedUpdateWithoutMeasurementsInput = {
   freezes?: Prisma.MembershipFreezeUncheckedUpdateManyWithoutMemberNestedInput
   memberNotes?: Prisma.MemberNoteUncheckedUpdateManyWithoutMemberNestedInput
   activities?: Prisma.MemberActivityUncheckedUpdateManyWithoutMemberNestedInput
+  workoutLogs?: Prisma.WorkoutLogUncheckedUpdateManyWithoutMemberNestedInput
 }
 
 export type MemberCreateWithoutActivitiesInput = {
@@ -2300,6 +2351,7 @@ export type MemberCreateWithoutActivitiesInput = {
   freezes?: Prisma.MembershipFreezeCreateNestedManyWithoutMemberInput
   memberNotes?: Prisma.MemberNoteCreateNestedManyWithoutMemberInput
   measurements?: Prisma.MemberMeasurementCreateNestedManyWithoutMemberInput
+  workoutLogs?: Prisma.WorkoutLogCreateNestedManyWithoutMemberInput
 }
 
 export type MemberUncheckedCreateWithoutActivitiesInput = {
@@ -2335,6 +2387,7 @@ export type MemberUncheckedCreateWithoutActivitiesInput = {
   freezes?: Prisma.MembershipFreezeUncheckedCreateNestedManyWithoutMemberInput
   memberNotes?: Prisma.MemberNoteUncheckedCreateNestedManyWithoutMemberInput
   measurements?: Prisma.MemberMeasurementUncheckedCreateNestedManyWithoutMemberInput
+  workoutLogs?: Prisma.WorkoutLogUncheckedCreateNestedManyWithoutMemberInput
 }
 
 export type MemberCreateOrConnectWithoutActivitiesInput = {
@@ -2386,6 +2439,7 @@ export type MemberUpdateWithoutActivitiesInput = {
   freezes?: Prisma.MembershipFreezeUpdateManyWithoutMemberNestedInput
   memberNotes?: Prisma.MemberNoteUpdateManyWithoutMemberNestedInput
   measurements?: Prisma.MemberMeasurementUpdateManyWithoutMemberNestedInput
+  workoutLogs?: Prisma.WorkoutLogUpdateManyWithoutMemberNestedInput
 }
 
 export type MemberUncheckedUpdateWithoutActivitiesInput = {
@@ -2421,6 +2475,167 @@ export type MemberUncheckedUpdateWithoutActivitiesInput = {
   freezes?: Prisma.MembershipFreezeUncheckedUpdateManyWithoutMemberNestedInput
   memberNotes?: Prisma.MemberNoteUncheckedUpdateManyWithoutMemberNestedInput
   measurements?: Prisma.MemberMeasurementUncheckedUpdateManyWithoutMemberNestedInput
+  workoutLogs?: Prisma.WorkoutLogUncheckedUpdateManyWithoutMemberNestedInput
+}
+
+export type MemberCreateWithoutWorkoutLogsInput = {
+  id?: string
+  globalMemberId?: string | null
+  memberCode: string
+  firstName: string
+  lastName: string
+  email?: string | null
+  phone: string
+  gender?: $Enums.Gender
+  dob?: Date | string | null
+  bloodGroup?: string | null
+  emergencyPhone?: string | null
+  emergencyName?: string | null
+  address?: string | null
+  avatar?: string | null
+  status?: $Enums.MemberStatus
+  joinedDate?: Date | string
+  notes?: string | null
+  goal?: string | null
+  medicalNotes?: string | null
+  appPinHash?: string | null
+  appPinFailedCount?: number
+  appPinLockedUntil?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  assignedTrainer?: Prisma.TrainerCreateNestedOneWithoutAssignedMembersInput
+  subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutMemberInput
+  attendances?: Prisma.AttendanceCreateNestedManyWithoutMemberInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutMemberInput
+  workoutPlans?: Prisma.WorkoutPlanCreateNestedManyWithoutMemberInput
+  freezes?: Prisma.MembershipFreezeCreateNestedManyWithoutMemberInput
+  memberNotes?: Prisma.MemberNoteCreateNestedManyWithoutMemberInput
+  measurements?: Prisma.MemberMeasurementCreateNestedManyWithoutMemberInput
+  activities?: Prisma.MemberActivityCreateNestedManyWithoutMemberInput
+}
+
+export type MemberUncheckedCreateWithoutWorkoutLogsInput = {
+  id?: string
+  globalMemberId?: string | null
+  memberCode: string
+  firstName: string
+  lastName: string
+  email?: string | null
+  phone: string
+  gender?: $Enums.Gender
+  dob?: Date | string | null
+  bloodGroup?: string | null
+  emergencyPhone?: string | null
+  emergencyName?: string | null
+  address?: string | null
+  avatar?: string | null
+  status?: $Enums.MemberStatus
+  joinedDate?: Date | string
+  notes?: string | null
+  goal?: string | null
+  medicalNotes?: string | null
+  assignedTrainerId?: string | null
+  appPinHash?: string | null
+  appPinFailedCount?: number
+  appPinLockedUntil?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutMemberInput
+  attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutMemberInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutMemberInput
+  workoutPlans?: Prisma.WorkoutPlanUncheckedCreateNestedManyWithoutMemberInput
+  freezes?: Prisma.MembershipFreezeUncheckedCreateNestedManyWithoutMemberInput
+  memberNotes?: Prisma.MemberNoteUncheckedCreateNestedManyWithoutMemberInput
+  measurements?: Prisma.MemberMeasurementUncheckedCreateNestedManyWithoutMemberInput
+  activities?: Prisma.MemberActivityUncheckedCreateNestedManyWithoutMemberInput
+}
+
+export type MemberCreateOrConnectWithoutWorkoutLogsInput = {
+  where: Prisma.MemberWhereUniqueInput
+  create: Prisma.XOR<Prisma.MemberCreateWithoutWorkoutLogsInput, Prisma.MemberUncheckedCreateWithoutWorkoutLogsInput>
+}
+
+export type MemberUpsertWithoutWorkoutLogsInput = {
+  update: Prisma.XOR<Prisma.MemberUpdateWithoutWorkoutLogsInput, Prisma.MemberUncheckedUpdateWithoutWorkoutLogsInput>
+  create: Prisma.XOR<Prisma.MemberCreateWithoutWorkoutLogsInput, Prisma.MemberUncheckedCreateWithoutWorkoutLogsInput>
+  where?: Prisma.MemberWhereInput
+}
+
+export type MemberUpdateToOneWithWhereWithoutWorkoutLogsInput = {
+  where?: Prisma.MemberWhereInput
+  data: Prisma.XOR<Prisma.MemberUpdateWithoutWorkoutLogsInput, Prisma.MemberUncheckedUpdateWithoutWorkoutLogsInput>
+}
+
+export type MemberUpdateWithoutWorkoutLogsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  globalMemberId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  memberCode?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.EnumGenderFieldUpdateOperationsInput | $Enums.Gender
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumMemberStatusFieldUpdateOperationsInput | $Enums.MemberStatus
+  joinedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appPinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appPinFailedCount?: Prisma.IntFieldUpdateOperationsInput | number
+  appPinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  assignedTrainer?: Prisma.TrainerUpdateOneWithoutAssignedMembersNestedInput
+  subscriptions?: Prisma.SubscriptionUpdateManyWithoutMemberNestedInput
+  attendances?: Prisma.AttendanceUpdateManyWithoutMemberNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutMemberNestedInput
+  workoutPlans?: Prisma.WorkoutPlanUpdateManyWithoutMemberNestedInput
+  freezes?: Prisma.MembershipFreezeUpdateManyWithoutMemberNestedInput
+  memberNotes?: Prisma.MemberNoteUpdateManyWithoutMemberNestedInput
+  measurements?: Prisma.MemberMeasurementUpdateManyWithoutMemberNestedInput
+  activities?: Prisma.MemberActivityUpdateManyWithoutMemberNestedInput
+}
+
+export type MemberUncheckedUpdateWithoutWorkoutLogsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  globalMemberId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  memberCode?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.EnumGenderFieldUpdateOperationsInput | $Enums.Gender
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumMemberStatusFieldUpdateOperationsInput | $Enums.MemberStatus
+  joinedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assignedTrainerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appPinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appPinFailedCount?: Prisma.IntFieldUpdateOperationsInput | number
+  appPinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutMemberNestedInput
+  attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutMemberNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutMemberNestedInput
+  workoutPlans?: Prisma.WorkoutPlanUncheckedUpdateManyWithoutMemberNestedInput
+  freezes?: Prisma.MembershipFreezeUncheckedUpdateManyWithoutMemberNestedInput
+  memberNotes?: Prisma.MemberNoteUncheckedUpdateManyWithoutMemberNestedInput
+  measurements?: Prisma.MemberMeasurementUncheckedUpdateManyWithoutMemberNestedInput
+  activities?: Prisma.MemberActivityUncheckedUpdateManyWithoutMemberNestedInput
 }
 
 export type MemberCreateManyAssignedTrainerInput = {
@@ -2483,6 +2698,7 @@ export type MemberUpdateWithoutAssignedTrainerInput = {
   memberNotes?: Prisma.MemberNoteUpdateManyWithoutMemberNestedInput
   measurements?: Prisma.MemberMeasurementUpdateManyWithoutMemberNestedInput
   activities?: Prisma.MemberActivityUpdateManyWithoutMemberNestedInput
+  workoutLogs?: Prisma.WorkoutLogUpdateManyWithoutMemberNestedInput
 }
 
 export type MemberUncheckedUpdateWithoutAssignedTrainerInput = {
@@ -2518,6 +2734,7 @@ export type MemberUncheckedUpdateWithoutAssignedTrainerInput = {
   memberNotes?: Prisma.MemberNoteUncheckedUpdateManyWithoutMemberNestedInput
   measurements?: Prisma.MemberMeasurementUncheckedUpdateManyWithoutMemberNestedInput
   activities?: Prisma.MemberActivityUncheckedUpdateManyWithoutMemberNestedInput
+  workoutLogs?: Prisma.WorkoutLogUncheckedUpdateManyWithoutMemberNestedInput
 }
 
 export type MemberUncheckedUpdateManyWithoutAssignedTrainerInput = {
@@ -2561,6 +2778,7 @@ export type MemberCountOutputType = {
   memberNotes: number
   measurements: number
   activities: number
+  workoutLogs: number
 }
 
 export type MemberCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2572,6 +2790,7 @@ export type MemberCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions
   memberNotes?: boolean | MemberCountOutputTypeCountMemberNotesArgs
   measurements?: boolean | MemberCountOutputTypeCountMeasurementsArgs
   activities?: boolean | MemberCountOutputTypeCountActivitiesArgs
+  workoutLogs?: boolean | MemberCountOutputTypeCountWorkoutLogsArgs
 }
 
 /**
@@ -2640,6 +2859,13 @@ export type MemberCountOutputTypeCountActivitiesArgs<ExtArgs extends runtime.Typ
   where?: Prisma.MemberActivityWhereInput
 }
 
+/**
+ * MemberCountOutputType without action
+ */
+export type MemberCountOutputTypeCountWorkoutLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.WorkoutLogWhereInput
+}
+
 
 export type MemberSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -2676,6 +2902,7 @@ export type MemberSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   memberNotes?: boolean | Prisma.Member$memberNotesArgs<ExtArgs>
   measurements?: boolean | Prisma.Member$measurementsArgs<ExtArgs>
   activities?: boolean | Prisma.Member$activitiesArgs<ExtArgs>
+  workoutLogs?: boolean | Prisma.Member$workoutLogsArgs<ExtArgs>
   _count?: boolean | Prisma.MemberCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["member"]>
 
@@ -2776,6 +3003,7 @@ export type MemberInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   memberNotes?: boolean | Prisma.Member$memberNotesArgs<ExtArgs>
   measurements?: boolean | Prisma.Member$measurementsArgs<ExtArgs>
   activities?: boolean | Prisma.Member$activitiesArgs<ExtArgs>
+  workoutLogs?: boolean | Prisma.Member$workoutLogsArgs<ExtArgs>
   _count?: boolean | Prisma.MemberCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type MemberIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2797,6 +3025,7 @@ export type $MemberPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     memberNotes: Prisma.$MemberNotePayload<ExtArgs>[]
     measurements: Prisma.$MemberMeasurementPayload<ExtArgs>[]
     activities: Prisma.$MemberActivityPayload<ExtArgs>[]
+    workoutLogs: Prisma.$WorkoutLogPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -3227,6 +3456,7 @@ export interface Prisma__MemberClient<T, Null = never, ExtArgs extends runtime.T
   memberNotes<T extends Prisma.Member$memberNotesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Member$memberNotesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MemberNotePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   measurements<T extends Prisma.Member$measurementsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Member$measurementsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MemberMeasurementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   activities<T extends Prisma.Member$activitiesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Member$activitiesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MemberActivityPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  workoutLogs<T extends Prisma.Member$workoutLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Member$workoutLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WorkoutLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3890,6 +4120,30 @@ export type Member$activitiesArgs<ExtArgs extends runtime.Types.Extensions.Inter
   take?: number
   skip?: number
   distinct?: Prisma.MemberActivityScalarFieldEnum | Prisma.MemberActivityScalarFieldEnum[]
+}
+
+/**
+ * Member.workoutLogs
+ */
+export type Member$workoutLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the WorkoutLog
+   */
+  select?: Prisma.WorkoutLogSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the WorkoutLog
+   */
+  omit?: Prisma.WorkoutLogOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WorkoutLogInclude<ExtArgs> | null
+  where?: Prisma.WorkoutLogWhereInput
+  orderBy?: Prisma.WorkoutLogOrderByWithRelationInput | Prisma.WorkoutLogOrderByWithRelationInput[]
+  cursor?: Prisma.WorkoutLogWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.WorkoutLogScalarFieldEnum | Prisma.WorkoutLogScalarFieldEnum[]
 }
 
 /**

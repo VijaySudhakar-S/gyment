@@ -29,11 +29,13 @@ export type AggregatePlatformConfig = {
 export type PlatformConfigAvgAggregateOutputType = {
   graceDays: number | null
   dueSoonDays: number | null
+  trialDays: number | null
 }
 
 export type PlatformConfigSumAggregateOutputType = {
   graceDays: number | null
   dueSoonDays: number | null
+  trialDays: number | null
 }
 
 export type PlatformConfigMinAggregateOutputType = {
@@ -50,6 +52,9 @@ export type PlatformConfigMinAggregateOutputType = {
   billingUpiId: string | null
   billingPayeeName: string | null
   billingBankDetails: string | null
+  signupEnabled: boolean | null
+  trialDays: number | null
+  trialPlanId: string | null
   updatedAt: Date | null
 }
 
@@ -67,6 +72,9 @@ export type PlatformConfigMaxAggregateOutputType = {
   billingUpiId: string | null
   billingPayeeName: string | null
   billingBankDetails: string | null
+  signupEnabled: boolean | null
+  trialDays: number | null
+  trialPlanId: string | null
   updatedAt: Date | null
 }
 
@@ -84,6 +92,9 @@ export type PlatformConfigCountAggregateOutputType = {
   billingUpiId: number
   billingPayeeName: number
   billingBankDetails: number
+  signupEnabled: number
+  trialDays: number
+  trialPlanId: number
   updatedAt: number
   _all: number
 }
@@ -92,11 +103,13 @@ export type PlatformConfigCountAggregateOutputType = {
 export type PlatformConfigAvgAggregateInputType = {
   graceDays?: true
   dueSoonDays?: true
+  trialDays?: true
 }
 
 export type PlatformConfigSumAggregateInputType = {
   graceDays?: true
   dueSoonDays?: true
+  trialDays?: true
 }
 
 export type PlatformConfigMinAggregateInputType = {
@@ -113,6 +126,9 @@ export type PlatformConfigMinAggregateInputType = {
   billingUpiId?: true
   billingPayeeName?: true
   billingBankDetails?: true
+  signupEnabled?: true
+  trialDays?: true
+  trialPlanId?: true
   updatedAt?: true
 }
 
@@ -130,6 +146,9 @@ export type PlatformConfigMaxAggregateInputType = {
   billingUpiId?: true
   billingPayeeName?: true
   billingBankDetails?: true
+  signupEnabled?: true
+  trialDays?: true
+  trialPlanId?: true
   updatedAt?: true
 }
 
@@ -147,6 +166,9 @@ export type PlatformConfigCountAggregateInputType = {
   billingUpiId?: true
   billingPayeeName?: true
   billingBankDetails?: true
+  signupEnabled?: true
+  trialDays?: true
+  trialPlanId?: true
   updatedAt?: true
   _all?: true
 }
@@ -251,6 +273,9 @@ export type PlatformConfigGroupByOutputType = {
   billingUpiId: string | null
   billingPayeeName: string | null
   billingBankDetails: string | null
+  signupEnabled: boolean
+  trialDays: number
+  trialPlanId: string | null
   updatedAt: Date
   _count: PlatformConfigCountAggregateOutputType | null
   _avg: PlatformConfigAvgAggregateOutputType | null
@@ -291,6 +316,9 @@ export type PlatformConfigWhereInput = {
   billingUpiId?: Prisma.StringNullableFilter<"PlatformConfig"> | string | null
   billingPayeeName?: Prisma.StringNullableFilter<"PlatformConfig"> | string | null
   billingBankDetails?: Prisma.StringNullableFilter<"PlatformConfig"> | string | null
+  signupEnabled?: Prisma.BoolFilter<"PlatformConfig"> | boolean
+  trialDays?: Prisma.IntFilter<"PlatformConfig"> | number
+  trialPlanId?: Prisma.StringNullableFilter<"PlatformConfig"> | string | null
   updatedAt?: Prisma.DateTimeFilter<"PlatformConfig"> | Date | string
 }
 
@@ -308,6 +336,9 @@ export type PlatformConfigOrderByWithRelationInput = {
   billingUpiId?: Prisma.SortOrderInput | Prisma.SortOrder
   billingPayeeName?: Prisma.SortOrderInput | Prisma.SortOrder
   billingBankDetails?: Prisma.SortOrderInput | Prisma.SortOrder
+  signupEnabled?: Prisma.SortOrder
+  trialDays?: Prisma.SortOrder
+  trialPlanId?: Prisma.SortOrderInput | Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -328,6 +359,9 @@ export type PlatformConfigWhereUniqueInput = Prisma.AtLeast<{
   billingUpiId?: Prisma.StringNullableFilter<"PlatformConfig"> | string | null
   billingPayeeName?: Prisma.StringNullableFilter<"PlatformConfig"> | string | null
   billingBankDetails?: Prisma.StringNullableFilter<"PlatformConfig"> | string | null
+  signupEnabled?: Prisma.BoolFilter<"PlatformConfig"> | boolean
+  trialDays?: Prisma.IntFilter<"PlatformConfig"> | number
+  trialPlanId?: Prisma.StringNullableFilter<"PlatformConfig"> | string | null
   updatedAt?: Prisma.DateTimeFilter<"PlatformConfig"> | Date | string
 }, "key">
 
@@ -345,6 +379,9 @@ export type PlatformConfigOrderByWithAggregationInput = {
   billingUpiId?: Prisma.SortOrderInput | Prisma.SortOrder
   billingPayeeName?: Prisma.SortOrderInput | Prisma.SortOrder
   billingBankDetails?: Prisma.SortOrderInput | Prisma.SortOrder
+  signupEnabled?: Prisma.SortOrder
+  trialDays?: Prisma.SortOrder
+  trialPlanId?: Prisma.SortOrderInput | Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.PlatformConfigCountOrderByAggregateInput
   _avg?: Prisma.PlatformConfigAvgOrderByAggregateInput
@@ -370,6 +407,9 @@ export type PlatformConfigScalarWhereWithAggregatesInput = {
   billingUpiId?: Prisma.StringNullableWithAggregatesFilter<"PlatformConfig"> | string | null
   billingPayeeName?: Prisma.StringNullableWithAggregatesFilter<"PlatformConfig"> | string | null
   billingBankDetails?: Prisma.StringNullableWithAggregatesFilter<"PlatformConfig"> | string | null
+  signupEnabled?: Prisma.BoolWithAggregatesFilter<"PlatformConfig"> | boolean
+  trialDays?: Prisma.IntWithAggregatesFilter<"PlatformConfig"> | number
+  trialPlanId?: Prisma.StringNullableWithAggregatesFilter<"PlatformConfig"> | string | null
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"PlatformConfig"> | Date | string
 }
 
@@ -387,6 +427,9 @@ export type PlatformConfigCreateInput = {
   billingUpiId?: string | null
   billingPayeeName?: string | null
   billingBankDetails?: string | null
+  signupEnabled?: boolean
+  trialDays?: number
+  trialPlanId?: string | null
   updatedAt?: Date | string
 }
 
@@ -404,6 +447,9 @@ export type PlatformConfigUncheckedCreateInput = {
   billingUpiId?: string | null
   billingPayeeName?: string | null
   billingBankDetails?: string | null
+  signupEnabled?: boolean
+  trialDays?: number
+  trialPlanId?: string | null
   updatedAt?: Date | string
 }
 
@@ -421,6 +467,9 @@ export type PlatformConfigUpdateInput = {
   billingUpiId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPayeeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingBankDetails?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  signupEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  trialDays?: Prisma.IntFieldUpdateOperationsInput | number
+  trialPlanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -438,6 +487,9 @@ export type PlatformConfigUncheckedUpdateInput = {
   billingUpiId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPayeeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingBankDetails?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  signupEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  trialDays?: Prisma.IntFieldUpdateOperationsInput | number
+  trialPlanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -455,6 +507,9 @@ export type PlatformConfigCreateManyInput = {
   billingUpiId?: string | null
   billingPayeeName?: string | null
   billingBankDetails?: string | null
+  signupEnabled?: boolean
+  trialDays?: number
+  trialPlanId?: string | null
   updatedAt?: Date | string
 }
 
@@ -472,6 +527,9 @@ export type PlatformConfigUpdateManyMutationInput = {
   billingUpiId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPayeeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingBankDetails?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  signupEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  trialDays?: Prisma.IntFieldUpdateOperationsInput | number
+  trialPlanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -489,6 +547,9 @@ export type PlatformConfigUncheckedUpdateManyInput = {
   billingUpiId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingPayeeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingBankDetails?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  signupEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  trialDays?: Prisma.IntFieldUpdateOperationsInput | number
+  trialPlanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -506,12 +567,16 @@ export type PlatformConfigCountOrderByAggregateInput = {
   billingUpiId?: Prisma.SortOrder
   billingPayeeName?: Prisma.SortOrder
   billingBankDetails?: Prisma.SortOrder
+  signupEnabled?: Prisma.SortOrder
+  trialDays?: Prisma.SortOrder
+  trialPlanId?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type PlatformConfigAvgOrderByAggregateInput = {
   graceDays?: Prisma.SortOrder
   dueSoonDays?: Prisma.SortOrder
+  trialDays?: Prisma.SortOrder
 }
 
 export type PlatformConfigMaxOrderByAggregateInput = {
@@ -528,6 +593,9 @@ export type PlatformConfigMaxOrderByAggregateInput = {
   billingUpiId?: Prisma.SortOrder
   billingPayeeName?: Prisma.SortOrder
   billingBankDetails?: Prisma.SortOrder
+  signupEnabled?: Prisma.SortOrder
+  trialDays?: Prisma.SortOrder
+  trialPlanId?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -545,12 +613,16 @@ export type PlatformConfigMinOrderByAggregateInput = {
   billingUpiId?: Prisma.SortOrder
   billingPayeeName?: Prisma.SortOrder
   billingBankDetails?: Prisma.SortOrder
+  signupEnabled?: Prisma.SortOrder
+  trialDays?: Prisma.SortOrder
+  trialPlanId?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type PlatformConfigSumOrderByAggregateInput = {
   graceDays?: Prisma.SortOrder
   dueSoonDays?: Prisma.SortOrder
+  trialDays?: Prisma.SortOrder
 }
 
 
@@ -569,6 +641,9 @@ export type PlatformConfigSelect<ExtArgs extends runtime.Types.Extensions.Intern
   billingUpiId?: boolean
   billingPayeeName?: boolean
   billingBankDetails?: boolean
+  signupEnabled?: boolean
+  trialDays?: boolean
+  trialPlanId?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["platformConfig"]>
 
@@ -586,6 +661,9 @@ export type PlatformConfigSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   billingUpiId?: boolean
   billingPayeeName?: boolean
   billingBankDetails?: boolean
+  signupEnabled?: boolean
+  trialDays?: boolean
+  trialPlanId?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["platformConfig"]>
 
@@ -603,6 +681,9 @@ export type PlatformConfigSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   billingUpiId?: boolean
   billingPayeeName?: boolean
   billingBankDetails?: boolean
+  signupEnabled?: boolean
+  trialDays?: boolean
+  trialPlanId?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["platformConfig"]>
 
@@ -620,10 +701,13 @@ export type PlatformConfigSelectScalar = {
   billingUpiId?: boolean
   billingPayeeName?: boolean
   billingBankDetails?: boolean
+  signupEnabled?: boolean
+  trialDays?: boolean
+  trialPlanId?: boolean
   updatedAt?: boolean
 }
 
-export type PlatformConfigOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"key" | "platformName" | "currency" | "defaultTimezone" | "supportEmail" | "supportPhone" | "maintenanceMode" | "maintenanceMessage" | "graceDays" | "dueSoonDays" | "billingUpiId" | "billingPayeeName" | "billingBankDetails" | "updatedAt", ExtArgs["result"]["platformConfig"]>
+export type PlatformConfigOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"key" | "platformName" | "currency" | "defaultTimezone" | "supportEmail" | "supportPhone" | "maintenanceMode" | "maintenanceMessage" | "graceDays" | "dueSoonDays" | "billingUpiId" | "billingPayeeName" | "billingBankDetails" | "signupEnabled" | "trialDays" | "trialPlanId" | "updatedAt", ExtArgs["result"]["platformConfig"]>
 
 export type $PlatformConfigPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "PlatformConfig"
@@ -642,6 +726,9 @@ export type $PlatformConfigPayload<ExtArgs extends runtime.Types.Extensions.Inte
     billingUpiId: string | null
     billingPayeeName: string | null
     billingBankDetails: string | null
+    signupEnabled: boolean
+    trialDays: number
+    trialPlanId: string | null
     updatedAt: Date
   }, ExtArgs["result"]["platformConfig"]>
   composites: {}
@@ -1079,6 +1166,9 @@ export interface PlatformConfigFieldRefs {
   readonly billingUpiId: Prisma.FieldRef<"PlatformConfig", 'String'>
   readonly billingPayeeName: Prisma.FieldRef<"PlatformConfig", 'String'>
   readonly billingBankDetails: Prisma.FieldRef<"PlatformConfig", 'String'>
+  readonly signupEnabled: Prisma.FieldRef<"PlatformConfig", 'Boolean'>
+  readonly trialDays: Prisma.FieldRef<"PlatformConfig", 'Int'>
+  readonly trialPlanId: Prisma.FieldRef<"PlatformConfig", 'String'>
   readonly updatedAt: Prisma.FieldRef<"PlatformConfig", 'DateTime'>
 }
     

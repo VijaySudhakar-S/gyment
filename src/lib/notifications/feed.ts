@@ -45,7 +45,7 @@ export async function buildFeed(now = new Date()): Promise<FeedItem[]> {
       where: { status: 'CAPTURED', createdAt: { gte: since } },
       select: { id: true, gymId: true, amount: true, method: true, receiptNo: true, createdAt: true, subscription: { select: { gym: { select: { name: true } } } } },
     }),
-    db.gym.findMany({ where: { createdAt: { gte: since } }, select: { id: true, name: true, city: true, location: true, createdAt: true } }),
+    db.gym.findMany({ where: { createdAt: { gte: since } }, select: { id: true, name: true, city: true, location: true, createdAt: true, meta: true, ownerName: true, ownerPhone: true } }),
     db.gym.findMany({ where: { status: 'SUSPENDED', updatedAt: { gte: since } }, select: { id: true, name: true, updatedAt: true } }),
   ]);
 
@@ -164,13 +164,18 @@ export async function buildFeed(now = new Date()): Promise<FeedItem[]> {
   }
 
   for (const g of newGyms) {
+    const self = (g.meta as { source?: string } | null)?.source === 'self_signup';
+    const where = g.city || g.location ? ` (${g.city || g.location})` : '';
     push({
       id: `newgym:${g.id}`,
       kind: 'NEW_GYM',
       category: 'gyms',
-      severity: 'info',
-      title: 'New gym added',
-      message: `${g.name}${g.city || g.location ? ` (${g.city || g.location})` : ''} joined Gyment.`,
+      // a self signup is a lead to follow up — make it stand out
+      severity: self ? 'warning' : 'info',
+      title: self ? 'New gym signed up' : 'New gym added',
+      message: self
+        ? `${g.name}${where} started a free trial${g.ownerName ? ` — ${g.ownerName}${g.ownerPhone ? `, ${g.ownerPhone}` : ''}` : ''}. Say hello and help them get set up.`
+        : `${g.name}${where} joined Gyment.`,
       at: new Date(g.createdAt).toISOString(),
       gymId: g.id,
       gymName: g.name,

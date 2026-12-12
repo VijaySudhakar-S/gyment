@@ -66,7 +66,7 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
     let r: unknown;
     switch (action) {
       case 'checkin': { const c = await A.checkIn(db, id, who, body); publishGymEvent(req.user!.gymId, { type: 'checkin', id: c.id, memberId: id }); r = c; break; }
-      case 'remove_checkin': r = await A.removeCheckIn(db, id, who, body); break;
+      case 'remove_checkin': r = await A.removeCheckIn(db, id, who, body); publishGymEvent(req.user!.gymId, { type: 'uncheck', memberId: id }); break;
       case 'freeze': r = await A.freezeMembership(db, id, who, body); break;
       case 'end_freeze': r = await A.endFreeze(db, id, who); break;
       case 'add_days': r = await A.addFreeDays(db, id, who, body); break;

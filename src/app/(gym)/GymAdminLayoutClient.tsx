@@ -1,6 +1,8 @@
 'use client';
 
 import { InstallSheet } from '@/components/pwa/InstallSheet';
+import { SwitchedToast } from '@/components/gym-admin/layout/SwitchedToast';
+import { DeskLock } from '@/components/gym-admin/layout/DeskLock';
 import { AppBackdrop } from '@/components/layout/AppBackdrop';
 import React, { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, LayoutGroup } from 'framer-motion';
@@ -38,6 +40,8 @@ export function GymAdminLayoutClient({
         {/* Global Modals */}
         <ComparePlansModal />
         <InstallSheet />
+        <SwitchedToast />
+        <DeskLock />
       </div>
     </GymAdminProvider>
   );

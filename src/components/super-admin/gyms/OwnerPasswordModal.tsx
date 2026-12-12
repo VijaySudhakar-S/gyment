@@ -1,5 +1,8 @@
 'use client';
 
+import { WhatsAppIcon } from '@/components/shared/WhatsAppIcon';
+import { waTo } from '@/lib/share/workoutMessages';
+
 import React, { useEffect, useState } from 'react';
 import { App } from 'antd';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -140,6 +143,16 @@ export function OwnerPasswordModal({ gymId, gymName, open, onClose }: { gymId: s
               >
                 {copied === 'all' ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />} Copy login details to share
               </button>
+            )}
+            {done.password && owner?.phone && (
+              <a
+                href={waTo(owner.phone, `Hi ${owner.name.split(' ')[0]}, your GYMENT login has been reset.\nEmail: ${owner.email}\nPassword: ${done.password}\n${loginUrl}\nPlease change it after you log in (Settings → Account).`)}
+                target="_blank"
+                rel="noreferrer"
+                className="w-full h-10 rounded-full bg-[#25D366] hover:bg-[#1ebe5b] text-[13px] font-semibold !text-white inline-flex items-center justify-center gap-2"
+              >
+                <WhatsAppIcon className="w-4 h-4" color="#ffffff" /> Send to {owner.name.split(' ')[0]} on WhatsApp
+              </a>
             )}
             <p className="m-0 text-[12px] text-gyment-muted">Share it privately (not in a group chat). The old password no longer works for new sign-ins.</p>
           </motion.div>

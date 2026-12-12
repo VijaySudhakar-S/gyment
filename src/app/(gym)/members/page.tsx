@@ -118,7 +118,7 @@ export default function MembersPage() {
             onFilter={(v) => list.setFilter('state', v)}
             filters={[]}
             right={
-              <div className="flex flex-nowrap items-center xl:justify-end gap-2 overflow-x-auto [scrollbar-width:none] -mx-4 px-4 lg:mx-0 lg:px-0 py-0.5">
+              <div className="flex flex-nowrap items-center xl:justify-end gap-2 overflow-x-auto [scrollbar-width:none] -mx-4 px-4 lg:mx-0 lg:px-0 py-0.5 [mask-image:linear-gradient(to_right,#000_82%,transparent)] lg:[mask-image:none]">
                 <Select
                   aria-label="Status"
                   value={list.filters.state}

@@ -53,6 +53,15 @@ apiClient.interceptors.response.use(
       return Promise.reject(error);
     }
 
+    // Weak gym Wi-Fi: no response at all → retry reads twice (1s, 2.5s). Saves are never repeated
+    // automatically (they could double up); the screen shows "Not saved — try again" instead.
+    const cfg = originalRequest as InternalAxiosRequestConfig & { _netTries?: number };
+    if (!error.response && !axios.isCancel(error) && (cfg.method ?? 'get').toLowerCase() === 'get' && (cfg._netTries ?? 0) < 2) {
+      cfg._netTries = (cfg._netTries ?? 0) + 1;
+      await new Promise((r) => setTimeout(r, cfg._netTries === 1 ? 1000 : 2500));
+      return apiClient(cfg);
+    }
+
     const isAuthEndpoint =
       originalRequest.url?.includes('/auth/login') ||
       originalRequest.url?.includes('/auth/refreshtoken') ||
@@ -135,14 +144,18 @@ apiClient.interceptors.response.use(
     }
 
     const errorData = error.response?.data;
-    const errorMessage =
-      errorData?.message ||
-      (errorData?.errors && errorData.errors.join(', ')) ||
-      error.message ||
-      'An unexpected network error occurred.';
+    const offline = !error.response && !axios.isCancel(error);
+    const errorMessage = offline
+      ? (originalRequest.method ?? 'get').toLowerCase() === 'get'
+        ? 'No internet connection. Check your Wi-Fi or data and try again.'
+        : 'Not saved — no internet connection. Please try again.'
+      : errorData?.message ||
+        (errorData?.errors && errorData.errors.join(', ')) ||
+        error.message ||
+        'Something went wrong. Please try again.';
 
     // Keep the server's `field` so forms can show the error next to the right input
-    return Promise.reject(Object.assign(new Error(errorMessage), { field: errorData?.field ?? null, code: errorData?.code ?? null, status: error.response?.status ?? null }));
+    return Promise.reject(Object.assign(new Error(errorMessage), { field: errorData?.field ?? null, code: offline ? 'OFFLINE' : errorData?.code ?? null, status: error.response?.status ?? null }));
   }
 );
 

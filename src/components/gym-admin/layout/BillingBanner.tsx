@@ -1,11 +1,13 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AlarmClock, Copy, TriangleAlert, Wallet, X } from 'lucide-react';
 import { App } from 'antd';
-import { billingApi, type GymBillingStatus } from '@/lib/api/gymadmin/billing.api';
+import { useGymBilling } from '@/hooks/useGymBilling';
 import { ModalShell, modalPrimaryBtn } from '@/components/shared/ModalShell';
+import { ContactUs } from '@/components/shared/ContactUs';
+import { useGymAdmin } from '@/context/GymAdminContext';
 
 const fmtMoney = (n: number) => '₹' + n.toLocaleString('en-IN', { maximumFractionDigits: 2 });
 const fmtDay = (d: string) => new Date(`${d.slice(0, 10)}T12:00:00+05:30`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
@@ -17,7 +19,7 @@ const DISMISS_KEY = 'gyment:billing-banner-dismissed';
  */
 export function BillingBanner() {
   const { message } = App.useApp();
-  const [status, setStatus] = useState<GymBillingStatus | null>(null);
+  const status = useGymBilling();
   const [dismissed, setDismissed] = useState(() => {
     try {
       return typeof window !== 'undefined' && localStorage.getItem(DISMISS_KEY) === new Date().toDateString();
@@ -26,17 +28,8 @@ export function BillingBanner() {
     }
   });
   const [payOpen, setPayOpen] = useState(false);
+  const { gymName } = useGymAdmin();
 
-  useEffect(() => {
-    let alive = true;
-    billingApi
-      .getStatus()
-      .then((r) => alive && r.status && r.data && setStatus(r.data))
-      .catch(() => undefined);
-    return () => {
-      alive = false;
-    };
-  }, []);
 
   if (!status || status.state === 'OK' || status.state === 'EXPIRED') return null;
   const grace = status.state === 'GRACE';
@@ -44,7 +37,13 @@ export function BillingBanner() {
 
   const days = status.daysLeft ?? 0;
   const when = status.deadline ? fmtDay(status.deadline) : '';
-  const text = grace
+  // free trial (never paid): no payment talk — just "trial ends/ended, contact us"
+  const trial = status.isTrial || status.wasTrial;
+  const text = trial
+    ? grace
+      ? `Your free trial has ended. Contact us to continue — the account will be paused ${days <= 0 ? 'after today' : `in ${days} day${days === 1 ? '' : 's'} (${when})`}.`
+      : `Your free trial ends ${days <= 0 ? 'today' : `on ${when}`}. Contact us to continue using GYMENT.`
+    : grace
     ? `Payment overdue — your account will be paused ${days <= 0 ? 'after today' : `in ${days} day${days === 1 ? '' : 's'} (${when})`}.`
     : status.state === 'PAYMENT_DUE'
       ? `Subscription payment${status.amountDue ? ` of ${fmtMoney(status.amountDue)}` : ''} is due${when ? ` on ${when}` : ''}.`
@@ -82,7 +81,7 @@ export function BillingBanner() {
                 onClick={() => setPayOpen(true)}
                 className={`shrink-0 h-7 px-3 rounded-full text-[12px] font-semibold cursor-pointer text-white ${grace ? 'bg-red-600 hover:bg-red-700' : 'bg-primary hover:bg-primary-dark'}`}
               >
-                How to pay
+                {trial ? 'Contact us' : 'How to pay'}
               </button>
             )}
             {!grace && (
@@ -106,6 +105,28 @@ export function BillingBanner() {
         </motion.div>
       </AnimatePresence>
 
+      {trial ? (
+        <ModalShell
+          open={payOpen}
+          onClose={() => setPayOpen(false)}
+          width={420}
+          title={grace ? 'Your free trial has ended' : 'Continue after your free trial'}
+          subtitle={status.planName ? `Trial plan: ${status.planName}` : undefined}
+          footer={<button type="button" onClick={() => setPayOpen(false)} className={modalPrimaryBtn}>Close</button>}
+        >
+          <div className="space-y-4">
+            <p className="m-0 text-[13.5px] leading-relaxed text-gyment-text">
+              {grace
+                ? `Talk to the ${status.contact.name} team to choose a plan. ${when ? `Your account stays open till ${when}, then it's paused.` : ''} Your members and data are safe.`
+                : `Your trial runs till ${when}. Talk to the ${status.contact.name} team to choose a plan and keep everything running without a break.`}
+            </p>
+            <ContactUs contact={status.contact} message={`Hi ${status.contact.name}, I'd like to continue Gyment for ${gymName || 'my gym'} after the free trial.`} />
+            {(status.contact.phone || status.contact.email) && (
+              <p className="m-0 text-[12px] text-gyment-muted">{[status.contact.phone, status.contact.email].filter(Boolean).join(' · ')}</p>
+            )}
+          </div>
+        </ModalShell>
+      ) : (
       <ModalShell
         open={payOpen}
         onClose={() => setPayOpen(false)}
@@ -145,6 +166,7 @@ export function BillingBanner() {
           </p>
         </div>
       </ModalShell>
+      )}
     </>
   );
 }

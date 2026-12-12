@@ -19,6 +19,24 @@ export interface SettingsData {
   me: AdminProfile | null;
   business: BusinessDetails;
   billing: BillingSettings;
+  signup: SignupSettings;
+}
+
+/** Self signup from the landing page (Settings → Sign-ups). */
+export interface SignupSettings {
+  enabled: boolean;
+  trialDays: number;
+  /** null = the highest-priced active plan */
+  trialPlanId: string | null;
+  /** the plan a new trial actually gets right now */
+  trialPlanName: string | null;
+  plans: { id: string; name: string }[];
+}
+
+export interface SignupSettingsPayload {
+  enabled: boolean;
+  trialDays: number;
+  trialPlanId: string | null;
 }
 
 export interface UpdateProfilePayload {

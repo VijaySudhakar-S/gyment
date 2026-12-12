@@ -15,11 +15,12 @@ interface Props {
 
 function statusBadge(option: GymSelectionOption) {
   const sub = option.subscription;
-  if (option.gymStatus === 'SUSPENDED') {
-    return { icon: AlertTriangle, label: 'Suspended', cls: 'text-warning bg-warning-light' };
+  // same words as the login page: a lapsed trial or plan is "Paused"
+  if (option.gymStatus === 'INACTIVE') {
+    return { icon: XCircle, label: 'Inactive', cls: 'text-gyment-muted bg-gyment-text/[0.06]' };
   }
-  if (!sub) {
-    return { icon: XCircle, label: 'No active plan', cls: 'text-danger bg-danger-light' };
+  if (option.gymStatus === 'SUSPENDED' || !sub) {
+    return { icon: AlertTriangle, label: 'Paused', cls: 'text-warning bg-warning-light' };
   }
   if (sub.status === 'ACTIVE') {
     return { icon: CheckCircle2, label: 'Active', cls: 'text-primary bg-primary-light' };
@@ -48,8 +49,8 @@ const formatRole = (role: string) =>
 export function GymSelectScreen({ data, onSelect, onBack, loading }: Props) {
   const [pendingId, setPendingId] = useState<string | null>(null);
 
-  const isSelectable = (opt: GymSelectionOption) =>
-    opt.gymStatus !== 'SUSPENDED' && opt.gymStatus !== 'INACTIVE' && opt.subscription !== null;
+  // paused gyms can still be tapped: the login page then explains why and shows how to contact us
+  const isSelectable = (opt: GymSelectionOption) => opt.gymStatus !== 'INACTIVE';
 
   const choose = (gym: GymSelectionOption) => {
     if (!isSelectable(gym) || loading) return;
@@ -64,12 +65,11 @@ export function GymSelectScreen({ data, onSelect, onBack, loading }: Props) {
           Choose a gym
         </h1>
         <p className="mt-1.5 text-[14px] text-gyment-muted dark:text-stone-400">
-          Hi <span className="font-semibold text-gyment-text dark:text-white">{data.userName}</span>, your account
-          manages {data.gyms.length} gyms.
+          Hi {data.userName.split(' ')[0]}, which gym do you want to open?
         </p>
       </motion.div>
 
-      <div className="space-y-2.5 max-h-[min(420px,55dvh)] overflow-y-auto -mx-1 px-1 py-1">
+      <div className="space-y-3 max-h-[min(440px,58dvh)] overflow-y-auto -mx-2 px-2 py-2">
         {data.gyms.map((gym) => {
           const badge = statusBadge(gym);
           const BadgeIcon = badge.icon;
@@ -83,58 +83,56 @@ export function GymSelectScreen({ data, onSelect, onBack, loading }: Props) {
               type="button"
               disabled={!selectable || loading}
               onClick={() => choose(gym)}
-              whileHover={selectable && !loading ? { y: -2 } : undefined}
-              whileTap={selectable && !loading ? { scale: 0.99 } : undefined}
-              className={`group w-full text-left rounded-2xl border p-3.5 flex items-center gap-3.5 transition-[border-color,box-shadow,background-color] duration-200 ${
+              whileHover={selectable && !loading ? { y: -3 } : undefined}
+              whileTap={selectable && !loading ? { scale: 0.985 } : undefined}
+              className={`group relative overflow-hidden w-full text-left rounded-[22px] border p-4 flex items-center gap-4 transition-[border-color,box-shadow] duration-300 ${
                 selectable
-                  ? 'bg-white dark:bg-white/[0.03] border-gyment-border dark:border-white/10 hover:border-primary/50 hover:shadow-[0_12px_28px_-16px_rgba(47,174,104,0.55)] cursor-pointer'
-                  : 'bg-gyment-bg dark:bg-white/[0.02] border-gyment-border dark:border-white/5 opacity-60 cursor-not-allowed'
-              } ${pending ? 'border-primary shadow-[0_0_0_4px_rgba(47,174,104,0.14)]' : ''}`}
+                  ? 'bg-white/90 dark:bg-white/[0.04] backdrop-blur border-white dark:border-white/10 shadow-[0_10px_30px_-20px_rgba(16,60,36,0.45)] hover:border-primary/40 hover:shadow-[0_20px_40px_-20px_rgba(47,174,104,0.6)] cursor-pointer'
+                  : 'bg-white/50 dark:bg-white/[0.02] border-gyment-border dark:border-white/5 opacity-60 cursor-not-allowed'
+              } ${pending ? '!border-primary shadow-[0_0_0_4px_rgba(47,174,104,0.15)]' : ''}`}
             >
+              {/* soft green wash that slides in on hover */}
+              {selectable && (
+                <span aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#2fae68]/10 via-[#a7f3c5]/10 to-transparent -translate-x-full group-hover:translate-x-0 transition-transform duration-500 ease-out" />
+              )}
+
               <div
-                className={`w-12 h-12 shrink-0 rounded-xl flex items-center justify-center font-extrabold text-[15px] transition-colors ${
-                  selectable
-                    ? 'bg-primary-light text-primary group-hover:bg-primary group-hover:text-[#0B2416]'
-                    : 'bg-stone-200 dark:bg-white/5 text-stone-400'
+                className={`relative w-13 h-13 shrink-0 rounded-2xl flex items-center justify-center text-[18px] font-extrabold text-white transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-3 ${
+                  selectable ? 'app-sidebar-surface shadow-[0_10px_20px_-10px_rgba(31,137,84,0.8)]' : 'bg-stone-300 dark:bg-white/10'
                 }`}
               >
                 {initials(gym.gymName)}
               </div>
 
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className="truncate font-bold text-[14.5px] text-gyment-text dark:text-white">{gym.gymName}</span>
-                  {gym.isPrimary && (
-                    <span className="shrink-0 text-[10px] font-bold uppercase tracking-wide text-primary">Primary</span>
-                  )}
-                </div>
-                <div className="mt-0.5 flex items-center gap-1 text-[12px] text-gyment-muted dark:text-stone-400 min-w-0">
-                  <MapPin className="w-3 h-3 shrink-0" />
+              <div className="relative flex-1 min-w-0">
+                <div className="truncate font-bold text-[16px] tracking-[-0.01em] text-gyment-text dark:text-white">{gym.gymName}</div>
+                <div className="mt-0.5 flex items-center gap-1 text-[12.5px] text-gyment-muted dark:text-stone-400 min-w-0">
+                  <MapPin className="w-3.5 h-3.5 shrink-0" />
                   <span className="truncate">{gym.location || gym.gymCode}</span>
-                  <span className="shrink-0">· {formatRole(gym.role)}</span>
                 </div>
-                <div className="mt-1.5 flex items-center gap-2">
+                <div className="mt-2 flex flex-wrap items-center gap-1.5">
                   <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${badge.cls}`}>
                     <BadgeIcon className="w-3 h-3" />
                     {badge.label}
                   </span>
                   {gym.subscription?.planName && (
-                    <span className="truncate text-[11.5px] text-gyment-muted dark:text-stone-500">
-                      {gym.subscription.planName} plan
-                    </span>
+                    <span className="rounded-full px-2 py-0.5 text-[11px] font-medium bg-gyment-text/[0.05] dark:bg-white/[0.06] text-gyment-muted">{gym.subscription.planName}</span>
                   )}
+                  <span className="rounded-full px-2 py-0.5 text-[11px] font-medium bg-gyment-text/[0.05] dark:bg-white/[0.06] text-gyment-muted">{formatRole(gym.role)}</span>
                 </div>
               </div>
 
-              {pending ? (
-                <span className="w-5 h-5 shrink-0 rounded-full border-2 border-primary/25 border-t-primary animate-spin" />
-              ) : (
-                <ChevronRight
-                  className={`w-5 h-5 shrink-0 transition-transform duration-200 ${
-                    selectable ? 'text-stone-400 group-hover:text-primary group-hover:translate-x-1' : 'text-stone-300'
-                  }`}
-                />
-              )}
+              <span
+                className={`relative w-9 h-9 shrink-0 rounded-full flex items-center justify-center transition-all duration-300 ${
+                  selectable ? 'bg-primary/10 text-primary-dark group-hover:bg-primary group-hover:text-white group-hover:shadow-[0_8px_18px_-8px_rgba(47,174,104,0.9)]' : 'bg-stone-100 dark:bg-white/5 text-stone-300'
+                }`}
+              >
+                {pending ? (
+                  <span className="w-4 h-4 rounded-full border-2 border-current/30 border-t-current animate-spin" />
+                ) : (
+                  <ChevronRight className="w-4.5 h-4.5 transition-transform duration-300 group-hover:translate-x-0.5" />
+                )}
+              </span>
             </motion.button>
           );
         })}

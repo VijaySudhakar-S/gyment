@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model WorkoutTemplate
- * A ready-made workout plan any trainer in the gym can copy onto a member in one tap.
+ * 
  */
 export type WorkoutTemplateModel = runtime.Types.Result.DefaultSelection<Prisma.$WorkoutTemplatePayload>
 

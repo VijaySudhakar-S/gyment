@@ -1,9 +1,10 @@
 'use client';
 
+import { useMyGyms } from '@/hooks/useMyGyms';
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { App } from 'antd';
-import { Check, ChevronRight, Download, LayoutDashboard, KeyRound, LogOut, Moon, Sun, X } from 'lucide-react';
+import { Check, ChevronRight, Download, LayoutDashboard, KeyRound, Loader2, LogOut, Moon, Sun, X } from 'lucide-react';
 import { trainerApi } from '@/lib/api/trainer/trainer.api';
 import { tokenStorage } from '@/lib/auth/tokenStorage';
 import { useTrainer } from '@/context/TrainerContext';
@@ -71,6 +72,8 @@ export default function TrainerProfilePage() {
         </ul>
       </Section>
 
+      <SwitchGym />
+
       <Rise>
         <Card className="divide-y divide-gyment-border">
           {me.asAdmin && <Row icon={LayoutDashboard} label="Back to gym dashboard" onClick={() => router.push('/dashboard')} />}
@@ -130,6 +133,35 @@ function PasswordForm() {
         <input type="password" autoComplete="new-password" className={field} placeholder="Confirm new password" value={f.confirmPassword} onChange={(e) => setF({ ...f, confirmPassword: e.target.value })} />
         <button type="submit" className={`${btnPrimary} w-full sm:w-auto`} disabled={saving || !f.currentPassword || !f.newPassword || !f.confirmPassword}>{saving ? 'Saving…' : 'Change password'}</button>
       </form>
+    </Section>
+  );
+}
+
+/** A trainer who works at more than one gym switches here (same login). */
+function SwitchGym() {
+  const { gyms, switching, error, open } = useMyGyms();
+  if (gyms.length < 2) return null;
+  return (
+    <Section title="Your gyms">
+      <div className="divide-y divide-gyment-border">
+        {gyms.map((g) => (
+          <button
+            key={g.gymId}
+            type="button"
+            disabled={!g.canOpen || !!switching}
+            onClick={() => open(g)}
+            className={`w-full flex items-center gap-3 px-4 h-16 text-left ${g.current ? 'bg-primary/[0.06]' : g.canOpen ? 'cursor-pointer active:bg-gyment-text/[0.04]' : 'opacity-50'}`}
+          >
+            <span className={`w-10 h-10 shrink-0 rounded-xl flex items-center justify-center text-[15px] font-bold text-white ${g.canOpen ? 'app-sidebar-surface' : 'bg-stone-400'}`}>{g.name.charAt(0).toUpperCase()}</span>
+            <span className="flex-1 min-w-0">
+              <span className="block text-[14.5px] font-semibold text-gyment-text truncate">{g.name}</span>
+              <span className="block text-[12px] text-gyment-muted truncate">{[g.place, g.status !== 'Active' ? g.status : ''].filter(Boolean).join(' · ')}</span>
+            </span>
+            {switching === g.gymId ? <Loader2 className="w-4.5 h-4.5 animate-spin text-primary" /> : g.current ? <Check className="w-4.5 h-4.5 text-primary" /> : <ChevronRight className="w-4 h-4 text-gyment-muted" />}
+          </button>
+        ))}
+      </div>
+      {error && <p className="m-0 px-4 py-2 text-[12.5px] text-red-600">{error}</p>}
     </Section>
   );
 }

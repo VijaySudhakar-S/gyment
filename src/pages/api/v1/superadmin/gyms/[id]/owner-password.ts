@@ -34,6 +34,7 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
       userId: owner.user.id,
       name: owner.user.name,
       email: owner.user.email,
+      phone: owner.user.phone ?? null,
       status: owner.user.status,
       gyms: owner.user.gymMemberships.map((m) => m.gym.name),
     };

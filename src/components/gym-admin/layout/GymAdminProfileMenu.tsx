@@ -7,9 +7,11 @@ import { useInstallApp } from '@/hooks/useInstallApp';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Building2, KeyRound, LogOut, Moon, Sun } from 'lucide-react';
-import { tokenStorage } from '@/lib/auth/tokenStorage';
+import { Building2, Check, KeyRound, Loader2, Lock, LogOut, Moon, Sun } from 'lucide-react';
+import { lockDesk } from './DeskLock';
 import { useTheme } from '@/context/ThemeContext';
+import { useMyGyms } from '@/hooks/useMyGyms';
+import { tokenStorage } from '@/lib/auth/tokenStorage';
 import { useGymAdmin } from '@/context/GymAdminContext';
 
 interface GymAdminProfileMenuProps {
@@ -23,8 +25,8 @@ const ROLE: Record<string, string> = { GYM_ADMIN: 'Owner', RECEPTIONIST: 'Front 
 /** Compact account menu (sidebar footer and top bar). Opens with a short fade + rise from its anchor. */
 export const GymAdminProfileMenu: React.FC<GymAdminProfileMenuProps> = ({ isOpen, onClose, className }) => {
   const router = useRouter();
-  const { isDark, toggleTheme } = useTheme();
   const app = useInstallApp();
+  const { isDark, toggleTheme } = useTheme();
   const { gymName, planName } = useGymAdmin();
   const user = typeof window !== 'undefined' ? tokenStorage.getUser() : null;
   const fromBottom = !!className; // sidebar footer opens upward
@@ -39,6 +41,9 @@ export const GymAdminProfileMenu: React.FC<GymAdminProfileMenuProps> = ({ isOpen
       alive = false;
     };
   }, [isOpen, user?.role]);
+
+  // other gyms on this login (owner with branches, etc.)
+  const { gyms, switching, open: openGym } = useMyGyms(isOpen);
 
   const logout = () => {
     onClose();
@@ -68,6 +73,31 @@ export const GymAdminProfileMenu: React.FC<GymAdminProfileMenuProps> = ({ isOpen
             </div>
           </div>
           <div className="my-1 border-t border-gyment-text/[0.07]" />
+          {gyms.length > 1 && (
+            <>
+              <div className="px-2.5 pt-1 pb-1 text-[11px] font-semibold text-gyment-muted">Switch gym</div>
+              <div className="max-h-[200px] overflow-y-auto">
+                {gyms.map((g) => (
+                  <button
+                    key={g.gymId}
+                    type="button"
+                    role="menuitem"
+                    disabled={!g.canOpen || !!switching}
+                    onClick={() => openGym(g)}
+                    className={`flex items-center gap-2.5 w-full px-2 py-1.5 rounded-lg text-left transition-colors ${g.current ? 'bg-[#2fae68]/[0.08]' : g.canOpen ? 'hover:bg-gyment-text/[0.05] cursor-pointer' : 'opacity-50 cursor-not-allowed'}`}
+                  >
+                    <span className={`w-7 h-7 shrink-0 rounded-lg flex items-center justify-center text-[12px] font-bold text-white ${g.canOpen ? 'app-sidebar-surface' : 'bg-stone-400'}`}>{g.name.charAt(0).toUpperCase()}</span>
+                    <span className="flex-1 min-w-0">
+                      <span className="block text-[13px] font-medium text-gyment-text truncate">{g.name}</span>
+                      <span className="block text-[11px] text-gyment-muted truncate">{[g.place, ROLE[g.role] ?? '', g.status !== 'Active' ? g.status : ''].filter(Boolean).join(' · ')}</span>
+                    </span>
+                    {switching === g.gymId ? <Loader2 className="w-4 h-4 animate-spin text-[#1f8954]" /> : g.current ? <Check className="w-4 h-4 text-[#1f8954]" /> : null}
+                  </button>
+                ))}
+              </div>
+              <div className="my-1 border-t border-gyment-text/[0.07]" />
+            </>
+          )}
           {coach && (
             <button type="button" role="menuitem" onClick={() => { onClose(); router.push('/trainer'); }} className={item}>
               <Dumbbell className="w-4 h-4 text-gyment-muted" /> Open trainer app
@@ -81,7 +111,9 @@ export const GymAdminProfileMenu: React.FC<GymAdminProfileMenuProps> = ({ isOpen
           <Link href="/settings?tab=account" onClick={onClose} className={`${item} !text-gyment-text`} role="menuitem">
             <KeyRound className="w-4 h-4 text-gyment-muted" /> Account & password
           </Link>
-          <button type="button" onClick={toggleTheme} className={item} role="menuitemcheckbox" aria-checked={isDark}>
+
+          {/* phones only — on larger screens the moon button sits in the top bar */}
+          <button type="button" onClick={toggleTheme} className={`${item} sm:hidden`} role="menuitemcheckbox" aria-checked={isDark}>
             {isDark ? <Sun className="w-4 h-4 text-gyment-muted" /> : <Moon className="w-4 h-4 text-gyment-muted" />}
             <span className="flex-1">Dark mode</span>
             <span className={`w-8 h-[18px] rounded-full p-0.5 transition-colors ${isDark ? 'bg-[#2fae68]' : 'bg-gyment-text/15'}`}>
@@ -94,6 +126,9 @@ export const GymAdminProfileMenu: React.FC<GymAdminProfileMenuProps> = ({ isOpen
             </button>
           )}
           <div className="my-1 border-t border-gyment-text/[0.07]" />
+          <button type="button" role="menuitem" onClick={() => { onClose(); lockDesk(); }} className={item}>
+            <Lock className="w-4 h-4 text-gyment-muted" /> Lock screen
+          </button>
           <button type="button" onClick={logout} className={`${item} !text-danger hover:!bg-red-50 dark:hover:!bg-red-500/10`} role="menuitem">
             <LogOut className="w-4 h-4" /> Log out
           </button>

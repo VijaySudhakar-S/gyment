@@ -3,6 +3,8 @@ import type { NextApiResponse } from 'next';
 import { withGymAuth, GymAuthRequest } from '@helpers/withGymAuth';
 import { adminDB } from '@loaders/prisma';
 import { getBillingConfig, invoiceView } from '@/lib/billing/service';
+import { getSupportContact } from '@/lib/support/contact';
+import { isTrialPeriod } from '@/lib/billing/trial';
 import { addDays, daysBetween, istDay } from '@/lib/billing/rules';
 import LoggerInstance from '@loaders/logger';
 
@@ -14,7 +16,7 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
   if (req.method !== 'GET') return res.status(405).json({ status: false, message: 'Method Not Allowed' });
   try {
     const { gymId } = req.user!;
-    const [subs, cfg, gym] = await Promise.all([
+    const [subs, cfg, gym, contact] = await Promise.all([
       (adminDB as any).gymSubscription.findMany({
         where: { gymId, status: { not: 'CANCELLED' } },
         orderBy: { startDate: 'desc' },
@@ -23,6 +25,7 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
       }),
       getBillingConfig(),
       adminDB.gym.findUnique({ where: { id: gymId }, select: { status: true } }),
+      getSupportContact(),
     ]);
     const today = istDay(new Date());
     const live = subs.filter((s: any) => ['ACTIVE', 'TRIAL', 'PAST_DUE'].includes(s.status));
@@ -60,6 +63,9 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
         planName: current?.plan?.name ?? subs[0]?.plan?.name ?? null,
         subscriptionStatus: current?.status ?? 'EXPIRED',
         isTrial: current?.status === 'TRIAL',
+        // never paid: every period so far was a free trial (so an overdue one is "trial ended", not "payment overdue")
+        wasTrial: subs.length > 0 && subs.every((s: any) => isTrialPeriod(s)),
+        contact,
         renewalDate: current ? new Date(current.renewalDate).toISOString() : null,
         deadline,
         daysLeft: deadline ? daysBetween(today, deadline) : null,

@@ -1,5 +1,7 @@
 'use client';
 
+import { WhatsAppIcon } from '@/components/shared/WhatsAppIcon';
+import { waTo } from '@/lib/share/workoutMessages';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -49,6 +51,8 @@ export default function SubscriptionsPage() {
   const [plans, setPlans] = useState<PlanData[]>([]);
   const [kpis, setKpis] = useState<SubscriptionKPIs | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  // "now" for countdowns, fixed per page load (keeps render pure)
+  const [nowMs] = useState(() => Date.now());
   const [hasLoaded, setHasLoaded] = useState(false);
 
   const [search, setSearch] = useState('');
@@ -84,8 +88,8 @@ export default function SubscriptionsPage() {
         setSubscriptions(res.data.subscriptions || []);
         setKpis(res.data.kpis || null);
       }
-    } catch (error: any) {
-      message.error(error.message || 'Failed to load subscriptions');
+    } catch (error) {
+      message.error((error as Error).message || 'Failed to load subscriptions');
     } finally {
       setIsLoading(false);
       setHasLoaded(true);
@@ -93,7 +97,8 @@ export default function SubscriptionsPage() {
   }, [debouncedSearch, planFilter, statusFilter, paymentFilter, message]);
 
   useEffect(() => {
-    load();
+    const t = setTimeout(load, 0);
+    return () => clearTimeout(t);
   }, [load]);
 
   // Back to page 1 whenever the filters change (adjusted during render, no extra effect pass)
@@ -147,8 +152,8 @@ export default function SubscriptionsPage() {
         setCheckResult(res.data);
         await load();
       }
-    } catch (e: any) {
-      message.error(e?.message || 'Billing check failed');
+    } catch (e) {
+      message.error((e as Error)?.message || 'Billing check failed');
     } finally {
       setBusy(false);
     }
@@ -162,9 +167,10 @@ export default function SubscriptionsPage() {
       ...(isDue(sub) ? [{ key: 'pay', icon: <Receipt className="w-4 h-4" />, label: 'Record payment', onClick: () => setPaying(sub) }] : []),
       { type: 'divider' as const },
       ...(latest ? [{ key: 'renew', icon: <RefreshCw className="w-4 h-4" />, label: 'Renew', onClick: () => { setRenewMode('RENEW'); setRenewing(sub); } }] : []),
-      ...(latest && sub.status === 'ACTIVE' && new Date(sub.startDate).getTime() <= Date.now() ? [{ key: 'upgrade', icon: <Repeat className="w-4 h-4" />, label: 'Upgrade plan', onClick: () => { setRenewMode('UPGRADE'); setRenewing(sub); } }] : []),
+      ...(latest && sub.status === 'ACTIVE' && new Date(sub.startDate).getTime() <= nowMs ? [{ key: 'upgrade', icon: <Repeat className="w-4 h-4" />, label: 'Upgrade plan', onClick: () => { setRenewMode('UPGRADE'); setRenewing(sub); } }] : []),
       ...(latest && live ? [{ key: 'extend', icon: <CalendarPlus className="w-4 h-4" />, label: 'Extend for free', onClick: () => setExtending(sub) }] : []),
       { key: 'gym', icon: <Wallet className="w-4 h-4" />, label: 'Gym billing history', onClick: () => router.push(`/super-admin/gyms/${sub.gymId}#billing`) },
+      ...(sub.contactPhone ? [{ key: 'wa', icon: <WhatsAppIcon className="w-4 h-4" />, label: 'WhatsApp the owner', onClick: () => window.open(waTo(sub.contactPhone, `Hi, this is the Gyment team about ${sub.gymName}. `), '_blank', 'noopener') }] : []),
       ...(live
         ? [
             { type: 'divider' as const },
@@ -199,7 +205,7 @@ export default function SubscriptionsPage() {
       title: 'Period',
       key: 'period',
       render: (_, s) => {
-        const days = Math.ceil((new Date(s.renewalDate).getTime() - Date.now()) / 86_400_000);
+        const days = Math.ceil((new Date(s.renewalDate).getTime() - nowMs) / 86_400_000);
         const live = s.status === 'ACTIVE' || s.status === 'TRIAL';
         return (
           <div>

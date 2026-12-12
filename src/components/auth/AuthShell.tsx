@@ -87,6 +87,10 @@ export interface AuthPanelContent {
 interface AuthShellProps {
   panel: AuthPanelContent;
   children: React.ReactNode;
+  /** wider, tighter form column (sign up has more fields) */
+  wide?: boolean;
+  /** hide the logo above the form (e.g. a success screen) */
+  hideLogo?: boolean;
 }
 
 /**
@@ -96,7 +100,7 @@ interface AuthShellProps {
  *  - <lg  : app-style stack — green hero on top, form "sheet" overlapping it.
  *           The page scrolls normally if the screen is short.
  */
-export function AuthShell({ panel, children }: AuthShellProps) {
+export function AuthShell({ panel, children, wide = false, hideLogo = false }: AuthShellProps) {
   const { isDark, toggleTheme } = useTheme();
   const reduceMotion = useReducedMotion();
 
@@ -282,18 +286,20 @@ export function AuthShell({ panel, children }: AuthShellProps) {
       <section
         className="relative z-10 flex-1 -mt-7 sm:-mt-9 lg:mt-0 rounded-t-[28px] sm:rounded-t-[36px] lg:rounded-none
           bg-gyment-bg dark:bg-[#0A0A0A] lg:bg-transparent lg:dark:bg-transparent!
-          flex flex-col lg:justify-center lg:min-h-0 lg:overflow-y-auto
-          px-5 pt-8 pb-10 sm:px-10 sm:pt-11 sm:pb-14 lg:px-14 lg:py-8 xl:px-20"
+          flex flex-col lg:min-h-0 lg:overflow-y-auto
+          px-5 pt-8 pb-10 sm:px-10 sm:pt-11 sm:pb-14 lg:px-10 lg:py-8 xl:px-14"
       >
-        <div className="w-full max-w-105 mx-auto">
+        <div className={`w-full mx-auto lg:my-auto ${wide ? 'max-w-[480px]' : 'max-w-105'}`}>
+          {!hideLogo && (
           <motion.div
             initial={{ opacity: 0, y: -14, scale: 0.92, filter: 'blur(6px)' }}
             animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
             transition={{ duration: 0.7, delay: 0.1, ease: EASE }}
-            className="hidden lg:flex justify-center mb-9 lg:[@media(max-height:760px)]:mb-6"
+            className={`hidden lg:flex justify-center ${wide ? 'mb-5' : 'mb-9 lg:[@media(max-height:760px)]:mb-6'}`}
           >
             <GymentLogo />
           </motion.div>
+          )}
           {children}
         </div>
       </section>

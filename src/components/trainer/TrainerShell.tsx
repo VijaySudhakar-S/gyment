@@ -1,5 +1,6 @@
 'use client';
 
+import { SwitchedToast } from '@/components/gym-admin/layout/SwitchedToast';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -105,6 +106,7 @@ function Gate({ children }: { children: React.ReactNode }) {
         <main className="relative mx-auto w-ful max-w-[2000px] px-4 md:px-6 lg:px-10 pt-2 pb-[calc(7rem+env(safe-area-inset-bottom,0px))] lg:pb-12">{children}</main>
       </div>
       <BottomTabs />
+      <SwitchedToast />
       <InstallSheet title="Get the trainer app" body="Open your members and workouts from your home screen, like any app." />
     </>
   );
@@ -149,6 +151,11 @@ function TopBar() {
         {/* laptops: each page's title is placed here (see TopTitle) */}
         <div id="trainer-top-title" className="hidden lg:block min-w-0 flex-1" />
         <InstallButton />
+        {me.asAdmin && (
+          <Link href="/dashboard" aria-label="Gym dashboard" className="lg:hidden w-10 h-10 rounded-full flex items-center justify-center text-gyment-text bg-gyment-text/[0.05] hover:bg-gyment-text/[0.09]">
+            <LayoutDashboard className="w-[18px] h-[18px]" />
+          </Link>
+        )}
         <motion.button type="button" onClick={toggleTheme} whileTap={{ scale: 0.9, rotate: -20 }} aria-label={isDark ? 'Light mode' : 'Dark mode'} className="w-10 h-10 rounded-full flex items-center justify-center text-gyment-text bg-gyment-text/[0.05] hover:bg-gyment-text/[0.09] cursor-pointer">
           {isDark ? <Sun className="w-[18px] h-[18px]" /> : <Moon className="w-[18px] h-[18px]" />}
         </motion.button>
@@ -208,7 +215,7 @@ function SideRail() {
       </nav>
       {me.asAdmin && (
         <Link href="/dashboard" className="mb-2 flex items-center gap-3 h-11 px-3 rounded-2xl text-[14px] font-medium text-white/85 hover:text-white hover:bg-white/10">
-          <LayoutDashboard className="w-[18px] h-[18px]" /> Gym dashboard
+          <LayoutDashboard className="w-[18px] h-4.5" /> Gym dashboard
         </Link>
       )}
       <div className="flex items-center gap-3 rounded-2xl bg-white/10 p-2.5">

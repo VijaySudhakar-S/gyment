@@ -16,7 +16,7 @@ import { TemplatePicker } from '@/components/trainer/TemplatePicker';
 import { ExerciseList, ExpandRow } from '@/components/trainer/TemplateCard';
 import { ProgressSection } from '@/components/trainer/ProgressSection';
 import { ModalShell } from '@/components/shared/ModalShell';
-import { trainerMessages, waTo, workoutPlanText } from '@/lib/share/workoutMessages';
+import { type MessageLang, trainerMessages, waTo, workoutPlanText } from '@/lib/share/workoutMessages';
 import { CheckInCalendar } from '@/components/gym-admin/member-profile/VisitCalendar';
 
 type Tab = 'overview' | 'workouts' | 'logs' | 'progress' | 'notes';
@@ -427,6 +427,14 @@ function Notes({ member, onChange }: { member: TrainerMemberDetail; onChange: ()
 
 function MessageSheet({ open, onClose, m, gymName, trainerName }: { open: boolean; onClose: () => void; m: TrainerMemberDetail; gymName: string; trainerName: string }) {
   const [now] = useState(() => Date.now());
+  // remembered per phone, so a trainer who writes in Tamil doesn't switch every time
+  const [lang, setLangState] = useState<MessageLang>(() => {
+    try { return localStorage.getItem('gyment_msg_lang') === 'ta' ? 'ta' : 'en'; } catch { return 'en'; }
+  });
+  const setLang = (l: MessageLang) => {
+    setLangState(l);
+    try { localStorage.setItem('gyment_msg_lang', l); } catch { /* ignore */ }
+  };
   const away = m.lastVisit ? Math.floor((now - new Date(m.lastVisit).getTime()) / 86_400_000) : null;
   const items = trainerMessages({
     firstName: m.name.split(' ')[0],
@@ -434,10 +442,15 @@ function MessageSheet({ open, onClose, m, gymName, trainerName }: { open: boolea
     trainerName,
     awayDays: away && away >= 2 ? away : null,
     planEnds: m.membership === 'expiring' && m.planEnds ? fmtDate(m.planEnds) : null,
-  });
+  }, lang);
   return (
     <ModalShell open={open} onClose={onClose} width={460} title={`Message ${m.name.split(' ')[0]}`} subtitle="Pick a message — it opens in WhatsApp so you can change it before sending.">
-      <motion.ul initial="hidden" animate="show" variants={stagger} className="m-0 p-0 list-none space-y-2">
+      <div className="mb-3 inline-flex p-1 rounded-full bg-gyment-text/[0.05]" role="tablist" aria-label="Message language">
+        {([['en', 'English'], ['ta', 'தமிழ்']] as const).map(([k, l]) => (
+          <button key={k} type="button" role="tab" aria-selected={lang === k} onClick={() => setLang(k)} className={`h-8 px-4 rounded-full text-[13px] font-semibold cursor-pointer transition-colors ${lang === k ? 'bg-white dark:bg-white/10 text-gyment-text shadow-sm' : 'text-gyment-muted'}`}>{l}</button>
+        ))}
+      </div>
+      <motion.ul key={lang} initial="hidden" animate="show" variants={stagger} className="m-0 p-0 list-none space-y-2">
         {items.map((x) => (
           <motion.li key={x.key} variants={rise}>
             <a href={waTo(m.phone, x.text)} target="_blank" rel="noreferrer" onClick={onClose} className="block rounded-2xl border border-gyment-border px-4 py-3 hover:border-primary/50 hover:bg-primary/[0.04] active:scale-[0.99] transition">

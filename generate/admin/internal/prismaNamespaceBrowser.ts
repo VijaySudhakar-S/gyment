@@ -288,6 +288,9 @@ export const PlatformConfigScalarFieldEnum = {
   billingUpiId: 'billingUpiId',
   billingPayeeName: 'billingPayeeName',
   billingBankDetails: 'billingBankDetails',
+  signupEnabled: 'signupEnabled',
+  trialDays: 'trialDays',
+  trialPlanId: 'trialPlanId',
   updatedAt: 'updatedAt'
 } as const
 

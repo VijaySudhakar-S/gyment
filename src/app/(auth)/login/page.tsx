@@ -14,6 +14,9 @@ import type { GymSelectionResponseData } from '@/types/auth';
 import { AuthShell, authItem, authStagger, type AuthPanelContent } from '@/components/auth/AuthShell';
 import { AuthButton, AuthError, AuthInput, PasswordInput } from '@/components/auth/AuthFields';
 import { GymSelectScreen } from '@/components/auth/GymSelectScreen';
+import { ContactUs } from '@/components/shared/ContactUs';
+import { signupApi } from '@/lib/api/gymadmin/signup.api';
+import type { SupportContact } from '@/types/support';
 
 const PANEL: AuthPanelContent = {
   title: (
@@ -37,11 +40,18 @@ export default function GymLoginPage() {
   const [loading, setLoading] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [showResetHint, setShowResetHint] = useState(false);
+  // trial / plan ended → show how to reach the Gyment team
+  const [ended, setEnded] = useState<SupportContact | null>(null);
+  const [support, setSupport] = useState<SupportContact | null>(null);
   const [gymSelectionData, setGymSelectionData] = useState<GymSelectionResponseData | null>(null);
 
   useEffect(() => {
     document.title = 'GYMENT — Gym Staff Login';
   }, []);
+
+  const showContact = () => {
+    signupApi.info().then((r) => r.data?.contact && setEnded(r.data.contact)).catch(() => undefined);
+  };
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -51,6 +61,7 @@ export default function GymLoginPage() {
       return;
     }
     setFormError(null);
+    setEnded(null);
     setLoading(true);
     try {
       const result = await loginGymUser({ email: cleanEmail, password });
@@ -69,9 +80,11 @@ export default function GymLoginPage() {
       if (data.user.role === 'RECEPTIONIST') router.push('/attendance');
       else if (data.user.role === 'TRAINER') router.push('/trainer');
       else router.push('/dashboard');
-    } catch (err: any) {
+    } catch (e) {
+      const err = e as Error & { code?: string | null };
       const msg = err?.message || 'Invalid email or password.';
       setFormError(msg);
+      if (err?.code === 'SUBSCRIPTION_EXPIRED') showContact();
     } finally {
       setLoading(false);
     }
@@ -91,8 +104,10 @@ export default function GymLoginPage() {
       if (data.user.role === 'RECEPTIONIST') router.push('/attendance');
       else if (data.user.role === 'TRAINER') router.push('/trainer');
       else router.push('/dashboard');
-    } catch (err: any) {
+    } catch (e) {
+      const err = e as Error & { code?: string | null };
       setFormError(err?.message || 'Failed to select gym. Please try again.');
+      if (err?.code === 'SUBSCRIPTION_EXPIRED') showContact();
       setGymSelectionData(null);
     } finally {
       setLoading(false);
@@ -107,7 +122,7 @@ export default function GymLoginPage() {
             key="select"
             data={gymSelectionData}
             onSelect={handleGymSelect}
-            onBack={() => setGymSelectionData(null)}
+            onBack={() => { setGymSelectionData(null); setPassword(''); setFormError(null); }}
             loading={loading}
           />
         ) : (
@@ -123,6 +138,11 @@ export default function GymLoginPage() {
 
             <motion.div variants={authItem}>
               <AuthError message={formError}>
+                {ended && (
+                  <div className="mt-3">
+                    <ContactUs compact contact={ended} message={`Hi ${ended.name}, my Gyment account (${email.trim()}) has ended. I'd like to continue.`} />
+                  </div>
+                )}
                 {formError?.toLowerCase().includes('super administrator') && (
                   <Link href="/super-admin/login" className="mt-1 block font-bold underline underline-offset-2">
                     Go to Super Admin login →
@@ -160,21 +180,28 @@ export default function GymLoginPage() {
               <motion.div variants={authItem} className="flex flex-col items-end">
                 <button
                   type="button"
-                  onClick={() => setShowResetHint((v) => !v)}
+                  onClick={() => {
+                    setShowResetHint((v) => !v);
+                    if (!support) signupApi.info().then((r) => r.data?.contact && setSupport(r.data.contact)).catch(() => undefined);
+                  }}
                   className="text-[13px] font-medium text-gyment-muted dark:text-stone-400 hover:text-primary transition-colors cursor-pointer"
                 >
                   Forgot password?
                 </button>
                 <AnimatePresence initial={false}>
                   {showResetHint && (
-                    <motion.p
+                    <motion.div
                       initial={{ opacity: 0, height: 0 }}
                       animate={{ opacity: 1, height: 'auto' }}
                       exit={{ opacity: 0, height: 0 }}
-                      className="overflow-hidden w-full text-right text-[12px] text-gyment-muted dark:text-stone-500 mt-1"
+                      className="overflow-hidden w-full mt-2"
                     >
-                      Ask your gym owner or the GYMENT platform admin to reset it.
-                    </motion.p>
+                      <div className="rounded-2xl bg-white/70 dark:bg-white/[0.04] border border-gyment-text/[0.06] p-3 space-y-2.5 text-[12.5px] text-gyment-muted">
+                        <p className="m-0"><b className="text-gyment-text dark:text-white">Front desk or trainer?</b> Ask your gym owner — they can reset it in Team.</p>
+                        <p className="m-0"><b className="text-gyment-text dark:text-white">Gym owner?</b> Contact the {support?.name ?? 'Gyment'} team and we’ll send you a new password.</p>
+                        {support && <ContactUs compact contact={support} message={`Hi ${support.name}, I forgot my Gyment password. My login email is ${email.trim() || '…'}.`} />}
+                      </div>
+                    </motion.div>
                   )}
                 </AnimatePresence>
               </motion.div>
@@ -185,6 +212,9 @@ export default function GymLoginPage() {
                 </AuthButton>
               </motion.div>
             </form>
+            <motion.p variants={authItem} className="mt-6 text-center text-[13.5px] text-gyment-muted">
+              New to Gyment? <Link href="/signup" className="font-semibold !text-primary-dark dark:!text-primary">Create an account</Link>
+            </motion.p>
           </motion.div>
         )}
       </AnimatePresence>

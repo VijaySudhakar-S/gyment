@@ -89,6 +89,11 @@ export type Expense = Prisma.ExpenseModel
 export type Enquiry = Prisma.EnquiryModel
 /**
  * Model WorkoutTemplate
- * A ready-made workout plan any trainer in the gym can copy onto a member in one tap.
+ * 
  */
 export type WorkoutTemplate = Prisma.WorkoutTemplateModel
+/**
+ * Model WorkoutLog
+ * One exercise a member did on a day (written from the member app; trainers read it).
+ */
+export type WorkoutLog = Prisma.WorkoutLogModel

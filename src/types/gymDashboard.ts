@@ -17,6 +17,8 @@ export interface GymDashboard {
   profit: { moneyIn: number; moneyOut: number; profit: number } | null;
   /** Enquiries to follow up today (or overdue) */
   followUps: number;
+  /** owner's first-steps checklist; null once everything is done (or for front desk) */
+  setup?: { plan: boolean; member: boolean; checkin: boolean; team: boolean } | null;
   members: { active: number; endingSoon: number; total: number };
   dues: { amount: number; members: number };
   week: { date: string; label: string; count: number }[];

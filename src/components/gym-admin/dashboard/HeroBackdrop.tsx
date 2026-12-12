@@ -7,7 +7,7 @@ const IMAGES = ['/dashboard-checkin-bg.avif', '/dashboard-men-bg.avif', '/dashbo
 const HOLD_MS = 6000;
 
 /** Looping photo backdrop for the dashboard "Today" card: slow zoom while shown, soft blur-crossfade between photos. */
-export default function HeroBackdrop() {
+export default function HeroBackdrop({ fadeOnPhone = true }: { fadeOnPhone?: boolean } = {}) {
   const [i, setI] = useState(0);
   const reduce = useReducedMotion();
 
@@ -18,7 +18,7 @@ export default function HeroBackdrop() {
   }, []);
 
   return (
-    <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden opacity-40 sm:opacity-100">
+    <div aria-hidden className={`pointer-events-none absolute inset-0 overflow-hidden ${fadeOnPhone ? "opacity-40 sm:opacity-100" : ""}`}>
       <AnimatePresence initial={false}>
         <motion.div
           key={IMAGES[i]}

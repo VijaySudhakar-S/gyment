@@ -20,7 +20,8 @@ const resolvePublicKey = (key?: string, role?: RoleType) => {
 // Access and refresh tokens carry a `typ` claim so one can never be used as the other.
 export type TokenType = "access" | "refresh";
 export const ACCESS_TOKEN_TTL = "8h";
-export const REFRESH_TOKEN_TTL = "3d";
+// Sliding: every refresh issues a new pair, so a front-desk tablet used weekly stays signed in.
+export const REFRESH_TOKEN_TTL = "30d";
 
 // generate login token
 export const generateLoginToken = (

@@ -9,6 +9,7 @@ import { actorId } from '@/lib/billing/http';
 import { getBillingConfig } from '@/lib/billing/service';
 import { normalizePhone } from '@/lib/gyms/validate';
 import { passwordProblem } from '@/lib/auth/password';
+import { getSignupConfig, trialPlan } from '@/lib/signup/config';
 
 const db = adminDB as any;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -22,11 +23,14 @@ const text = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
 
 
 async function settingsView(adminId: string) {
-  const [me, c, billing] = await Promise.all([
+  const [me, c, billing, signup, plans] = await Promise.all([
     db.superAdmin.findUnique({ where: { id: adminId }, select: { id: true, name: true, email: true, mobile: true, lastLogin: true, updatedAt: true } }),
-    db.platformConfig.findUnique({ where: { key: 'platform' } }),
+    db.platformConfig.findUnique({ where: { key: 'platform' }, select: { platformName: true, supportEmail: true, supportPhone: true } }),
     getBillingConfig(),
+    getSignupConfig(),
+    db.plan.findMany({ where: { isActive: true }, select: { id: true, name: true, monthlyPrice: true }, orderBy: { monthlyPrice: 'asc' } }),
   ]);
+  const usedPlan = await trialPlan(signup.trialPlanId);
   return {
     me: me ? { ...me, lastLogin: me.lastLogin ? new Date(me.lastLogin).toISOString() : null } : null,
     business: {
@@ -35,6 +39,13 @@ async function settingsView(adminId: string) {
       supportPhone: c?.supportPhone ?? '',
     },
     billing,
+    signup: {
+      enabled: signup.enabled,
+      trialDays: signup.trialDays,
+      trialPlanId: signup.trialPlanId,
+      trialPlanName: usedPlan?.name ?? null,
+      plans: plans.map((x: any) => ({ id: x.id, name: x.name })),
+    },
   };
 }
 
@@ -102,9 +113,30 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
       if (phoneRaw && !supportPhone) throw new InputError('Enter a valid 10-digit phone number.', 'supportPhone');
 
       const data = { platformName, supportEmail, supportPhone: supportPhone || '' };
-      await db.platformConfig.upsert({ where: { key: 'platform' }, update: data, create: { key: 'platform', ...data } });
+      await db.platformConfig.upsert({ where: { key: 'platform' }, update: data, create: { key: 'platform', ...data }, select: { key: true } });
       await db.auditLog.create({ data: { type: 'SETTINGS', action: 'Business details updated', details: platformName, actorAdminId: adminId } });
       return res.status(200).json({ status: true, message: 'Business details saved.', data: await settingsView(adminId) });
+    }
+
+    /* ── Self signup from the landing page ── */
+    if (section === 'signup') {
+      const enabled = p.enabled !== false;
+      const trialDays = Number(p.trialDays);
+      if (!Number.isInteger(trialDays) || trialDays < 1 || trialDays > 90) throw new InputError('Trial length must be 1–90 days.', 'trialDays');
+      const rawPlan = text(p.trialPlanId);
+      const trialPlanId = rawPlan || null;
+      if (trialPlanId && !(await db.plan.findFirst({ where: { id: trialPlanId, isActive: true }, select: { id: true } }))) {
+        throw new InputError('Choose an active plan.', 'trialPlanId');
+      }
+      const data = { signupEnabled: enabled, trialDays, trialPlanId };
+      try {
+        await db.platformConfig.upsert({ where: { key: 'platform' }, update: data, create: { key: 'platform', ...data }, select: { key: true } });
+      } catch (e: any) {
+        LoggerInstance.error('Signup settings save failed (migration applied?): %o', e?.message || e);
+        throw new InputError('Run the latest database migration first, then try again.', undefined, 500);
+      }
+      await db.auditLog.create({ data: { type: 'SETTINGS', action: 'Self signup settings updated', details: `${enabled ? 'On' : 'Off'} · ${trialDays}-day trial`, actorAdminId: adminId } });
+      return res.status(200).json({ status: true, message: 'Sign-up settings saved.', data: await settingsView(adminId) });
     }
 
     return res.status(400).json({ status: false, message: 'Unknown settings section.' });

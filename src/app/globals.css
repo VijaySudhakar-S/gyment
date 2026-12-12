@@ -1099,3 +1099,15 @@ html { -webkit-tap-highlight-color: transparent; }
   .sb-blob.sb-slow.sb-blob-3 { animation-duration: 40s; }
   .sb-blob.sb-slow.sb-blob-4 { animation-duration: 24s; }
 }
+
+/* Landing headline: the highlighted words get a slow green light sweep */
+.auth-title-dark span {
+  background-image: linear-gradient(100deg, #1f8954 20%, #34d399 40%, #84cc16 55%, #1f8954 75%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .auth-title-dark span { animation: auth-title-sweep 5s ease-in-out infinite; }
+}

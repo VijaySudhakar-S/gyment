@@ -1,16 +1,17 @@
 'use client';
 
+import { ActivitySection } from '@/components/gym-admin/settings-page/ActivitySection';
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { Building2, CreditCard, Lock, ShieldCheck, SlidersHorizontal, UserCircle2 } from 'lucide-react';
+import { Building2, CreditCard, History, Lock, ShieldCheck, SlidersHorizontal, UserCircle2 } from 'lucide-react';
 import { StaffPermissionsSection } from '@/components/gym-admin/settings-page/StaffPermissionsSection';
 import { GymAdminTopbar } from '@/components/gym-admin/layout/GymAdminTopbar';
 import { AccountSection, PasswordSection, ProfileSection, RulesSection, SubscriptionSection } from '@/components/gym-admin/settings-page/SettingsSections';
 import { useGymRole } from '@/hooks/useGymRole';
 import { SettingsSkeleton } from '@/components/gym-admin/settings-page/SettingsKit';
 
-type Tab = 'gym' | 'account' | 'subscription' | 'rules' | 'staff';
+type Tab = 'gym' | 'account' | 'subscription' | 'rules' | 'staff' | 'activity';
 
 /** Settings: gym profile, my account, GYMENT subscription, rules. Owner-only parts are read-only for staff. */
 export default function SettingsPage() {
@@ -22,15 +23,16 @@ export default function SettingsPage() {
     { key: 'subscription', label: 'Subscription', icon: CreditCard, ownerOnly: true },
     { key: 'rules', label: 'Rules', icon: SlidersHorizontal, ownerOnly: true },
     { key: 'staff', label: 'Staff permissions', icon: ShieldCheck, ownerOnly: true },
+    { key: 'activity', label: 'Activity & data', icon: History, ownerOnly: true },
   ];
   const visible = tabs;
   const [tab, setTab] = useState<Tab>('gym');
-  const [seen, setSeen] = useState<Record<Tab, boolean>>({ gym: false, account: false, subscription: false, rules: false, staff: false });
+  const [seen, setSeen] = useState<Record<Tab, boolean>>({ gym: false, account: false, subscription: false, rules: false, staff: false, activity: false });
 
   // open the tab named in ?tab= (read after mount so server and client render the same)
   useEffect(() => {
     const t = new URLSearchParams(window.location.search).get('tab') as Tab | null;
-    if (!t || !['gym', 'account', 'subscription', 'rules', 'staff'].includes(t)) return;
+    if (!t || !['gym', 'account', 'subscription', 'rules', 'staff', 'activity'].includes(t)) return;
     const h = setTimeout(() => {
       setTab(t);
       setSeen((x) => ({ ...x, [t]: true }));
@@ -77,6 +79,7 @@ export default function SettingsPage() {
             <Panel on={current === 'subscription'} seen={seen.subscription}>{isAdmin ? <SubscriptionSection /> : <OwnerOnly what={tabs.find((t) => t.key === 'subscription')!.label} />}</Panel>
             <Panel on={current === 'rules'} seen={seen.rules}>{isAdmin ? <RulesSection canEdit={isAdmin} /> : <OwnerOnly what={tabs.find((t) => t.key === 'rules')!.label} />}</Panel>
             <Panel on={current === 'staff'} seen={seen.staff}>{isAdmin ? <StaffPermissionsSection /> : <OwnerOnly what={tabs.find((t) => t.key === 'staff')!.label} />}</Panel>
+            <Panel on={current === 'activity'} seen={seen.activity}>{isAdmin ? <ActivitySection /> : <OwnerOnly what={tabs.find((t) => t.key === 'activity')!.label} />}</Panel>
           </div>
           )}
         </div>

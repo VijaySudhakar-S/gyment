@@ -1,5 +1,7 @@
 'use client';
 
+import { useGymBilling } from '@/hooks/useGymBilling';
+
 import type { StoredUser } from '@/types/user';
 import Link from 'next/link';
 import { apiClient } from '@/lib/api/axiosClient';
@@ -97,6 +99,7 @@ export const GymAdminTopbar: React.FC<GymAdminTopbarProps> = ({ title, subtitle,
       onOpenMobileNav={() => setMobileSidebarOpen(true)}
       userInitials={user?.name ? getInitials(user.name) : ''}
       unreadCount={notifications.length}
+      badge={<TrialChip />}
       renderProfileMenu={(open, close) => <GymAdminProfileMenu isOpen={open} onClose={close} />}
       renderNotifications={(open, close) =>
         open ? (
@@ -140,3 +143,24 @@ export const GymAdminTopbar: React.FC<GymAdminTopbarProps> = ({ title, subtitle,
     />
   );
 };
+
+/** "Trial · 9 days left" — shown to the owner for the whole trial, not only the last days. */
+function TrialChip() {
+  const b = useGymBilling();
+  if (!b?.isOwner || !b.isTrial || !b.renewalDate) return null;
+  const today = new Date(new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date()) + 'T00:00:00+05:30');
+  const end = new Date(new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date(b.renewalDate)) + 'T00:00:00+05:30');
+  const left = Math.max(0, Math.round((end.getTime() - today.getTime()) / 86_400_000));
+  const urgent = left <= 3;
+  return (
+    <span
+      title={`Free trial ends ${end.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' })}`}
+      className={`hidden sm:inline-flex items-center gap-1.5 h-8 px-3 rounded-full text-[12px] font-semibold whitespace-nowrap border ${
+        urgent ? 'bg-amber-50 border-amber-200 text-amber-800 dark:bg-amber-500/10 dark:border-amber-500/25 dark:text-amber-200' : 'bg-white/70 dark:bg-white/5 border-[#2fae68]/20 text-[#1f8954] dark:text-[#6ee7a0]'
+      }`}
+    >
+      <span className={`w-1.5 h-1.5 rounded-full ${urgent ? 'bg-amber-500' : 'bg-[#2fae68]'}`} />
+      Trial · {left === 0 ? 'ends today' : `${left} day${left === 1 ? '' : 's'} left`}
+    </span>
+  );
+}

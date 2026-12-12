@@ -23,7 +23,7 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
       const upiId = optText(b.upiId, 100);
       if (upiId && !/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(upiId)) return res.status(400).json({ status: false, message: 'UPI ID looks invalid (e.g. gyment@okaxis).' });
       const data = { graceDays, dueSoonDays, billingUpiId: upiId, billingPayeeName: optText(b.payeeName, 100), billingBankDetails: optText(b.bankDetails, 1000) };
-      await (adminDB as any).platformConfig.upsert({ where: { key: 'platform' }, update: data, create: { key: 'platform', ...data } });
+      await (adminDB as any).platformConfig.upsert({ where: { key: 'platform' }, update: data, create: { key: 'platform', ...data }, select: { key: true } });
       await adminDB.auditLog.create({
         data: { type: 'SETTINGS', action: 'Billing settings updated', details: `Grace ${graceDays}d · reminder ${dueSoonDays}d`, actorAdminId: actorId(req) },
       });
