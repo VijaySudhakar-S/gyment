@@ -67,7 +67,12 @@ export const ModelName = {
   ReadNotification: 'ReadNotification',
   MemberDirectory: 'MemberDirectory',
   MemberLogin: 'MemberLogin',
-  MemberInvite: 'MemberInvite'
+  MemberInvite: 'MemberInvite',
+  Dealer: 'Dealer',
+  DealerGym: 'DealerGym',
+  DealerCommission: 'DealerCommission',
+  DealerPayout: 'DealerPayout',
+  DealerLead: 'DealerLead'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -294,6 +299,17 @@ export const PlatformConfigScalarFieldEnum = {
   signupEnabled: 'signupEnabled',
   trialDays: 'trialDays',
   trialPlanId: 'trialPlanId',
+  dealerEnabled: 'dealerEnabled',
+  dealerRate1: 'dealerRate1',
+  dealerRate2: 'dealerRate2',
+  dealerRate3: 'dealerRate3',
+  dealerTier2Gyms: 'dealerTier2Gyms',
+  dealerTier3Gyms: 'dealerTier3Gyms',
+  dealerBonus: 'dealerBonus',
+  dealerHoldDays: 'dealerHoldDays',
+  dealerMinPayout: 'dealerMinPayout',
+  dealerMonths: 'dealerMonths',
+  demoGymId: 'demoGymId',
   updatedAt: 'updatedAt'
 } as const
 
@@ -364,6 +380,98 @@ export const MemberInviteScalarFieldEnum = {
 } as const
 
 export type MemberInviteScalarFieldEnum = (typeof MemberInviteScalarFieldEnum)[keyof typeof MemberInviteScalarFieldEnum]
+
+
+export const DealerScalarFieldEnum = {
+  id: 'id',
+  code: 'code',
+  name: 'name',
+  phone: 'phone',
+  email: 'email',
+  city: 'city',
+  area: 'area',
+  about: 'about',
+  upiId: 'upiId',
+  pan: 'pan',
+  status: 'status',
+  pinHash: 'pinHash',
+  failedCount: 'failedCount',
+  lockedUntil: 'lockedUntil',
+  rejectReason: 'rejectReason',
+  termsAcceptedAt: 'termsAcceptedAt',
+  termsVersion: 'termsVersion',
+  approvedAt: 'approvedAt',
+  lastSeenAt: 'lastSeenAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DealerScalarFieldEnum = (typeof DealerScalarFieldEnum)[keyof typeof DealerScalarFieldEnum]
+
+
+export const DealerGymScalarFieldEnum = {
+  gymId: 'gymId',
+  dealerId: 'dealerId',
+  linkedAt: 'linkedAt',
+  bonusGiven: 'bonusGiven'
+} as const
+
+export type DealerGymScalarFieldEnum = (typeof DealerGymScalarFieldEnum)[keyof typeof DealerGymScalarFieldEnum]
+
+
+export const DealerCommissionScalarFieldEnum = {
+  id: 'id',
+  dealerId: 'dealerId',
+  gymId: 'gymId',
+  paymentId: 'paymentId',
+  kind: 'kind',
+  baseAmount: 'baseAmount',
+  rate: 'rate',
+  amount: 'amount',
+  status: 'status',
+  readyOn: 'readyOn',
+  payoutId: 'payoutId',
+  reversedReason: 'reversedReason',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DealerCommissionScalarFieldEnum = (typeof DealerCommissionScalarFieldEnum)[keyof typeof DealerCommissionScalarFieldEnum]
+
+
+export const DealerPayoutScalarFieldEnum = {
+  id: 'id',
+  dealerId: 'dealerId',
+  amount: 'amount',
+  tds: 'tds',
+  net: 'net',
+  method: 'method',
+  reference: 'reference',
+  upiId: 'upiId',
+  note: 'note',
+  paidAt: 'paidAt',
+  createdById: 'createdById',
+  createdAt: 'createdAt'
+} as const
+
+export type DealerPayoutScalarFieldEnum = (typeof DealerPayoutScalarFieldEnum)[keyof typeof DealerPayoutScalarFieldEnum]
+
+
+export const DealerLeadScalarFieldEnum = {
+  id: 'id',
+  dealerId: 'dealerId',
+  gymName: 'gymName',
+  ownerName: 'ownerName',
+  phone: 'phone',
+  area: 'area',
+  status: 'status',
+  note: 'note',
+  followUpOn: 'followUpOn',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DealerLeadScalarFieldEnum = (typeof DealerLeadScalarFieldEnum)[keyof typeof DealerLeadScalarFieldEnum]
 
 
 export const SortOrder = {

@@ -4,6 +4,7 @@
  * An owner who already has a Gyment login (another gym / branch) adds the new gym to that same login —
  * only after proving it's them with their current password. At login they then pick which gym to open.
  */
+import { cleanCode, CODE_RE } from '@/lib/dealer/rules';
 import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import LoggerInstance from '@loaders/logger';
@@ -153,6 +154,14 @@ export async function selfSignup(body: Partial<SignupRequest>, ip: string) {
   }
 
   const passwordHash = linking ? null : await hashPassword(input.password);
+  const refCode = cleanCode(body.ref);
+  const refDealer = refCode && CODE_RE.test(refCode)
+    ? await adminDB.dealer.findFirst({ where: { code: refCode, status: 'ACTIVE' }, select: { id: true, phone: true, email: true } })
+    : null;
+  // a partner can't refer their own gym (same mobile or email as the owner)
+  const ownerPhone = normalizePhone(linking ? byEmail?.phone : input.phone);
+  const selfReferral = !!refDealer && ((!!ownerPhone && ownerPhone === refDealer.phone) || (!!refDealer.email && refDealer.email === input.email));
+  const dealerId = refDealer && !selfReferral ? refDealer.id : null;
   const startDate = new Date();
   const renewalDate = periodEnd(startDate, 'TRIAL', BillingCycle.MONTHLY, cfg.trialDays);
 
@@ -191,6 +200,8 @@ export async function selfSignup(body: Partial<SignupRequest>, ip: string) {
         ...(await newPeriodBilling(tx, { price: 0, startDate, trial: true })),
       },
     });
+    // brought by a partner: lock this gym to them (only if the code is an active partner)
+    if (dealerId) await tx.dealerGym.create({ data: { gymId: gym.id, dealerId } });
     return { gym, user };
   })
     .catch((e: { code?: string; meta?: { target?: string[] | string } }) => {
@@ -222,7 +233,7 @@ export async function selfSignup(body: Partial<SignupRequest>, ip: string) {
       entityType: 'Gym',
       entityId: created.gym.id,
       gymId: created.gym.id,
-      metadata: { schema: schemaName, planId: plan.id, source: 'self_signup' },
+      metadata: { schema: schemaName, planId: plan.id, source: 'self_signup', dealerCode: dealerId ? refCode : null },
     },
   }).catch(() => undefined);
   clearEntitlementsCache();

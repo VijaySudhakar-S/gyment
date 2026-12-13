@@ -48,6 +48,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       name: membership.user.name,
       domain: membership.gym.id,
       role: jwtRoleFor(membership.role),
+      // a read-only demo session stays read-only
+      ...((details as { demo?: boolean }).demo === true ? { demo: true } : {}),
     });
 
     return res.status(200).json({

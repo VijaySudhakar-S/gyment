@@ -213,6 +213,8 @@ model Gym {
   featureFlags  GymFeature[]
   auditLogs     AuditLog[]
   memberLinks   MemberDirectory[]
+  dealerLink    DealerGym?
+  dealerCommissions DealerCommission[]
 
   @@index([status])
 }
@@ -312,6 +314,25 @@ model PlatformConfig {
   signupEnabled      Boolean  @default(true)
   trialDays          Int      @default(14)
   trialPlanId        String?
+  // ── dealer (partner) program ──
+  dealerEnabled      Boolean  @default(true)
+  /// commission % by level: Starter / Silver / Gold
+  dealerRate1        Int      @default(20)
+  dealerRate2        Int      @default(25)
+  dealerRate3        Int      @default(30)
+  /// paying gyms needed for Silver / Gold
+  dealerTier2Gyms    Int      @default(10)
+  dealerTier3Gyms    Int      @default(25)
+  /// one-time ₹ bonus on a gym's first payment (0 = off)
+  dealerBonus        Int      @default(300)
+  /// commission waits this many days before it can be paid (refund window)
+  dealerHoldDays     Int      @default(15)
+  /// smallest payout in ₹ (smaller amounts carry over)
+  dealerMinPayout    Int      @default(500)
+  /// pay commission for this many months per gym (0 = for as long as the gym pays)
+  dealerMonths       Int      @default(0)
+  /// read-only demo gym dealers can open
+  demoGymId          String?
   updatedAt          DateTime @updatedAt
 }
 
@@ -385,4 +406,156 @@ model MemberInvite {
   createdAt DateTime  @default(now())
 
   @@index([gymId, memberId])
+}
+
+/* ───────────────────────── Dealer (partner) program ───────────────────────── */
+
+enum DealerStatus {
+  PENDING
+  ACTIVE
+  REJECTED
+  SUSPENDED
+}
+
+enum CommissionStatus {
+  /// in the refund window
+  PENDING
+  /// can be paid out
+  READY
+  PAID
+  /// the gym payment was voided/refunded
+  REVERSED
+}
+
+enum CommissionKind {
+  COMMISSION
+  BONUS
+}
+
+enum DealerLeadStatus {
+  VISITED
+  FOLLOW_UP
+  SIGNED_UP
+  NOT_INTERESTED
+}
+
+/// A partner who brings gyms to Gyment and earns a share of what those gyms pay.
+model Dealer {
+  id           String       @id @default(uuid())
+  /// shared with gyms: GYM-RAVI24
+  code         String       @unique
+  name         String
+  phone        String       @unique
+  email        String?
+  city         String
+  area         String?
+  about        String?      @db.Text
+  upiId        String?
+  pan          String?
+  status       DealerStatus @default(PENDING)
+  pinHash      String
+  failedCount  Int          @default(0)
+  lockedUntil  DateTime?
+  rejectReason String?
+  /// partner terms accepted when applying (version shown on /partner/terms)
+  termsAcceptedAt DateTime?
+  termsVersion    String?
+  approvedAt   DateTime?
+  lastSeenAt   DateTime?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  gyms         DealerGym[]
+  commissions  DealerCommission[]
+  payouts      DealerPayout[]
+  leads        DealerLead[]
+
+  @@index([status])
+}
+
+/// One gym belongs to one dealer, for good (locked at sign-up).
+model DealerGym {
+  gymId     String   @id
+  dealerId  String
+  linkedAt  DateTime @default(now())
+  /// first-payment bonus already given
+  bonusGiven Boolean @default(false)
+
+  gym       Gym      @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  dealer    Dealer   @relation(fields: [dealerId], references: [id], onDelete: Cascade)
+
+  @@index([dealerId])
+}
+
+/// Money a dealer earned from one gym payment (or a first-payment bonus).
+model DealerCommission {
+  id          String           @id @default(uuid())
+  dealerId    String
+  gymId       String
+  /// the SubscriptionPayment that earned it
+  paymentId   String
+  kind        CommissionKind   @default(COMMISSION)
+  /// what the gym paid (₹)
+  baseAmount  Decimal          @db.Decimal(10, 2)
+  /// % used (null for a bonus)
+  rate        Int?
+  amount      Decimal          @db.Decimal(10, 2)
+  status      CommissionStatus @default(PENDING)
+  /// becomes READY on this day
+  readyOn     DateTime
+  payoutId    String?
+  reversedReason String?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  dealer      Dealer           @relation(fields: [dealerId], references: [id], onDelete: Cascade)
+  gym         Gym              @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  payout      DealerPayout?    @relation(fields: [payoutId], references: [id], onDelete: SetNull)
+
+  @@unique([paymentId, kind])
+  @@index([dealerId, status])
+  @@index([status, readyOn])
+}
+
+/// A transfer you made to a dealer (UPI from your phone, then marked here).
+model DealerPayout {
+  id          String   @id @default(uuid())
+  dealerId    String
+  /// commission total
+  amount      Decimal  @db.Decimal(10, 2)
+  /// tax deducted at source (₹)
+  tds         Decimal  @default(0) @db.Decimal(10, 2)
+  /// what was actually sent
+  net         Decimal  @db.Decimal(10, 2)
+  method      String   @default("UPI")
+  reference   String
+  upiId       String?
+  note        String?
+  paidAt      DateTime
+  createdById String?
+  createdAt   DateTime @default(now())
+
+  dealer      Dealer             @relation(fields: [dealerId], references: [id], onDelete: Cascade)
+  commissions DealerCommission[]
+
+  @@index([dealerId, paidAt])
+}
+
+/// A dealer's own notes on gyms they visited.
+model DealerLead {
+  id         String           @id @default(uuid())
+  dealerId   String
+  gymName    String
+  ownerName  String?
+  phone      String?
+  area       String?
+  status     DealerLeadStatus @default(VISITED)
+  note       String?          @db.Text
+  followUpOn DateTime?
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+
+  dealer     Dealer           @relation(fields: [dealerId], references: [id], onDelete: Cascade)
+
+  @@index([dealerId, status])
 }

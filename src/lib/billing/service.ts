@@ -6,6 +6,7 @@
 import { TRIAL_WAIVE_REASON } from '@/lib/billing/trial';
 import { adminDB } from '@/lib/db/prisma';
 import { clearEntitlementsCache } from '@/lib/auth/entitlements';
+import { accrueForPayment, reverseForPayment } from '@/lib/dealer/commission';
 import {
   BillingRuleError,
   derivePaymentStatus,
@@ -187,6 +188,8 @@ export async function recordPayment(opts: RecordPaymentOptions) {
       },
     });
     const state = await settle(tx, sub.id);
+    // the gym's partner (dealer) earns their share of real money received
+    await accrueForPayment(tx, { id: payment.id, gymId: sub.gymId, amount: payment.amount, paidAt: payment.paidAt });
     await tx.auditLog.create({
       data: {
         type: 'SUBSCRIPTION',
@@ -217,6 +220,7 @@ export async function voidPayment(opts: { paymentId: string; reason: unknown; ac
       data: { status: 'VOIDED', voidedReason: reason, voidedAt: new Date(), voidedById: opts.actorAdminId },
     });
     const state = await settle(tx, p.subscriptionId);
+    await reverseForPayment(tx, p.id, `${p.receiptNo} voided — ${reason}`);
     await tx.auditLog.create({
       data: {
         type: 'SUBSCRIPTION',

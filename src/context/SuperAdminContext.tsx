@@ -13,6 +13,7 @@ export const SuperAdminProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState<boolean>(false);
   const [unreadCount, setUnreadCount] = useState<number>(0);
+  const [pendingPartners, setPendingPartners] = useState<number>(0);
   const pathname = usePathname() || '';
   // The provider wraps the whole app: only poll inside the signed-in super-admin portal
   const inPortal = pathname.startsWith('/super-admin') && !pathname.startsWith('/super-admin/login');
@@ -23,7 +24,10 @@ export const SuperAdminProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   const refreshUnread = useCallback(async () => {
     try {
       const r = await notificationsApi.unreadCount();
-      if (r.status && r.data) setUnreadCount(r.data.unreadCount);
+      if (r.status && r.data) {
+        setUnreadCount(r.data.unreadCount);
+        setPendingPartners(r.data.pendingPartners ?? 0);
+      }
     } catch {
       /* not signed in yet or offline — keep the last value */
     }
@@ -54,6 +58,7 @@ export const SuperAdminProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         mobileSidebarOpen,
         setMobileSidebarOpen,
         unreadCount,
+        pendingPartners,
         setUnreadCount,
         refreshUnread,
       }}

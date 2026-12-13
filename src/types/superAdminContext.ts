@@ -10,4 +10,6 @@ export interface SuperAdminContextType {
   unreadCount: number;
   setUnreadCount: React.Dispatch<React.SetStateAction<number>>;
   refreshUnread: () => Promise<void>;
+  /** Partner applications waiting for approval (Partners menu badge) */
+  pendingPartners: number;
 }

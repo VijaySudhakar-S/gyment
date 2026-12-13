@@ -126,3 +126,28 @@ export type MemberLogin = Prisma.MemberLoginModel
  * One-time WhatsApp invite link to set up the member app (7 days).
  */
 export type MemberInvite = Prisma.MemberInviteModel
+/**
+ * Model Dealer
+ * A partner who brings gyms to Gyment and earns a share of what those gyms pay.
+ */
+export type Dealer = Prisma.DealerModel
+/**
+ * Model DealerGym
+ * One gym belongs to one dealer, for good (locked at sign-up).
+ */
+export type DealerGym = Prisma.DealerGymModel
+/**
+ * Model DealerCommission
+ * Money a dealer earned from one gym payment (or a first-payment bonus).
+ */
+export type DealerCommission = Prisma.DealerCommissionModel
+/**
+ * Model DealerPayout
+ * A transfer you made to a dealer (UPI from your phone, then marked here).
+ */
+export type DealerPayout = Prisma.DealerPayoutModel
+/**
+ * Model DealerLead
+ * A dealer's own notes on gyms they visited.
+ */
+export type DealerLead = Prisma.DealerLeadModel

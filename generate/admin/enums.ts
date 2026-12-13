@@ -107,3 +107,41 @@ export const ActivityType = {
 } as const
 
 export type ActivityType = (typeof ActivityType)[keyof typeof ActivityType]
+
+
+export const DealerStatus = {
+  PENDING: 'PENDING',
+  ACTIVE: 'ACTIVE',
+  REJECTED: 'REJECTED',
+  SUSPENDED: 'SUSPENDED'
+} as const
+
+export type DealerStatus = (typeof DealerStatus)[keyof typeof DealerStatus]
+
+
+export const CommissionStatus = {
+  PENDING: 'PENDING',
+  READY: 'READY',
+  PAID: 'PAID',
+  REVERSED: 'REVERSED'
+} as const
+
+export type CommissionStatus = (typeof CommissionStatus)[keyof typeof CommissionStatus]
+
+
+export const CommissionKind = {
+  COMMISSION: 'COMMISSION',
+  BONUS: 'BONUS'
+} as const
+
+export type CommissionKind = (typeof CommissionKind)[keyof typeof CommissionKind]
+
+
+export const DealerLeadStatus = {
+  VISITED: 'VISITED',
+  FOLLOW_UP: 'FOLLOW_UP',
+  SIGNED_UP: 'SIGNED_UP',
+  NOT_INTERESTED: 'NOT_INTERESTED'
+} as const
+
+export type DealerLeadStatus = (typeof DealerLeadStatus)[keyof typeof DealerLeadStatus]

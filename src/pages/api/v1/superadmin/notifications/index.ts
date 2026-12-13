@@ -25,7 +25,11 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
       const withRead = feed.map((n) => ({ ...n, read: read.has(n.id) }));
       const unreadCount = withRead.filter((n) => !n.read).length;
 
-      if (req.query.countOnly === '1') return res.status(200).json({ status: true, data: { unreadCount } });
+      if (req.query.countOnly === '1') {
+        // also feeds the "Partners" menu badge
+        const pendingPartners = await db.dealer.count({ where: { status: 'PENDING' } });
+        return res.status(200).json({ status: true, data: { unreadCount, pendingPartners } });
+      }
 
       const status = pick(req.query.status, ['all', 'unread'] as const, 'all');
       const category = pick(req.query.category, ['all', 'billing', 'gyms'] as const, 'all');

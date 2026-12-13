@@ -17,6 +17,7 @@ import { gymsApi, GymData } from '@/lib/api/superadmin/gyms.api';
 import { EditGymModal } from '@/components/super-admin/gyms/EditGymModal';
 import { RenewGymSubscriptionModal } from '@/components/super-admin/gyms/RenewGymSubscriptionModal';
 import { GymBillingPanel } from '@/components/super-admin/billing/GymBillingPanel';
+import { GymPartnerCard } from '@/components/super-admin/dealers/GymPartnerCard';
 import { DeleteGymModal, ToggleGymModal } from '@/components/super-admin/gyms/GymActionModals';
 import { OwnerPasswordModal } from '@/components/super-admin/gyms/OwnerPasswordModal';
 import { fmtDate } from '@/components/super-admin/billing/BillingKit';
@@ -184,6 +185,8 @@ export default function GymDetailPage({ params }: { params: Promise<{ gymId: str
             </div>
           </div>
         </motion.section>
+
+        <motion.div variants={dashItem}><GymPartnerCard gymId={gym.id} /></motion.div>
 
         {/* Body: billing is the work; subscription + details sit beside it */}
         <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_340px] gap-4 items-start">

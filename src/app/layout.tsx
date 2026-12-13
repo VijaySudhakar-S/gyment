@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
+import { isLightOnly } from '@/lib/theme/lightOnly';
 import { PwaSetup } from '@/components/pwa/PwaSetup';
 import './globals.css';
 import { ThemeProvider } from '@/context/ThemeContext';
@@ -34,7 +35,8 @@ export default async function RootLayout({
   children: React.ReactNode;
 }) {
   // theme comes from a cookie so the server sends the right colours (no flash, no inline script)
-  const dark = (await cookies()).get('gyment_theme_mode')?.value === 'dark';
+  const path = (await headers()).get('x-pathname');
+  const dark = (await cookies()).get('gyment_theme_mode')?.value === 'dark' && !isLightOnly(path);
   return (
     <html lang="en" suppressHydrationWarning className={dark ? 'dark' : undefined} data-theme={dark ? 'dark' : 'light'} style={{ colorScheme: dark ? 'dark' : 'light' }}>
       <head>

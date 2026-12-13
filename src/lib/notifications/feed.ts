@@ -32,7 +32,7 @@ export async function buildFeed(now = new Date()): Promise<FeedItem[]> {
   const today = istTodayStart(now);
   const dueSoonUntil = new Date(now.getTime() + cfg.dueSoonDays * DAY);
 
-  const [live, unpaid, payments, newGyms, suspended] = await Promise.all([
+  const [live, unpaid, payments, newGyms, suspended, applications] = await Promise.all([
     db.gymSubscription.findMany({
       where: { status: { in: ['ACTIVE', 'TRIAL', 'PAST_DUE'] } },
       select: { id: true, gymId: true, status: true, startDate: true, renewalDate: true, price: true, plan: { select: { name: true } }, gym: { select: { name: true } } },
@@ -47,6 +47,8 @@ export async function buildFeed(now = new Date()): Promise<FeedItem[]> {
     }),
     db.gym.findMany({ where: { createdAt: { gte: since } }, select: { id: true, name: true, city: true, location: true, createdAt: true, meta: true, ownerName: true, ownerPhone: true } }),
     db.gym.findMany({ where: { status: 'SUSPENDED', updatedAt: { gte: since } }, select: { id: true, name: true, updatedAt: true } }),
+    // partner applications waiting for a decision (stay until approved / rejected)
+    db.dealer.findMany({ where: { status: 'PENDING' }, orderBy: { createdAt: 'desc' }, take: 50, select: { id: true, name: true, phone: true, city: true, createdAt: true } }),
   ]);
 
   const items: FeedItem[] = [];
@@ -160,6 +162,22 @@ export async function buildFeed(now = new Date()): Promise<FeedItem[]> {
       gymName: p.subscription?.gym?.name ?? null,
       href: `/super-admin/gyms/${p.gymId}#billing`,
       amount: Number(p.amount),
+    });
+  }
+
+  for (const d of applications) {
+    push({
+      id: `partner-app:${d.id}`,
+      kind: 'PARTNER_APPLICATION',
+      category: 'gyms',
+      severity: 'warning',
+      title: 'New partner application',
+      message: `${d.name} (${d.city}, ${d.phone}) wants to become a partner. Call them, then approve or reject.`,
+      at: new Date(d.createdAt).toISOString(),
+      gymId: null,
+      gymName: null,
+      href: `/super-admin/dealers/${d.id}`,
+      amount: null,
     });
   }
 

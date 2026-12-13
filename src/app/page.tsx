@@ -136,6 +136,9 @@ export default function HomePage() {
               ))}
             </motion.ul>
           )}
+          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.2 }} className="m-0 mt-4 text-[13.5px] text-gyment-muted text-center lg:text-left">
+            Know gym owners? <Link href="/partner" className="font-semibold !text-primary-dark dark:!text-primary hover:underline">Become a partner and earn every month →</Link>
+          </motion.p>
         </div>
 
         {/* picture */}

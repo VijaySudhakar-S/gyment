@@ -1,5 +1,6 @@
 'use client';
 
+import { DemoBanner } from '@/components/gym-admin/layout/DemoBanner';
 import { InstallSheet } from '@/components/pwa/InstallSheet';
 import { SwitchedToast } from '@/components/gym-admin/layout/SwitchedToast';
 import { DeskLock } from '@/components/gym-admin/layout/DeskLock';
@@ -32,6 +33,7 @@ export function GymAdminLayoutClient({
         <GymAdminSidebar />
 
         <div className="relative flex-1 min-w-0 flex flex-col pb-28 md:pb-0">
+          <DemoBanner />
           <BillingBanner />
           <IntroGate><PageGuard>{children}</PageGuard></IntroGate>
           <GymAdminBottomNav />

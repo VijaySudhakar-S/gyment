@@ -10,6 +10,7 @@ import { AuthShell, authItem, authStagger, type AuthPanelContent } from '@/compo
 import { AuthButton, AuthError, AuthInput, PasswordInput } from '@/components/auth/AuthFields';
 import { markJustLoggedIn } from '@/components/pwa/InstallSheet';
 import { signupApi, type SignupResponse } from '@/lib/api/gymadmin/signup.api';
+import { dealerApi } from '@/lib/api/dealer/dealer.api';
 import { tokenStorage } from '@/lib/auth/tokenStorage';
 import { passwordProblem } from '@/lib/auth/password';
 import { ContactUs } from '@/components/shared/ContactUs';
@@ -52,6 +53,25 @@ export default function SignupPage() {
   const [formError, setFormError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState<SignupResponse | null>(null);
+  // partner (dealer) code from a ?ref= link — kept for the whole visit
+  const [ref, setRef] = useState<{ code: string; name: string | null; open: boolean; checking: boolean; error: string | null }>({ code: '', name: null, open: false, checking: false, error: null });
+  const checkRef = async (raw: string) => {
+    const code = raw.trim().toUpperCase();
+    if (!code) return setRef((x) => ({ ...x, code: '', name: null, error: null }));
+    setRef((x) => ({ ...x, code, checking: true, error: null }));
+    try {
+      const d = await dealerApi.checkCode(code);
+      setRef((x) => ({ ...x, code: d.code, name: d.name, checking: false, open: false }));
+      try { sessionStorage.setItem('gyment_ref', d.code); } catch {}
+    } catch (e) {
+      setRef((x) => ({ ...x, name: null, checking: false, error: (e as Error).message }));
+    }
+  };
+  useEffect(() => {
+    let code = new URLSearchParams(window.location.search).get('ref') ?? '';
+    try { code = code || sessionStorage.getItem('gyment_ref') || ''; } catch {}
+    if (code) { const t = setTimeout(() => void checkRef(code), 0); return () => clearTimeout(t); }
+  }, []);
 
   useEffect(() => {
     document.title = 'GYMENT — Create your gym account';
@@ -113,8 +133,8 @@ export default function SignupPage() {
     try {
       const r = await signupApi.create(
         account?.exists
-          ? { email: f.email.trim(), password: f.password, gymName: f.gymName, city: f.city, location: f.location, website: f.website }
-          : { ...f, phone: digits(f.phone), email: f.email.trim() },
+          ? { email: f.email.trim(), password: f.password, gymName: f.gymName, city: f.city, location: f.location, website: f.website, ref: ref.name ? ref.code : undefined }
+          : { ...f, phone: digits(f.phone), email: f.email.trim(), ref: ref.name ? ref.code : undefined },
       );
       if (!r.data) throw new Error(r.message || 'Could not create your account.');
       tokenStorage.setSession({ token: r.data.token, refreshToken: r.data.refreshtoken, user: r.data.user });
@@ -239,6 +259,22 @@ export default function SignupPage() {
                 </div>
                 {/* honeypot: hidden from people, bots fill it */}
                 <input type="text" name="website" tabIndex={-1} autoComplete="off" value={f.website} onChange={set('website')} className="absolute -left-[9999px] w-px h-px opacity-0" aria-hidden />
+                {ref.name ? (
+                  <div className="flex items-center justify-between gap-2 rounded-2xl bg-primary/[0.08] px-3.5 py-2.5 text-[13.5px]">
+                    <span className="text-gyment-text">✓ Referred by <b>{ref.name}</b> <span className="font-mono text-[12px] text-gyment-muted">{ref.code}</span></span>
+                    <button type="button" onClick={() => { setRef({ code: '', name: null, open: true, checking: false, error: null }); try { sessionStorage.removeItem('gyment_ref'); } catch {} }} className="text-[12.5px] font-semibold text-gyment-muted hover:text-primary cursor-pointer">Change</button>
+                  </div>
+                ) : ref.open ? (
+                  <div>
+                    <div className="flex gap-2">
+                      <input value={ref.code} onChange={(e) => setRef((x) => ({ ...x, code: e.target.value.toUpperCase(), error: null }))} onBlur={() => ref.code && void checkRef(ref.code)} placeholder="Partner code, e.g. GYM-RAVI24" aria-label="Partner code" className="flex-1 h-11 px-3.5 rounded-2xl border border-gyment-text/10 bg-white/80 dark:bg-white/[0.04] font-mono text-[14px] text-gyment-text outline-none focus:border-primary" />
+                      <button type="button" disabled={!ref.code || ref.checking} onClick={() => void checkRef(ref.code)} className="h-11 px-4 rounded-2xl bg-primary/10 text-primary-dark dark:text-primary text-[13.5px] font-semibold cursor-pointer disabled:opacity-50">{ref.checking ? 'Checking…' : 'Apply'}</button>
+                    </div>
+                    {ref.error && <p className="m-0 mt-1.5 text-[12.5px] text-red-600">{ref.error}</p>}
+                  </div>
+                ) : (
+                  <button type="button" onClick={() => setRef((x) => ({ ...x, open: true }))} className="text-[13px] font-medium text-gyment-muted hover:text-primary cursor-pointer">Have a partner code?</button>
+                )}
                 <div className="pt-1"><AuthButton type="submit" loading={loading} loadingLabel="Setting up your gym…">Start free trial</AuthButton></div>
                 <button type="button" onClick={() => { setStep(0); setFormError(null); }} className="w-full inline-flex items-center justify-center gap-1.5 text-[13.5px] font-medium text-gyment-muted hover:text-primary cursor-pointer">
                   <ArrowLeft className="w-4 h-4" /> Back

@@ -1,6 +1,6 @@
 export type NotificationCategory = 'billing' | 'gyms';
 export type NotificationSeverity = 'urgent' | 'warning' | 'info' | 'success';
-export type NotificationKind = 'OVERDUE' | 'GRACE' | 'SUSPENDED' | 'RENEWAL_DUE' | 'TRIAL_ENDING' | 'PAYMENT' | 'NEW_GYM';
+export type NotificationKind = 'OVERDUE' | 'GRACE' | 'SUSPENDED' | 'RENEWAL_DUE' | 'TRIAL_ENDING' | 'PAYMENT' | 'NEW_GYM' | 'PARTNER_APPLICATION';
 
 export interface NotificationItem {
   id: string;

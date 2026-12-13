@@ -1,0 +1,44 @@
+/* Run: node --experimental-strip-types scripts/check-dealer-flow.ts — partner (dealer) flow safety rules. */
+import fs from 'node:fs';
+import path from 'node:path';
+const SRC = path.join(process.cwd(), 'src');
+const read = (p: string) => fs.readFileSync(path.join(SRC, p), 'utf8');
+let pass = 0, fail = 0;
+const ok = (c: boolean, m: string) => { if (c) pass++; else { fail++; console.log('FAIL', m); } };
+const walk = (d: string): string[] => fs.readdirSync(path.join(SRC, d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${d}/${e.name}`) : [`${d}/${e.name}`]));
+for (const f of walk('pages/api/v1/dealer')) { const s = read(f); if (f.includes('/auth/')) ok(!s.includes('withDealerAuth'), `${f} public`); else ok(/export default withDealerAuth\(/.test(s), `${f} needs partner login`); }
+for (const f of walk('pages/api/v1/superadmin/dealers')) ok(/export default withSuperAdminAuth\(/.test(read(f)), `${f} needs super admin`);
+ok(/export default withSuperAdminAuth\(/.test(read('pages/api/v1/superadmin/gyms/[id]/dealer.ts')), 'gym link super admin');
+for (const f of ['apply', 'login', 'code']) ok(/hitsIn\(/.test(read(`pages/api/v1/dealer/auth/${f}.ts`)), `${f} rate limited`);
+const gymAuth = read('lib/auth/withGymAuth.ts');
+ok(/decoded\?\.role === 'DEALER'/.test(gymAuth), 'partner token refused by gym API');
+ok(/decoded\?\.demo === true && req\.method !== 'GET'/.test(gymAuth), 'demo read-only');
+ok(/decoded\.role !== 'DEALER'/.test(read('lib/auth/dealerAuth.ts')), 'partner API only partner tokens');
+ok(/demo: true/.test(read('pages/api/v1/gym/auth/refreshtoken.ts')), 'demo survives refresh');
+ok(/otherGyms > 0/.test(read('lib/dealer/service.ts')), 'demo login isolated');
+const auth = read('lib/dealer/auth.ts');
+ok(/LOCK_AFTER = 5/.test(auth), 'PIN lock'); ok((auth.match(/Wrong mobile number or PIN\./g) || []).length >= 2, 'no account enumeration'); ok(/P2002/.test(auth), 'double apply'); ok(/weakPin\(/.test(auth), 'weak PIN');
+const billing = read('lib/billing/service.ts');
+ok(/accrueForPayment\(tx,/.test(billing), 'commission in payment tx'); ok(/reverseForPayment\(tx,/.test(billing), 'void reverses');
+const comm = read('lib/dealer/commission.ts');
+ok(/link\.dealer\.status !== 'ACTIVE'/.test(comm), 'paused earn nothing'); ok(/clawback/.test(comm), 'clawback');
+ok(/releaseReadyCommissions/.test(read('pages/api/v1/cron/expire-subscriptions.ts')), 'cron releases');
+const admin = read('lib/dealer/admin.ts');
+ok(/upd\.count !== rows\.length/.test(admin), 'no double pay'); ok(/tds > amount/.test(admin), 'tds cap'); ok(/resetDealerPin/.test(admin), 'reset PIN');
+const signup = read('lib/signup/service.ts');
+ok(/selfReferral/.test(signup), 'no self referral'); ok(/dealerGym\.create/.test(signup), 'gym locked at signup');
+// terms, alerts, payouts, demo
+ok(/acceptTerms !== true/.test(read('lib/dealer/auth.ts')), 'applying requires accepting the partner terms');
+ok(/termsVersion: PARTNER_TERMS_VERSION/.test(read('lib/dealer/auth.ts')), 'the accepted terms version is saved');
+ok(fs.existsSync(path.join(SRC, 'app/partner/terms/page.tsx')), 'partner terms page exists');
+ok(/PARTNER_APPLICATION/.test(read('lib/notifications/feed.ts')), 'new applications show in notifications');
+ok(/pendingPartners/.test(read('components/super-admin/sidebar/Sidebar.tsx')), 'Partners menu shows the waiting count');
+const extras = read('lib/dealer/extras.ts');
+ok(/\^\[=\+\\-@\]/.test(extras), 'CSV cells cannot run spreadsheet formulas');
+ok(/dealerId && p\.dealerId !== dealerId/.test(extras), 'a partner can only open their own payout statements');
+const demo = read('lib/dealer/demo.ts');
+ok(/randomBytes\(24\)/.test(demo) && /demo\.gyment\.app/.test(demo), 'demo gym gets its own login with a random password');
+ok(/DROP SCHEMA IF EXISTS/.test(demo), 'a failed demo gym is cleaned up');
+ok(/price: 0/.test(demo) && /waivedReason: 'Demo gym'/.test(demo), 'demo gym is never billed');
+console.log(`${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

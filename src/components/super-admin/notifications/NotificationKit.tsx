@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { AlertTriangle, BadgeIndianRupee, Ban, CalendarClock, Check, ChevronRight, Clock, Hourglass, Sparkles, type LucideIcon } from 'lucide-react';
+import { AlertTriangle, BadgeIndianRupee, Ban, CalendarClock, Check, ChevronRight, Clock, Handshake, Hourglass, Sparkles, type LucideIcon } from 'lucide-react';
 import { timeAgo } from '@/lib/formatters';
 import type { NotificationItem, NotificationKind, NotificationSeverity } from '@/types/notification';
 
@@ -14,6 +14,7 @@ const KIND_ICON: Record<NotificationKind, LucideIcon> = {
   TRIAL_ENDING: Clock,
   PAYMENT: BadgeIndianRupee,
   NEW_GYM: Sparkles,
+  PARTNER_APPLICATION: Handshake,
 };
 
 const SEVERITY: Record<NotificationSeverity, { icon: string; label: string; chip: string }> = {

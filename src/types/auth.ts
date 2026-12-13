@@ -79,7 +79,8 @@ export type RoleType =
   | 'TRAINER'
   | 'STAFF'
   | 'FRONT_DESK'
-  | 'MEMBER';
+  | 'MEMBER'
+  | 'DEALER';
 
 export interface tokenDTO {
   id: string;
@@ -88,6 +89,8 @@ export interface tokenDTO {
   domain?: string;
   role: RoleType;
   permissions?: unknown;
+  /** read-only demo session (dealers showing the demo gym) */
+  demo?: boolean;
 }
 
 export interface MemberAuthUser {

@@ -25,6 +25,8 @@ export interface SignupRequest {
   gymName: string;
   city: string;
   location?: string;
+  /** partner (dealer) code from the ?ref= link, optional */
+  ref?: string;
   /** honeypot — real people never fill this */
   website?: string;
 }

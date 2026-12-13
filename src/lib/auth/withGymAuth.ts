@@ -42,8 +42,13 @@ export function withGymAuth(handler: (req: GymAuthRequest, res: NextApiResponse)
         return res.status(401).json({ status: false, message: 'Unauthorized: Invalid or expired token' });
       }
       // super admin and member tokens are for other portals
-      if (decoded?.role === 'SUPER_ADMIN' || decoded?.role === 'MEMBER') {
+      if (decoded?.role === 'SUPER_ADMIN' || decoded?.role === 'MEMBER' || decoded?.role === 'DEALER') {
         return res.status(403).json({ status: false, message: 'Forbidden: Please sign in with your gym staff account.' });
+      }
+
+      // demo gym (shown by partners): look around, change nothing
+      if (decoded?.demo === true && req.method !== 'GET' && req.method !== 'HEAD') {
+        return res.status(403).json({ status: false, code: 'DEMO_READ_ONLY', message: 'This is a demo — changes are switched off.' });
       }
 
       // Check if user still exists and is active

@@ -8,6 +8,7 @@ import {
   BarChart3,
   Bell,
   Settings,
+  Handshake,
 } from 'lucide-react';
 import type { AppNavSection } from '@/components/layout/AppSidebar';
 
@@ -20,6 +21,7 @@ export const SUPER_ADMIN_NAV: AppNavSection[] = [
       { label: 'Subscriptions', href: '/super-admin/subscriptions', icon: CreditCard },
       { label: 'Plans', href: '/super-admin/plans', icon: Package },
       { label: 'Users', href: '/super-admin/users', icon: Users },
+      { label: 'Partners', href: '/super-admin/dealers', icon: Handshake },
     ],
   },
   {

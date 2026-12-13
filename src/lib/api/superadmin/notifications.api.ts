@@ -15,7 +15,7 @@ export const notificationsApi = {
   },
 
   unreadCount: async () => {
-    const response = await apiClient.get<ApiResponse<{ unreadCount: number }>>(URL, { params: { countOnly: 1 } });
+    const response = await apiClient.get<ApiResponse<{ unreadCount: number; pendingPartners?: number }>>(URL, { params: { countOnly: 1 } });
     return response.data;
   },
 

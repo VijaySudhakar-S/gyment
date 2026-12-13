@@ -4,6 +4,8 @@ import { flushSync } from 'react-dom';
 
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
+import { isLightOnly } from '@/lib/theme/lightOnly';
 
 export type ThemeMode = 'light' | 'dark';
 
@@ -26,11 +28,14 @@ const writeCookie = (mode: ThemeMode) => {
 export const ThemeProvider: React.FC<{ children: React.ReactNode; initialTheme?: ThemeMode }> = ({ children, initialTheme = 'light' }) => {
   const [theme, setThemeState] = useState<ThemeMode>(initialTheme);
   const [mounted, setMounted] = useState<boolean>(false);
+  const pathname = usePathname();
+  const lightOnly = isLightOnly(pathname);
 
 
   const applyTheme = (mode: ThemeMode) => {
     const root = document.documentElement;
-    if (mode === 'dark') {
+    // home, partners and terms pages: always light
+    if (mode === 'dark' && !isLightOnly(window.location.pathname)) {
       root.classList.add('dark');
       root.setAttribute('data-theme', 'dark');
       root.style.colorScheme = 'dark';
@@ -59,6 +64,13 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode; initialTheme?:
     }, 0);
     return () => clearTimeout(h);
   }, []);
+
+  // moving between a light-only page and the app: repaint with the right theme
+  useEffect(() => {
+    if (!mounted) return;
+    applyTheme(lightOnly ? 'light' : theme);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lightOnly, mounted]);
 
   const setTheme = (mode: ThemeMode) => {
     setThemeState(mode);

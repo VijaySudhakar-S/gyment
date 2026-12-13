@@ -413,7 +413,12 @@ export const ModelName = {
   ReadNotification: 'ReadNotification',
   MemberDirectory: 'MemberDirectory',
   MemberLogin: 'MemberLogin',
-  MemberInvite: 'MemberInvite'
+  MemberInvite: 'MemberInvite',
+  Dealer: 'Dealer',
+  DealerGym: 'DealerGym',
+  DealerCommission: 'DealerCommission',
+  DealerPayout: 'DealerPayout',
+  DealerLead: 'DealerLead'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -429,7 +434,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "superAdmin" | "superAdminPasswordResetToken" | "user" | "gymUser" | "userPasswordResetToken" | "globalMember" | "plan" | "gym" | "gymSubscription" | "subscriptionPayment" | "gymFeature" | "platformConfig" | "auditLog" | "readNotification" | "memberDirectory" | "memberLogin" | "memberInvite"
+    modelProps: "superAdmin" | "superAdminPasswordResetToken" | "user" | "gymUser" | "userPasswordResetToken" | "globalMember" | "plan" | "gym" | "gymSubscription" | "subscriptionPayment" | "gymFeature" | "platformConfig" | "auditLog" | "readNotification" | "memberDirectory" | "memberLogin" | "memberInvite" | "dealer" | "dealerGym" | "dealerCommission" | "dealerPayout" | "dealerLead"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1691,6 +1696,376 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Dealer: {
+      payload: Prisma.$DealerPayload<ExtArgs>
+      fields: Prisma.DealerFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DealerFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DealerPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DealerFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DealerPayload>
+        }
+        findFirst: {
+          args: Prisma.DealerFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DealerPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DealerFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DealerPayload>
+        }
+        findMany: {
+          args: Prisma.DealerFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DealerPayload>[]
+        }
+        create: {
+          args: Prisma.DealerCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DealerPayload>
+        }
+        createMany: {
+          args: Prisma.DealerCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.DealerCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DealerPayload>[]
+        }
+        delete: {
+          args: Prisma.DealerDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DealerPayload>
+        }
+        update: {
+          args: Prisma.DealerUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DealerPayload>
+        }
+        deleteMany: {
+          args: Prisma.DealerDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DealerUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DealerUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DealerPayload>[]
+        }
+        upsert: {
+          args: Prisma.DealerUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DealerPayload>
+        }
+        aggregate: {
+          args: Prisma.DealerAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDealer>
+        }
+        groupBy: {
+          args: Prisma.DealerGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DealerGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DealerCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DealerCountAggregateOutputType> | number
+        }
+      }
+    }
+    DealerGym: {
+      payload: Prisma.$DealerGymPayload<ExtArgs>
+      fields: Prisma.DealerGymFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DealerGymFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DealerGymPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DealerGymFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DealerGymPayload>
+        }
+        findFirst: {
+          args: Prisma.DealerGymFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DealerGymPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DealerGymFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DealerGymPayload>
+        }
+        findMany: {
+          args: Prisma.DealerGymFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DealerGymPayload>[]
+        }
+        create: {
+          args: Prisma.DealerGymCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DealerGymPayload>
+        }
+        createMany: {
+          args: Prisma.DealerGymCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.DealerGymCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DealerGymPayload>[]
+        }
+        delete: {
+          args: Prisma.DealerGymDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DealerGymPayload>
+        }
+        update: {
+          args: Prisma.DealerGymUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DealerGymPayload>
+        }
+        deleteMany: {
+          args: Prisma.DealerGymDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DealerGymUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DealerGymUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DealerGymPayload>[]
+        }
+        upsert: {
+          args: Prisma.DealerGymUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DealerGymPayload>
+        }
+        aggregate: {
+          args: Prisma.DealerGymAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDealerGym>
+        }
+        groupBy: {
+          args: Prisma.DealerGymGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DealerGymGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DealerGymCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DealerGymCountAggregateOutputType> | number
+        }
+      }
+    }
+    DealerCommission: {
+      payload: Prisma.$DealerCommissionPayload<ExtArgs>
+      fields: Prisma.DealerCommissionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DealerCommissionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DealerCommissionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DealerCommissionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DealerCommissionPayload>
+        }
+        findFirst: {
+          args: Prisma.DealerCommissionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DealerCommissionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DealerCommissionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DealerCommissionPayload>
+        }
+        findMany: {
+          args: Prisma.DealerCommissionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DealerCommissionPayload>[]
+        }
+        create: {
+          args: Prisma.DealerCommissionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DealerCommissionPayload>
+        }
+        createMany: {
+          args: Prisma.DealerCommissionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.DealerCommissionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DealerCommissionPayload>[]
+        }
+        delete: {
+          args: Prisma.DealerCommissionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DealerCommissionPayload>
+        }
+        update: {
+          args: Prisma.DealerCommissionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DealerCommissionPayload>
+        }
+        deleteMany: {
+          args: Prisma.DealerCommissionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DealerCommissionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DealerCommissionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DealerCommissionPayload>[]
+        }
+        upsert: {
+          args: Prisma.DealerCommissionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DealerCommissionPayload>
+        }
+        aggregate: {
+          args: Prisma.DealerCommissionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDealerCommission>
+        }
+        groupBy: {
+          args: Prisma.DealerCommissionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DealerCommissionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DealerCommissionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DealerCommissionCountAggregateOutputType> | number
+        }
+      }
+    }
+    DealerPayout: {
+      payload: Prisma.$DealerPayoutPayload<ExtArgs>
+      fields: Prisma.DealerPayoutFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DealerPayoutFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DealerPayoutPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DealerPayoutFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DealerPayoutPayload>
+        }
+        findFirst: {
+          args: Prisma.DealerPayoutFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DealerPayoutPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DealerPayoutFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DealerPayoutPayload>
+        }
+        findMany: {
+          args: Prisma.DealerPayoutFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DealerPayoutPayload>[]
+        }
+        create: {
+          args: Prisma.DealerPayoutCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DealerPayoutPayload>
+        }
+        createMany: {
+          args: Prisma.DealerPayoutCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.DealerPayoutCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DealerPayoutPayload>[]
+        }
+        delete: {
+          args: Prisma.DealerPayoutDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DealerPayoutPayload>
+        }
+        update: {
+          args: Prisma.DealerPayoutUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DealerPayoutPayload>
+        }
+        deleteMany: {
+          args: Prisma.DealerPayoutDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DealerPayoutUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DealerPayoutUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DealerPayoutPayload>[]
+        }
+        upsert: {
+          args: Prisma.DealerPayoutUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DealerPayoutPayload>
+        }
+        aggregate: {
+          args: Prisma.DealerPayoutAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDealerPayout>
+        }
+        groupBy: {
+          args: Prisma.DealerPayoutGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DealerPayoutGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DealerPayoutCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DealerPayoutCountAggregateOutputType> | number
+        }
+      }
+    }
+    DealerLead: {
+      payload: Prisma.$DealerLeadPayload<ExtArgs>
+      fields: Prisma.DealerLeadFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DealerLeadFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DealerLeadPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DealerLeadFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DealerLeadPayload>
+        }
+        findFirst: {
+          args: Prisma.DealerLeadFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DealerLeadPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DealerLeadFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DealerLeadPayload>
+        }
+        findMany: {
+          args: Prisma.DealerLeadFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DealerLeadPayload>[]
+        }
+        create: {
+          args: Prisma.DealerLeadCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DealerLeadPayload>
+        }
+        createMany: {
+          args: Prisma.DealerLeadCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.DealerLeadCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DealerLeadPayload>[]
+        }
+        delete: {
+          args: Prisma.DealerLeadDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DealerLeadPayload>
+        }
+        update: {
+          args: Prisma.DealerLeadUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DealerLeadPayload>
+        }
+        deleteMany: {
+          args: Prisma.DealerLeadDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DealerLeadUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DealerLeadUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DealerLeadPayload>[]
+        }
+        upsert: {
+          args: Prisma.DealerLeadUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DealerLeadPayload>
+        }
+        aggregate: {
+          args: Prisma.DealerLeadAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDealerLead>
+        }
+        groupBy: {
+          args: Prisma.DealerLeadGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DealerLeadGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DealerLeadCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DealerLeadCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1938,6 +2313,17 @@ export const PlatformConfigScalarFieldEnum = {
   signupEnabled: 'signupEnabled',
   trialDays: 'trialDays',
   trialPlanId: 'trialPlanId',
+  dealerEnabled: 'dealerEnabled',
+  dealerRate1: 'dealerRate1',
+  dealerRate2: 'dealerRate2',
+  dealerRate3: 'dealerRate3',
+  dealerTier2Gyms: 'dealerTier2Gyms',
+  dealerTier3Gyms: 'dealerTier3Gyms',
+  dealerBonus: 'dealerBonus',
+  dealerHoldDays: 'dealerHoldDays',
+  dealerMinPayout: 'dealerMinPayout',
+  dealerMonths: 'dealerMonths',
+  demoGymId: 'demoGymId',
   updatedAt: 'updatedAt'
 } as const
 
@@ -2008,6 +2394,98 @@ export const MemberInviteScalarFieldEnum = {
 } as const
 
 export type MemberInviteScalarFieldEnum = (typeof MemberInviteScalarFieldEnum)[keyof typeof MemberInviteScalarFieldEnum]
+
+
+export const DealerScalarFieldEnum = {
+  id: 'id',
+  code: 'code',
+  name: 'name',
+  phone: 'phone',
+  email: 'email',
+  city: 'city',
+  area: 'area',
+  about: 'about',
+  upiId: 'upiId',
+  pan: 'pan',
+  status: 'status',
+  pinHash: 'pinHash',
+  failedCount: 'failedCount',
+  lockedUntil: 'lockedUntil',
+  rejectReason: 'rejectReason',
+  termsAcceptedAt: 'termsAcceptedAt',
+  termsVersion: 'termsVersion',
+  approvedAt: 'approvedAt',
+  lastSeenAt: 'lastSeenAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DealerScalarFieldEnum = (typeof DealerScalarFieldEnum)[keyof typeof DealerScalarFieldEnum]
+
+
+export const DealerGymScalarFieldEnum = {
+  gymId: 'gymId',
+  dealerId: 'dealerId',
+  linkedAt: 'linkedAt',
+  bonusGiven: 'bonusGiven'
+} as const
+
+export type DealerGymScalarFieldEnum = (typeof DealerGymScalarFieldEnum)[keyof typeof DealerGymScalarFieldEnum]
+
+
+export const DealerCommissionScalarFieldEnum = {
+  id: 'id',
+  dealerId: 'dealerId',
+  gymId: 'gymId',
+  paymentId: 'paymentId',
+  kind: 'kind',
+  baseAmount: 'baseAmount',
+  rate: 'rate',
+  amount: 'amount',
+  status: 'status',
+  readyOn: 'readyOn',
+  payoutId: 'payoutId',
+  reversedReason: 'reversedReason',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DealerCommissionScalarFieldEnum = (typeof DealerCommissionScalarFieldEnum)[keyof typeof DealerCommissionScalarFieldEnum]
+
+
+export const DealerPayoutScalarFieldEnum = {
+  id: 'id',
+  dealerId: 'dealerId',
+  amount: 'amount',
+  tds: 'tds',
+  net: 'net',
+  method: 'method',
+  reference: 'reference',
+  upiId: 'upiId',
+  note: 'note',
+  paidAt: 'paidAt',
+  createdById: 'createdById',
+  createdAt: 'createdAt'
+} as const
+
+export type DealerPayoutScalarFieldEnum = (typeof DealerPayoutScalarFieldEnum)[keyof typeof DealerPayoutScalarFieldEnum]
+
+
+export const DealerLeadScalarFieldEnum = {
+  id: 'id',
+  dealerId: 'dealerId',
+  gymName: 'gymName',
+  ownerName: 'ownerName',
+  phone: 'phone',
+  area: 'area',
+  status: 'status',
+  note: 'note',
+  followUpOn: 'followUpOn',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DealerLeadScalarFieldEnum = (typeof DealerLeadScalarFieldEnum)[keyof typeof DealerLeadScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -2275,6 +2753,62 @@ export type ListEnumActivityTypeFieldRefInput<$PrismaModel> = FieldRefInputType<
 
 
 /**
+ * Reference to a field of type 'DealerStatus'
+ */
+export type EnumDealerStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DealerStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'DealerStatus[]'
+ */
+export type ListEnumDealerStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DealerStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'CommissionKind'
+ */
+export type EnumCommissionKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CommissionKind'>
+    
+
+
+/**
+ * Reference to a field of type 'CommissionKind[]'
+ */
+export type ListEnumCommissionKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CommissionKind[]'>
+    
+
+
+/**
+ * Reference to a field of type 'CommissionStatus'
+ */
+export type EnumCommissionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CommissionStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'CommissionStatus[]'
+ */
+export type ListEnumCommissionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CommissionStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'DealerLeadStatus'
+ */
+export type EnumDealerLeadStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DealerLeadStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'DealerLeadStatus[]'
+ */
+export type ListEnumDealerLeadStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DealerLeadStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'Float'
  */
 export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
@@ -2455,6 +2989,11 @@ export type GlobalOmitConfig = {
   memberDirectory?: Prisma.MemberDirectoryOmit
   memberLogin?: Prisma.MemberLoginOmit
   memberInvite?: Prisma.MemberInviteOmit
+  dealer?: Prisma.DealerOmit
+  dealerGym?: Prisma.DealerGymOmit
+  dealerCommission?: Prisma.DealerCommissionOmit
+  dealerPayout?: Prisma.DealerPayoutOmit
+  dealerLead?: Prisma.DealerLeadOmit
 }
 
 /* Types for Logging */

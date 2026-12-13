@@ -30,12 +30,30 @@ export type PlatformConfigAvgAggregateOutputType = {
   graceDays: number | null
   dueSoonDays: number | null
   trialDays: number | null
+  dealerRate1: number | null
+  dealerRate2: number | null
+  dealerRate3: number | null
+  dealerTier2Gyms: number | null
+  dealerTier3Gyms: number | null
+  dealerBonus: number | null
+  dealerHoldDays: number | null
+  dealerMinPayout: number | null
+  dealerMonths: number | null
 }
 
 export type PlatformConfigSumAggregateOutputType = {
   graceDays: number | null
   dueSoonDays: number | null
   trialDays: number | null
+  dealerRate1: number | null
+  dealerRate2: number | null
+  dealerRate3: number | null
+  dealerTier2Gyms: number | null
+  dealerTier3Gyms: number | null
+  dealerBonus: number | null
+  dealerHoldDays: number | null
+  dealerMinPayout: number | null
+  dealerMonths: number | null
 }
 
 export type PlatformConfigMinAggregateOutputType = {
@@ -55,6 +73,17 @@ export type PlatformConfigMinAggregateOutputType = {
   signupEnabled: boolean | null
   trialDays: number | null
   trialPlanId: string | null
+  dealerEnabled: boolean | null
+  dealerRate1: number | null
+  dealerRate2: number | null
+  dealerRate3: number | null
+  dealerTier2Gyms: number | null
+  dealerTier3Gyms: number | null
+  dealerBonus: number | null
+  dealerHoldDays: number | null
+  dealerMinPayout: number | null
+  dealerMonths: number | null
+  demoGymId: string | null
   updatedAt: Date | null
 }
 
@@ -75,6 +104,17 @@ export type PlatformConfigMaxAggregateOutputType = {
   signupEnabled: boolean | null
   trialDays: number | null
   trialPlanId: string | null
+  dealerEnabled: boolean | null
+  dealerRate1: number | null
+  dealerRate2: number | null
+  dealerRate3: number | null
+  dealerTier2Gyms: number | null
+  dealerTier3Gyms: number | null
+  dealerBonus: number | null
+  dealerHoldDays: number | null
+  dealerMinPayout: number | null
+  dealerMonths: number | null
+  demoGymId: string | null
   updatedAt: Date | null
 }
 
@@ -95,6 +135,17 @@ export type PlatformConfigCountAggregateOutputType = {
   signupEnabled: number
   trialDays: number
   trialPlanId: number
+  dealerEnabled: number
+  dealerRate1: number
+  dealerRate2: number
+  dealerRate3: number
+  dealerTier2Gyms: number
+  dealerTier3Gyms: number
+  dealerBonus: number
+  dealerHoldDays: number
+  dealerMinPayout: number
+  dealerMonths: number
+  demoGymId: number
   updatedAt: number
   _all: number
 }
@@ -104,12 +155,30 @@ export type PlatformConfigAvgAggregateInputType = {
   graceDays?: true
   dueSoonDays?: true
   trialDays?: true
+  dealerRate1?: true
+  dealerRate2?: true
+  dealerRate3?: true
+  dealerTier2Gyms?: true
+  dealerTier3Gyms?: true
+  dealerBonus?: true
+  dealerHoldDays?: true
+  dealerMinPayout?: true
+  dealerMonths?: true
 }
 
 export type PlatformConfigSumAggregateInputType = {
   graceDays?: true
   dueSoonDays?: true
   trialDays?: true
+  dealerRate1?: true
+  dealerRate2?: true
+  dealerRate3?: true
+  dealerTier2Gyms?: true
+  dealerTier3Gyms?: true
+  dealerBonus?: true
+  dealerHoldDays?: true
+  dealerMinPayout?: true
+  dealerMonths?: true
 }
 
 export type PlatformConfigMinAggregateInputType = {
@@ -129,6 +198,17 @@ export type PlatformConfigMinAggregateInputType = {
   signupEnabled?: true
   trialDays?: true
   trialPlanId?: true
+  dealerEnabled?: true
+  dealerRate1?: true
+  dealerRate2?: true
+  dealerRate3?: true
+  dealerTier2Gyms?: true
+  dealerTier3Gyms?: true
+  dealerBonus?: true
+  dealerHoldDays?: true
+  dealerMinPayout?: true
+  dealerMonths?: true
+  demoGymId?: true
   updatedAt?: true
 }
 
@@ -149,6 +229,17 @@ export type PlatformConfigMaxAggregateInputType = {
   signupEnabled?: true
   trialDays?: true
   trialPlanId?: true
+  dealerEnabled?: true
+  dealerRate1?: true
+  dealerRate2?: true
+  dealerRate3?: true
+  dealerTier2Gyms?: true
+  dealerTier3Gyms?: true
+  dealerBonus?: true
+  dealerHoldDays?: true
+  dealerMinPayout?: true
+  dealerMonths?: true
+  demoGymId?: true
   updatedAt?: true
 }
 
@@ -169,6 +260,17 @@ export type PlatformConfigCountAggregateInputType = {
   signupEnabled?: true
   trialDays?: true
   trialPlanId?: true
+  dealerEnabled?: true
+  dealerRate1?: true
+  dealerRate2?: true
+  dealerRate3?: true
+  dealerTier2Gyms?: true
+  dealerTier3Gyms?: true
+  dealerBonus?: true
+  dealerHoldDays?: true
+  dealerMinPayout?: true
+  dealerMonths?: true
+  demoGymId?: true
   updatedAt?: true
   _all?: true
 }
@@ -276,6 +378,17 @@ export type PlatformConfigGroupByOutputType = {
   signupEnabled: boolean
   trialDays: number
   trialPlanId: string | null
+  dealerEnabled: boolean
+  dealerRate1: number
+  dealerRate2: number
+  dealerRate3: number
+  dealerTier2Gyms: number
+  dealerTier3Gyms: number
+  dealerBonus: number
+  dealerHoldDays: number
+  dealerMinPayout: number
+  dealerMonths: number
+  demoGymId: string | null
   updatedAt: Date
   _count: PlatformConfigCountAggregateOutputType | null
   _avg: PlatformConfigAvgAggregateOutputType | null
@@ -319,6 +432,17 @@ export type PlatformConfigWhereInput = {
   signupEnabled?: Prisma.BoolFilter<"PlatformConfig"> | boolean
   trialDays?: Prisma.IntFilter<"PlatformConfig"> | number
   trialPlanId?: Prisma.StringNullableFilter<"PlatformConfig"> | string | null
+  dealerEnabled?: Prisma.BoolFilter<"PlatformConfig"> | boolean
+  dealerRate1?: Prisma.IntFilter<"PlatformConfig"> | number
+  dealerRate2?: Prisma.IntFilter<"PlatformConfig"> | number
+  dealerRate3?: Prisma.IntFilter<"PlatformConfig"> | number
+  dealerTier2Gyms?: Prisma.IntFilter<"PlatformConfig"> | number
+  dealerTier3Gyms?: Prisma.IntFilter<"PlatformConfig"> | number
+  dealerBonus?: Prisma.IntFilter<"PlatformConfig"> | number
+  dealerHoldDays?: Prisma.IntFilter<"PlatformConfig"> | number
+  dealerMinPayout?: Prisma.IntFilter<"PlatformConfig"> | number
+  dealerMonths?: Prisma.IntFilter<"PlatformConfig"> | number
+  demoGymId?: Prisma.StringNullableFilter<"PlatformConfig"> | string | null
   updatedAt?: Prisma.DateTimeFilter<"PlatformConfig"> | Date | string
 }
 
@@ -339,6 +463,17 @@ export type PlatformConfigOrderByWithRelationInput = {
   signupEnabled?: Prisma.SortOrder
   trialDays?: Prisma.SortOrder
   trialPlanId?: Prisma.SortOrderInput | Prisma.SortOrder
+  dealerEnabled?: Prisma.SortOrder
+  dealerRate1?: Prisma.SortOrder
+  dealerRate2?: Prisma.SortOrder
+  dealerRate3?: Prisma.SortOrder
+  dealerTier2Gyms?: Prisma.SortOrder
+  dealerTier3Gyms?: Prisma.SortOrder
+  dealerBonus?: Prisma.SortOrder
+  dealerHoldDays?: Prisma.SortOrder
+  dealerMinPayout?: Prisma.SortOrder
+  dealerMonths?: Prisma.SortOrder
+  demoGymId?: Prisma.SortOrderInput | Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -362,6 +497,17 @@ export type PlatformConfigWhereUniqueInput = Prisma.AtLeast<{
   signupEnabled?: Prisma.BoolFilter<"PlatformConfig"> | boolean
   trialDays?: Prisma.IntFilter<"PlatformConfig"> | number
   trialPlanId?: Prisma.StringNullableFilter<"PlatformConfig"> | string | null
+  dealerEnabled?: Prisma.BoolFilter<"PlatformConfig"> | boolean
+  dealerRate1?: Prisma.IntFilter<"PlatformConfig"> | number
+  dealerRate2?: Prisma.IntFilter<"PlatformConfig"> | number
+  dealerRate3?: Prisma.IntFilter<"PlatformConfig"> | number
+  dealerTier2Gyms?: Prisma.IntFilter<"PlatformConfig"> | number
+  dealerTier3Gyms?: Prisma.IntFilter<"PlatformConfig"> | number
+  dealerBonus?: Prisma.IntFilter<"PlatformConfig"> | number
+  dealerHoldDays?: Prisma.IntFilter<"PlatformConfig"> | number
+  dealerMinPayout?: Prisma.IntFilter<"PlatformConfig"> | number
+  dealerMonths?: Prisma.IntFilter<"PlatformConfig"> | number
+  demoGymId?: Prisma.StringNullableFilter<"PlatformConfig"> | string | null
   updatedAt?: Prisma.DateTimeFilter<"PlatformConfig"> | Date | string
 }, "key">
 
@@ -382,6 +528,17 @@ export type PlatformConfigOrderByWithAggregationInput = {
   signupEnabled?: Prisma.SortOrder
   trialDays?: Prisma.SortOrder
   trialPlanId?: Prisma.SortOrderInput | Prisma.SortOrder
+  dealerEnabled?: Prisma.SortOrder
+  dealerRate1?: Prisma.SortOrder
+  dealerRate2?: Prisma.SortOrder
+  dealerRate3?: Prisma.SortOrder
+  dealerTier2Gyms?: Prisma.SortOrder
+  dealerTier3Gyms?: Prisma.SortOrder
+  dealerBonus?: Prisma.SortOrder
+  dealerHoldDays?: Prisma.SortOrder
+  dealerMinPayout?: Prisma.SortOrder
+  dealerMonths?: Prisma.SortOrder
+  demoGymId?: Prisma.SortOrderInput | Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.PlatformConfigCountOrderByAggregateInput
   _avg?: Prisma.PlatformConfigAvgOrderByAggregateInput
@@ -410,6 +567,17 @@ export type PlatformConfigScalarWhereWithAggregatesInput = {
   signupEnabled?: Prisma.BoolWithAggregatesFilter<"PlatformConfig"> | boolean
   trialDays?: Prisma.IntWithAggregatesFilter<"PlatformConfig"> | number
   trialPlanId?: Prisma.StringNullableWithAggregatesFilter<"PlatformConfig"> | string | null
+  dealerEnabled?: Prisma.BoolWithAggregatesFilter<"PlatformConfig"> | boolean
+  dealerRate1?: Prisma.IntWithAggregatesFilter<"PlatformConfig"> | number
+  dealerRate2?: Prisma.IntWithAggregatesFilter<"PlatformConfig"> | number
+  dealerRate3?: Prisma.IntWithAggregatesFilter<"PlatformConfig"> | number
+  dealerTier2Gyms?: Prisma.IntWithAggregatesFilter<"PlatformConfig"> | number
+  dealerTier3Gyms?: Prisma.IntWithAggregatesFilter<"PlatformConfig"> | number
+  dealerBonus?: Prisma.IntWithAggregatesFilter<"PlatformConfig"> | number
+  dealerHoldDays?: Prisma.IntWithAggregatesFilter<"PlatformConfig"> | number
+  dealerMinPayout?: Prisma.IntWithAggregatesFilter<"PlatformConfig"> | number
+  dealerMonths?: Prisma.IntWithAggregatesFilter<"PlatformConfig"> | number
+  demoGymId?: Prisma.StringNullableWithAggregatesFilter<"PlatformConfig"> | string | null
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"PlatformConfig"> | Date | string
 }
 
@@ -430,6 +598,17 @@ export type PlatformConfigCreateInput = {
   signupEnabled?: boolean
   trialDays?: number
   trialPlanId?: string | null
+  dealerEnabled?: boolean
+  dealerRate1?: number
+  dealerRate2?: number
+  dealerRate3?: number
+  dealerTier2Gyms?: number
+  dealerTier3Gyms?: number
+  dealerBonus?: number
+  dealerHoldDays?: number
+  dealerMinPayout?: number
+  dealerMonths?: number
+  demoGymId?: string | null
   updatedAt?: Date | string
 }
 
@@ -450,6 +629,17 @@ export type PlatformConfigUncheckedCreateInput = {
   signupEnabled?: boolean
   trialDays?: number
   trialPlanId?: string | null
+  dealerEnabled?: boolean
+  dealerRate1?: number
+  dealerRate2?: number
+  dealerRate3?: number
+  dealerTier2Gyms?: number
+  dealerTier3Gyms?: number
+  dealerBonus?: number
+  dealerHoldDays?: number
+  dealerMinPayout?: number
+  dealerMonths?: number
+  demoGymId?: string | null
   updatedAt?: Date | string
 }
 
@@ -470,6 +660,17 @@ export type PlatformConfigUpdateInput = {
   signupEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trialDays?: Prisma.IntFieldUpdateOperationsInput | number
   trialPlanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dealerEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dealerRate1?: Prisma.IntFieldUpdateOperationsInput | number
+  dealerRate2?: Prisma.IntFieldUpdateOperationsInput | number
+  dealerRate3?: Prisma.IntFieldUpdateOperationsInput | number
+  dealerTier2Gyms?: Prisma.IntFieldUpdateOperationsInput | number
+  dealerTier3Gyms?: Prisma.IntFieldUpdateOperationsInput | number
+  dealerBonus?: Prisma.IntFieldUpdateOperationsInput | number
+  dealerHoldDays?: Prisma.IntFieldUpdateOperationsInput | number
+  dealerMinPayout?: Prisma.IntFieldUpdateOperationsInput | number
+  dealerMonths?: Prisma.IntFieldUpdateOperationsInput | number
+  demoGymId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -490,6 +691,17 @@ export type PlatformConfigUncheckedUpdateInput = {
   signupEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trialDays?: Prisma.IntFieldUpdateOperationsInput | number
   trialPlanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dealerEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dealerRate1?: Prisma.IntFieldUpdateOperationsInput | number
+  dealerRate2?: Prisma.IntFieldUpdateOperationsInput | number
+  dealerRate3?: Prisma.IntFieldUpdateOperationsInput | number
+  dealerTier2Gyms?: Prisma.IntFieldUpdateOperationsInput | number
+  dealerTier3Gyms?: Prisma.IntFieldUpdateOperationsInput | number
+  dealerBonus?: Prisma.IntFieldUpdateOperationsInput | number
+  dealerHoldDays?: Prisma.IntFieldUpdateOperationsInput | number
+  dealerMinPayout?: Prisma.IntFieldUpdateOperationsInput | number
+  dealerMonths?: Prisma.IntFieldUpdateOperationsInput | number
+  demoGymId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -510,6 +722,17 @@ export type PlatformConfigCreateManyInput = {
   signupEnabled?: boolean
   trialDays?: number
   trialPlanId?: string | null
+  dealerEnabled?: boolean
+  dealerRate1?: number
+  dealerRate2?: number
+  dealerRate3?: number
+  dealerTier2Gyms?: number
+  dealerTier3Gyms?: number
+  dealerBonus?: number
+  dealerHoldDays?: number
+  dealerMinPayout?: number
+  dealerMonths?: number
+  demoGymId?: string | null
   updatedAt?: Date | string
 }
 
@@ -530,6 +753,17 @@ export type PlatformConfigUpdateManyMutationInput = {
   signupEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trialDays?: Prisma.IntFieldUpdateOperationsInput | number
   trialPlanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dealerEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dealerRate1?: Prisma.IntFieldUpdateOperationsInput | number
+  dealerRate2?: Prisma.IntFieldUpdateOperationsInput | number
+  dealerRate3?: Prisma.IntFieldUpdateOperationsInput | number
+  dealerTier2Gyms?: Prisma.IntFieldUpdateOperationsInput | number
+  dealerTier3Gyms?: Prisma.IntFieldUpdateOperationsInput | number
+  dealerBonus?: Prisma.IntFieldUpdateOperationsInput | number
+  dealerHoldDays?: Prisma.IntFieldUpdateOperationsInput | number
+  dealerMinPayout?: Prisma.IntFieldUpdateOperationsInput | number
+  dealerMonths?: Prisma.IntFieldUpdateOperationsInput | number
+  demoGymId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -550,6 +784,17 @@ export type PlatformConfigUncheckedUpdateManyInput = {
   signupEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trialDays?: Prisma.IntFieldUpdateOperationsInput | number
   trialPlanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dealerEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dealerRate1?: Prisma.IntFieldUpdateOperationsInput | number
+  dealerRate2?: Prisma.IntFieldUpdateOperationsInput | number
+  dealerRate3?: Prisma.IntFieldUpdateOperationsInput | number
+  dealerTier2Gyms?: Prisma.IntFieldUpdateOperationsInput | number
+  dealerTier3Gyms?: Prisma.IntFieldUpdateOperationsInput | number
+  dealerBonus?: Prisma.IntFieldUpdateOperationsInput | number
+  dealerHoldDays?: Prisma.IntFieldUpdateOperationsInput | number
+  dealerMinPayout?: Prisma.IntFieldUpdateOperationsInput | number
+  dealerMonths?: Prisma.IntFieldUpdateOperationsInput | number
+  demoGymId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -570,6 +815,17 @@ export type PlatformConfigCountOrderByAggregateInput = {
   signupEnabled?: Prisma.SortOrder
   trialDays?: Prisma.SortOrder
   trialPlanId?: Prisma.SortOrder
+  dealerEnabled?: Prisma.SortOrder
+  dealerRate1?: Prisma.SortOrder
+  dealerRate2?: Prisma.SortOrder
+  dealerRate3?: Prisma.SortOrder
+  dealerTier2Gyms?: Prisma.SortOrder
+  dealerTier3Gyms?: Prisma.SortOrder
+  dealerBonus?: Prisma.SortOrder
+  dealerHoldDays?: Prisma.SortOrder
+  dealerMinPayout?: Prisma.SortOrder
+  dealerMonths?: Prisma.SortOrder
+  demoGymId?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -577,6 +833,15 @@ export type PlatformConfigAvgOrderByAggregateInput = {
   graceDays?: Prisma.SortOrder
   dueSoonDays?: Prisma.SortOrder
   trialDays?: Prisma.SortOrder
+  dealerRate1?: Prisma.SortOrder
+  dealerRate2?: Prisma.SortOrder
+  dealerRate3?: Prisma.SortOrder
+  dealerTier2Gyms?: Prisma.SortOrder
+  dealerTier3Gyms?: Prisma.SortOrder
+  dealerBonus?: Prisma.SortOrder
+  dealerHoldDays?: Prisma.SortOrder
+  dealerMinPayout?: Prisma.SortOrder
+  dealerMonths?: Prisma.SortOrder
 }
 
 export type PlatformConfigMaxOrderByAggregateInput = {
@@ -596,6 +861,17 @@ export type PlatformConfigMaxOrderByAggregateInput = {
   signupEnabled?: Prisma.SortOrder
   trialDays?: Prisma.SortOrder
   trialPlanId?: Prisma.SortOrder
+  dealerEnabled?: Prisma.SortOrder
+  dealerRate1?: Prisma.SortOrder
+  dealerRate2?: Prisma.SortOrder
+  dealerRate3?: Prisma.SortOrder
+  dealerTier2Gyms?: Prisma.SortOrder
+  dealerTier3Gyms?: Prisma.SortOrder
+  dealerBonus?: Prisma.SortOrder
+  dealerHoldDays?: Prisma.SortOrder
+  dealerMinPayout?: Prisma.SortOrder
+  dealerMonths?: Prisma.SortOrder
+  demoGymId?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -616,6 +892,17 @@ export type PlatformConfigMinOrderByAggregateInput = {
   signupEnabled?: Prisma.SortOrder
   trialDays?: Prisma.SortOrder
   trialPlanId?: Prisma.SortOrder
+  dealerEnabled?: Prisma.SortOrder
+  dealerRate1?: Prisma.SortOrder
+  dealerRate2?: Prisma.SortOrder
+  dealerRate3?: Prisma.SortOrder
+  dealerTier2Gyms?: Prisma.SortOrder
+  dealerTier3Gyms?: Prisma.SortOrder
+  dealerBonus?: Prisma.SortOrder
+  dealerHoldDays?: Prisma.SortOrder
+  dealerMinPayout?: Prisma.SortOrder
+  dealerMonths?: Prisma.SortOrder
+  demoGymId?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -623,6 +910,15 @@ export type PlatformConfigSumOrderByAggregateInput = {
   graceDays?: Prisma.SortOrder
   dueSoonDays?: Prisma.SortOrder
   trialDays?: Prisma.SortOrder
+  dealerRate1?: Prisma.SortOrder
+  dealerRate2?: Prisma.SortOrder
+  dealerRate3?: Prisma.SortOrder
+  dealerTier2Gyms?: Prisma.SortOrder
+  dealerTier3Gyms?: Prisma.SortOrder
+  dealerBonus?: Prisma.SortOrder
+  dealerHoldDays?: Prisma.SortOrder
+  dealerMinPayout?: Prisma.SortOrder
+  dealerMonths?: Prisma.SortOrder
 }
 
 
@@ -644,6 +940,17 @@ export type PlatformConfigSelect<ExtArgs extends runtime.Types.Extensions.Intern
   signupEnabled?: boolean
   trialDays?: boolean
   trialPlanId?: boolean
+  dealerEnabled?: boolean
+  dealerRate1?: boolean
+  dealerRate2?: boolean
+  dealerRate3?: boolean
+  dealerTier2Gyms?: boolean
+  dealerTier3Gyms?: boolean
+  dealerBonus?: boolean
+  dealerHoldDays?: boolean
+  dealerMinPayout?: boolean
+  dealerMonths?: boolean
+  demoGymId?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["platformConfig"]>
 
@@ -664,6 +971,17 @@ export type PlatformConfigSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   signupEnabled?: boolean
   trialDays?: boolean
   trialPlanId?: boolean
+  dealerEnabled?: boolean
+  dealerRate1?: boolean
+  dealerRate2?: boolean
+  dealerRate3?: boolean
+  dealerTier2Gyms?: boolean
+  dealerTier3Gyms?: boolean
+  dealerBonus?: boolean
+  dealerHoldDays?: boolean
+  dealerMinPayout?: boolean
+  dealerMonths?: boolean
+  demoGymId?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["platformConfig"]>
 
@@ -684,6 +1002,17 @@ export type PlatformConfigSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   signupEnabled?: boolean
   trialDays?: boolean
   trialPlanId?: boolean
+  dealerEnabled?: boolean
+  dealerRate1?: boolean
+  dealerRate2?: boolean
+  dealerRate3?: boolean
+  dealerTier2Gyms?: boolean
+  dealerTier3Gyms?: boolean
+  dealerBonus?: boolean
+  dealerHoldDays?: boolean
+  dealerMinPayout?: boolean
+  dealerMonths?: boolean
+  demoGymId?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["platformConfig"]>
 
@@ -704,10 +1033,21 @@ export type PlatformConfigSelectScalar = {
   signupEnabled?: boolean
   trialDays?: boolean
   trialPlanId?: boolean
+  dealerEnabled?: boolean
+  dealerRate1?: boolean
+  dealerRate2?: boolean
+  dealerRate3?: boolean
+  dealerTier2Gyms?: boolean
+  dealerTier3Gyms?: boolean
+  dealerBonus?: boolean
+  dealerHoldDays?: boolean
+  dealerMinPayout?: boolean
+  dealerMonths?: boolean
+  demoGymId?: boolean
   updatedAt?: boolean
 }
 
-export type PlatformConfigOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"key" | "platformName" | "currency" | "defaultTimezone" | "supportEmail" | "supportPhone" | "maintenanceMode" | "maintenanceMessage" | "graceDays" | "dueSoonDays" | "billingUpiId" | "billingPayeeName" | "billingBankDetails" | "signupEnabled" | "trialDays" | "trialPlanId" | "updatedAt", ExtArgs["result"]["platformConfig"]>
+export type PlatformConfigOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"key" | "platformName" | "currency" | "defaultTimezone" | "supportEmail" | "supportPhone" | "maintenanceMode" | "maintenanceMessage" | "graceDays" | "dueSoonDays" | "billingUpiId" | "billingPayeeName" | "billingBankDetails" | "signupEnabled" | "trialDays" | "trialPlanId" | "dealerEnabled" | "dealerRate1" | "dealerRate2" | "dealerRate3" | "dealerTier2Gyms" | "dealerTier3Gyms" | "dealerBonus" | "dealerHoldDays" | "dealerMinPayout" | "dealerMonths" | "demoGymId" | "updatedAt", ExtArgs["result"]["platformConfig"]>
 
 export type $PlatformConfigPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "PlatformConfig"
@@ -729,6 +1069,38 @@ export type $PlatformConfigPayload<ExtArgs extends runtime.Types.Extensions.Inte
     signupEnabled: boolean
     trialDays: number
     trialPlanId: string | null
+    dealerEnabled: boolean
+    /**
+     * commission % by level: Starter / Silver / Gold
+     */
+    dealerRate1: number
+    dealerRate2: number
+    dealerRate3: number
+    /**
+     * paying gyms needed for Silver / Gold
+     */
+    dealerTier2Gyms: number
+    dealerTier3Gyms: number
+    /**
+     * one-time ₹ bonus on a gym's first payment (0 = off)
+     */
+    dealerBonus: number
+    /**
+     * commission waits this many days before it can be paid (refund window)
+     */
+    dealerHoldDays: number
+    /**
+     * smallest payout in ₹ (smaller amounts carry over)
+     */
+    dealerMinPayout: number
+    /**
+     * pay commission for this many months per gym (0 = for as long as the gym pays)
+     */
+    dealerMonths: number
+    /**
+     * read-only demo gym dealers can open
+     */
+    demoGymId: string | null
     updatedAt: Date
   }, ExtArgs["result"]["platformConfig"]>
   composites: {}
@@ -1169,6 +1541,17 @@ export interface PlatformConfigFieldRefs {
   readonly signupEnabled: Prisma.FieldRef<"PlatformConfig", 'Boolean'>
   readonly trialDays: Prisma.FieldRef<"PlatformConfig", 'Int'>
   readonly trialPlanId: Prisma.FieldRef<"PlatformConfig", 'String'>
+  readonly dealerEnabled: Prisma.FieldRef<"PlatformConfig", 'Boolean'>
+  readonly dealerRate1: Prisma.FieldRef<"PlatformConfig", 'Int'>
+  readonly dealerRate2: Prisma.FieldRef<"PlatformConfig", 'Int'>
+  readonly dealerRate3: Prisma.FieldRef<"PlatformConfig", 'Int'>
+  readonly dealerTier2Gyms: Prisma.FieldRef<"PlatformConfig", 'Int'>
+  readonly dealerTier3Gyms: Prisma.FieldRef<"PlatformConfig", 'Int'>
+  readonly dealerBonus: Prisma.FieldRef<"PlatformConfig", 'Int'>
+  readonly dealerHoldDays: Prisma.FieldRef<"PlatformConfig", 'Int'>
+  readonly dealerMinPayout: Prisma.FieldRef<"PlatformConfig", 'Int'>
+  readonly dealerMonths: Prisma.FieldRef<"PlatformConfig", 'Int'>
+  readonly demoGymId: Prisma.FieldRef<"PlatformConfig", 'String'>
   readonly updatedAt: Prisma.FieldRef<"PlatformConfig", 'DateTime'>
 }
     

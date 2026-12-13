@@ -10,14 +10,16 @@ import { SUPER_ADMIN_NAV, isSuperAdminRouteActive, nameInitials } from './naviga
 
 export const Sidebar: React.FC = () => {
   const pathname = usePathname();
-  const { sidebarCollapsed, toggleSidebar, mobileSidebarOpen, setMobileSidebarOpen, unreadCount } = useSuperAdmin();
+  const { sidebarCollapsed, toggleSidebar, mobileSidebarOpen, setMobileSidebarOpen, unreadCount, pendingPartners } = useSuperAdmin();
   const sections = React.useMemo(
     () =>
       SUPER_ADMIN_NAV.map((sec) => ({
         ...sec,
-        items: sec.items.map((it) => (it.href === '/super-admin/notifications' ? { ...it, badge: unreadCount } : it)),
+        items: sec.items.map((it) =>
+          it.href === '/super-admin/notifications' ? { ...it, badge: unreadCount } : it.href === '/super-admin/dealers' ? { ...it, badge: pendingPartners } : it,
+        ),
       })),
-    [unreadCount],
+    [unreadCount, pendingPartners],
   );
   const user = tokenStorage.getUser<{ name?: string; email?: string }>();
 

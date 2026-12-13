@@ -5,10 +5,11 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Download, PlusSquare, Share, X } from 'lucide-react';
 import { useInstallApp } from '@/hooks/useInstallApp';
 
-const GUIDE_KEY = 'gyment_member_install_guide';
+const GUIDE_KEY_DEFAULT = 'gyment_member_install_guide';
 
 /** Top-bar "Install app" button + a one-per-visit spotlight guide pointing at it. */
-export function InstallAppButton() {
+export function InstallAppButton({ hint = 'Tap this button to add your gym to the home screen. It opens faster and works like a normal app.', guideKey = GUIDE_KEY_DEFAULT }: { hint?: string; guideKey?: string } = {}) {
+  const GUIDE_KEY = guideKey;
   const { installed, canPrompt, isIos, install } = useInstallApp();
   const available = !installed && (canPrompt || isIos);
   const [guide, setGuide] = useState(false);
@@ -84,7 +85,7 @@ export function InstallAppButton() {
                   <X className="w-4 h-4" />
                 </button>
               </div>
-              <p className="m-0 mt-1 text-[13px] leading-snug text-gyment-muted">Tap this button to add your gym to the home screen. It opens faster and works like a normal app.</p>
+              <p className="m-0 mt-1 text-[13px] leading-snug text-gyment-muted">{hint}</p>
               <div className="mt-3 flex gap-2">
                 <button type="button" onClick={closeGuide} className="flex-1 h-9 rounded-full text-[13px] font-semibold text-gyment-muted bg-gyment-text/[0.05] cursor-pointer">Later</button>
                 <button type="button" onClick={() => void onInstall()} className="flex-1 h-9 rounded-full text-[13px] font-semibold text-white bg-[#2fae68] hover:bg-[#1f8954] cursor-pointer">Install now</button>
