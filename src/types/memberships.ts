@@ -93,6 +93,8 @@ export interface MemberCounts {
   inactive: number;
   withDues: number;
   noWorkout: number;
+  /** active members not using the member app yet (plan: member app) */
+  notOnApp?: number;
 }
 
 export type MemberList = PagedList<MemberListItem, MemberCounts>;
@@ -108,6 +110,8 @@ export interface MemberListQuery {
   dues?: 'all' | 'yes';
   /** 'none' = members with no active workout plan */
   workout?: 'all' | 'none';
+  /** 'none' = not using the member app yet */
+  app?: 'all' | 'none';
 }
 
 export interface CreateMemberPayload {

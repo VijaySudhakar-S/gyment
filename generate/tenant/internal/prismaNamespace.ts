@@ -1679,6 +1679,9 @@ export const MemberScalarFieldEnum = {
   appPinHash: 'appPinHash',
   appPinFailedCount: 'appPinFailedCount',
   appPinLockedUntil: 'appPinLockedUntil',
+  weeklyGoal: 'weeklyGoal',
+  weightGoalKg: 'weightGoalKg',
+  hideFromLeaderboard: 'hideFromLeaderboard',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -1835,6 +1838,7 @@ export const MemberMeasurementScalarFieldEnum = {
   hipsCm: 'hipsCm',
   armsCm: 'armsCm',
   note: 'note',
+  addedBy: 'addedBy',
   createdAt: 'createdAt'
 } as const
 
@@ -2042,20 +2046,6 @@ export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel,
 
 
 /**
- * Reference to a field of type 'TrainerStatus'
- */
-export type EnumTrainerStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TrainerStatus'>
-    
-
-
-/**
- * Reference to a field of type 'TrainerStatus[]'
- */
-export type ListEnumTrainerStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TrainerStatus[]'>
-    
-
-
-/**
  * Reference to a field of type 'Decimal'
  */
 export type DecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Decimal'>
@@ -2070,6 +2060,27 @@ export type ListDecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaMo
 
 
 /**
+ * Reference to a field of type 'Boolean'
+ */
+export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
+    
+
+
+/**
+ * Reference to a field of type 'TrainerStatus'
+ */
+export type EnumTrainerStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TrainerStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'TrainerStatus[]'
+ */
+export type ListEnumTrainerStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TrainerStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'Json'
  */
 export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
@@ -2080,13 +2091,6 @@ export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'J
  * Reference to a field of type 'QueryMode'
  */
 export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
-    
-
-
-/**
- * Reference to a field of type 'Boolean'
- */
-export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
     
 
 

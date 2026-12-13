@@ -18,7 +18,7 @@ type Handler = (req: MemberAuthRequest, res: NextApiResponse) => unknown | Promi
  * Member-app endpoints: valid MEMBER token, active gym, and a plan that includes
  * the Member app (plus `feature` when given).
  */
-export function withMemberAuth(handler: Handler, options: { feature?: FeatureKey } = {}) {
+export function withMemberAuth(handler: Handler, options: { feature?: FeatureKey | FeatureKey[] } = {}) {
   return async (req: NextApiRequest, res: NextApiResponse) => {
     try {
       const auth = req.headers.authorization;
@@ -50,15 +50,23 @@ export function withMemberAuth(handler: Handler, options: { feature?: FeatureKey
         return res.status(403).json({ status: false, message: 'Your gym is not available right now. Please contact the front desk.' });
       }
 
+      // the gym can turn app access off for a member at any time
+      const link = await adminDB.memberDirectory.findUnique({ where: { gymId_memberId: { gymId: gym.id, memberId: decoded.id } }, select: { appAccess: true } });
+      if (link && !link.appAccess) {
+        return res.status(401).json({ status: false, code: 'APP_ACCESS_OFF', message: 'Your gym turned off app access. Please contact the front desk.' });
+      }
+
       const ent = await getGymEntitlements(gym.id);
       if (!ent?.enabledFeatures.member_app) {
         return res.status(403).json({ status: false, code: 'FEATURE_NOT_IN_PLAN', message: 'The member app is not enabled for your gym.' });
       }
-      if (options.feature && !ent.enabledFeatures[options.feature]) {
+      // every listed feature must be on (e.g. the leaderboard also needs streaks)
+      const missing = (Array.isArray(options.feature) ? options.feature : options.feature ? [options.feature] : []).find((k) => !ent.enabledFeatures[k]);
+      if (missing) {
         return res.status(403).json({
           status: false,
           code: 'FEATURE_NOT_IN_PLAN',
-          message: `${FEATURE_LABELS[options.feature] || 'This feature'} is not enabled for your gym.`,
+          message: `${FEATURE_LABELS[missing] || 'This feature'} is not enabled for your gym.`,
         });
       }
 

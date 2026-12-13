@@ -6,10 +6,9 @@ import React, { use, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { App } from 'antd';
 import { motion } from 'framer-motion';
-import { RefreshCw, UserX } from 'lucide-react';
+import { CalendarCheck, CreditCard, FileText, History, ReceiptText, RefreshCw, Smartphone, TrendingUp, UserX } from 'lucide-react';
 import { GymAdminTopbar } from '@/components/gym-admin/layout/GymAdminTopbar';
 import { dashItem, dashStagger } from '@/components/shared/DashboardKit';
-import { PanelTabs } from '@/components/super-admin/analytics/AnalyticsKit';
 import { EmptyState, PillButton } from '@/components/gym-admin/shared/list/ListKit';
 import { ConfirmDialog } from '@/components/gym-admin/shared/list/ConfirmDialog';
 import { ProfileOverview } from '@/components/gym-admin/member-profile/ProfileOverview';
@@ -23,7 +22,8 @@ import { ChangePlanModal } from '@/components/gym-admin/member-profile/ChangePla
 import { RenewModal } from '@/components/gym-admin/member-profile/RenewModal';
 import { CollectModal } from '@/components/gym-admin/member-profile/CollectModal';
 import { EditMemberModal } from '@/components/gym-admin/members/EditMemberModal';
-import { MemberAppAccessCard, MemberWorkoutsCard } from '@/components/gym-admin/members/MemberAppAndWorkouts';
+import { MemberWorkoutsCard } from '@/components/gym-admin/members/MemberAppAndWorkouts';
+import { MemberAppCard } from '@/components/gym-admin/members/MemberAppCard';
 import { useGymAdmin } from '@/context/GymAdminContext';
 import { useApi } from '@/hooks/useApi';
 import { usePermissions } from '@/hooks/usePermissions';
@@ -165,22 +165,19 @@ export default function MemberProfilePage({ params }: { params: Promise<{ id: st
             <div className="grid grid-cols-1 gap-4 items-start">
 
               <motion.section variants={dashItem} className="g-card p-5 sm:p-6 min-w-0">
-                <div className="mb-2 -mx-1 overflow-x-auto [scrollbar-width:none]">
-                  <PanelTabs<ProfileTab>
-                    id="member-tabs"
-                    value={tab}
-                    onChange={setTab}
-                    tabs={[
-                      { value: 'membership', label: 'Plans & dues' },
-                      { value: 'payments', label: 'Receipts' },
-                      { value: 'visits', label: 'Check-in log' },
-                      { value: 'progress', label: 'Progress' },
-                      { value: 'details', label: 'Details & notes' },
-                      { value: 'history', label: 'History' },
-                      ...(showApp ? [{ value: 'app' as const, label: 'App & workouts' }] : []),
-                    ]}
-                  />
-                </div>
+                <ProfileTabs
+                  value={tab}
+                  onChange={setTab}
+                  tabs={[
+                    { value: 'membership', label: 'Plans & dues', icon: CreditCard },
+                    { value: 'payments', label: 'Receipts', icon: ReceiptText },
+                    { value: 'visits', label: 'Check-in log', icon: CalendarCheck },
+                    { value: 'progress', label: 'Progress', icon: TrendingUp },
+                    { value: 'details', label: 'Details & notes', icon: FileText },
+                    { value: 'history', label: 'History', icon: History },
+                    ...(showApp ? [{ value: 'app' as const, label: 'App & workouts', icon: Smartphone }] : []),
+                  ]}
+                />
                 {tab === 'membership' && <PeriodsList periods={m.periods} onCollect={can.payments ? setCollectFor : undefined} onCancel={r.lock('members.manage', 'Cancelling a period', (p: Parameters<NonNullable<React.ComponentProps<typeof PeriodsList>['onCancel']>>[0]) => setConfirm({ kind: 'cancel', period: p }))} />}
                 {tab === 'payments' && <PaymentsList member={m} />}
                 {tab === 'visits' && <CheckInLog memberId={m.id} />}
@@ -189,7 +186,7 @@ export default function MemberProfilePage({ params }: { params: Promise<{ id: st
                 {tab === 'history' && <HistoryList member={m} />}
                 {tab === 'app' && (
                   <div className="grid grid-cols-1 2xl:grid-cols-2 gap-4 pt-2">
-                    <MemberAppAccessCard memberId={m.id} memberName={m.name} />
+                    <MemberAppCard memberId={m.id} member={{ name: m.name, phone: m.phone }} />
                     <MemberWorkoutsCard memberId={m.id} member={{ name: m.name, phone: m.phone, gymName: m.gymName }} />
                   </div>
                 )}
@@ -245,5 +242,33 @@ export default function MemberProfilePage({ params }: { params: Promise<{ id: st
         onConfirm={runConfirm}
       />
     </>
+  );
+}
+
+/** Member profile sections: clear green pill for the open tab, icons, scrolls sideways on phones. */
+function ProfileTabs<T extends string>({ value, onChange, tabs }: { value: T; onChange: (v: T) => void; tabs: { value: T; label: string; icon: React.ElementType }[] }) {
+  return (
+    <div className="-mx-5 sm:-mx-6 px-5 sm:px-6 mb-5 overflow-x-auto [scrollbar-width:none] [mask-image:linear-gradient(to_right,#000_88%,transparent)] lg:[mask-image:none]">
+      <div role="tablist" aria-label="Member sections" className="flex min-w-full w-max gap-1 p-1.5 rounded-2xl bg-gyment-text/[0.04] dark:bg-white/[0.04] border border-gyment-text/[0.06]">
+        {tabs.map((t) => {
+          const on = t.value === value;
+          const Icon = t.icon;
+          return (
+            <button
+              key={t.value}
+              type="button"
+              role="tab"
+              aria-selected={on}
+              onClick={() => onChange(t.value)}
+              className={`relative shrink-0 lg:flex-1 inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl text-[13.5px] font-semibold whitespace-nowrap cursor-pointer transition-colors ${on ? 'text-white' : 'text-gyment-muted hover:text-gyment-text hover:bg-white/70 dark:hover:bg-white/[0.06]'}`}
+            >
+              {on && <motion.span layoutId="member-profile-tab" transition={{ type: 'spring', stiffness: 450, damping: 36 }} className="absolute inset-0 rounded-xl bg-primary shadow-[0_8px_18px_-8px_rgba(31,137,84,0.85)]" />}
+              <Icon className="relative w-4 h-4" />
+              <span className="relative">{t.label}</span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
   );
 }

@@ -11,7 +11,7 @@ import { waTo, workoutPlanText } from '@/lib/share/workoutMessages';
 import { WhatsAppIcon } from '@/components/shared/WhatsAppIcon';
 import { useGymAdmin } from '@/context/GymAdminContext';
 import { tokenStorage } from '@/lib/auth/tokenStorage';
-import { memberAppApi, workoutsApi, WorkoutPlanItem } from '@/lib/api/gymadmin/workouts.api';
+import { workoutsApi, WorkoutPlanItem } from '@/lib/api/gymadmin/workouts.api';
 import { modalCancelBtn, modalPrimaryBtn } from '@/components/shared/ModalShell';
 
 const card = 'g-card p-5 sm:p-6';
@@ -19,105 +19,6 @@ const errMsg = (e: unknown, fallback: string) => {
   const x = e as { response?: { data?: { message?: string } }; message?: string } | null;
   return x?.response?.data?.message || x?.message || fallback;
 };
-
-/* ------------------------------------------------------------------ */
-/* Member app access (PIN)                                             */
-/* ------------------------------------------------------------------ */
-
-export function MemberAppAccessCard({ memberId, memberName }: { memberId: string; memberName: string }) {
-  const { message, modal } = App.useApp();
-  const { hasFeature } = useGymAdmin();
-  const role = tokenStorage.getUser<{ role?: string }>()?.role;
-  const [pin, setPin] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [copied, setCopied] = useState(false);
-
-  if (!hasFeature('member_app') || role === 'TRAINER') return null;
-
-  const generate = async () => {
-    try {
-      setBusy(true);
-      const res = await memberAppApi.generatePin(memberId);
-      setPin(res.data?.pin || null);
-    } catch (e) {
-      message.error(errMsg(e, 'Could not generate a PIN'));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const revoke = () =>
-    modal.confirm({
-      title: `Turn off app access for ${memberName}?`,
-      content: 'Their current PIN stops working. You can generate a new one any time.',
-      okText: 'Turn off',
-      okType: 'danger',
-      centered: true,
-      onOk: async () => {
-        try {
-          await memberAppApi.revoke(memberId);
-          setPin(null);
-          message.success('App access turned off');
-        } catch (e) {
-          message.error(errMsg(e, 'Could not turn off app access'));
-        }
-      },
-    });
-
-  return (
-    <section className={card}>
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <span className="w-10 h-10 rounded-xl bg-primary-light text-primary-dark flex items-center justify-center">
-            <Smartphone className="w-[18px] h-[18px]" />
-          </span>
-          <div>
-            <h3 className="m-0 text-[15px] font-semibold text-gyment-text">Member app</h3>
-            <p className="m-0 text-[12.5px] text-gyment-muted">Members sign in with their phone number and a 6-digit PIN.</p>
-          </div>
-        </div>
-      </div>
-
-      <AnimatePresence initial={false}>
-        {pin && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            className="overflow-hidden"
-          >
-            <div className="mt-4 flex items-center justify-between gap-3 rounded-xl bg-primary-light/70 dark:bg-primary/10 px-4 py-3">
-              <div>
-                <div className="text-[11.5px] text-primary-dark">New PIN · shown only once</div>
-                <div className="font-mono text-[22px] font-semibold tracking-[0.3em] text-gyment-text">{pin}</div>
-              </div>
-              <button
-                type="button"
-                onClick={async () => {
-                  await navigator.clipboard.writeText(pin);
-                  setCopied(true);
-                  setTimeout(() => setCopied(false), 1500);
-                }}
-                className="inline-flex items-center gap-1 text-[12.5px] font-medium text-primary-dark cursor-pointer"
-              >
-                {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />} {copied ? 'Copied' : 'Copy'}
-              </button>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      <div className="mt-4 flex flex-wrap gap-2">
-        <button type="button" onClick={generate} disabled={busy} className={modalPrimaryBtn}>
-          <KeyRound className="w-4 h-4" /> {busy ? 'Generating…' : 'Generate new PIN'}
-        </button>
-        <button type="button" onClick={revoke} className={`${modalCancelBtn} text-danger`}>
-          Turn off access
-        </button>
-      </div>
-    </section>
-  );
-}
 
 /* ------------------------------------------------------------------ */
 /* Workout plans                                                       */

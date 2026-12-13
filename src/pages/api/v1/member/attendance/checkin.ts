@@ -50,6 +50,10 @@ async function handler(req: MemberAuthRequest, res: NextApiResponse) {
       return res.status(403).json({ status: false, message: 'Your membership has expired. Please renew at the front desk.' });
     }
 
+    // a quick double scan sends two requests: only the first one goes through
+    if (inFlight.has(member.id)) return res.status(409).json({ status: false, message: 'Checking you in… please wait.' });
+    inFlight.add(member.id);
+    try {
     const block = await checkInBlock(db, member.id);
     if (block) return res.status(403).json({ status: false, message: `${block} Please contact the front desk.` });
 
@@ -77,17 +81,23 @@ async function handler(req: MemberAuthRequest, res: NextApiResponse) {
         id: attendance.id,
         memberId: member.id,
         memberName: `${member.firstName} ${member.lastName}`.trim(),
-        checkInTime: now.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true }),
-        checkInDate: now.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
+        checkInTime: now.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Kolkata' }),
+        checkInDate: now.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' }),
         plan: sub.plan?.name || 'Membership',
         gymName: req.member.gymName,
         status: 'Checked In',
       },
     });
-  } catch (error: any) {
-    LoggerInstance.error('Member checkin error: %o', error?.message || error);
+    } finally {
+      inFlight.delete(member.id);
+    }
+  } catch (error) {
+    LoggerInstance.error('Member checkin error: %o', (error as Error)?.message || error);
     return res.status(500).json({ status: false, message: 'Check-in failed. Please try again.' });
   }
 }
+
+/** Members with a check-in request running right now (one server). */
+const inFlight = new Set<string>();
 
 export default withMemberAuth(handler, { feature: 'attendance_qr' });

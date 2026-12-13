@@ -7,6 +7,7 @@
  *
  * Member status follows the periods: any live period → ACTIVE, else EXPIRED (INACTIVE/FROZEN are left alone).
  */
+import { adminDB } from '@/lib/db/prisma';
 import type { Prisma } from '@tenantDB/index';
 import type { TenantPrismaClient } from '@/lib/db/prisma';
 import { generateUniqueInvoiceNumber } from '@/utils/invoiceHelper';
@@ -82,6 +83,7 @@ function periodView(s: SubRow, now: Date): MemberPeriod {
 }
 
 export async function getMemberProfile(db: TenantPrismaClient, id: string, ctx: { gymId: string; gymName: string }): Promise<MemberProfile> {
+  const appLink = await adminDB.memberDirectory.findUnique({ where: { gymId_memberId: { gymId: ctx.gymId, memberId: id } }, select: { pinHash: true, appAccess: true } }).catch(() => null);
   const now = new Date();
   const monthStart = dayStart(`${istDay(now).slice(0, 7)}-01`);
   const m = await db.member.findUnique({
@@ -167,7 +169,7 @@ export async function getMemberProfile(db: TenantPrismaClient, id: string, ctx: 
       waistCm: x.waistCm == null ? null : Number(x.waistCm),
       hipsCm: x.hipsCm == null ? null : Number(x.hipsCm),
       armsCm: x.armsCm == null ? null : Number(x.armsCm),
-      note: x.note,
+      note: x.addedBy === 'member' ? [x.note, 'Added by the member in the app'].filter(Boolean).join(' · ') : x.note,
     })),
     activity: m.activities.map((a) => ({ id: a.id, type: a.type, text: a.text, actor: a.actorName, at: a.createdAt.toISOString() })),
     id: m.id,
@@ -186,7 +188,7 @@ export async function getMemberProfile(db: TenantPrismaClient, id: string, ctx: 
     status: m.status as MemberProfile['status'],
     state,
     trainer: m.assignedTrainer,
-    hasAppPin: !!m.appPinHash,
+    hasAppPin: Boolean(appLink?.pinHash && appLink.appAccess),
     current,
     upcoming,
     periods,

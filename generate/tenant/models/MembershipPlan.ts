@@ -513,10 +513,6 @@ export type DecimalFieldUpdateOperationsInput = {
   divide?: runtime.Decimal | runtime.DecimalJsLike | number | string
 }
 
-export type BoolFieldUpdateOperationsInput = {
-  set?: boolean
-}
-
 export type MembershipPlanCreateNestedOneWithoutSubscriptionsInput = {
   create?: Prisma.XOR<Prisma.MembershipPlanCreateWithoutSubscriptionsInput, Prisma.MembershipPlanUncheckedCreateWithoutSubscriptionsInput>
   connectOrCreate?: Prisma.MembershipPlanCreateOrConnectWithoutSubscriptionsInput

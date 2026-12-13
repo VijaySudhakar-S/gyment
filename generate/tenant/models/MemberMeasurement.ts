@@ -55,6 +55,7 @@ export type MemberMeasurementMinAggregateOutputType = {
   hipsCm: runtime.Decimal | null
   armsCm: runtime.Decimal | null
   note: string | null
+  addedBy: string | null
   createdAt: Date | null
 }
 
@@ -69,6 +70,7 @@ export type MemberMeasurementMaxAggregateOutputType = {
   hipsCm: runtime.Decimal | null
   armsCm: runtime.Decimal | null
   note: string | null
+  addedBy: string | null
   createdAt: Date | null
 }
 
@@ -83,6 +85,7 @@ export type MemberMeasurementCountAggregateOutputType = {
   hipsCm: number
   armsCm: number
   note: number
+  addedBy: number
   createdAt: number
   _all: number
 }
@@ -117,6 +120,7 @@ export type MemberMeasurementMinAggregateInputType = {
   hipsCm?: true
   armsCm?: true
   note?: true
+  addedBy?: true
   createdAt?: true
 }
 
@@ -131,6 +135,7 @@ export type MemberMeasurementMaxAggregateInputType = {
   hipsCm?: true
   armsCm?: true
   note?: true
+  addedBy?: true
   createdAt?: true
 }
 
@@ -145,6 +150,7 @@ export type MemberMeasurementCountAggregateInputType = {
   hipsCm?: true
   armsCm?: true
   note?: true
+  addedBy?: true
   createdAt?: true
   _all?: true
 }
@@ -246,6 +252,7 @@ export type MemberMeasurementGroupByOutputType = {
   hipsCm: runtime.Decimal | null
   armsCm: runtime.Decimal | null
   note: string | null
+  addedBy: string | null
   createdAt: Date
   _count: MemberMeasurementCountAggregateOutputType | null
   _avg: MemberMeasurementAvgAggregateOutputType | null
@@ -283,6 +290,7 @@ export type MemberMeasurementWhereInput = {
   hipsCm?: Prisma.DecimalNullableFilter<"MemberMeasurement"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   armsCm?: Prisma.DecimalNullableFilter<"MemberMeasurement"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   note?: Prisma.StringNullableFilter<"MemberMeasurement"> | string | null
+  addedBy?: Prisma.StringNullableFilter<"MemberMeasurement"> | string | null
   createdAt?: Prisma.DateTimeFilter<"MemberMeasurement"> | Date | string
   member?: Prisma.XOR<Prisma.MemberScalarRelationFilter, Prisma.MemberWhereInput>
 }
@@ -298,6 +306,7 @@ export type MemberMeasurementOrderByWithRelationInput = {
   hipsCm?: Prisma.SortOrderInput | Prisma.SortOrder
   armsCm?: Prisma.SortOrderInput | Prisma.SortOrder
   note?: Prisma.SortOrderInput | Prisma.SortOrder
+  addedBy?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   member?: Prisma.MemberOrderByWithRelationInput
 }
@@ -316,6 +325,7 @@ export type MemberMeasurementWhereUniqueInput = Prisma.AtLeast<{
   hipsCm?: Prisma.DecimalNullableFilter<"MemberMeasurement"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   armsCm?: Prisma.DecimalNullableFilter<"MemberMeasurement"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   note?: Prisma.StringNullableFilter<"MemberMeasurement"> | string | null
+  addedBy?: Prisma.StringNullableFilter<"MemberMeasurement"> | string | null
   createdAt?: Prisma.DateTimeFilter<"MemberMeasurement"> | Date | string
   member?: Prisma.XOR<Prisma.MemberScalarRelationFilter, Prisma.MemberWhereInput>
 }, "id">
@@ -331,6 +341,7 @@ export type MemberMeasurementOrderByWithAggregationInput = {
   hipsCm?: Prisma.SortOrderInput | Prisma.SortOrder
   armsCm?: Prisma.SortOrderInput | Prisma.SortOrder
   note?: Prisma.SortOrderInput | Prisma.SortOrder
+  addedBy?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.MemberMeasurementCountOrderByAggregateInput
   _avg?: Prisma.MemberMeasurementAvgOrderByAggregateInput
@@ -353,6 +364,7 @@ export type MemberMeasurementScalarWhereWithAggregatesInput = {
   hipsCm?: Prisma.DecimalNullableWithAggregatesFilter<"MemberMeasurement"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   armsCm?: Prisma.DecimalNullableWithAggregatesFilter<"MemberMeasurement"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   note?: Prisma.StringNullableWithAggregatesFilter<"MemberMeasurement"> | string | null
+  addedBy?: Prisma.StringNullableWithAggregatesFilter<"MemberMeasurement"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"MemberMeasurement"> | Date | string
 }
 
@@ -366,6 +378,7 @@ export type MemberMeasurementCreateInput = {
   hipsCm?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   armsCm?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   note?: string | null
+  addedBy?: string | null
   createdAt?: Date | string
   member: Prisma.MemberCreateNestedOneWithoutMeasurementsInput
 }
@@ -381,6 +394,7 @@ export type MemberMeasurementUncheckedCreateInput = {
   hipsCm?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   armsCm?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   note?: string | null
+  addedBy?: string | null
   createdAt?: Date | string
 }
 
@@ -394,6 +408,7 @@ export type MemberMeasurementUpdateInput = {
   hipsCm?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   armsCm?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   member?: Prisma.MemberUpdateOneRequiredWithoutMeasurementsNestedInput
 }
@@ -409,6 +424,7 @@ export type MemberMeasurementUncheckedUpdateInput = {
   hipsCm?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   armsCm?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -423,6 +439,7 @@ export type MemberMeasurementCreateManyInput = {
   hipsCm?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   armsCm?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   note?: string | null
+  addedBy?: string | null
   createdAt?: Date | string
 }
 
@@ -436,6 +453,7 @@ export type MemberMeasurementUpdateManyMutationInput = {
   hipsCm?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   armsCm?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -450,6 +468,7 @@ export type MemberMeasurementUncheckedUpdateManyInput = {
   hipsCm?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   armsCm?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -474,6 +493,7 @@ export type MemberMeasurementCountOrderByAggregateInput = {
   hipsCm?: Prisma.SortOrder
   armsCm?: Prisma.SortOrder
   note?: Prisma.SortOrder
+  addedBy?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -497,6 +517,7 @@ export type MemberMeasurementMaxOrderByAggregateInput = {
   hipsCm?: Prisma.SortOrder
   armsCm?: Prisma.SortOrder
   note?: Prisma.SortOrder
+  addedBy?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -511,6 +532,7 @@ export type MemberMeasurementMinOrderByAggregateInput = {
   hipsCm?: Prisma.SortOrder
   armsCm?: Prisma.SortOrder
   note?: Prisma.SortOrder
+  addedBy?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -565,14 +587,6 @@ export type MemberMeasurementUncheckedUpdateManyWithoutMemberNestedInput = {
   deleteMany?: Prisma.MemberMeasurementScalarWhereInput | Prisma.MemberMeasurementScalarWhereInput[]
 }
 
-export type NullableDecimalFieldUpdateOperationsInput = {
-  set?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  increment?: runtime.Decimal | runtime.DecimalJsLike | number | string
-  decrement?: runtime.Decimal | runtime.DecimalJsLike | number | string
-  multiply?: runtime.Decimal | runtime.DecimalJsLike | number | string
-  divide?: runtime.Decimal | runtime.DecimalJsLike | number | string
-}
-
 export type MemberMeasurementCreateWithoutMemberInput = {
   id?: string
   date: Date | string
@@ -583,6 +597,7 @@ export type MemberMeasurementCreateWithoutMemberInput = {
   hipsCm?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   armsCm?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   note?: string | null
+  addedBy?: string | null
   createdAt?: Date | string
 }
 
@@ -596,6 +611,7 @@ export type MemberMeasurementUncheckedCreateWithoutMemberInput = {
   hipsCm?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   armsCm?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   note?: string | null
+  addedBy?: string | null
   createdAt?: Date | string
 }
 
@@ -639,6 +655,7 @@ export type MemberMeasurementScalarWhereInput = {
   hipsCm?: Prisma.DecimalNullableFilter<"MemberMeasurement"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   armsCm?: Prisma.DecimalNullableFilter<"MemberMeasurement"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   note?: Prisma.StringNullableFilter<"MemberMeasurement"> | string | null
+  addedBy?: Prisma.StringNullableFilter<"MemberMeasurement"> | string | null
   createdAt?: Prisma.DateTimeFilter<"MemberMeasurement"> | Date | string
 }
 
@@ -652,6 +669,7 @@ export type MemberMeasurementCreateManyMemberInput = {
   hipsCm?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   armsCm?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   note?: string | null
+  addedBy?: string | null
   createdAt?: Date | string
 }
 
@@ -665,6 +683,7 @@ export type MemberMeasurementUpdateWithoutMemberInput = {
   hipsCm?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   armsCm?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -678,6 +697,7 @@ export type MemberMeasurementUncheckedUpdateWithoutMemberInput = {
   hipsCm?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   armsCm?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -691,6 +711,7 @@ export type MemberMeasurementUncheckedUpdateManyWithoutMemberInput = {
   hipsCm?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   armsCm?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -707,6 +728,7 @@ export type MemberMeasurementSelect<ExtArgs extends runtime.Types.Extensions.Int
   hipsCm?: boolean
   armsCm?: boolean
   note?: boolean
+  addedBy?: boolean
   createdAt?: boolean
   member?: boolean | Prisma.MemberDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["memberMeasurement"]>
@@ -722,6 +744,7 @@ export type MemberMeasurementSelectCreateManyAndReturn<ExtArgs extends runtime.T
   hipsCm?: boolean
   armsCm?: boolean
   note?: boolean
+  addedBy?: boolean
   createdAt?: boolean
   member?: boolean | Prisma.MemberDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["memberMeasurement"]>
@@ -737,6 +760,7 @@ export type MemberMeasurementSelectUpdateManyAndReturn<ExtArgs extends runtime.T
   hipsCm?: boolean
   armsCm?: boolean
   note?: boolean
+  addedBy?: boolean
   createdAt?: boolean
   member?: boolean | Prisma.MemberDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["memberMeasurement"]>
@@ -752,10 +776,11 @@ export type MemberMeasurementSelectScalar = {
   hipsCm?: boolean
   armsCm?: boolean
   note?: boolean
+  addedBy?: boolean
   createdAt?: boolean
 }
 
-export type MemberMeasurementOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "memberId" | "date" | "weightKg" | "bodyFat" | "chestCm" | "waistCm" | "hipsCm" | "armsCm" | "note" | "createdAt", ExtArgs["result"]["memberMeasurement"]>
+export type MemberMeasurementOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "memberId" | "date" | "weightKg" | "bodyFat" | "chestCm" | "waistCm" | "hipsCm" | "armsCm" | "note" | "addedBy" | "createdAt", ExtArgs["result"]["memberMeasurement"]>
 export type MemberMeasurementInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   member?: boolean | Prisma.MemberDefaultArgs<ExtArgs>
 }
@@ -782,6 +807,10 @@ export type $MemberMeasurementPayload<ExtArgs extends runtime.Types.Extensions.I
     hipsCm: runtime.Decimal | null
     armsCm: runtime.Decimal | null
     note: string | null
+    /**
+     * 'member' when the member added it in the app; null = gym staff / trainer
+     */
+    addedBy: string | null
     createdAt: Date
   }, ExtArgs["result"]["memberMeasurement"]>
   composites: {}
@@ -1217,6 +1246,7 @@ export interface MemberMeasurementFieldRefs {
   readonly hipsCm: Prisma.FieldRef<"MemberMeasurement", 'Decimal'>
   readonly armsCm: Prisma.FieldRef<"MemberMeasurement", 'Decimal'>
   readonly note: Prisma.FieldRef<"MemberMeasurement", 'String'>
+  readonly addedBy: Prisma.FieldRef<"MemberMeasurement", 'String'>
   readonly createdAt: Prisma.FieldRef<"MemberMeasurement", 'DateTime'>
 }
     

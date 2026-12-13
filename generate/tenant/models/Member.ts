@@ -28,10 +28,14 @@ export type AggregateMember = {
 
 export type MemberAvgAggregateOutputType = {
   appPinFailedCount: number | null
+  weeklyGoal: number | null
+  weightGoalKg: runtime.Decimal | null
 }
 
 export type MemberSumAggregateOutputType = {
   appPinFailedCount: number | null
+  weeklyGoal: number | null
+  weightGoalKg: runtime.Decimal | null
 }
 
 export type MemberMinAggregateOutputType = {
@@ -58,6 +62,9 @@ export type MemberMinAggregateOutputType = {
   appPinHash: string | null
   appPinFailedCount: number | null
   appPinLockedUntil: Date | null
+  weeklyGoal: number | null
+  weightGoalKg: runtime.Decimal | null
+  hideFromLeaderboard: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -86,6 +93,9 @@ export type MemberMaxAggregateOutputType = {
   appPinHash: string | null
   appPinFailedCount: number | null
   appPinLockedUntil: Date | null
+  weeklyGoal: number | null
+  weightGoalKg: runtime.Decimal | null
+  hideFromLeaderboard: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -114,6 +124,9 @@ export type MemberCountAggregateOutputType = {
   appPinHash: number
   appPinFailedCount: number
   appPinLockedUntil: number
+  weeklyGoal: number
+  weightGoalKg: number
+  hideFromLeaderboard: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -122,10 +135,14 @@ export type MemberCountAggregateOutputType = {
 
 export type MemberAvgAggregateInputType = {
   appPinFailedCount?: true
+  weeklyGoal?: true
+  weightGoalKg?: true
 }
 
 export type MemberSumAggregateInputType = {
   appPinFailedCount?: true
+  weeklyGoal?: true
+  weightGoalKg?: true
 }
 
 export type MemberMinAggregateInputType = {
@@ -152,6 +169,9 @@ export type MemberMinAggregateInputType = {
   appPinHash?: true
   appPinFailedCount?: true
   appPinLockedUntil?: true
+  weeklyGoal?: true
+  weightGoalKg?: true
+  hideFromLeaderboard?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -180,6 +200,9 @@ export type MemberMaxAggregateInputType = {
   appPinHash?: true
   appPinFailedCount?: true
   appPinLockedUntil?: true
+  weeklyGoal?: true
+  weightGoalKg?: true
+  hideFromLeaderboard?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -208,6 +231,9 @@ export type MemberCountAggregateInputType = {
   appPinHash?: true
   appPinFailedCount?: true
   appPinLockedUntil?: true
+  weeklyGoal?: true
+  weightGoalKg?: true
+  hideFromLeaderboard?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -323,6 +349,9 @@ export type MemberGroupByOutputType = {
   appPinHash: string | null
   appPinFailedCount: number
   appPinLockedUntil: Date | null
+  weeklyGoal: number
+  weightGoalKg: runtime.Decimal | null
+  hideFromLeaderboard: boolean
   createdAt: Date
   updatedAt: Date
   _count: MemberCountAggregateOutputType | null
@@ -374,6 +403,9 @@ export type MemberWhereInput = {
   appPinHash?: Prisma.StringNullableFilter<"Member"> | string | null
   appPinFailedCount?: Prisma.IntFilter<"Member"> | number
   appPinLockedUntil?: Prisma.DateTimeNullableFilter<"Member"> | Date | string | null
+  weeklyGoal?: Prisma.IntFilter<"Member"> | number
+  weightGoalKg?: Prisma.DecimalNullableFilter<"Member"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hideFromLeaderboard?: Prisma.BoolFilter<"Member"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Member"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Member"> | Date | string
   assignedTrainer?: Prisma.XOR<Prisma.TrainerNullableScalarRelationFilter, Prisma.TrainerWhereInput> | null
@@ -412,6 +444,9 @@ export type MemberOrderByWithRelationInput = {
   appPinHash?: Prisma.SortOrderInput | Prisma.SortOrder
   appPinFailedCount?: Prisma.SortOrder
   appPinLockedUntil?: Prisma.SortOrderInput | Prisma.SortOrder
+  weeklyGoal?: Prisma.SortOrder
+  weightGoalKg?: Prisma.SortOrderInput | Prisma.SortOrder
+  hideFromLeaderboard?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   assignedTrainer?: Prisma.TrainerOrderByWithRelationInput
@@ -453,6 +488,9 @@ export type MemberWhereUniqueInput = Prisma.AtLeast<{
   appPinHash?: Prisma.StringNullableFilter<"Member"> | string | null
   appPinFailedCount?: Prisma.IntFilter<"Member"> | number
   appPinLockedUntil?: Prisma.DateTimeNullableFilter<"Member"> | Date | string | null
+  weeklyGoal?: Prisma.IntFilter<"Member"> | number
+  weightGoalKg?: Prisma.DecimalNullableFilter<"Member"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hideFromLeaderboard?: Prisma.BoolFilter<"Member"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Member"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Member"> | Date | string
   assignedTrainer?: Prisma.XOR<Prisma.TrainerNullableScalarRelationFilter, Prisma.TrainerWhereInput> | null
@@ -491,6 +529,9 @@ export type MemberOrderByWithAggregationInput = {
   appPinHash?: Prisma.SortOrderInput | Prisma.SortOrder
   appPinFailedCount?: Prisma.SortOrder
   appPinLockedUntil?: Prisma.SortOrderInput | Prisma.SortOrder
+  weeklyGoal?: Prisma.SortOrder
+  weightGoalKg?: Prisma.SortOrderInput | Prisma.SortOrder
+  hideFromLeaderboard?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.MemberCountOrderByAggregateInput
@@ -527,6 +568,9 @@ export type MemberScalarWhereWithAggregatesInput = {
   appPinHash?: Prisma.StringNullableWithAggregatesFilter<"Member"> | string | null
   appPinFailedCount?: Prisma.IntWithAggregatesFilter<"Member"> | number
   appPinLockedUntil?: Prisma.DateTimeNullableWithAggregatesFilter<"Member"> | Date | string | null
+  weeklyGoal?: Prisma.IntWithAggregatesFilter<"Member"> | number
+  weightGoalKg?: Prisma.DecimalNullableWithAggregatesFilter<"Member"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hideFromLeaderboard?: Prisma.BoolWithAggregatesFilter<"Member"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Member"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Member"> | Date | string
 }
@@ -554,6 +598,9 @@ export type MemberCreateInput = {
   appPinHash?: string | null
   appPinFailedCount?: number
   appPinLockedUntil?: Date | string | null
+  weeklyGoal?: number
+  weightGoalKg?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hideFromLeaderboard?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   assignedTrainer?: Prisma.TrainerCreateNestedOneWithoutAssignedMembersInput
@@ -592,6 +639,9 @@ export type MemberUncheckedCreateInput = {
   appPinHash?: string | null
   appPinFailedCount?: number
   appPinLockedUntil?: Date | string | null
+  weeklyGoal?: number
+  weightGoalKg?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hideFromLeaderboard?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutMemberInput
@@ -628,6 +678,9 @@ export type MemberUpdateInput = {
   appPinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appPinFailedCount?: Prisma.IntFieldUpdateOperationsInput | number
   appPinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  weeklyGoal?: Prisma.IntFieldUpdateOperationsInput | number
+  weightGoalKg?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hideFromLeaderboard?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   assignedTrainer?: Prisma.TrainerUpdateOneWithoutAssignedMembersNestedInput
@@ -666,6 +719,9 @@ export type MemberUncheckedUpdateInput = {
   appPinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appPinFailedCount?: Prisma.IntFieldUpdateOperationsInput | number
   appPinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  weeklyGoal?: Prisma.IntFieldUpdateOperationsInput | number
+  weightGoalKg?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hideFromLeaderboard?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutMemberNestedInput
@@ -703,6 +759,9 @@ export type MemberCreateManyInput = {
   appPinHash?: string | null
   appPinFailedCount?: number
   appPinLockedUntil?: Date | string | null
+  weeklyGoal?: number
+  weightGoalKg?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hideFromLeaderboard?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -730,6 +789,9 @@ export type MemberUpdateManyMutationInput = {
   appPinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appPinFailedCount?: Prisma.IntFieldUpdateOperationsInput | number
   appPinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  weeklyGoal?: Prisma.IntFieldUpdateOperationsInput | number
+  weightGoalKg?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hideFromLeaderboard?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -758,6 +820,9 @@ export type MemberUncheckedUpdateManyInput = {
   appPinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appPinFailedCount?: Prisma.IntFieldUpdateOperationsInput | number
   appPinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  weeklyGoal?: Prisma.IntFieldUpdateOperationsInput | number
+  weightGoalKg?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hideFromLeaderboard?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -786,12 +851,17 @@ export type MemberCountOrderByAggregateInput = {
   appPinHash?: Prisma.SortOrder
   appPinFailedCount?: Prisma.SortOrder
   appPinLockedUntil?: Prisma.SortOrder
+  weeklyGoal?: Prisma.SortOrder
+  weightGoalKg?: Prisma.SortOrder
+  hideFromLeaderboard?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type MemberAvgOrderByAggregateInput = {
   appPinFailedCount?: Prisma.SortOrder
+  weeklyGoal?: Prisma.SortOrder
+  weightGoalKg?: Prisma.SortOrder
 }
 
 export type MemberMaxOrderByAggregateInput = {
@@ -818,6 +888,9 @@ export type MemberMaxOrderByAggregateInput = {
   appPinHash?: Prisma.SortOrder
   appPinFailedCount?: Prisma.SortOrder
   appPinLockedUntil?: Prisma.SortOrder
+  weeklyGoal?: Prisma.SortOrder
+  weightGoalKg?: Prisma.SortOrder
+  hideFromLeaderboard?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -846,12 +919,17 @@ export type MemberMinOrderByAggregateInput = {
   appPinHash?: Prisma.SortOrder
   appPinFailedCount?: Prisma.SortOrder
   appPinLockedUntil?: Prisma.SortOrder
+  weeklyGoal?: Prisma.SortOrder
+  weightGoalKg?: Prisma.SortOrder
+  hideFromLeaderboard?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type MemberSumOrderByAggregateInput = {
   appPinFailedCount?: Prisma.SortOrder
+  weeklyGoal?: Prisma.SortOrder
+  weightGoalKg?: Prisma.SortOrder
 }
 
 export type MemberListRelationFilter = {
@@ -899,6 +977,18 @@ export type IntFieldUpdateOperationsInput = {
   decrement?: number
   multiply?: number
   divide?: number
+}
+
+export type NullableDecimalFieldUpdateOperationsInput = {
+  set?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  increment?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  decrement?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  multiply?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  divide?: runtime.Decimal | runtime.DecimalJsLike | number | string
+}
+
+export type BoolFieldUpdateOperationsInput = {
+  set?: boolean
 }
 
 export type MemberCreateNestedManyWithoutAssignedTrainerInput = {
@@ -1092,6 +1182,9 @@ export type MemberCreateWithoutAssignedTrainerInput = {
   appPinHash?: string | null
   appPinFailedCount?: number
   appPinLockedUntil?: Date | string | null
+  weeklyGoal?: number
+  weightGoalKg?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hideFromLeaderboard?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutMemberInput
@@ -1128,6 +1221,9 @@ export type MemberUncheckedCreateWithoutAssignedTrainerInput = {
   appPinHash?: string | null
   appPinFailedCount?: number
   appPinLockedUntil?: Date | string | null
+  weeklyGoal?: number
+  weightGoalKg?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hideFromLeaderboard?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutMemberInput
@@ -1194,6 +1290,9 @@ export type MemberScalarWhereInput = {
   appPinHash?: Prisma.StringNullableFilter<"Member"> | string | null
   appPinFailedCount?: Prisma.IntFilter<"Member"> | number
   appPinLockedUntil?: Prisma.DateTimeNullableFilter<"Member"> | Date | string | null
+  weeklyGoal?: Prisma.IntFilter<"Member"> | number
+  weightGoalKg?: Prisma.DecimalNullableFilter<"Member"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hideFromLeaderboard?: Prisma.BoolFilter<"Member"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Member"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Member"> | Date | string
 }
@@ -1221,6 +1320,9 @@ export type MemberCreateWithoutSubscriptionsInput = {
   appPinHash?: string | null
   appPinFailedCount?: number
   appPinLockedUntil?: Date | string | null
+  weeklyGoal?: number
+  weightGoalKg?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hideFromLeaderboard?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   assignedTrainer?: Prisma.TrainerCreateNestedOneWithoutAssignedMembersInput
@@ -1258,6 +1360,9 @@ export type MemberUncheckedCreateWithoutSubscriptionsInput = {
   appPinHash?: string | null
   appPinFailedCount?: number
   appPinLockedUntil?: Date | string | null
+  weeklyGoal?: number
+  weightGoalKg?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hideFromLeaderboard?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutMemberInput
@@ -1309,6 +1414,9 @@ export type MemberUpdateWithoutSubscriptionsInput = {
   appPinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appPinFailedCount?: Prisma.IntFieldUpdateOperationsInput | number
   appPinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  weeklyGoal?: Prisma.IntFieldUpdateOperationsInput | number
+  weightGoalKg?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hideFromLeaderboard?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   assignedTrainer?: Prisma.TrainerUpdateOneWithoutAssignedMembersNestedInput
@@ -1346,6 +1454,9 @@ export type MemberUncheckedUpdateWithoutSubscriptionsInput = {
   appPinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appPinFailedCount?: Prisma.IntFieldUpdateOperationsInput | number
   appPinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  weeklyGoal?: Prisma.IntFieldUpdateOperationsInput | number
+  weightGoalKg?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hideFromLeaderboard?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutMemberNestedInput
@@ -1381,6 +1492,9 @@ export type MemberCreateWithoutAttendancesInput = {
   appPinHash?: string | null
   appPinFailedCount?: number
   appPinLockedUntil?: Date | string | null
+  weeklyGoal?: number
+  weightGoalKg?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hideFromLeaderboard?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   assignedTrainer?: Prisma.TrainerCreateNestedOneWithoutAssignedMembersInput
@@ -1418,6 +1532,9 @@ export type MemberUncheckedCreateWithoutAttendancesInput = {
   appPinHash?: string | null
   appPinFailedCount?: number
   appPinLockedUntil?: Date | string | null
+  weeklyGoal?: number
+  weightGoalKg?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hideFromLeaderboard?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutMemberInput
@@ -1469,6 +1586,9 @@ export type MemberUpdateWithoutAttendancesInput = {
   appPinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appPinFailedCount?: Prisma.IntFieldUpdateOperationsInput | number
   appPinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  weeklyGoal?: Prisma.IntFieldUpdateOperationsInput | number
+  weightGoalKg?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hideFromLeaderboard?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   assignedTrainer?: Prisma.TrainerUpdateOneWithoutAssignedMembersNestedInput
@@ -1506,6 +1626,9 @@ export type MemberUncheckedUpdateWithoutAttendancesInput = {
   appPinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appPinFailedCount?: Prisma.IntFieldUpdateOperationsInput | number
   appPinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  weeklyGoal?: Prisma.IntFieldUpdateOperationsInput | number
+  weightGoalKg?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hideFromLeaderboard?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutMemberNestedInput
@@ -1541,6 +1664,9 @@ export type MemberCreateWithoutPaymentsInput = {
   appPinHash?: string | null
   appPinFailedCount?: number
   appPinLockedUntil?: Date | string | null
+  weeklyGoal?: number
+  weightGoalKg?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hideFromLeaderboard?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   assignedTrainer?: Prisma.TrainerCreateNestedOneWithoutAssignedMembersInput
@@ -1578,6 +1704,9 @@ export type MemberUncheckedCreateWithoutPaymentsInput = {
   appPinHash?: string | null
   appPinFailedCount?: number
   appPinLockedUntil?: Date | string | null
+  weeklyGoal?: number
+  weightGoalKg?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hideFromLeaderboard?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutMemberInput
@@ -1629,6 +1758,9 @@ export type MemberUpdateWithoutPaymentsInput = {
   appPinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appPinFailedCount?: Prisma.IntFieldUpdateOperationsInput | number
   appPinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  weeklyGoal?: Prisma.IntFieldUpdateOperationsInput | number
+  weightGoalKg?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hideFromLeaderboard?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   assignedTrainer?: Prisma.TrainerUpdateOneWithoutAssignedMembersNestedInput
@@ -1666,6 +1798,9 @@ export type MemberUncheckedUpdateWithoutPaymentsInput = {
   appPinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appPinFailedCount?: Prisma.IntFieldUpdateOperationsInput | number
   appPinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  weeklyGoal?: Prisma.IntFieldUpdateOperationsInput | number
+  weightGoalKg?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hideFromLeaderboard?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutMemberNestedInput
@@ -1701,6 +1836,9 @@ export type MemberCreateWithoutWorkoutPlansInput = {
   appPinHash?: string | null
   appPinFailedCount?: number
   appPinLockedUntil?: Date | string | null
+  weeklyGoal?: number
+  weightGoalKg?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hideFromLeaderboard?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   assignedTrainer?: Prisma.TrainerCreateNestedOneWithoutAssignedMembersInput
@@ -1738,6 +1876,9 @@ export type MemberUncheckedCreateWithoutWorkoutPlansInput = {
   appPinHash?: string | null
   appPinFailedCount?: number
   appPinLockedUntil?: Date | string | null
+  weeklyGoal?: number
+  weightGoalKg?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hideFromLeaderboard?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutMemberInput
@@ -1789,6 +1930,9 @@ export type MemberUpdateWithoutWorkoutPlansInput = {
   appPinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appPinFailedCount?: Prisma.IntFieldUpdateOperationsInput | number
   appPinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  weeklyGoal?: Prisma.IntFieldUpdateOperationsInput | number
+  weightGoalKg?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hideFromLeaderboard?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   assignedTrainer?: Prisma.TrainerUpdateOneWithoutAssignedMembersNestedInput
@@ -1826,6 +1970,9 @@ export type MemberUncheckedUpdateWithoutWorkoutPlansInput = {
   appPinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appPinFailedCount?: Prisma.IntFieldUpdateOperationsInput | number
   appPinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  weeklyGoal?: Prisma.IntFieldUpdateOperationsInput | number
+  weightGoalKg?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hideFromLeaderboard?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutMemberNestedInput
@@ -1861,6 +2008,9 @@ export type MemberCreateWithoutFreezesInput = {
   appPinHash?: string | null
   appPinFailedCount?: number
   appPinLockedUntil?: Date | string | null
+  weeklyGoal?: number
+  weightGoalKg?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hideFromLeaderboard?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   assignedTrainer?: Prisma.TrainerCreateNestedOneWithoutAssignedMembersInput
@@ -1898,6 +2048,9 @@ export type MemberUncheckedCreateWithoutFreezesInput = {
   appPinHash?: string | null
   appPinFailedCount?: number
   appPinLockedUntil?: Date | string | null
+  weeklyGoal?: number
+  weightGoalKg?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hideFromLeaderboard?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutMemberInput
@@ -1949,6 +2102,9 @@ export type MemberUpdateWithoutFreezesInput = {
   appPinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appPinFailedCount?: Prisma.IntFieldUpdateOperationsInput | number
   appPinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  weeklyGoal?: Prisma.IntFieldUpdateOperationsInput | number
+  weightGoalKg?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hideFromLeaderboard?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   assignedTrainer?: Prisma.TrainerUpdateOneWithoutAssignedMembersNestedInput
@@ -1986,6 +2142,9 @@ export type MemberUncheckedUpdateWithoutFreezesInput = {
   appPinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appPinFailedCount?: Prisma.IntFieldUpdateOperationsInput | number
   appPinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  weeklyGoal?: Prisma.IntFieldUpdateOperationsInput | number
+  weightGoalKg?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hideFromLeaderboard?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutMemberNestedInput
@@ -2021,6 +2180,9 @@ export type MemberCreateWithoutMemberNotesInput = {
   appPinHash?: string | null
   appPinFailedCount?: number
   appPinLockedUntil?: Date | string | null
+  weeklyGoal?: number
+  weightGoalKg?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hideFromLeaderboard?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   assignedTrainer?: Prisma.TrainerCreateNestedOneWithoutAssignedMembersInput
@@ -2058,6 +2220,9 @@ export type MemberUncheckedCreateWithoutMemberNotesInput = {
   appPinHash?: string | null
   appPinFailedCount?: number
   appPinLockedUntil?: Date | string | null
+  weeklyGoal?: number
+  weightGoalKg?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hideFromLeaderboard?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutMemberInput
@@ -2109,6 +2274,9 @@ export type MemberUpdateWithoutMemberNotesInput = {
   appPinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appPinFailedCount?: Prisma.IntFieldUpdateOperationsInput | number
   appPinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  weeklyGoal?: Prisma.IntFieldUpdateOperationsInput | number
+  weightGoalKg?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hideFromLeaderboard?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   assignedTrainer?: Prisma.TrainerUpdateOneWithoutAssignedMembersNestedInput
@@ -2146,6 +2314,9 @@ export type MemberUncheckedUpdateWithoutMemberNotesInput = {
   appPinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appPinFailedCount?: Prisma.IntFieldUpdateOperationsInput | number
   appPinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  weeklyGoal?: Prisma.IntFieldUpdateOperationsInput | number
+  weightGoalKg?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hideFromLeaderboard?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutMemberNestedInput
@@ -2181,6 +2352,9 @@ export type MemberCreateWithoutMeasurementsInput = {
   appPinHash?: string | null
   appPinFailedCount?: number
   appPinLockedUntil?: Date | string | null
+  weeklyGoal?: number
+  weightGoalKg?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hideFromLeaderboard?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   assignedTrainer?: Prisma.TrainerCreateNestedOneWithoutAssignedMembersInput
@@ -2218,6 +2392,9 @@ export type MemberUncheckedCreateWithoutMeasurementsInput = {
   appPinHash?: string | null
   appPinFailedCount?: number
   appPinLockedUntil?: Date | string | null
+  weeklyGoal?: number
+  weightGoalKg?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hideFromLeaderboard?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutMemberInput
@@ -2269,6 +2446,9 @@ export type MemberUpdateWithoutMeasurementsInput = {
   appPinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appPinFailedCount?: Prisma.IntFieldUpdateOperationsInput | number
   appPinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  weeklyGoal?: Prisma.IntFieldUpdateOperationsInput | number
+  weightGoalKg?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hideFromLeaderboard?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   assignedTrainer?: Prisma.TrainerUpdateOneWithoutAssignedMembersNestedInput
@@ -2306,6 +2486,9 @@ export type MemberUncheckedUpdateWithoutMeasurementsInput = {
   appPinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appPinFailedCount?: Prisma.IntFieldUpdateOperationsInput | number
   appPinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  weeklyGoal?: Prisma.IntFieldUpdateOperationsInput | number
+  weightGoalKg?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hideFromLeaderboard?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutMemberNestedInput
@@ -2341,6 +2524,9 @@ export type MemberCreateWithoutActivitiesInput = {
   appPinHash?: string | null
   appPinFailedCount?: number
   appPinLockedUntil?: Date | string | null
+  weeklyGoal?: number
+  weightGoalKg?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hideFromLeaderboard?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   assignedTrainer?: Prisma.TrainerCreateNestedOneWithoutAssignedMembersInput
@@ -2378,6 +2564,9 @@ export type MemberUncheckedCreateWithoutActivitiesInput = {
   appPinHash?: string | null
   appPinFailedCount?: number
   appPinLockedUntil?: Date | string | null
+  weeklyGoal?: number
+  weightGoalKg?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hideFromLeaderboard?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutMemberInput
@@ -2429,6 +2618,9 @@ export type MemberUpdateWithoutActivitiesInput = {
   appPinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appPinFailedCount?: Prisma.IntFieldUpdateOperationsInput | number
   appPinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  weeklyGoal?: Prisma.IntFieldUpdateOperationsInput | number
+  weightGoalKg?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hideFromLeaderboard?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   assignedTrainer?: Prisma.TrainerUpdateOneWithoutAssignedMembersNestedInput
@@ -2466,6 +2658,9 @@ export type MemberUncheckedUpdateWithoutActivitiesInput = {
   appPinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appPinFailedCount?: Prisma.IntFieldUpdateOperationsInput | number
   appPinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  weeklyGoal?: Prisma.IntFieldUpdateOperationsInput | number
+  weightGoalKg?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hideFromLeaderboard?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutMemberNestedInput
@@ -2501,6 +2696,9 @@ export type MemberCreateWithoutWorkoutLogsInput = {
   appPinHash?: string | null
   appPinFailedCount?: number
   appPinLockedUntil?: Date | string | null
+  weeklyGoal?: number
+  weightGoalKg?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hideFromLeaderboard?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   assignedTrainer?: Prisma.TrainerCreateNestedOneWithoutAssignedMembersInput
@@ -2538,6 +2736,9 @@ export type MemberUncheckedCreateWithoutWorkoutLogsInput = {
   appPinHash?: string | null
   appPinFailedCount?: number
   appPinLockedUntil?: Date | string | null
+  weeklyGoal?: number
+  weightGoalKg?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hideFromLeaderboard?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutMemberInput
@@ -2589,6 +2790,9 @@ export type MemberUpdateWithoutWorkoutLogsInput = {
   appPinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appPinFailedCount?: Prisma.IntFieldUpdateOperationsInput | number
   appPinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  weeklyGoal?: Prisma.IntFieldUpdateOperationsInput | number
+  weightGoalKg?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hideFromLeaderboard?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   assignedTrainer?: Prisma.TrainerUpdateOneWithoutAssignedMembersNestedInput
@@ -2626,6 +2830,9 @@ export type MemberUncheckedUpdateWithoutWorkoutLogsInput = {
   appPinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appPinFailedCount?: Prisma.IntFieldUpdateOperationsInput | number
   appPinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  weeklyGoal?: Prisma.IntFieldUpdateOperationsInput | number
+  weightGoalKg?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hideFromLeaderboard?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutMemberNestedInput
@@ -2661,6 +2868,9 @@ export type MemberCreateManyAssignedTrainerInput = {
   appPinHash?: string | null
   appPinFailedCount?: number
   appPinLockedUntil?: Date | string | null
+  weeklyGoal?: number
+  weightGoalKg?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hideFromLeaderboard?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -2688,6 +2898,9 @@ export type MemberUpdateWithoutAssignedTrainerInput = {
   appPinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appPinFailedCount?: Prisma.IntFieldUpdateOperationsInput | number
   appPinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  weeklyGoal?: Prisma.IntFieldUpdateOperationsInput | number
+  weightGoalKg?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hideFromLeaderboard?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutMemberNestedInput
@@ -2724,6 +2937,9 @@ export type MemberUncheckedUpdateWithoutAssignedTrainerInput = {
   appPinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appPinFailedCount?: Prisma.IntFieldUpdateOperationsInput | number
   appPinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  weeklyGoal?: Prisma.IntFieldUpdateOperationsInput | number
+  weightGoalKg?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hideFromLeaderboard?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutMemberNestedInput
@@ -2760,6 +2976,9 @@ export type MemberUncheckedUpdateManyWithoutAssignedTrainerInput = {
   appPinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appPinFailedCount?: Prisma.IntFieldUpdateOperationsInput | number
   appPinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  weeklyGoal?: Prisma.IntFieldUpdateOperationsInput | number
+  weightGoalKg?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hideFromLeaderboard?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -2891,6 +3110,9 @@ export type MemberSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   appPinHash?: boolean
   appPinFailedCount?: boolean
   appPinLockedUntil?: boolean
+  weeklyGoal?: boolean
+  weightGoalKg?: boolean
+  hideFromLeaderboard?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   assignedTrainer?: boolean | Prisma.Member$assignedTrainerArgs<ExtArgs>
@@ -2930,6 +3152,9 @@ export type MemberSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   appPinHash?: boolean
   appPinFailedCount?: boolean
   appPinLockedUntil?: boolean
+  weeklyGoal?: boolean
+  weightGoalKg?: boolean
+  hideFromLeaderboard?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   assignedTrainer?: boolean | Prisma.Member$assignedTrainerArgs<ExtArgs>
@@ -2959,6 +3184,9 @@ export type MemberSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   appPinHash?: boolean
   appPinFailedCount?: boolean
   appPinLockedUntil?: boolean
+  weeklyGoal?: boolean
+  weightGoalKg?: boolean
+  hideFromLeaderboard?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   assignedTrainer?: boolean | Prisma.Member$assignedTrainerArgs<ExtArgs>
@@ -2988,11 +3216,14 @@ export type MemberSelectScalar = {
   appPinHash?: boolean
   appPinFailedCount?: boolean
   appPinLockedUntil?: boolean
+  weeklyGoal?: boolean
+  weightGoalKg?: boolean
+  hideFromLeaderboard?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type MemberOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "globalMemberId" | "memberCode" | "firstName" | "lastName" | "email" | "phone" | "gender" | "dob" | "bloodGroup" | "emergencyPhone" | "emergencyName" | "address" | "avatar" | "status" | "joinedDate" | "notes" | "goal" | "medicalNotes" | "assignedTrainerId" | "appPinHash" | "appPinFailedCount" | "appPinLockedUntil" | "createdAt" | "updatedAt", ExtArgs["result"]["member"]>
+export type MemberOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "globalMemberId" | "memberCode" | "firstName" | "lastName" | "email" | "phone" | "gender" | "dob" | "bloodGroup" | "emergencyPhone" | "emergencyName" | "address" | "avatar" | "status" | "joinedDate" | "notes" | "goal" | "medicalNotes" | "assignedTrainerId" | "appPinHash" | "appPinFailedCount" | "appPinLockedUntil" | "weeklyGoal" | "weightGoalKg" | "hideFromLeaderboard" | "createdAt" | "updatedAt", ExtArgs["result"]["member"]>
 export type MemberInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   assignedTrainer?: boolean | Prisma.Member$assignedTrainerArgs<ExtArgs>
   subscriptions?: boolean | Prisma.Member$subscriptionsArgs<ExtArgs>
@@ -3051,6 +3282,15 @@ export type $MemberPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     appPinHash: string | null
     appPinFailedCount: number
     appPinLockedUntil: Date | null
+    /**
+     * member app: check-in days per week they aim for (3–6)
+     */
+    weeklyGoal: number
+    weightGoalKg: runtime.Decimal | null
+    /**
+     * member app: leave me out of the gym leaderboard
+     */
+    hideFromLeaderboard: boolean
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["member"]>
@@ -3509,6 +3749,9 @@ export interface MemberFieldRefs {
   readonly appPinHash: Prisma.FieldRef<"Member", 'String'>
   readonly appPinFailedCount: Prisma.FieldRef<"Member", 'Int'>
   readonly appPinLockedUntil: Prisma.FieldRef<"Member", 'DateTime'>
+  readonly weeklyGoal: Prisma.FieldRef<"Member", 'Int'>
+  readonly weightGoalKg: Prisma.FieldRef<"Member", 'Decimal'>
+  readonly hideFromLeaderboard: Prisma.FieldRef<"Member", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"Member", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Member", 'DateTime'>
 }

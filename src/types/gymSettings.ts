@@ -7,6 +7,9 @@ export interface GymProfileData {
   address: string;
   openTime: string; // HH:mm
   closeTime: string; // HH:mm
+  /** closed every week on these days (0 = Sunday) */
+  weeklyOff: number[];
+  holidays: { date: string; name: string }[];
   upiId: string;
   paymentNote: string;
 }

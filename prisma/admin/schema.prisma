@@ -212,6 +212,7 @@ model Gym {
   subscriptions GymSubscription[]
   featureFlags  GymFeature[]
   auditLogs     AuditLog[]
+  memberLinks   MemberDirectory[]
 
   @@index([status])
 }
@@ -337,4 +338,51 @@ model AuditLog {
 model ReadNotification {
   id        String   @id
   readAt    DateTime @default(now())
+}
+
+/// Member app: which gyms a mobile number belongs to (the member's data stays in each gym's own schema).
+model MemberDirectory {
+  id          String    @id @default(uuid())
+  phone       String
+  gymId       String
+  memberId    String
+  /// false = the gym turned app access off for this member
+  appAccess   Boolean   @default(true)
+  /// member-app PIN for this gym. The app copies the same PIN across gyms when the member
+  /// proves it, but each gym keeps its own — so one gym can never reset the PIN for another.
+  pinHash     String?
+  invitedAt   DateTime?
+  /// first time they opened the app for this gym
+  joinedAt    DateTime?
+  lastSeenAt  DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  gym         Gym       @relation(fields: [gymId], references: [id], onDelete: Cascade)
+
+  @@unique([gymId, memberId])
+  @@index([phone])
+}
+
+/// Member app sign-in guard: wrong-PIN count and lock per mobile number.
+model MemberLogin {
+  phone       String    @id
+  failedCount Int       @default(0)
+  lockedUntil DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+/// One-time WhatsApp invite link to set up the member app (7 days).
+model MemberInvite {
+  id        String    @id @default(uuid())
+  tokenHash String    @unique
+  gymId     String
+  memberId  String
+  phone     String
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([gymId, memberId])
 }

@@ -172,7 +172,7 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
 
     if (req.method === 'DELETE') {
       try {
-        const r = await deleteMember(db, id);
+        const r = await deleteMember(db, req.user!.gymId, id);
         return res.status(200).json({ status: true, message: `${r.name} was deleted.`, data: r });
       } catch (e) {
         return sendTeamError(res, e, 'Could not delete the member.');

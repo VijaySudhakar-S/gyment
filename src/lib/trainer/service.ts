@@ -308,6 +308,7 @@ export async function getMyMember(
           hipsCm: num(x.hipsCm),
           armsCm: num(x.armsCm),
           note: x.note ?? null,
+          byMember: x.addedBy === 'member',
         }))
       : null,
     workouts: m.workoutPlans.map(workoutView),
@@ -459,7 +460,7 @@ export async function deleteTemplate(db: TenantPrismaClient, trainerId: string |
 /* ───────── workout logs (plan: workout_logging) ───────── */
 
 async function recentLogs(db: TenantPrismaClient, memberId: string): Promise<TrainerLogDay[]> {
-  const since = dayStart(istDay(new Date(Date.now() - 30 * DAY)));
+  const since = new Date(`${istDay(new Date(Date.now() - 30 * DAY))}T00:00:00Z`); // WorkoutLog.day is a DATE column
   const rows = await db.workoutLog.findMany({
     where: { memberId, day: { gte: since } },
     orderBy: [{ day: 'desc' }, { createdAt: 'asc' }],

@@ -2,9 +2,9 @@
 
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { App, Select } from 'antd';
+import { App, Popover, Select } from 'antd';
 import { motion } from 'framer-motion';
-import { Plus, RefreshCw, UsersRound } from 'lucide-react';
+import { Plus, RefreshCw, SlidersHorizontal, UsersRound } from 'lucide-react';
 import { GymAdminTopbar } from '@/components/gym-admin/layout/GymAdminTopbar';
 import { dashItem, dashStagger } from '@/components/shared/DashboardKit';
 import { Toggle } from '@/components/shared/ModalShell';
@@ -28,7 +28,7 @@ import { trainersApi } from '@/lib/api/gymadmin/trainers.api';
 import type { MemberList, MemberListItem } from '@/types/memberships';
 import type { MemberStateFilter } from '@/types/membershipsUi';
 
-type Filters = { state: MemberStateFilter; planId: string; trainerId: string; dues: 'all' | 'yes'; workout: 'all' | 'none' };
+type Filters = { state: MemberStateFilter; planId: string; trainerId: string; dues: 'all' | 'yes'; workout: 'all' | 'none'; app: 'all' | 'none' };
 type Confirm = { kind: 'toggle' | 'delete'; member: MemberListItem } | null;
 
 export default function MembersPage() {
@@ -38,7 +38,7 @@ export default function MembersPage() {
   const perm = usePermissions();
   const canAssignTrainer = hasFeature('trainer_workouts');
 
-  const list = usePagedQuery<MemberList, Filters>((q) => membersApi.listMembers(q), { state: 'all', planId: '', trainerId: '', dues: 'all', workout: 'all' });
+  const list = usePagedQuery<MemberList, Filters>((q) => membersApi.listMembers(q), { state: 'all', planId: '', trainerId: '', dues: 'all', workout: 'all', app: 'all' });
   const plans = useApi(() => membershipPlansApi.planOptions(), []);
   const trainers = useApi(() => (canAssignTrainer ? trainersApi.getTrainers() : Promise.resolve({ status: true, data: [] })), [canAssignTrainer]);
 
@@ -118,7 +118,7 @@ export default function MembersPage() {
             onFilter={(v) => list.setFilter('state', v)}
             filters={[]}
             right={
-              <div className="flex flex-nowrap items-center xl:justify-end gap-2 overflow-x-auto [scrollbar-width:none] -mx-4 px-4 lg:mx-0 lg:px-0 py-0.5 [mask-image:linear-gradient(to_right,#000_82%,transparent)] lg:[mask-image:none]">
+              <div className="flex flex-nowrap items-center lg:justify-end gap-2 overflow-x-auto [scrollbar-width:none] -mx-4 px-4 lg:mx-0 lg:px-0 py-0.5">
                 <Select
                   aria-label="Status"
                   value={list.filters.state}
@@ -154,16 +154,13 @@ export default function MembersPage() {
                     options={[{ value: 'none', label: 'Not assigned' }, ...(trainers.data ?? []).map((t) => ({ value: t.id, label: t.name }))]}
                   />
                 )}
-                <label className="shrink-0 inline-flex items-center gap-2 h-10 pl-2 pr-3.5 rounded-full g-glass border text-[13px] text-gyment-text cursor-pointer whitespace-nowrap">
-                  <Toggle checked={list.filters.dues === 'yes'} onChange={(v) => list.setFilter('dues', v ? 'yes' : 'all')} label="Only with dues" />
-                  With dues {c ? <span className="text-gyment-muted tabular-nums">{c.withDues}</span> : null}
-                </label>
-                {hasFeature('trainer_workouts') && (
-                  <label className="shrink-0 inline-flex items-center gap-2 h-10 pl-2 pr-3.5 rounded-full g-glass border text-[13px] text-gyment-text cursor-pointer whitespace-nowrap">
-                    <Toggle checked={list.filters.workout === 'none'} onChange={(v) => list.setFilter('workout', v ? 'none' : 'all')} label="No workout plan" />
-                    No workout {c ? <span className="text-gyment-muted tabular-nums">{c.noWorkout}</span> : null}
-                  </label>
-                )}
+                <MoreFilters
+                  items={[
+                    { key: 'dues', label: 'With dues', count: c?.withDues, on: list.filters.dues === 'yes', set: (v) => list.setFilter('dues', v ? 'yes' : 'all') },
+                    ...(hasFeature('trainer_workouts') ? [{ key: 'workout', label: 'No workout plan', count: c?.noWorkout, on: list.filters.workout === 'none', set: (v: boolean) => list.setFilter('workout', v ? 'none' : 'all') }] : []),
+                    ...(hasFeature('member_app') ? [{ key: 'app', label: 'Not on the app', count: c?.notOnApp, on: list.filters.app === 'none', set: (v: boolean) => list.setFilter('app', v ? 'none' : 'all') }] : []),
+                  ]}
+                />
               </div>
             }
           />
@@ -239,4 +236,40 @@ export default function MembersPage() {
       />
     </>
   );
+}
+
+/** "More filters" button: the three yes/no filters as toggles in a small panel. Shows how many are on. */
+function MoreFilters({ items }: { items: { key: string; label: string; count?: number; on: boolean; set: (v: boolean) => void }[] }) {
+  const active = items.filter((x) => x.on).length;
+  return (
+    <Popover
+      trigger="click"
+      placement="bottomRight"
+      arrow={false}
+      content={
+        <div className="w-[260px] py-1">
+          <div className="flex items-center justify-between px-1 pb-2">
+            <span className="text-[13px] font-semibold text-gyment-text">More filters</span>
+            {active > 0 && (
+              <button type="button" onClick={() => items.forEach((x) => x.on && x.set(false))} className="text-[12.5px] font-semibold text-primary-dark cursor-pointer">Clear</button>
+            )}
+          </div>
+          <div className="space-y-1">
+            {items.map((x) => (
+              <label key={x.key} className="flex items-center gap-3 h-11 px-2 rounded-xl hover:bg-gyment-text/[0.04] cursor-pointer">
+                <Toggle checked={x.on} onChange={x.set} label={x.label} />
+                <span className="flex-1 text-[13.5px] text-gyment-text">{x.label}</span>
+                {x.count !== undefined && <span className="text-[12.5px] tabular-nums text-gyment-muted">{x.count}</span>}
+              </label>
+            ))}
+          </div>
+        </div>
+      }
+    >
+      <button type="button" className={`shrink-0 inline-flex items-center gap-2 h-10 px-4 rounded-full border text-[13px] font-semibold whitespace-nowrap cursor-pointer transition-colors ${active ? 'bg-primary/10 border-primary/40 text-primary-dark dark:text-primary' : 'g-glass text-gyment-text hover:border-primary/30'}`}>
+        <SlidersHorizontal className="w-4 h-4" /> More filters
+        {active > 0 && <span className="min-w-5 h-5 px-1.5 rounded-full bg-primary text-white text-[11px] inline-flex items-center justify-center">{active}</span>}
+      </button>
+    </Popover>
+  )
 }

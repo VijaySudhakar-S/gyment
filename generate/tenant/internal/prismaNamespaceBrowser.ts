@@ -109,6 +109,9 @@ export const MemberScalarFieldEnum = {
   appPinHash: 'appPinHash',
   appPinFailedCount: 'appPinFailedCount',
   appPinLockedUntil: 'appPinLockedUntil',
+  weeklyGoal: 'weeklyGoal',
+  weightGoalKg: 'weightGoalKg',
+  hideFromLeaderboard: 'hideFromLeaderboard',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -265,6 +268,7 @@ export const MemberMeasurementScalarFieldEnum = {
   hipsCm: 'hipsCm',
   armsCm: 'armsCm',
   note: 'note',
+  addedBy: 'addedBy',
   createdAt: 'createdAt'
 } as const
 

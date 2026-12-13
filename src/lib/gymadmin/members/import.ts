@@ -3,6 +3,7 @@
  * Each row: member + their current/last plan period with what's still due.
  * No payment records are created — past money isn't counted as this month's income.
  */
+import { linkMember } from '@/lib/member-app/directory';
 import type { TenantPrismaClient } from '@/lib/db/prisma';
 import { normalizePhone, phoneVariants } from '@/lib/gyms/validate';
 import { getGymEntitlements } from '@/lib/auth/entitlements';
@@ -98,6 +99,7 @@ export async function importMembers(db: TenantPrismaClient, gymId: string, rows:
     });
   }
 
+  const linked: { id: string; phone: string }[] = [];
   if (commit && valid.length) {
     let n = await nextCodeNumber(db);
     for (const v of valid) {
@@ -123,7 +125,8 @@ export async function importMembers(db: TenantPrismaClient, gymId: string, rows:
               });
             }
             await tx.memberActivity.create({ data: { memberId: m.id, type: 'IMPORT', text: 'Added from a spreadsheet import' } });
-          });
+            return m;
+          }).then((m) => linked.push({ id: m.id, phone: m.phone }));
           results.push({ row: v.r.row, ok: true, memberCode });
           done = true;
         } catch (e) {
@@ -137,6 +140,9 @@ export async function importMembers(db: TenantPrismaClient, gymId: string, rows:
   } else {
     for (const v of valid) results.push({ row: v.r.row, ok: true });
   }
+
+  // member app directory (outside the transactions, never blocks the import)
+  for (const l of linked) await linkMember(gymId, l.id, l.phone);
 
   results.sort((a, b) => a.row - b.row);
   const created = results.filter((x) => x.ok).length;

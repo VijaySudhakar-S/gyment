@@ -45,7 +45,10 @@ export function ProgressSection({ memberId, items, onChange }: { memberId: strin
             {items.slice(0, 10).map((m) => (
               <div key={m.id} className="flex items-start gap-3 px-4 py-3">
                 <div className="min-w-0 flex-1">
-                  <div className="text-[13.5px] font-semibold text-gyment-text">{fmtDate(m.date, true)}</div>
+                  <div className="flex items-center gap-2 text-[13.5px] font-semibold text-gyment-text">
+                    {fmtDate(m.date, true)}
+                    {m.byMember && <span className="px-1.5 py-0.5 rounded-full bg-sky-500/10 text-sky-700 dark:text-sky-300 text-[10.5px] font-semibold">Added by member</span>}
+                  </div>
                   <div className="mt-0.5 text-[12.5px] text-gyment-muted">
                     {FIELDS.filter((f) => m[f.key] !== null).map((f) => `${f.label} ${m[f.key]}${f.unit === '%' ? '%' : ` ${f.unit}`}`).join(' · ')}
                   </div>

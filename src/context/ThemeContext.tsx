@@ -18,8 +18,13 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export const THEME_STORAGE_KEY = 'gyment_theme_mode';
 
-export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [theme, setThemeState] = useState<ThemeMode>('light');
+/** The server reads this cookie to render <html class="dark"> directly — no inline script needed. */
+const writeCookie = (mode: ThemeMode) => {
+  document.cookie = `${THEME_STORAGE_KEY}=${mode}; path=/; max-age=31536000; SameSite=Lax`;
+};
+
+export const ThemeProvider: React.FC<{ children: React.ReactNode; initialTheme?: ThemeMode }> = ({ children, initialTheme = 'light' }) => {
+  const [theme, setThemeState] = useState<ThemeMode>(initialTheme);
   const [mounted, setMounted] = useState<boolean>(false);
 
 
@@ -43,6 +48,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       if (savedTheme === 'dark' || savedTheme === 'light') {
         setThemeState(savedTheme);
         applyTheme(savedTheme);
+        writeCookie(savedTheme); // older sessions only had localStorage
       } else {
         applyTheme('light');
       }
@@ -58,6 +64,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setThemeState(mode);
     try {
       localStorage.setItem(THEME_STORAGE_KEY, mode);
+      writeCookie(mode);
     } catch (e) {
       console.warn('Failed to persist theme preference:', e);
     }

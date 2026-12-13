@@ -64,7 +64,10 @@ export const ModelName = {
   GymFeature: 'GymFeature',
   PlatformConfig: 'PlatformConfig',
   AuditLog: 'AuditLog',
-  ReadNotification: 'ReadNotification'
+  ReadNotification: 'ReadNotification',
+  MemberDirectory: 'MemberDirectory',
+  MemberLogin: 'MemberLogin',
+  MemberInvite: 'MemberInvite'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -319,6 +322,48 @@ export const ReadNotificationScalarFieldEnum = {
 } as const
 
 export type ReadNotificationScalarFieldEnum = (typeof ReadNotificationScalarFieldEnum)[keyof typeof ReadNotificationScalarFieldEnum]
+
+
+export const MemberDirectoryScalarFieldEnum = {
+  id: 'id',
+  phone: 'phone',
+  gymId: 'gymId',
+  memberId: 'memberId',
+  appAccess: 'appAccess',
+  pinHash: 'pinHash',
+  invitedAt: 'invitedAt',
+  joinedAt: 'joinedAt',
+  lastSeenAt: 'lastSeenAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type MemberDirectoryScalarFieldEnum = (typeof MemberDirectoryScalarFieldEnum)[keyof typeof MemberDirectoryScalarFieldEnum]
+
+
+export const MemberLoginScalarFieldEnum = {
+  phone: 'phone',
+  failedCount: 'failedCount',
+  lockedUntil: 'lockedUntil',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type MemberLoginScalarFieldEnum = (typeof MemberLoginScalarFieldEnum)[keyof typeof MemberLoginScalarFieldEnum]
+
+
+export const MemberInviteScalarFieldEnum = {
+  id: 'id',
+  tokenHash: 'tokenHash',
+  gymId: 'gymId',
+  memberId: 'memberId',
+  phone: 'phone',
+  expiresAt: 'expiresAt',
+  usedAt: 'usedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type MemberInviteScalarFieldEnum = (typeof MemberInviteScalarFieldEnum)[keyof typeof MemberInviteScalarFieldEnum]
 
 
 export const SortOrder = {

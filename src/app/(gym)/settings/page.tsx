@@ -56,13 +56,13 @@ export default function SettingsPage() {
     <>
       <GymAdminTopbar title="Settings" subtitle={role && !isAdmin ? 'Your login details.' : 'Your gym details, your login, your GYMENT plan and a few rules.'} />
       <main className="w-full px-4 sm:px-6 lg:px-8 pt-1 pb-24 md:pb-12">
-        <div className="max-w-[1100px] space-y-4 g-stagger">
-          <nav aria-label="Settings sections" className="w-fit max-w-full flex gap-1 overflow-x-auto [scrollbar-width:none] g-card p-1.5 !rounded-2xl">
+        <div className="w-full space-y-4 g-stagger">
+          <nav aria-label="Settings sections" className="w-full flex gap-1 overflow-x-auto [scrollbar-width:none] g-card p-1.5 !rounded-2xl">
             {visible.map((t) => {
               const on = current === t.key;
               return (
-                <button key={t.key} type="button" onClick={() => go(t.key)} aria-current={on ? 'page' : undefined} className={`relative shrink-0 flex items-center gap-2 h-10 px-4 rounded-xl text-[13.5px] font-medium cursor-pointer transition-colors ${on ? 'text-primary-dark dark:text-primary' : 'text-gyment-muted hover:text-gyment-text'}`}>
-                  {on && <motion.span layoutId="settings-tab" transition={{ type: 'spring', stiffness: 450, damping: 38 }} className="absolute inset-0 rounded-xl bg-primary/10" />}
+                <button key={t.key} type="button" onClick={() => go(t.key)} aria-current={on ? 'page' : undefined} className={`relative shrink-0 lg:flex-1 flex items-center justify-center gap-2 h-11 px-4 rounded-xl text-[13.5px] font-semibold cursor-pointer transition-colors ${on ? 'text-white' : 'text-gyment-muted hover:text-gyment-text hover:bg-gyment-text/[0.04]'}`}>
+                  {on && <motion.span layoutId="settings-tab" transition={{ type: 'spring', stiffness: 450, damping: 38 }} className="absolute inset-0 rounded-xl bg-gradient-to-b from-[#2fae68] to-[#1f8954] shadow-[0_8px_18px_-8px_rgba(31,137,84,0.8)]" />}
                   <t.icon className="relative w-4 h-4" />
                   <span className="relative whitespace-nowrap">{t.label}</span>
                   {t.ownerOnly && staffOnly && <Lock className="relative w-3 h-3 opacity-70" />}

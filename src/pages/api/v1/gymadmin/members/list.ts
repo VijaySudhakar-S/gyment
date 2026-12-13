@@ -3,6 +3,7 @@
  *   ?page&pageSize&search&state=all|active|expiring|expired|no_plan|inactive&planId&trainerId(|none)&dues=all|yes
  * Server-side filtering + paging with per-state counts (Members page).
  */
+import { getGymEntitlements } from '@helpers/entitlements';
 import { withPermission } from '@/lib/gymadmin/permissions';
 import type { NextApiResponse } from 'next';
 import { withPlan } from '@helpers/entitlements';
@@ -23,9 +24,10 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
         state: pick(req.query.state, ['all', 'active', 'expiring', 'expired', 'no_plan', 'inactive', 'frozen'] as const, 'all'),
         dues: pick(req.query.dues, ['all', 'yes'] as const, 'all'),
         workout: pick(req.query.workout, ['all', 'none'] as const, 'all'),
+        app: pick(req.query.app, ['all', 'none'] as const, 'all'),
         planId: one(req.query.planId),
         trainerId: one(req.query.trainerId),
-      }),
+      }, (await getGymEntitlements(req.user!.gymId))?.enabledFeatures.member_app ? { gymId: req.user!.gymId } : null),
     );
   } catch (e) {
     return sendTeamError(res, e, 'Could not load members.');

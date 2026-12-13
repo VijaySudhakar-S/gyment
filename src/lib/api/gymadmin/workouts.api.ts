@@ -1,4 +1,5 @@
 import { apiClient } from '@/lib/api/axiosClient';
+import type { MemberAppInvite, MemberAppStatus } from '@/types/memberApp';
 import { ApiResponse } from '@/types/api';
 
 export interface WorkoutExercise {
@@ -36,9 +37,11 @@ export const workoutsApi = {
   remove: async (id: string) => (await apiClient.delete<ApiResponse<null>>(`/api/v1/gymadmin/workouts/${id}`)).data,
 };
 
+/** Member app (member profile → Member app card). */
 export const memberAppApi = {
-  generatePin: async (memberId: string) =>
-    (await apiClient.post<ApiResponse<{ pin: string; phone: string }>>(`/api/v1/gymadmin/members/${memberId}/app-pin`)).data,
-  revoke: async (memberId: string) =>
-    (await apiClient.delete<ApiResponse<null>>(`/api/v1/gymadmin/members/${memberId}/app-pin`)).data,
+  status: async (memberId: string) => (await apiClient.get<ApiResponse<MemberAppStatus>>(`/api/v1/gymadmin/members/${memberId}/app`)).data,
+  invite: async (memberId: string) =>
+    (await apiClient.post<ApiResponse<{ invite: MemberAppInvite; status: MemberAppStatus }>>(`/api/v1/gymadmin/members/${memberId}/app`, { action: 'invite' })).data,
+  setAccess: async (memberId: string, on: boolean) =>
+    (await apiClient.post<ApiResponse<MemberAppStatus>>(`/api/v1/gymadmin/members/${memberId}/app`, { action: on ? 'on' : 'off' })).data,
 };

@@ -80,6 +80,11 @@ model Member {
   appPinHash        String?
   appPinFailedCount Int            @default(0)
   appPinLockedUntil DateTime?
+  /// member app: check-in days per week they aim for (3–6)
+  weeklyGoal          Int            @default(3)
+  weightGoalKg        Decimal?       @db.Decimal(5, 2)
+  /// member app: leave me out of the gym leaderboard
+  hideFromLeaderboard Boolean        @default(false)
   createdAt         DateTime       @default(now())
   updatedAt         DateTime       @updatedAt
 
@@ -272,6 +277,8 @@ model MemberMeasurement {
   hipsCm     Decimal? @db.Decimal(5, 1)
   armsCm     Decimal? @db.Decimal(5, 1)
   note       String?
+  /// 'member' when the member added it in the app; null = gym staff / trainer
+  addedBy    String?
   createdAt  DateTime @default(now())
 
   member     Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)

@@ -286,6 +286,7 @@ export type GymWhereInput = {
   subscriptions?: Prisma.GymSubscriptionListRelationFilter
   featureFlags?: Prisma.GymFeatureListRelationFilter
   auditLogs?: Prisma.AuditLogListRelationFilter
+  memberLinks?: Prisma.MemberDirectoryListRelationFilter
 }
 
 export type GymOrderByWithRelationInput = {
@@ -311,6 +312,7 @@ export type GymOrderByWithRelationInput = {
   subscriptions?: Prisma.GymSubscriptionOrderByRelationAggregateInput
   featureFlags?: Prisma.GymFeatureOrderByRelationAggregateInput
   auditLogs?: Prisma.AuditLogOrderByRelationAggregateInput
+  memberLinks?: Prisma.MemberDirectoryOrderByRelationAggregateInput
 }
 
 export type GymWhereUniqueInput = Prisma.AtLeast<{
@@ -339,6 +341,7 @@ export type GymWhereUniqueInput = Prisma.AtLeast<{
   subscriptions?: Prisma.GymSubscriptionListRelationFilter
   featureFlags?: Prisma.GymFeatureListRelationFilter
   auditLogs?: Prisma.AuditLogListRelationFilter
+  memberLinks?: Prisma.MemberDirectoryListRelationFilter
 }, "id" | "code" | "schemaName">
 
 export type GymOrderByWithAggregationInput = {
@@ -412,6 +415,7 @@ export type GymCreateInput = {
   subscriptions?: Prisma.GymSubscriptionCreateNestedManyWithoutGymInput
   featureFlags?: Prisma.GymFeatureCreateNestedManyWithoutGymInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutGymInput
+  memberLinks?: Prisma.MemberDirectoryCreateNestedManyWithoutGymInput
 }
 
 export type GymUncheckedCreateInput = {
@@ -437,6 +441,7 @@ export type GymUncheckedCreateInput = {
   subscriptions?: Prisma.GymSubscriptionUncheckedCreateNestedManyWithoutGymInput
   featureFlags?: Prisma.GymFeatureUncheckedCreateNestedManyWithoutGymInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutGymInput
+  memberLinks?: Prisma.MemberDirectoryUncheckedCreateNestedManyWithoutGymInput
 }
 
 export type GymUpdateInput = {
@@ -462,6 +467,7 @@ export type GymUpdateInput = {
   subscriptions?: Prisma.GymSubscriptionUpdateManyWithoutGymNestedInput
   featureFlags?: Prisma.GymFeatureUpdateManyWithoutGymNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutGymNestedInput
+  memberLinks?: Prisma.MemberDirectoryUpdateManyWithoutGymNestedInput
 }
 
 export type GymUncheckedUpdateInput = {
@@ -487,6 +493,7 @@ export type GymUncheckedUpdateInput = {
   subscriptions?: Prisma.GymSubscriptionUncheckedUpdateManyWithoutGymNestedInput
   featureFlags?: Prisma.GymFeatureUncheckedUpdateManyWithoutGymNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutGymNestedInput
+  memberLinks?: Prisma.MemberDirectoryUncheckedUpdateManyWithoutGymNestedInput
 }
 
 export type GymCreateManyInput = {
@@ -685,6 +692,20 @@ export type GymUpdateOneWithoutAuditLogsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.GymUpdateToOneWithWhereWithoutAuditLogsInput, Prisma.GymUpdateWithoutAuditLogsInput>, Prisma.GymUncheckedUpdateWithoutAuditLogsInput>
 }
 
+export type GymCreateNestedOneWithoutMemberLinksInput = {
+  create?: Prisma.XOR<Prisma.GymCreateWithoutMemberLinksInput, Prisma.GymUncheckedCreateWithoutMemberLinksInput>
+  connectOrCreate?: Prisma.GymCreateOrConnectWithoutMemberLinksInput
+  connect?: Prisma.GymWhereUniqueInput
+}
+
+export type GymUpdateOneRequiredWithoutMemberLinksNestedInput = {
+  create?: Prisma.XOR<Prisma.GymCreateWithoutMemberLinksInput, Prisma.GymUncheckedCreateWithoutMemberLinksInput>
+  connectOrCreate?: Prisma.GymCreateOrConnectWithoutMemberLinksInput
+  upsert?: Prisma.GymUpsertWithoutMemberLinksInput
+  connect?: Prisma.GymWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.GymUpdateToOneWithWhereWithoutMemberLinksInput, Prisma.GymUpdateWithoutMemberLinksInput>, Prisma.GymUncheckedUpdateWithoutMemberLinksInput>
+}
+
 export type GymCreateWithoutUsersInput = {
   id?: string
   code: string
@@ -707,6 +728,7 @@ export type GymCreateWithoutUsersInput = {
   subscriptions?: Prisma.GymSubscriptionCreateNestedManyWithoutGymInput
   featureFlags?: Prisma.GymFeatureCreateNestedManyWithoutGymInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutGymInput
+  memberLinks?: Prisma.MemberDirectoryCreateNestedManyWithoutGymInput
 }
 
 export type GymUncheckedCreateWithoutUsersInput = {
@@ -731,6 +753,7 @@ export type GymUncheckedCreateWithoutUsersInput = {
   subscriptions?: Prisma.GymSubscriptionUncheckedCreateNestedManyWithoutGymInput
   featureFlags?: Prisma.GymFeatureUncheckedCreateNestedManyWithoutGymInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutGymInput
+  memberLinks?: Prisma.MemberDirectoryUncheckedCreateNestedManyWithoutGymInput
 }
 
 export type GymCreateOrConnectWithoutUsersInput = {
@@ -771,6 +794,7 @@ export type GymUpdateWithoutUsersInput = {
   subscriptions?: Prisma.GymSubscriptionUpdateManyWithoutGymNestedInput
   featureFlags?: Prisma.GymFeatureUpdateManyWithoutGymNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutGymNestedInput
+  memberLinks?: Prisma.MemberDirectoryUpdateManyWithoutGymNestedInput
 }
 
 export type GymUncheckedUpdateWithoutUsersInput = {
@@ -795,6 +819,7 @@ export type GymUncheckedUpdateWithoutUsersInput = {
   subscriptions?: Prisma.GymSubscriptionUncheckedUpdateManyWithoutGymNestedInput
   featureFlags?: Prisma.GymFeatureUncheckedUpdateManyWithoutGymNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutGymNestedInput
+  memberLinks?: Prisma.MemberDirectoryUncheckedUpdateManyWithoutGymNestedInput
 }
 
 export type GymCreateWithoutSubscriptionsInput = {
@@ -819,6 +844,7 @@ export type GymCreateWithoutSubscriptionsInput = {
   users?: Prisma.GymUserCreateNestedManyWithoutGymInput
   featureFlags?: Prisma.GymFeatureCreateNestedManyWithoutGymInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutGymInput
+  memberLinks?: Prisma.MemberDirectoryCreateNestedManyWithoutGymInput
 }
 
 export type GymUncheckedCreateWithoutSubscriptionsInput = {
@@ -843,6 +869,7 @@ export type GymUncheckedCreateWithoutSubscriptionsInput = {
   users?: Prisma.GymUserUncheckedCreateNestedManyWithoutGymInput
   featureFlags?: Prisma.GymFeatureUncheckedCreateNestedManyWithoutGymInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutGymInput
+  memberLinks?: Prisma.MemberDirectoryUncheckedCreateNestedManyWithoutGymInput
 }
 
 export type GymCreateOrConnectWithoutSubscriptionsInput = {
@@ -883,6 +910,7 @@ export type GymUpdateWithoutSubscriptionsInput = {
   users?: Prisma.GymUserUpdateManyWithoutGymNestedInput
   featureFlags?: Prisma.GymFeatureUpdateManyWithoutGymNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutGymNestedInput
+  memberLinks?: Prisma.MemberDirectoryUpdateManyWithoutGymNestedInput
 }
 
 export type GymUncheckedUpdateWithoutSubscriptionsInput = {
@@ -907,6 +935,7 @@ export type GymUncheckedUpdateWithoutSubscriptionsInput = {
   users?: Prisma.GymUserUncheckedUpdateManyWithoutGymNestedInput
   featureFlags?: Prisma.GymFeatureUncheckedUpdateManyWithoutGymNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutGymNestedInput
+  memberLinks?: Prisma.MemberDirectoryUncheckedUpdateManyWithoutGymNestedInput
 }
 
 export type GymCreateWithoutFeatureFlagsInput = {
@@ -931,6 +960,7 @@ export type GymCreateWithoutFeatureFlagsInput = {
   users?: Prisma.GymUserCreateNestedManyWithoutGymInput
   subscriptions?: Prisma.GymSubscriptionCreateNestedManyWithoutGymInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutGymInput
+  memberLinks?: Prisma.MemberDirectoryCreateNestedManyWithoutGymInput
 }
 
 export type GymUncheckedCreateWithoutFeatureFlagsInput = {
@@ -955,6 +985,7 @@ export type GymUncheckedCreateWithoutFeatureFlagsInput = {
   users?: Prisma.GymUserUncheckedCreateNestedManyWithoutGymInput
   subscriptions?: Prisma.GymSubscriptionUncheckedCreateNestedManyWithoutGymInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutGymInput
+  memberLinks?: Prisma.MemberDirectoryUncheckedCreateNestedManyWithoutGymInput
 }
 
 export type GymCreateOrConnectWithoutFeatureFlagsInput = {
@@ -995,6 +1026,7 @@ export type GymUpdateWithoutFeatureFlagsInput = {
   users?: Prisma.GymUserUpdateManyWithoutGymNestedInput
   subscriptions?: Prisma.GymSubscriptionUpdateManyWithoutGymNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutGymNestedInput
+  memberLinks?: Prisma.MemberDirectoryUpdateManyWithoutGymNestedInput
 }
 
 export type GymUncheckedUpdateWithoutFeatureFlagsInput = {
@@ -1019,6 +1051,7 @@ export type GymUncheckedUpdateWithoutFeatureFlagsInput = {
   users?: Prisma.GymUserUncheckedUpdateManyWithoutGymNestedInput
   subscriptions?: Prisma.GymSubscriptionUncheckedUpdateManyWithoutGymNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutGymNestedInput
+  memberLinks?: Prisma.MemberDirectoryUncheckedUpdateManyWithoutGymNestedInput
 }
 
 export type GymCreateWithoutAuditLogsInput = {
@@ -1043,6 +1076,7 @@ export type GymCreateWithoutAuditLogsInput = {
   users?: Prisma.GymUserCreateNestedManyWithoutGymInput
   subscriptions?: Prisma.GymSubscriptionCreateNestedManyWithoutGymInput
   featureFlags?: Prisma.GymFeatureCreateNestedManyWithoutGymInput
+  memberLinks?: Prisma.MemberDirectoryCreateNestedManyWithoutGymInput
 }
 
 export type GymUncheckedCreateWithoutAuditLogsInput = {
@@ -1067,6 +1101,7 @@ export type GymUncheckedCreateWithoutAuditLogsInput = {
   users?: Prisma.GymUserUncheckedCreateNestedManyWithoutGymInput
   subscriptions?: Prisma.GymSubscriptionUncheckedCreateNestedManyWithoutGymInput
   featureFlags?: Prisma.GymFeatureUncheckedCreateNestedManyWithoutGymInput
+  memberLinks?: Prisma.MemberDirectoryUncheckedCreateNestedManyWithoutGymInput
 }
 
 export type GymCreateOrConnectWithoutAuditLogsInput = {
@@ -1107,6 +1142,7 @@ export type GymUpdateWithoutAuditLogsInput = {
   users?: Prisma.GymUserUpdateManyWithoutGymNestedInput
   subscriptions?: Prisma.GymSubscriptionUpdateManyWithoutGymNestedInput
   featureFlags?: Prisma.GymFeatureUpdateManyWithoutGymNestedInput
+  memberLinks?: Prisma.MemberDirectoryUpdateManyWithoutGymNestedInput
 }
 
 export type GymUncheckedUpdateWithoutAuditLogsInput = {
@@ -1131,6 +1167,123 @@ export type GymUncheckedUpdateWithoutAuditLogsInput = {
   users?: Prisma.GymUserUncheckedUpdateManyWithoutGymNestedInput
   subscriptions?: Prisma.GymSubscriptionUncheckedUpdateManyWithoutGymNestedInput
   featureFlags?: Prisma.GymFeatureUncheckedUpdateManyWithoutGymNestedInput
+  memberLinks?: Prisma.MemberDirectoryUncheckedUpdateManyWithoutGymNestedInput
+}
+
+export type GymCreateWithoutMemberLinksInput = {
+  id?: string
+  code: string
+  schemaName: string
+  name: string
+  location: string
+  address?: string | null
+  city?: string | null
+  state?: string | null
+  country?: string | null
+  pincode?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  ownerName?: string | null
+  ownerPhone?: string | null
+  status?: $Enums.GymStatus
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  users?: Prisma.GymUserCreateNestedManyWithoutGymInput
+  subscriptions?: Prisma.GymSubscriptionCreateNestedManyWithoutGymInput
+  featureFlags?: Prisma.GymFeatureCreateNestedManyWithoutGymInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutGymInput
+}
+
+export type GymUncheckedCreateWithoutMemberLinksInput = {
+  id?: string
+  code: string
+  schemaName: string
+  name: string
+  location: string
+  address?: string | null
+  city?: string | null
+  state?: string | null
+  country?: string | null
+  pincode?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  ownerName?: string | null
+  ownerPhone?: string | null
+  status?: $Enums.GymStatus
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  users?: Prisma.GymUserUncheckedCreateNestedManyWithoutGymInput
+  subscriptions?: Prisma.GymSubscriptionUncheckedCreateNestedManyWithoutGymInput
+  featureFlags?: Prisma.GymFeatureUncheckedCreateNestedManyWithoutGymInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutGymInput
+}
+
+export type GymCreateOrConnectWithoutMemberLinksInput = {
+  where: Prisma.GymWhereUniqueInput
+  create: Prisma.XOR<Prisma.GymCreateWithoutMemberLinksInput, Prisma.GymUncheckedCreateWithoutMemberLinksInput>
+}
+
+export type GymUpsertWithoutMemberLinksInput = {
+  update: Prisma.XOR<Prisma.GymUpdateWithoutMemberLinksInput, Prisma.GymUncheckedUpdateWithoutMemberLinksInput>
+  create: Prisma.XOR<Prisma.GymCreateWithoutMemberLinksInput, Prisma.GymUncheckedCreateWithoutMemberLinksInput>
+  where?: Prisma.GymWhereInput
+}
+
+export type GymUpdateToOneWithWhereWithoutMemberLinksInput = {
+  where?: Prisma.GymWhereInput
+  data: Prisma.XOR<Prisma.GymUpdateWithoutMemberLinksInput, Prisma.GymUncheckedUpdateWithoutMemberLinksInput>
+}
+
+export type GymUpdateWithoutMemberLinksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  schemaName?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  location?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumGymStatusFieldUpdateOperationsInput | $Enums.GymStatus
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.GymUserUpdateManyWithoutGymNestedInput
+  subscriptions?: Prisma.GymSubscriptionUpdateManyWithoutGymNestedInput
+  featureFlags?: Prisma.GymFeatureUpdateManyWithoutGymNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutGymNestedInput
+}
+
+export type GymUncheckedUpdateWithoutMemberLinksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  schemaName?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  location?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pincode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumGymStatusFieldUpdateOperationsInput | $Enums.GymStatus
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.GymUserUncheckedUpdateManyWithoutGymNestedInput
+  subscriptions?: Prisma.GymSubscriptionUncheckedUpdateManyWithoutGymNestedInput
+  featureFlags?: Prisma.GymFeatureUncheckedUpdateManyWithoutGymNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutGymNestedInput
 }
 
 
@@ -1143,6 +1296,7 @@ export type GymCountOutputType = {
   subscriptions: number
   featureFlags: number
   auditLogs: number
+  memberLinks: number
 }
 
 export type GymCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1150,6 +1304,7 @@ export type GymCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.In
   subscriptions?: boolean | GymCountOutputTypeCountSubscriptionsArgs
   featureFlags?: boolean | GymCountOutputTypeCountFeatureFlagsArgs
   auditLogs?: boolean | GymCountOutputTypeCountAuditLogsArgs
+  memberLinks?: boolean | GymCountOutputTypeCountMemberLinksArgs
 }
 
 /**
@@ -1190,6 +1345,13 @@ export type GymCountOutputTypeCountAuditLogsArgs<ExtArgs extends runtime.Types.E
   where?: Prisma.AuditLogWhereInput
 }
 
+/**
+ * GymCountOutputType without action
+ */
+export type GymCountOutputTypeCountMemberLinksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.MemberDirectoryWhereInput
+}
+
 
 export type GymSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1214,6 +1376,7 @@ export type GymSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = ru
   subscriptions?: boolean | Prisma.Gym$subscriptionsArgs<ExtArgs>
   featureFlags?: boolean | Prisma.Gym$featureFlagsArgs<ExtArgs>
   auditLogs?: boolean | Prisma.Gym$auditLogsArgs<ExtArgs>
+  memberLinks?: boolean | Prisma.Gym$memberLinksArgs<ExtArgs>
   _count?: boolean | Prisma.GymCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["gym"]>
 
@@ -1286,6 +1449,7 @@ export type GymInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   subscriptions?: boolean | Prisma.Gym$subscriptionsArgs<ExtArgs>
   featureFlags?: boolean | Prisma.Gym$featureFlagsArgs<ExtArgs>
   auditLogs?: boolean | Prisma.Gym$auditLogsArgs<ExtArgs>
+  memberLinks?: boolean | Prisma.Gym$memberLinksArgs<ExtArgs>
   _count?: boolean | Prisma.GymCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type GymIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1298,6 +1462,7 @@ export type $GymPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
     subscriptions: Prisma.$GymSubscriptionPayload<ExtArgs>[]
     featureFlags: Prisma.$GymFeaturePayload<ExtArgs>[]
     auditLogs: Prisma.$AuditLogPayload<ExtArgs>[]
+    memberLinks: Prisma.$MemberDirectoryPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1716,6 +1881,7 @@ export interface Prisma__GymClient<T, Null = never, ExtArgs extends runtime.Type
   subscriptions<T extends Prisma.Gym$subscriptionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Gym$subscriptionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GymSubscriptionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   featureFlags<T extends Prisma.Gym$featureFlagsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Gym$featureFlagsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GymFeaturePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   auditLogs<T extends Prisma.Gym$auditLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Gym$auditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  memberLinks<T extends Prisma.Gym$memberLinksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Gym$memberLinksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MemberDirectoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2249,6 +2415,30 @@ export type Gym$auditLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   take?: number
   skip?: number
   distinct?: Prisma.AuditLogScalarFieldEnum | Prisma.AuditLogScalarFieldEnum[]
+}
+
+/**
+ * Gym.memberLinks
+ */
+export type Gym$memberLinksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MemberDirectory
+   */
+  select?: Prisma.MemberDirectorySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the MemberDirectory
+   */
+  omit?: Prisma.MemberDirectoryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MemberDirectoryInclude<ExtArgs> | null
+  where?: Prisma.MemberDirectoryWhereInput
+  orderBy?: Prisma.MemberDirectoryOrderByWithRelationInput | Prisma.MemberDirectoryOrderByWithRelationInput[]
+  cursor?: Prisma.MemberDirectoryWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.MemberDirectoryScalarFieldEnum | Prisma.MemberDirectoryScalarFieldEnum[]
 }
 
 /**

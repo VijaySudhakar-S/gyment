@@ -96,6 +96,8 @@ export interface TrainerMeasurement {
   hipsCm: number | null;
   armsCm: number | null;
   note: string | null;
+  /** the member added it in their app */
+  byMember?: boolean;
 }
 
 export interface TrainerWorkoutExercise {

@@ -8,6 +8,7 @@
  *   no_plan   – never had a period
  *   inactive  – member marked INACTIVE / FROZEN (wins over the rest)
  */
+import { linkMember, membersOnApp, unlinkMember } from '@/lib/member-app/directory';
 import type { Prisma } from '@tenantDB/index';
 import type { TenantPrismaClient } from '@/lib/db/prisma';
 import { getGymEntitlements } from '@/lib/auth/entitlements';
@@ -92,7 +93,8 @@ function searchWhere(search: string): Prisma.MemberWhereInput {
 
 export async function listMembers(
   db: TenantPrismaClient,
-  q: Required<Pick<MemberListQuery, 'state' | 'dues' | 'workout'>> & { planId: string; trainerId: string; search: string; page: number; pageSize: number },
+  q: Required<Pick<MemberListQuery, 'state' | 'dues' | 'workout' | 'app'>> & { planId: string; trainerId: string; search: string; page: number; pageSize: number },
+  appCtx?: { gymId: string } | null,
 ): Promise<MemberList> {
   const now = new Date();
   const SOON_DAYS = (await getRules(db)).reminderDays;
@@ -102,18 +104,23 @@ export async function listMembers(
   if (q.trainerId) filters.push(q.trainerId === 'none' ? { assignedTrainerId: null } : { assignedTrainerId: q.trainerId });
   if (q.dues === 'yes') filters.push({ subscriptions: { some: { ...LIVE, balanceAmount: { gt: 0 } } } });
   if (q.workout === 'none') filters.push({ status: { not: 'INACTIVE' }, workoutPlans: { none: { isActive: true } } });
+  // member app users live in the main database → turn them into an id list for this gym
+  const onApp = appCtx ? await membersOnApp(appCtx.gymId) : null;
+  const notOnAppWhere: Prisma.MemberWhereInput | null = onApp ? { status: { not: 'INACTIVE' }, id: { notIn: onApp } } : null;
+  if (q.app === 'none' && notOnAppWhere) filters.push(notOnAppWhere);
   const base: Prisma.MemberWhereInput = filters.length ? { AND: filters } : {};
   const where: Prisma.MemberWhereInput = q.state === 'all' ? base : { AND: [base, stateWhere(q.state, now, SOON_DAYS)] };
 
   const states: MemberStateKey[] = ['active', 'expiring', 'expired', 'no_plan', 'inactive'];
-  const [total, all, withDues, noWorkout, ...perState] = await Promise.all([
+  const [total, all, withDues, noWorkout, notOnApp, ...perState] = await Promise.all([
     db.member.count({ where }),
     db.member.count({ where: base }),
     db.member.count({ where: { AND: [base, { subscriptions: { some: { ...LIVE, balanceAmount: { gt: 0 } } } }] } }),
     db.member.count({ where: { AND: [base, { status: { not: 'INACTIVE' }, workoutPlans: { none: { isActive: true } } }] } }),
+    notOnAppWhere ? db.member.count({ where: { AND: [base, notOnAppWhere] } }) : Promise.resolve(undefined),
     ...states.map((s) => db.member.count({ where: { AND: [base, stateWhere(s, now, SOON_DAYS)] } })),
   ]);
-  const counts = { all, withDues, noWorkout, ...Object.fromEntries(states.map((s, i) => [s, perState[i]])) } as MemberCounts;
+  const counts = { all, withDues, noWorkout, notOnApp, ...Object.fromEntries(states.map((s, i) => [s, perState[i]])) } as MemberCounts;
 
   const meta = pageMeta(total, q.page, q.pageSize);
   const rows = await db.member.findMany({
@@ -305,6 +312,7 @@ export async function createMember(db: TenantPrismaClient, gymId: string, actorU
         }
         return m;
       });
+      await linkMember(gymId, member.id, phone);
       return { id: member.id, memberCode: member.memberCode, name: `${firstName} ${lastName}`.trim(), due: Math.round((total - paid) * 100) / 100 };
     } catch (e) {
       const err = e as { code?: string; meta?: { target?: string[] | string } };
@@ -360,13 +368,14 @@ export async function updateMember(db: TenantPrismaClient, gymId: string, id: st
   }
 
   const u = await db.member.update({ where: { id }, data });
+  if (data.phone && u.phone !== m.phone) await linkMember(gymId, u.id, u.phone);
   return { id: u.id, name: `${u.firstName} ${u.lastName}`.trim() };
 }
 
 /* ───────── delete ───────── */
 
 /** Only members with no payments can be deleted; otherwise mark inactive (keeps revenue history). */
-export async function deleteMember(db: TenantPrismaClient, id: string) {
+export async function deleteMember(db: TenantPrismaClient, gymId: string, id: string) {
   const m = await db.member.findUnique({ where: { id }, select: { id: true, firstName: true, lastName: true, _count: { select: { payments: true } } } });
   if (!m) throw new InputError('Member not found.', 404);
   const name = `${m.firstName} ${m.lastName}`.trim();
@@ -378,5 +387,6 @@ export async function deleteMember(db: TenantPrismaClient, id: string) {
     await tx.subscription.deleteMany({ where: { memberId: id } });
     await tx.member.delete({ where: { id } });
   });
+  await unlinkMember(gymId, id);
   return { id, name };
 }

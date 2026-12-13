@@ -52,7 +52,20 @@ export async function getProfile(db: TenantPrismaClient, gymId: string): Promise
     closeTime: c,
     upiId: String(saved.upiId ?? ''),
     paymentNote: String(saved.paymentNote ?? ''),
+    weeklyOff: cleanWeeklyOff(saved.weeklyOff),
+    holidays: cleanHolidays(saved.holidays),
   };
+}
+
+const cleanWeeklyOff = (v: unknown) => (Array.isArray(v) ? [...new Set(v.map(Number).filter((n) => Number.isInteger(n) && n >= 0 && n <= 6))].sort() : []);
+function cleanHolidays(v: unknown) {
+  if (!Array.isArray(v)) return [];
+  const seen = new Set<string>();
+  return v
+    .map((h) => ({ date: str((h as { date?: unknown })?.date, 10), name: str((h as { name?: unknown })?.name, 60) }))
+    .filter((h) => /^\d{4}-\d{2}-\d{2}$/.test(h.date) && h.name && !seen.has(h.date) && seen.add(h.date))
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .slice(0, 60);
 }
 
 export async function saveProfile(db: TenantPrismaClient, gymId: string, body: Record<string, unknown>): Promise<GymProfileData> {
@@ -71,7 +84,9 @@ export async function saveProfile(db: TenantPrismaClient, gymId: string, body: R
   if (openTime === closeTime) throw new InputError('Opening and closing time can’t be the same.', 400, 'closeTime');
   const upiId = str(body.upiId, 60);
   if (upiId && !UPI.test(upiId)) throw new InputError('Enter a valid UPI ID, like yourgym@okicici.', 400, 'upiId');
-  const data: GymProfileData = { gymName, ownerName, phone, email, address: str(body.address, 300), openTime, closeTime, upiId, paymentNote: str(body.paymentNote, 120) };
+  const holidays = cleanHolidays(body.holidays);
+  if (Array.isArray(body.holidays) && holidays.length !== body.holidays.length) throw new InputError('Each holiday needs a date and a name, and one holiday per date.', 400, 'holidays');
+  const data: GymProfileData = { gymName, ownerName, phone, email, address: str(body.address, 300), openTime, closeTime, upiId, paymentNote: str(body.paymentNote, 120), weeklyOff: cleanWeeklyOff(body.weeklyOff), holidays };
   const prev = await readSetting<Record<string, unknown>>(db, 'profile_settings', {});
   await writeSetting(db, 'profile_settings', { ...prev, ...data, workingHours: undefined });
   await adminDB.gym.update({ where: { id: gymId }, data: { name: gymName, ownerName, contactPhone: phone, contactEmail: email || null, address: data.address || null } });

@@ -1,191 +1,199 @@
 'use client';
 
-import { markJustLoggedIn } from '@/components/pwa/InstallSheet';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { memberApi } from '@/lib/api/member/member.api';
-import {
-  Dumbbell,
-  Phone,
-  ArrowRight,
-  ShieldCheck,
-  CheckCircle2,
-  Sparkles,
-  QrCode,
-  Calendar,
-} from 'lucide-react';
-import { App } from 'antd';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ArrowLeft, ChevronRight, Flame, Loader2, Phone, Trophy } from 'lucide-react';
+import { WhatsAppIcon } from '@/components/shared/WhatsAppIcon';
+import { waTo } from '@/lib/share/workoutMessages';
+import { AuthShell, authItem, authStagger, type AuthPanelContent } from '@/components/auth/AuthShell';
+import { AuthButton, AuthError, AuthInput } from '@/components/auth/AuthFields';
+import { PinField } from '@/components/member/PinField';
+import { markJustLoggedIn } from '@/components/pwa/InstallSheet';
+import { memberAppApi, memberSession } from '@/lib/api/member/memberApp.api';
+import type { MemberGymChoice, MemberPinHelp, MemberSession } from '@/types/memberApp';
+
+const PANEL: AuthPanelContent = {
+  title: (
+    <>
+      Your gym, <span className="text-[#a7f3c5]">in your pocket</span>
+    </>
+  ),
+  subtitle: 'Check in, follow your workout and keep your streak going.',
+  chips: [
+    { icon: Flame, label: 'Streaks' },
+    { icon: Trophy, label: 'Leaderboard' },
+  ],
+};
+
+const digits = (v: string) => v.replace(/\D/g, '').replace(/^(91|0)(?=\d{10}$)/, '');
 
 export default function MemberLoginPage() {
   const router = useRouter();
-  const { message } = App.useApp();
-
   const [phone, setPhone] = useState('');
   const [pin, setPin] = useState('');
+  const [error, setError] = useState<{ text: string; code?: string | null } | null>(null);
+  const [shake, setShake] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [gyms, setGyms] = useState<MemberGymChoice[] | null>(null);
+  const [help, setHelp] = useState(false);
 
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
+  useEffect(() => {
+    document.title = 'GYMENT — Member sign in';
+    if (memberSession.token()) router.replace('/member');
+  }, [router]);
 
-    const clean = phone.trim();
-    if (!clean) {
-      message.warning('Please enter your registered phone number or Member ID');
-      return;
-    }
-    if (!/^\d{6}$/.test(pin)) {
-      message.warning('Enter the 6-digit app PIN from your gym front desk');
-      return;
-    }
+  const done = (s: MemberSession) => {
+    memberSession.save(s);
+    markJustLoggedIn();
+    router.replace('/member');
+  };
 
+  const submit = async (gymId?: string, pinOverride?: string) => {
+    const p = pinOverride ?? pin;
+    if (digits(phone).length !== 10) return setError({ text: 'Enter your 10-digit mobile number.' });
+    if (p.length !== 6) return setError({ text: 'Enter your 6-digit PIN.' });
+    setError(null);
+    setLoading(true);
     try {
-      setLoading(true);
-      const res = await memberApi.login(clean, pin);
-
-      if (res.status && res.data) {
-        message.success(`Welcome, ${res.data.member.firstName}!`);
-        markJustLoggedIn();
-        const pendingQr = sessionStorage.getItem('gyment_pending_qr');
-        sessionStorage.removeItem('gyment_pending_qr');
-        router.push(pendingQr ? `/member?qr=${encodeURIComponent(pendingQr)}` : '/member');
-      } else {
-        message.error(res.message || 'Login failed. Please check your credentials.');
-      }
-    } catch (err: any) {
-      const errMsg =
-        err.response?.data?.message || 'Member not found. Check with your gym reception.';
-      message.error(errMsg);
+      const r = await memberAppApi.login(digits(phone), p, gymId);
+      if (r.requiresGymSelection) setGyms(r.gyms);
+      else done(r.session);
+    } catch (e) {
+      const x = e as Error & { code?: string | null };
+      setError({ text: x.message, code: x.code });
+      setShake((n) => n + 1);
+      if (x.code !== 'NOT_SET_UP') setPin('');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-[#0E1512] text-white flex flex-col justify-between p-4 sm:p-6 lg:p-8 relative overflow-hidden font-sans">
-      {/* Decorative ambient background glows */}
-      <div className="absolute -top-32 -left-32 w-96 h-96 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute top-1/2 -right-32 w-96 h-96 bg-teal-500/10 rounded-full blur-3xl pointer-events-none" />
-
-      {/* Header */}
-      <header className="relative z-10 flex items-center justify-between max-w-5xl w-full mx-auto py-2">
-        <div className="flex items-center gap-2.5">
-          <div className="w-10 h-10 rounded-xl bg-linear-to-tr from-emerald-600 to-teal-400 flex items-center justify-center shadow-lg shadow-emerald-500/20">
-            <Dumbbell className="w-5 h-5 text-white" />
-          </div>
-          <div>
-            <span className="font-extrabold text-lg tracking-tight text-white">Gyment</span>
-            <span className="text-[11px] block font-semibold text-emerald-400 -mt-1 tracking-wider uppercase">
-              Member Pass
-            </span>
-          </div>
-        </div>
-
-        <a
-          href="/login"
-          className="text-xs font-semibold text-stone-400 hover:text-white transition-colors bg-white/5 border border-white/10 px-3.5 py-1.5 rounded-lg"
-        >
-          Staff & Admin Portal →
-        </a>
-      </header>
-
-      {/* Main Login Card */}
-      <main className="relative z-10 my-auto max-w-md w-full mx-auto py-8">
-        <div className="bg-[#141C18]/90 border border-emerald-500/20 rounded-3xl p-6 sm:p-8 shadow-2xl backdrop-blur-xl">
-          {/* Card Top Pill */}
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 text-xs font-semibold mb-4">
-            Instant Member Check-in
-          </div>
-
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-            Gym Member Portal
-          </h1>
-          <p className="text-stone-400 text-sm mt-1.5 leading-relaxed">
-            Enter your registered phone number or Member ID to view your digital pass and mark attendance.
-          </p>
-
-          <form onSubmit={handleLogin} className="mt-6 space-y-4">
-            <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-stone-300 mb-2">
-                Mobile Number or Member ID
-              </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-emerald-400">
-                  <Phone className="w-4.5 h-4.5" />
-                </div>
-                <input
-                  type="text"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  placeholder="e.g. 9876543210 or MEM-001"
-                  autoFocus
-                  required
-                  className="w-full pl-11 pr-4 py-3 bg-[#0B100E] border border-stone-800 rounded-xl text-white placeholder-stone-500 text-sm font-medium outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition-all"
-                />
-              </div>
+    <AuthShell panel={PANEL}>
+      <AnimatePresence mode="wait">
+        {gyms ? (
+          <motion.div key="gyms" initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 24 }} transition={{ duration: 0.25 }}>
+            <h1 className="m-0 text-center text-[28px] font-extrabold tracking-[-0.03em] text-gyment-text dark:text-white">Choose your gym</h1>
+            <p className="m-0 mt-1.5 mb-6 text-center text-[14px] text-gyment-muted">You’re a member at {gyms.length} gyms.</p>
+            <div className="space-y-3">
+              {gyms.map((g, i) => (
+                <motion.button
+                  key={g.gymId}
+                  type="button"
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.08 * i }}
+                  whileTap={{ scale: 0.985 }}
+                  disabled={loading}
+                  onClick={() => submit(g.gymId)}
+                  className="group w-full flex items-center gap-4 rounded-[22px] border border-white dark:border-white/10 bg-white/90 dark:bg-white/[0.04] p-4 text-left shadow-[0_10px_30px_-20px_rgba(16,60,36,0.45)] hover:border-primary/40 cursor-pointer"
+                >
+                  <span className="w-12 h-12 shrink-0 rounded-2xl app-sidebar-surface text-white text-[18px] font-extrabold flex items-center justify-center">{g.name.charAt(0).toUpperCase()}</span>
+                  <span className="flex-1 min-w-0">
+                    <span className="block truncate text-[16px] font-bold text-gyment-text dark:text-white">{g.name}</span>
+                    {g.place && <span className="block truncate text-[12.5px] text-gyment-muted">{g.place}</span>}
+                  </span>
+                  <span className="w-9 h-9 shrink-0 rounded-full bg-primary/10 text-primary-dark group-hover:bg-primary group-hover:text-white flex items-center justify-center transition-colors">
+                    <ChevronRight className="w-4.5 h-4.5" />
+                  </span>
+                </motion.button>
+              ))}
             </div>
-
-            <div className="space-y-2">
-              <label htmlFor="member-pin" className="block text-xs font-bold text-stone-300 uppercase tracking-wider">
-                App PIN
-              </label>
-              <input
-                id="member-pin"
-                type="password"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                maxLength={6}
-                value={pin}
-                onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                placeholder="6-digit PIN"
-                required
-                className="w-full px-4 py-3 bg-[#0B100E] border border-stone-800 rounded-xl text-white placeholder-stone-500 text-base tracking-[0.4em] font-semibold outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition-all"
-              />
-              <p className="text-[12px] text-stone-500">Don’t have a PIN? Ask your gym front desk to set up app access.</p>
-            </div>
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full py-3.5 px-4 rounded-xl bg-linear-to-r from-emerald-500 to-teal-500 text-stone-950 font-bold text-sm tracking-wide shadow-lg shadow-emerald-500/25 hover:opacity-95 active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-            >
-              {loading ? (
-                <div className="w-5 h-5 border-2 border-stone-950 border-t-transparent rounded-full animate-spin" />
-              ) : (
-                <>
-                  Access Digital Pass
-                  <ArrowRight className="w-4 h-4" />
-                </>
-              )}
+            <button type="button" onClick={() => { setGyms(null); setPin(''); }} className="mt-6 w-full inline-flex items-center justify-center gap-1.5 text-[13.5px] font-medium text-gyment-muted hover:text-gyment-text cursor-pointer">
+              <ArrowLeft className="w-4 h-4" /> Back
             </button>
-          </form>
+          </motion.div>
+        ) : (
+          <motion.div key="login" variants={authStagger} initial="hidden" animate="show" exit={{ opacity: 0 }}>
+            <motion.div variants={authItem} className="text-center mb-7">
+              <h1 className="m-0 text-[28px] sm:text-[32px] font-extrabold tracking-[-0.03em] text-gyment-text dark:text-white">Member sign in</h1>
+              <p className="m-0 mt-1.5 text-[14.5px] text-gyment-muted">Use your mobile number and app PIN.</p>
+            </motion.div>
 
-          {/* Quick Perks / Explanations */}
-          <div className="mt-7 pt-6 border-t border-stone-800/80 space-y-2.5">
-            <div className="flex items-center gap-2.5 text-xs text-stone-400">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-              <span>Zero passwords or OTP delays — fast entrance lookup</span>
-            </div>
-            <div className="flex items-center gap-2.5 text-xs text-stone-400">
-              <QrCode className="w-4 h-4 text-emerald-400 shrink-0" />
-              <span>Scan entrance QR code directly from your smartphone</span>
-            </div>
-            <div className="flex items-center gap-2.5 text-xs text-stone-400">
-              <Calendar className="w-4 h-4 text-emerald-400 shrink-0" />
-              <span>Real-time membership expiry & visit streak tracker</span>
-            </div>
-          </div>
+            <motion.div variants={authItem}>
+              <AuthError message={error?.text ?? null}>
+                {error?.code === 'NOT_SET_UP' && <span className="mt-1 block text-[12.5px]">The front desk can send it in one tap from your member page.</span>}
+              </AuthError>
+            </motion.div>
+
+            <form onSubmit={(e) => { e.preventDefault(); void submit(); }} noValidate className="space-y-5">
+              <motion.div variants={authItem}>
+                <AuthInput label="Mobile number" icon={Phone} type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} invalid={!!error && digits(phone).length !== 10} required />
+              </motion.div>
+              <motion.div variants={authItem} key={shake}>
+                <PinField label="App PIN" value={pin} onChange={setPin} invalid={!!error && error.code !== 'NOT_SET_UP' && shake > 0 && !pin} onComplete={(v) => digits(phone).length === 10 && void submit(undefined, v)} />
+              </motion.div>
+              <motion.div variants={authItem} className="pt-1">
+                <AuthButton type="submit" loading={loading} loadingLabel="Signing in…">Sign in</AuthButton>
+              </motion.div>
+            </form>
+
+            <motion.div variants={authItem} className="mt-5 text-center">
+              <button type="button" onClick={() => setHelp((v) => !v)} className="text-[13.5px] font-medium text-gyment-muted hover:text-primary cursor-pointer">
+                First time here, or forgot your PIN?
+              </button>
+              <AnimatePresence initial={false}>
+                {help && (
+                  <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="overflow-hidden">
+                    <p className="m-0 mt-2 text-[13px] leading-relaxed text-gyment-muted">
+                      Ask your gym to <b className="text-gyment-text dark:text-white">send you the app link</b> on WhatsApp. Open it and set a new 6-digit PIN — that’s it.
+                    </p>
+                    <AskGym phone={digits(phone)} />
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </AuthShell>
+  );
+}
+
+/** Forgot PIN: find this mobile's gym(s) and open WhatsApp to them with a ready message. */
+function AskGym({ phone }: { phone: string }) {
+  const [busy, setBusy] = useState(false);
+  const [gyms, setGyms] = useState<MemberPinHelp[] | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+  const text = `Hi, I forgot my Gyment app PIN. Please send me a new app link. My mobile number is ${phone}.`;
+
+  const ask = async () => {
+    setNote(null);
+    if (phone.length !== 10) return setNote('Enter your mobile number above first.');
+    setBusy(true);
+    try {
+      const list = await memberAppApi.pinHelp(phone);
+      if (list.length === 1) window.open(waTo(list[0].whatsapp, text), '_blank', 'noopener');
+      else if (list.length === 0) setNote('We couldn’t find a gym for this number. Please ask at the front desk.');
+      setGyms(list.length > 1 ? list : null);
+    } catch (e) {
+      setNote((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="mt-3">
+      <button type="button" onClick={() => void ask()} disabled={busy} className="h-10 px-4 rounded-full bg-[#25D366] hover:bg-[#1ebe5a] !text-white text-[13.5px] font-semibold inline-flex items-center gap-2 cursor-pointer disabled:opacity-70">
+        {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <WhatsAppIcon className="w-4 h-4" color="#ffffff" />} Ask your gym
+      </button>
+      {note && <p className="m-0 mt-2 text-[12.5px] text-red-600">{note}</p>}
+      {gyms && (
+        <div className="mt-3 text-left rounded-2xl border border-gyment-text/[0.08] divide-y divide-gyment-text/[0.06] overflow-hidden">
+          {gyms.map((g) => (
+            <a key={g.gymId} href={waTo(g.whatsapp, text)} target="_blank" rel="noreferrer" className="flex items-center gap-3 px-3 h-14 !text-gyment-text hover:bg-gyment-text/[0.03]">
+              <span className="w-9 h-9 rounded-xl app-sidebar-surface text-white font-bold flex items-center justify-center">{g.name.charAt(0).toUpperCase()}</span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[14px] font-semibold truncate">{g.name}</span>
+                {g.place && <span className="block text-[12px] text-gyment-muted truncate">{g.place}</span>}
+              </span>
+              <WhatsAppIcon className="w-4 h-4" color="#25D366" />
+            </a>
+          ))}
         </div>
-
-        {/* Footer Support hint */}
-        <p className="text-center text-xs text-stone-500 mt-6 flex items-center justify-center gap-1.5">
-          <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
-          Protected by Gyment
-        </p>
-      </main>
-
-      {/* Footer copyright */}
-      <footer className="relative z-10 text-center text-stone-600 text-xs py-2">
-        © {new Date().getFullYear()} Gyment Fitness Systems. All rights reserved.
-      </footer>
+      )}
     </div>
   );
 }

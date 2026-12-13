@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 
 type BIPEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }> };
 
@@ -19,31 +19,35 @@ if (typeof window !== 'undefined') {
   });
 }
 
+const notify = () => listeners.forEach((l) => l());
+const subscribe = (l: () => void) => {
+  listeners.add(l);
+  return () => {
+    listeners.delete(l);
+  };
+};
+
 /** Install-as-app state: Android/desktop Chrome get a real prompt; iPhone gets instructions. */
 export function useInstallApp() {
-  const [, tick] = useState(0);
+  // the prompt event can arrive before hydration, so the first render must match the server (no prompt)
+  const canPrompt = useSyncExternalStore(subscribe, () => saved !== null, () => false);
   const [env, setEnv] = useState({ standalone: false, ios: false });
   useEffect(() => {
-    const l = () => tick((n) => n + 1);
-    listeners.add(l);
     const t = setTimeout(() =>
       setEnv({
         standalone: window.matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true,
         ios: /iphone|ipad|ipod/i.test(navigator.userAgent) && !/crios|fxios/i.test(navigator.userAgent),
       }),
     0);
-    return () => {
-      listeners.delete(l);
-      clearTimeout(t);
-    };
+    return () => clearTimeout(t);
   }, []);
   const install = async () => {
     if (!saved) return false;
     await saved.prompt();
     const r = await saved.userChoice;
     saved = null;
-    tick((n) => n + 1);
+    notify();
     return r.outcome === 'accepted';
   };
-  return { installed: env.standalone, canPrompt: !!saved, isIos: env.ios && !env.standalone, install };
+  return { installed: env.standalone, canPrompt, isIos: env.ios && !env.standalone, install };
 }

@@ -111,3 +111,18 @@ export type AuditLog = Prisma.AuditLogModel
  * 
  */
 export type ReadNotification = Prisma.ReadNotificationModel
+/**
+ * Model MemberDirectory
+ * Member app: which gyms a mobile number belongs to (the member's data stays in each gym's own schema).
+ */
+export type MemberDirectory = Prisma.MemberDirectoryModel
+/**
+ * Model MemberLogin
+ * Member app sign-in guard: wrong-PIN count and lock per mobile number.
+ */
+export type MemberLogin = Prisma.MemberLoginModel
+/**
+ * Model MemberInvite
+ * One-time WhatsApp invite link to set up the member app (7 days).
+ */
+export type MemberInvite = Prisma.MemberInviteModel

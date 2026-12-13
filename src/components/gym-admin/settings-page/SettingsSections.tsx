@@ -1,9 +1,9 @@
 'use client';
 
 import React, { useState } from 'react';
-import { App, TimePicker } from 'antd';
+import { App, DatePicker, TimePicker } from 'antd';
 import dayjs from 'dayjs';
-import { Check, Eye, EyeOff, ImagePlus, Lock, Trash2, X } from 'lucide-react';
+import { CalendarOff, Check, Clock, Eye, EyeOff, ImagePlus, IndianRupee, Lock, Plus, Store, Trash2, X } from 'lucide-react';
 import { GymHero } from './GymHero';
 import { Field, inputCls, SettingsSkeleton, Section, Stepper } from './SettingsKit';
 import { Toggle } from '@/components/shared/ModalShell';
@@ -60,7 +60,6 @@ function useForm<T extends object>(loaded: T | null | undefined) {
   return { form, set, dirty, saving, errors, setErrors, save, reset: () => { setForm(base); setErrors({}); } };
 }
 
-const fmtTime = (t: string) => dayjs(`2000-01-01T${t}`).format('h:mm A');
 
 /* ───────── Gym profile ───────── */
 
@@ -84,31 +83,142 @@ export function ProfileSection({ canEdit }: { canEdit: boolean }) {
       readOnly={canEdit ? undefined : 'Only the gym owner can change these details.'}
       onSave={() => f.save(async (d) => { const r = await gymSettingsApi.saveProfile(d); if (r.status) { setGymName(d.gymName); resetGymPayInfo(); } return r; }, message.success)}
     >
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-4">
-        <Field id="gp-name" label="Gym name" error={f.errors.gymName}><input id="gp-name" disabled={dis} value={v.gymName} onChange={(e) => f.set('gymName', e.target.value)} className={inputCls(f.errors.gymName)} /></Field>
-        <Field id="gp-owner" label="Owner name" error={f.errors.ownerName}><input id="gp-owner" disabled={dis} value={v.ownerName} onChange={(e) => f.set('ownerName', e.target.value)} className={inputCls(f.errors.ownerName)} /></Field>
-        <Field id="gp-phone" label="Gym mobile" error={f.errors.phone} hint="Members see this number on receipts."><input id="gp-phone" disabled={dis} inputMode="tel" value={v.phone} onChange={(e) => f.set('phone', e.target.value)} className={inputCls(f.errors.phone)} /></Field>
-        <Field id="gp-email" label="Email (optional)" error={f.errors.email}><input id="gp-email" disabled={dis} type="email" value={v.email} onChange={(e) => f.set('email', e.target.value)} className={inputCls(f.errors.email)} /></Field>
-        <Field id="gp-address" label="Address" className="sm:col-span-2"><input id="gp-address" disabled={dis} value={v.address} onChange={(e) => f.set('address', e.target.value)} className={inputCls()} placeholder="Street, area, city, pincode" /></Field>
-        <Field id="gp-open" label="Opens at" error={f.errors.openTime}>
-          <TimePicker id="gp-open" disabled={dis} use12Hours format="h:mm A" minuteStep={15} allowClear={false} value={dayjs(`2000-01-01T${v.openTime}`)} onChange={(t) => t && f.set('openTime', t.format('HH:mm'))} className="w-full h-10" />
-        </Field>
-        <Field id="gp-close" label="Closes at" error={f.errors.closeTime} hint={`Open ${fmtTime(v.openTime)} – ${fmtTime(v.closeTime)}`}>
-          <TimePicker id="gp-close" disabled={dis} use12Hours format="h:mm A" minuteStep={15} allowClear={false} value={dayjs(`2000-01-01T${v.closeTime}`)} onChange={(t) => t && f.set('closeTime', t.format('HH:mm'))} className="w-full h-10" />
-        </Field>
-      </div>
+      <div className="divide-y divide-gyment-text/[0.06] -my-2">
+        <Group icon={Store} title="Basic details" hint="Your gym’s name and how members reach you.">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-4">
+            <Field id="gp-name" label="Gym name" error={f.errors.gymName}><input id="gp-name" disabled={dis} value={v.gymName} onChange={(e) => f.set('gymName', e.target.value)} className={inputCls(f.errors.gymName)} /></Field>
+            <Field id="gp-owner" label="Owner name" error={f.errors.ownerName}><input id="gp-owner" disabled={dis} value={v.ownerName} onChange={(e) => f.set('ownerName', e.target.value)} className={inputCls(f.errors.ownerName)} /></Field>
+            <Field id="gp-phone" label="Gym mobile" error={f.errors.phone} hint="Shown on receipts. Members WhatsApp this number."><input id="gp-phone" disabled={dis} inputMode="tel" value={v.phone} onChange={(e) => f.set('phone', e.target.value)} className={inputCls(f.errors.phone)} /></Field>
+            <Field id="gp-email" label="Email (optional)" error={f.errors.email}><input id="gp-email" disabled={dis} type="email" value={v.email} onChange={(e) => f.set('email', e.target.value)} className={inputCls(f.errors.email)} /></Field>
+            <Field id="gp-address" label="Address" className="sm:col-span-2" hint="Members see this in their app."><input id="gp-address" disabled={dis} value={v.address} onChange={(e) => f.set('address', e.target.value)} className={inputCls()} placeholder="Street, area, city, pincode" /></Field>
+          </div>
+        </Group>
 
-      <div className="mt-6 pt-5 border-t border-gyment-text/[0.06]">
-        <h3 className="m-0 text-[14px] font-semibold text-gyment-text">How members pay you</h3>
-        <p className="m-0 mt-0.5 mb-4 text-[12.5px] text-gyment-muted">Added to receipts and payment reminders.</p>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-4">
-          <Field id="gp-upi" label="UPI ID (optional)" error={f.errors.upiId} hint="e.g. vijaygym@okicici"><input id="gp-upi" disabled={dis} value={v.upiId} onChange={(e) => f.set('upiId', e.target.value.trim())} className={inputCls(f.errors.upiId)} /></Field>
-          <Field id="gp-note" label="Payment note (optional)" hint="e.g. Fees once paid are non-refundable."><input id="gp-note" disabled={dis} maxLength={120} value={v.paymentNote} onChange={(e) => f.set('paymentNote', e.target.value)} className={inputCls()} /></Field>
-        </div>
+        <Group icon={Clock} title="Opening hours" hint="Members see if you’re open right now.">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-4">
+            <Field id="gp-open" label="Opens at" error={f.errors.openTime}>
+              <TimePicker id="gp-open" disabled={dis} use12Hours format="h:mm A" minuteStep={15} allowClear={false} value={dayjs(`2000-01-01T${v.openTime}`)} onChange={(t) => t && f.set('openTime', t.format('HH:mm'))} className="w-full h-10" />
+            </Field>
+            <Field id="gp-close" label="Closes at" error={f.errors.closeTime}>
+              <TimePicker id="gp-close" disabled={dis} use12Hours format="h:mm A" minuteStep={15} allowClear={false} value={dayjs(`2000-01-01T${v.closeTime}`)} onChange={(t) => t && f.set('closeTime', t.format('HH:mm'))} className="w-full h-10" />
+            </Field>
+          </div>
+          <WeekDays v={v} disabled={dis} onChange={(val) => f.set('weeklyOff', val)} />
+        </Group>
+
+        <Group icon={CalendarOff} title="Holidays" hint="Days the gym is closed, like festivals. Members see the upcoming ones.">
+          <Holidays v={v} disabled={dis} error={f.errors.holidays} onChange={(val) => f.set('holidays', val)} />
+        </Group>
+
+        <Group icon={IndianRupee} title="How members pay you" hint="Added to receipts and payment reminders.">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-4">
+            <Field id="gp-upi" label="UPI ID (optional)" error={f.errors.upiId} hint="e.g. vijaygym@okicici"><input id="gp-upi" disabled={dis} value={v.upiId} onChange={(e) => f.set('upiId', e.target.value.trim())} className={inputCls(f.errors.upiId)} placeholder="yourgym@okicici" /></Field>
+            <Field id="gp-note" label="Payment note (optional)" hint="A line printed on every receipt."><input id="gp-note" disabled={dis} maxLength={120} value={v.paymentNote} onChange={(e) => f.set('paymentNote', e.target.value)} className={inputCls()} placeholder="Fees once paid are non-refundable." /></Field>
+          </div>
+        </Group>
       </div>
       {f.errors._ && <p className="m-0 mt-4 text-[12.5px] text-danger">{f.errors._}</p>}
     </Section>
     </>
+  );
+}
+
+const WEEK = [{ d: 1, l: 'Mon' }, { d: 2, l: 'Tue' }, { d: 3, l: 'Wed' }, { d: 4, l: 'Thu' }, { d: 5, l: 'Fri' }, { d: 6, l: 'Sat' }, { d: 0, l: 'Sun' }];
+
+/** One group of the profile form: icon + title + hint, fields full width below. */
+function Group({ icon: Icon, title, hint, children }: { icon: React.ElementType; title: string; hint: string; children: React.ReactNode }) {
+  return (
+    <section className="py-6 space-y-4">
+      <div className="flex items-start gap-3">
+        <span className="w-9 h-9 shrink-0 rounded-xl bg-primary/10 text-primary-dark dark:text-primary flex items-center justify-center"><Icon className="w-5 h-5" /></span>
+        <div className="min-w-0">
+          <h3 className="m-0 text-[14.5px] font-semibold text-gyment-text">{title}</h3>
+          <p className="m-0 mt-0.5 text-[12.5px] leading-snug text-gyment-muted">{hint}</p>
+        </div>
+      </div>
+      <div className="min-w-0">{children}</div>
+    </section>
+  );
+}
+
+/** Tap a day to switch it between Open and Closed. */
+function WeekDays({ v, disabled, onChange }: { v: GymProfileData; disabled: boolean; onChange: (val: number[]) => void }) {
+  const toggle = (d: number) => onChange(v.weeklyOff.includes(d) ? v.weeklyOff.filter((x) => x !== d) : [...v.weeklyOff, d].sort());
+  return (
+    <div className="mt-5">
+      <div className="flex items-baseline justify-between gap-3">
+        <span className="text-[13px] font-medium text-gyment-text">Open days</span>
+        <span className="text-[12px] text-gyment-muted">Tap a day to mark it closed</span>
+      </div>
+      <div className="mt-2 grid grid-cols-7 gap-1.5 sm:gap-2">
+        {WEEK.map(({ d, l }) => {
+          const closed = v.weeklyOff.includes(d);
+          return (
+            <button
+              key={d}
+              type="button"
+              disabled={disabled}
+              aria-pressed={!closed}
+              aria-label={`${l}: ${closed ? 'closed' : 'open'}`}
+              onClick={() => toggle(d)}
+              className={`h-16 rounded-xl border flex flex-col items-center justify-center gap-1 transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 ${closed ? 'border-red-500/25 bg-red-500/[0.06]' : 'border-primary/25 bg-primary/[0.06] hover:bg-primary/[0.1]'}`}
+            >
+              <span className="text-[13px] font-semibold text-gyment-text">{l}</span>
+              <span className={`text-[11px] font-semibold ${closed ? 'text-red-600' : 'text-primary-dark dark:text-primary'}`}>{closed ? 'Closed' : 'Open'}</span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function Holidays({ v, disabled, error, onChange }: { v: GymProfileData; disabled: boolean; error?: string; onChange: (val: GymProfileData['holidays']) => void }) {
+  const [date, setDate] = useState('');
+  const [name, setName] = useState('');
+  const today = dayjs().format('YYYY-MM-DD');
+  const upcoming = v.holidays.filter((h) => h.date >= today);
+  const ready = Boolean(date && name.trim());
+  const add = () => {
+    if (!ready) return;
+    onChange([...v.holidays.filter((h) => h.date !== date), { date, name: name.trim() }].sort((a, b) => a.date.localeCompare(b.date)));
+    setDate('');
+    setName('');
+  };
+  return (
+    <div>
+      {!disabled && (
+        <div className="grid grid-cols-1 sm:grid-cols-[12rem_minmax(0,1fr)_auto] gap-2">
+          <DatePicker value={date ? dayjs(date) : null} onChange={(d) => setDate(d ? d.format('YYYY-MM-DD') : '')} disabledDate={(d) => d.isBefore(dayjs(), 'day')} format="ddd, D MMM YYYY" placeholder="Date" className="h-10 w-full" />
+          <input value={name} maxLength={60} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), add())} placeholder="Holiday name, e.g. Pongal" aria-label="Holiday name" className={inputCls()} />
+          <button type="button" onClick={add} disabled={!ready} className="h-10 px-5 rounded-xl bg-primary text-white text-[13.5px] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:bg-gyment-text/[0.08] disabled:text-gyment-muted disabled:cursor-not-allowed transition-colors">
+            <Plus className="w-4 h-4" /> Add holiday
+          </button>
+        </div>
+      )}
+      {upcoming.length === 0 ? (
+        <div className="mt-3 rounded-xl border border-dashed border-gyment-text/15 px-4 py-5 text-center text-[13px] text-gyment-muted">No upcoming holidays. Add one above — members will see it in their app.</div>
+      ) : (
+        <ul className="m-0 mt-3 p-0 list-none grid grid-cols-1 sm:grid-cols-2 gap-2">
+          {upcoming.map((h) => (
+            <li key={h.date} className="flex items-center gap-3 rounded-xl border border-gyment-text/[0.08] bg-white/60 dark:bg-white/[0.03] p-2 pr-1.5">
+              <span className="w-11 h-11 shrink-0 rounded-lg bg-red-500/[0.08] text-red-600 flex flex-col items-center justify-center leading-none">
+                <span className="text-[15px] font-bold">{dayjs(h.date).format('D')}</span>
+                <span className="mt-0.5 text-[10px] font-semibold uppercase">{dayjs(h.date).format('MMM')}</span>
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[13.5px] font-semibold text-gyment-text truncate">{h.name}</span>
+                <span className="block text-[12px] text-gyment-muted">{dayjs(h.date).format('dddd')}{((n) => (n === 0 ? ' · today' : n === 1 ? ' · tomorrow' : n <= 7 ? ` · in ${n} days` : ''))(dayjs(h.date).diff(dayjs(today), 'day'))}</span>
+              </span>
+              {!disabled && (
+                <button type="button" aria-label={`Remove ${h.name}`} onClick={() => onChange(v.holidays.filter((x) => x.date !== h.date))} className="w-8 h-8 rounded-full text-gyment-muted hover:text-red-600 hover:bg-red-500/10 flex items-center justify-center cursor-pointer"><Trash2 className="w-4 h-4" /></button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      {error && <p className="m-0 mt-2 text-[12.5px] text-danger">{error}</p>}
+    </div>
   );
 }
 

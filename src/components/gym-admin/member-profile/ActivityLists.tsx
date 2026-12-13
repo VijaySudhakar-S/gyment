@@ -59,7 +59,7 @@ export function DetailsPanel({ member, act, onEditHealth }: { member: MemberProf
     ['Address', member.address],
     ['Trainer', member.trainer?.name],
     ['Joined', fmtDate(member.joinedDate)],
-    ['Member app', member.hasAppPin ? 'PIN set' : 'Not set up'],
+    ['Member app', member.hasAppPin ? 'Using the app' : 'Not set up'],
   ];
   return (
     <div className="grid grid-cols-1 lg:grid-cols-[1fr_1fr] gap-x-10 gap-y-6">

@@ -410,7 +410,10 @@ export const ModelName = {
   GymFeature: 'GymFeature',
   PlatformConfig: 'PlatformConfig',
   AuditLog: 'AuditLog',
-  ReadNotification: 'ReadNotification'
+  ReadNotification: 'ReadNotification',
+  MemberDirectory: 'MemberDirectory',
+  MemberLogin: 'MemberLogin',
+  MemberInvite: 'MemberInvite'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -426,7 +429,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "superAdmin" | "superAdminPasswordResetToken" | "user" | "gymUser" | "userPasswordResetToken" | "globalMember" | "plan" | "gym" | "gymSubscription" | "subscriptionPayment" | "gymFeature" | "platformConfig" | "auditLog" | "readNotification"
+    modelProps: "superAdmin" | "superAdminPasswordResetToken" | "user" | "gymUser" | "userPasswordResetToken" | "globalMember" | "plan" | "gym" | "gymSubscription" | "subscriptionPayment" | "gymFeature" | "platformConfig" | "auditLog" | "readNotification" | "memberDirectory" | "memberLogin" | "memberInvite"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1466,6 +1469,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    MemberDirectory: {
+      payload: Prisma.$MemberDirectoryPayload<ExtArgs>
+      fields: Prisma.MemberDirectoryFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MemberDirectoryFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberDirectoryPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MemberDirectoryFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberDirectoryPayload>
+        }
+        findFirst: {
+          args: Prisma.MemberDirectoryFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberDirectoryPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MemberDirectoryFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberDirectoryPayload>
+        }
+        findMany: {
+          args: Prisma.MemberDirectoryFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberDirectoryPayload>[]
+        }
+        create: {
+          args: Prisma.MemberDirectoryCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberDirectoryPayload>
+        }
+        createMany: {
+          args: Prisma.MemberDirectoryCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.MemberDirectoryCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberDirectoryPayload>[]
+        }
+        delete: {
+          args: Prisma.MemberDirectoryDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberDirectoryPayload>
+        }
+        update: {
+          args: Prisma.MemberDirectoryUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberDirectoryPayload>
+        }
+        deleteMany: {
+          args: Prisma.MemberDirectoryDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MemberDirectoryUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.MemberDirectoryUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberDirectoryPayload>[]
+        }
+        upsert: {
+          args: Prisma.MemberDirectoryUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberDirectoryPayload>
+        }
+        aggregate: {
+          args: Prisma.MemberDirectoryAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMemberDirectory>
+        }
+        groupBy: {
+          args: Prisma.MemberDirectoryGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MemberDirectoryGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MemberDirectoryCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MemberDirectoryCountAggregateOutputType> | number
+        }
+      }
+    }
+    MemberLogin: {
+      payload: Prisma.$MemberLoginPayload<ExtArgs>
+      fields: Prisma.MemberLoginFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MemberLoginFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberLoginPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MemberLoginFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberLoginPayload>
+        }
+        findFirst: {
+          args: Prisma.MemberLoginFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberLoginPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MemberLoginFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberLoginPayload>
+        }
+        findMany: {
+          args: Prisma.MemberLoginFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberLoginPayload>[]
+        }
+        create: {
+          args: Prisma.MemberLoginCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberLoginPayload>
+        }
+        createMany: {
+          args: Prisma.MemberLoginCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.MemberLoginCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberLoginPayload>[]
+        }
+        delete: {
+          args: Prisma.MemberLoginDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberLoginPayload>
+        }
+        update: {
+          args: Prisma.MemberLoginUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberLoginPayload>
+        }
+        deleteMany: {
+          args: Prisma.MemberLoginDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MemberLoginUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.MemberLoginUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberLoginPayload>[]
+        }
+        upsert: {
+          args: Prisma.MemberLoginUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberLoginPayload>
+        }
+        aggregate: {
+          args: Prisma.MemberLoginAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMemberLogin>
+        }
+        groupBy: {
+          args: Prisma.MemberLoginGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MemberLoginGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MemberLoginCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MemberLoginCountAggregateOutputType> | number
+        }
+      }
+    }
+    MemberInvite: {
+      payload: Prisma.$MemberInvitePayload<ExtArgs>
+      fields: Prisma.MemberInviteFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MemberInviteFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberInvitePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MemberInviteFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberInvitePayload>
+        }
+        findFirst: {
+          args: Prisma.MemberInviteFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberInvitePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MemberInviteFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberInvitePayload>
+        }
+        findMany: {
+          args: Prisma.MemberInviteFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberInvitePayload>[]
+        }
+        create: {
+          args: Prisma.MemberInviteCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberInvitePayload>
+        }
+        createMany: {
+          args: Prisma.MemberInviteCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.MemberInviteCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberInvitePayload>[]
+        }
+        delete: {
+          args: Prisma.MemberInviteDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberInvitePayload>
+        }
+        update: {
+          args: Prisma.MemberInviteUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberInvitePayload>
+        }
+        deleteMany: {
+          args: Prisma.MemberInviteDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MemberInviteUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.MemberInviteUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberInvitePayload>[]
+        }
+        upsert: {
+          args: Prisma.MemberInviteUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberInvitePayload>
+        }
+        aggregate: {
+          args: Prisma.MemberInviteAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMemberInvite>
+        }
+        groupBy: {
+          args: Prisma.MemberInviteGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MemberInviteGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MemberInviteCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MemberInviteCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1741,6 +1966,48 @@ export const ReadNotificationScalarFieldEnum = {
 } as const
 
 export type ReadNotificationScalarFieldEnum = (typeof ReadNotificationScalarFieldEnum)[keyof typeof ReadNotificationScalarFieldEnum]
+
+
+export const MemberDirectoryScalarFieldEnum = {
+  id: 'id',
+  phone: 'phone',
+  gymId: 'gymId',
+  memberId: 'memberId',
+  appAccess: 'appAccess',
+  pinHash: 'pinHash',
+  invitedAt: 'invitedAt',
+  joinedAt: 'joinedAt',
+  lastSeenAt: 'lastSeenAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type MemberDirectoryScalarFieldEnum = (typeof MemberDirectoryScalarFieldEnum)[keyof typeof MemberDirectoryScalarFieldEnum]
+
+
+export const MemberLoginScalarFieldEnum = {
+  phone: 'phone',
+  failedCount: 'failedCount',
+  lockedUntil: 'lockedUntil',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type MemberLoginScalarFieldEnum = (typeof MemberLoginScalarFieldEnum)[keyof typeof MemberLoginScalarFieldEnum]
+
+
+export const MemberInviteScalarFieldEnum = {
+  id: 'id',
+  tokenHash: 'tokenHash',
+  gymId: 'gymId',
+  memberId: 'memberId',
+  phone: 'phone',
+  expiresAt: 'expiresAt',
+  usedAt: 'usedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type MemberInviteScalarFieldEnum = (typeof MemberInviteScalarFieldEnum)[keyof typeof MemberInviteScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -2185,6 +2452,9 @@ export type GlobalOmitConfig = {
   platformConfig?: Prisma.PlatformConfigOmit
   auditLog?: Prisma.AuditLogOmit
   readNotification?: Prisma.ReadNotificationOmit
+  memberDirectory?: Prisma.MemberDirectoryOmit
+  memberLogin?: Prisma.MemberLoginOmit
+  memberInvite?: Prisma.MemberInviteOmit
 }
 
 /* Types for Logging */
