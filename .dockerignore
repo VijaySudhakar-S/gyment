@@ -1,0 +1,23 @@
+# never inside the image
+.env
+.env.*
+!.env.docker.example
+config/*.key
+config/*.key.old
+*.pem
+backups
+logs
+uploads
+
+# rebuilt inside the image
+node_modules
+.next
+generate
+*.tsbuildinfo
+
+# not needed
+.git
+.vscode
+docs
+scripts
+*.md

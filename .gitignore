@@ -48,3 +48,6 @@ prisma/tenant/*.prisma
 /config/*.key
 /config/*.key.old
 /logs/
+
+# docker: database backups on the server
+/backups/

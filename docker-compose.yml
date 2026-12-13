@@ -1,0 +1,71 @@
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-gyment}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-gyment}
+      TZ: Asia/Kolkata
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-gyment} -d ${POSTGRES_DB:-gyment}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_API_URL: ${APP_URL:?Set APP_URL in .env}
+    image: gyment-app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      TZ: Asia/Kolkata
+      DATABASE_URL: postgresql://${POSTGRES_USER:-gyment}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-gyment}
+      DATABASE_URL_TENANT: postgresql://${POSTGRES_USER:-gyment}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-gyment}
+      NEXT_PUBLIC_API_URL: ${APP_URL}
+      SERVER_HOST: ${APP_URL}
+      CLIENT_WEB_HOST: ${APP_URL}
+      AUTO_MIGRATE: "true"
+      TRUST_PROXY: "true"
+    volumes:
+      - ./config:/app/config:ro # adminPrivate.key + adminPublic.key (JWT)
+      - uploads:/app/uploads
+      - logs:/app/logs
+    ports:
+      - "127.0.0.1:3000:3000" # only Nginx on this server can reach it
+
+  # daily jobs: subscription expiry (00:30 IST) + database backup (02:00 IST)
+  jobs:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    depends_on:
+      - db
+      - app
+    environment:
+      TZ: Asia/Kolkata
+      PGHOST: db
+      PGUSER: ${POSTGRES_USER:-gyment}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB:-gyment}
+      CRON_SECRET: ${CRON_SECRET:?Set CRON_SECRET in .env}
+      KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+    volumes:
+      - ./docker/jobs.sh:/jobs.sh:ro
+      - ./backups:/backups
+    entrypoint: ["sh", "/jobs.sh"]
+
+volumes:
+  pgdata:
+  uploads:
+  logs:
