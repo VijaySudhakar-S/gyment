@@ -26,7 +26,8 @@ const read = () => { try { return localStorage.getItem(KEY) === '1'; } catch { r
 /** Full-screen lock: only the signed-in person's password opens it again. */
 export function DeskLock() {
   const router = useRouter();
-  const locked = useSyncExternalStore(subscribe, read, () => false);
+  // a demo has no password to unlock with, so it never locks
+  const locked = useSyncExternalStore(subscribe, () => read() && !tokenStorage.getUser<{ demo?: boolean }>()?.demo, () => false);
   const [pw, setPw] = useState('');
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);

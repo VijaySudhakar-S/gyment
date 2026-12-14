@@ -1,6 +1,7 @@
 'use client';
 
 import { DemoSwitchPill } from '@/components/demo/DemoSwitchPill';
+import { demoPass } from '@/lib/demo/client';
 import React, { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -198,6 +199,11 @@ function BottomTabs() {
 
 /** Sign out of the member app (keeps any staff login on the same phone untouched). */
 export function memberSignOut() {
+  // demo: back to the demo logins (the demo member has no PIN)
+  if (demoPass.gymId() && demoPass.gymId() === memberSession.user()?.gymId) {
+    window.location.assign('/demo/roles');
+    return;
+  }
   memberSession.clear();
   window.location.assign('/member/login');
 }

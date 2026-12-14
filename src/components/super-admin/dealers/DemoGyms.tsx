@@ -73,6 +73,13 @@ export function DemoGyms() {
                   {g.partner ? <Link href={`/super-admin/dealers/${g.partner.id}`} className="text-primary-dark dark:text-primary">{g.partner.name} · {g.partner.code}</Link> : 'No partner'} · last reset {day(g.resetAt ?? g.createdAt)}
                 </div>
               </div>
+              {g.partner && (
+                <div className="hidden sm:flex items-center gap-4 pr-2 text-right" title="Gyms shown the demo → gyms that signed up with this partner">
+                  <span><span className="block text-[15px] font-bold tabular-nums text-gyment-text">{g.demosShown}</span><span className="block text-[11px] text-gyment-muted">demos</span></span>
+                  <span><span className="block text-[15px] font-bold tabular-nums text-gyment-text">{g.signups}</span><span className="block text-[11px] text-gyment-muted">signed up</span></span>
+                  <span><span className="block text-[15px] font-bold tabular-nums text-primary-dark dark:text-primary">{g.demosShown ? `${Math.round((Math.min(g.signups, g.demosShown) / g.demosShown) * 100)}%` : '—'}</span><span className="block text-[11px] text-gyment-muted">converted</span></span>
+                </div>
+              )}
               <button type="button" onClick={() => reset(g)} disabled={busy === g.id} className="h-9 px-3 rounded-full border border-gyment-text/[0.1] text-[12.5px] font-semibold text-gyment-text inline-flex items-center gap-1.5 hover:border-primary/40 cursor-pointer disabled:opacity-60">
                 {busy === g.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RotateCcw className="w-3.5 h-3.5" />} Reset
               </button>

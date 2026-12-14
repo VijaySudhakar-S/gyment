@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Download, PlusSquare, Share, X } from 'lucide-react';
 import { useInstallApp } from '@/hooks/useInstallApp';
+import { demoPass } from '@/lib/demo/client';
 
 const GUIDE_KEY_DEFAULT = 'gyment_member_install_guide';
 
@@ -24,7 +25,8 @@ export function InstallAppButton({ hint = 'Tap this button to add your gym to th
     } catch {
       /* ignore */
     }
-    if (seen) return;
+    // not while a partner is showing the demo
+    if (seen || demoPass.gymId()) return;
     const t = setTimeout(() => setGuide(true), 1200);
     return () => clearTimeout(t);
   }, [available]);

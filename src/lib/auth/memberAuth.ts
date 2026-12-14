@@ -7,7 +7,8 @@ import { FEATURE_LABELS } from '@/data/plans';
 import { getGymEntitlements, GymEntitlements } from './entitlements';
 
 export interface MemberAuthRequest extends NextApiRequest {
-  member: { id: string; gymId: string; gymName: string; schemaName: string };
+  /** demo: a partner's demo gym (the demo member can check in without scanning) */
+  member: { id: string; gymId: string; gymName: string; schemaName: string; demo: boolean };
   db: TenantPrismaClient;
   entitlements: GymEntitlements;
 }
@@ -75,7 +76,7 @@ export function withMemberAuth(handler: Handler, options: { feature?: FeatureKey
       }
 
       const r = req as MemberAuthRequest;
-      r.member = { id: decoded.id, gymId: gym.id, gymName: gym.name, schemaName: gym.schemaName };
+      r.member = { id: decoded.id, gymId: gym.id, gymName: gym.name, schemaName: gym.schemaName, demo: decoded.demo === true };
       r.db = getDBConnection(gym.schemaName);
       r.entitlements = ent;
       return handler(r, res);

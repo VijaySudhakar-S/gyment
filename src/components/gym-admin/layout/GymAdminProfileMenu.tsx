@@ -45,8 +45,14 @@ export const GymAdminProfileMenu: React.FC<GymAdminProfileMenuProps> = ({ isOpen
   // other gyms on this login (owner with branches, etc.)
   const { gyms, switching, open: openGym } = useMyGyms(isOpen);
 
+  // in a demo there is no password: "log out" goes back to the demo logins instead
+  const demo = Boolean((user as { demo?: boolean } | null)?.demo);
   const logout = () => {
     onClose();
+    if (demo) {
+      router.push('/demo/roles');
+      return;
+    }
     tokenStorage.clearSession();
     router.replace('/login');
   };
@@ -126,11 +132,13 @@ export const GymAdminProfileMenu: React.FC<GymAdminProfileMenuProps> = ({ isOpen
             </button>
           )}
           <div className="my-1 border-t border-gyment-text/[0.07]" />
-          <button type="button" role="menuitem" onClick={() => { onClose(); lockDesk(); }} className={item}>
-            <Lock className="w-4 h-4 text-gyment-muted" /> Lock screen
-          </button>
+          {!demo && (
+            <button type="button" role="menuitem" onClick={() => { onClose(); lockDesk(); }} className={item}>
+              <Lock className="w-4 h-4 text-gyment-muted" /> Lock screen
+            </button>
+          )}
           <button type="button" onClick={logout} className={`${item} !text-danger hover:!bg-red-50 dark:hover:!bg-red-500/10`} role="menuitem">
-            <LogOut className="w-4 h-4" /> Log out
+            <LogOut className="w-4 h-4" /> {demo ? 'Switch login' : 'Log out'}
           </button>
         </motion.div>
       )}

@@ -14,6 +14,7 @@ import { newPeriodBilling, recordPayment, getBillingConfig } from '@/lib/billing
 import { BillingRuleError, billingFlag, istDay, toPaise, validatePayment } from '@/lib/billing/rules';
 import { sendBillingError } from '@/lib/billing/http';
 import { GymInputError, gymCodeFrom, periodEnd, phoneVariants, schemaNameFor, validateCreateGym } from '@/lib/gyms/validate';
+import { demoGymIds } from '@/lib/demo/ids';
 
 const LIVE = [GymSubscriptionStatus.ACTIVE, GymSubscriptionStatus.TRIAL, GymSubscriptionStatus.PAST_DUE];
 
@@ -102,7 +103,8 @@ async function handleGetAll(req: SuperAdminAuthRequest, res: NextApiResponse) {
     const planQ = String(req.query.planId ?? '');
     const paymentQ = String(req.query.payment ?? '').toUpperCase();
 
-    const where: any = {};
+    // partners' demo gyms live under Partners → Demo gyms
+    const where: any = { id: { notIn: await demoGymIds() } };
     if (search) {
       const digits = search.replace(/\D/g, '');
       where.OR = [

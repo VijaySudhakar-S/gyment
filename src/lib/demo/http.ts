@@ -13,11 +13,11 @@ export function sendDemoError(res: NextApiResponse, e: unknown, fallback = 'Some
 }
 
 /** The demo gym a pass opens — only while the partner who opened it is still active. */
-export async function gymFromPass(pass: unknown) {
+export async function passFor(pass: unknown) {
   const p = verifyDemoPass(pass);
   if (p.dealerId) {
     const d = await adminDB.dealer.findUnique({ where: { id: p.dealerId }, select: { status: true } });
     if (d?.status !== 'ACTIVE') throw new DemoError('This demo has ended. Open it again from the partner app.', 401, 'DEMO_EXPIRED');
   }
-  return p.gymId;
+  return p;
 }

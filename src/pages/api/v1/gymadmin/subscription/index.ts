@@ -3,6 +3,7 @@ import { withGymAuth, GymAuthRequest } from '@helpers/withGymAuth';
 import LoggerInstance from '@loaders/logger';
 import { adminDB } from '@loaders/prisma';
 import { normalizePlanFeatures } from '@constants/planFeatures';
+import { demoFeatures } from '@/lib/auth/entitlements';
 
 async function handler(req: GymAuthRequest, res: NextApiResponse) {
   if (req.method !== 'GET') {
@@ -27,7 +28,9 @@ async function handler(req: GymAuthRequest, res: NextApiResponse) {
 
     const activePlan = activeSub?.plan || null;
     // No active/trial subscription => no features (never fall back to a paid tier)
-    const normalized = normalizePlanFeatures(activePlan?.features);
+    // demo gyms show every feature (same rule as getGymEntitlements)
+    const gymMeta = (await adminDB.gym.findUnique({ where: { id: gymId }, select: { meta: true } }))?.meta as { demo?: boolean } | null;
+    const normalized = gymMeta?.demo === true && activePlan ? demoFeatures() : normalizePlanFeatures(activePlan?.features);
     const enabledFeatures = activePlan ? normalized.enabledFeatures : {};
     const analyticsLevel = normalized.analyticsLevel;
     const limits: Record<string, string> = activePlan ? (normalized.limits as Record<string, string>) : {};

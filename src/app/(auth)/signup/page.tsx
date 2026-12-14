@@ -67,6 +67,14 @@ export default function SignupPage() {
       setRef((x) => ({ ...x, name: null, checking: false, error: (e as Error).message }));
     }
   };
+  // from a partner's demo: "Start free trial" carries the gym's details
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const pre = { gymName: q.get('gym') ?? '', name: q.get('owner') ?? '', phone: q.get('phone') ?? '' };
+    if (!pre.gymName && !pre.name && !pre.phone) return;
+    const t = setTimeout(() => setF((x) => ({ ...x, gymName: x.gymName || pre.gymName.slice(0, 80), name: x.name || pre.name.slice(0, 80), phone: x.phone || digits(pre.phone).slice(0, 10) })), 0);
+    return () => clearTimeout(t);
+  }, []);
   useEffect(() => {
     let code = new URLSearchParams(window.location.search).get('ref') ?? '';
     try { code = code || sessionStorage.getItem('gyment_ref') || ''; } catch {}

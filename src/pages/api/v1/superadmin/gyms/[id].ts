@@ -8,6 +8,7 @@ import { GymRole, GymStatus } from '@adminDB/index';
 import { withSuperAdminAuth } from '@helpers/withSuperAdminAuth';
 import { GymResponseDTO } from '@interface/gym';
 import { GymInputError, validateUpdateGym } from '@/lib/gyms/validate';
+import { DEMO_GYM_LOCKED, isDemoGym } from '@/lib/demo/ids';
 
 function formatGym(gym: any): GymResponseDTO {
   // Current period: live and started, else the latest non-cancelled one
@@ -70,6 +71,9 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
       message: 'Gym ID is required in URL parameter',
     });
   }
+
+  // a partner's demo gym is managed from Partners → Demo gyms
+  if (req.method !== 'GET' && typeof id === 'string' && (await isDemoGym(id))) return res.status(409).json({ status: false, message: DEMO_GYM_LOCKED });
 
   switch (req.method) {
     case 'GET':

@@ -8,6 +8,7 @@ import { HttpError } from '@errors/index';
 import { withSuperAdminAuth } from '@helpers/withSuperAdminAuth';
 import { DashboardOverviewDTO, PlanDistributionItem } from '@interface/dashboard';
 import { GymResponseDTO } from '@interface/gym';
+import { demoGymIds } from '@/lib/demo/ids';
 
 async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'GET') {
@@ -23,6 +24,7 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
     const [plans, recentGymsRaw] = await Promise.all([
       adminDB.plan.findMany({ orderBy: { sortOrder: 'asc' } }),
       adminDB.gym.findMany({
+        where: { id: { notIn: await demoGymIds() } },
         take: 5,
         orderBy: { createdAt: 'desc' },
         include: {

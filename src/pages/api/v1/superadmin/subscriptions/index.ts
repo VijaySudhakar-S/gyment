@@ -9,6 +9,7 @@ import { HttpError } from '@errors/index';
 import { GymSubscriptionStatus } from '@adminDB/index';
 import { withSuperAdminAuth } from '@helpers/withSuperAdminAuth';
 import { GymSubscriptionResponseDTO, SubscriptionKPIsDTO } from '@interface/subscription';
+import { demoGymIds } from '@/lib/demo/ids';
 
 function formatSubscription(sub: any): GymSubscriptionResponseDTO {
   return {
@@ -64,7 +65,7 @@ async function dueForRenewalIds(days = 30): Promise<string[]> {
   const now = new Date();
   const until = new Date(now.getTime() + days * 86_400_000);
   const ending = await adminDB.gymSubscription.findMany({
-    where: { status: { in: [GymSubscriptionStatus.ACTIVE, GymSubscriptionStatus.TRIAL] }, renewalDate: { gte: now, lte: until } },
+    where: { status: { in: [GymSubscriptionStatus.ACTIVE, GymSubscriptionStatus.TRIAL] }, renewalDate: { gte: now, lte: until }, gymId: { notIn: await demoGymIds() } },
     select: { id: true, gymId: true, renewalDate: true },
   });
   if (!ending.length) return [];
@@ -78,13 +79,14 @@ async function dueForRenewalIds(days = 30): Promise<string[]> {
 }
 
 async function getSubscriptionKPIs(): Promise<SubscriptionKPIsDTO> {
+  const gymId = { notIn: await demoGymIds() };
 
   const [activeSubs, trialSubs, cancelledSubs, pastDueSubs, expiredSubs, expiringSubs] = await Promise.all([
-    adminDB.gymSubscription.count({ where: { status: GymSubscriptionStatus.ACTIVE } }),
-    adminDB.gymSubscription.count({ where: { status: GymSubscriptionStatus.TRIAL } }),
-    adminDB.gymSubscription.count({ where: { status: GymSubscriptionStatus.CANCELLED } }),
-    adminDB.gymSubscription.count({ where: { status: GymSubscriptionStatus.PAST_DUE } }),
-    adminDB.gymSubscription.count({ where: { status: GymSubscriptionStatus.EXPIRED } }),
+    adminDB.gymSubscription.count({ where: { status: GymSubscriptionStatus.ACTIVE, gymId } }),
+    adminDB.gymSubscription.count({ where: { status: GymSubscriptionStatus.TRIAL, gymId } }),
+    adminDB.gymSubscription.count({ where: { status: GymSubscriptionStatus.CANCELLED, gymId } }),
+    adminDB.gymSubscription.count({ where: { status: GymSubscriptionStatus.PAST_DUE, gymId } }),
+    adminDB.gymSubscription.count({ where: { status: GymSubscriptionStatus.EXPIRED, gymId } }),
     dueForRenewalIds(30).then((ids) => ids.length),
   ]);
 
@@ -116,7 +118,8 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
 async function handleGetAll(req: NextApiRequest, res: NextApiResponse) {
   try {
     const { search, planId, status } = req.query;
-    const where: any = {};
+    // partners' demo gyms aren't customers
+    const where: any = { gymId: { notIn: await demoGymIds() } };
 
     if (status && status !== 'All') {
       const upperStatus = String(status).toUpperCase();

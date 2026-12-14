@@ -28,7 +28,11 @@ export interface DemoOpenResult {
 
 export interface DemoInfo {
   gymName: string;
+  /** full = the partner; view = a link sent to the owner (no reset / share) */
+  scope: 'full' | 'view';
   resetAt: string | null;
+  /** fills in the sign-up form (ref = the partner's code) */
+  trial: { ref: string | null; ownerName: string | null; phone: string | null };
   people: Record<DemoRole, string>;
 }
 
@@ -39,4 +43,8 @@ export interface DemoGymRow {
   createdAt: string;
   resetAt: string | null;
   partner: { id: string; name: string; code: string } | null;
+  /** gyms the partner showed the demo to */
+  demosShown: number;
+  /** gyms that signed up with the partner's code */
+  signups: number;
 }

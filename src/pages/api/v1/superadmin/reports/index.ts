@@ -6,6 +6,7 @@ import { REPORTS } from '@responseMessages/superadmin';
 import { HttpError } from '@errors/index';
 import { ExportType } from '@interface/report';
 import { withSuperAdminAuth } from '@helpers/withSuperAdminAuth';
+import { demoGymIds } from '@/lib/demo/ids';
 
 async function handler(req: NextApiRequest, res: NextApiResponse) {
   switch (req.method) {
@@ -36,6 +37,7 @@ async function handleExport(req: NextApiRequest, res: NextApiResponse) {
     switch (type as ExportType) {
       case 'gyms': {
         const gyms = await adminDB.gym.findMany({
+          where: { id: { notIn: await demoGymIds() } },
           include: {
             subscriptions: {
               where: { status: { in: [GymSubscriptionStatus.ACTIVE, GymSubscriptionStatus.TRIAL] } },
@@ -70,6 +72,7 @@ async function handleExport(req: NextApiRequest, res: NextApiResponse) {
 
       case 'subscriptions': {
         const subs = await adminDB.gymSubscription.findMany({
+          where: { gymId: { notIn: await demoGymIds() } },
           include: { gym: true, plan: true },
           orderBy: { createdAt: 'desc' },
         });
@@ -126,7 +129,7 @@ async function handleExport(req: NextApiRequest, res: NextApiResponse) {
 
       case 'revenue': {
         const subs = await adminDB.gymSubscription.findMany({
-          where: { status: GymSubscriptionStatus.ACTIVE },
+          where: { status: GymSubscriptionStatus.ACTIVE, gymId: { notIn: await demoGymIds() } },
           include: { gym: true, plan: true },
           orderBy: { createdAt: 'desc' },
         });

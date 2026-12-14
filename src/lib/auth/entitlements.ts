@@ -1,6 +1,6 @@
 import type { NextApiResponse } from 'next';
 import type { AnalyticsLevel, FeatureKey, LimitKey, PlanFeatureSet } from '@/constants/planFeatures';
-import { analyticsAtLeast, limitNumber, normalizePlanFeatures } from '@/constants/planFeatures';
+import { VALID_FEATURE_KEYS, analyticsAtLeast, limitNumber, normalizePlanFeatures } from '@/constants/planFeatures';
 import { FEATURE_LABELS } from '@/data/plans';
 import type { GymAuthRequest } from './withGymAuth';
 
@@ -44,17 +44,24 @@ const loadFromDatabase: EntitlementsLoader = async (gymId) => {
       ],
     },
     orderBy: { startDate: 'desc' },
-    select: { status: true, plan: { select: { id: true, name: true, features: true } } },
+    select: { status: true, plan: { select: { id: true, name: true, features: true } }, gym: { select: { meta: true } } },
   });
+  // partners' demo gyms show every feature with no limits, whatever plan they sit on
+  const demo = (sub?.gym.meta as { demo?: boolean } | null)?.demo === true;
   return sub
     ? {
-        ...normalizePlanFeatures(sub.plan.features),
+        ...(demo ? demoFeatures() : normalizePlanFeatures(sub.plan.features)),
         planId: sub.plan.id,
         planName: sub.plan.name,
         subscriptionStatus: sub.status as 'ACTIVE' | 'TRIAL' | 'PAST_DUE',
       }
     : null;
 };
+
+/** Everything on, top analytics, no limits (demo gyms only). */
+export function demoFeatures(): PlanFeatureSet {
+  return { enabledFeatures: Object.fromEntries(VALID_FEATURE_KEYS.map((k) => [k, true])) as Record<FeatureKey, boolean>, analyticsLevel: 'advanced', limits: {} };
+}
 
 let loader: EntitlementsLoader = loadFromDatabase;
 

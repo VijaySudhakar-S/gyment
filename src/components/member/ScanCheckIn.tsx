@@ -1,9 +1,12 @@
 'use client';
 
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Camera, Loader2, X } from 'lucide-react';
 import { memberAppApi } from '@/lib/api/member/memberApp.api';
+import { demoPass } from '@/lib/demo/client';
+
+const noop = () => () => {};
 
 type Scanner = { isScanning?: boolean; stop: () => Promise<void>; clear: () => void | Promise<void> };
 
@@ -16,6 +19,7 @@ export function ScanCheckIn({ open, onClose, onDone }: { open: boolean; onClose:
   const busy = useRef(false);
   const [state, setState] = useState<'starting' | 'scanning' | 'checking' | 'error'>('starting');
   const [error, setError] = useState<string | null>(null);
+  const isDemo = useSyncExternalStore(noop, () => Boolean(demoPass.gymId()), () => false);
 
   const stop = useCallback(async () => {
     const s = scanner.current;
@@ -113,8 +117,13 @@ export function ScanCheckIn({ open, onClose, onDone }: { open: boolean; onClose:
                 <span className="text-[14px]">{state === 'checking' ? 'Checking you in…' : 'Opening camera…'}</span>
               </div>
             )}
+            {isDemo && state !== 'checking' && (
+              <button type="button" onClick={() => void onCode('demo')} className="absolute z-30 left-1/2 -translate-x-1/2 bottom-[calc(env(safe-area-inset-bottom)+28px)] h-11 px-5 rounded-full bg-white text-[#1f8954] text-[14px] font-semibold shadow-lg cursor-pointer">
+                Demo: check in without scanning
+              </button>
+            )}
             {state === 'error' && (
-              <div className="absolute inset-x-6 bottom-10 rounded-3xl bg-white dark:bg-[#11201a] p-5 text-center">
+              <div className="absolute inset-x-6 bottom-24 rounded-3xl bg-white dark:bg-[#11201a] p-5 text-center">
                 <p className="m-0 text-[14.5px] font-semibold text-gyment-text">{error}</p>
                 <button type="button" onClick={start} className="mt-4 h-11 px-5 rounded-full bg-primary text-white text-[14px] font-semibold inline-flex items-center gap-2 cursor-pointer">
                   <Camera className="w-4 h-4" /> Try again

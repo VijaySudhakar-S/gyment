@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { App } from 'antd';
-import { AlertCircle, CalendarClock, NotebookPen, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { AlertCircle, CalendarClock, MonitorPlay, NotebookPen, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { Empty, MHeader, Rise, Stagger, fmtDay, istDay } from '@/components/member/MemberKit';
 import { dealerApi } from '@/lib/api/dealer/dealer.api';
 import type { DealerLeadRow, DealerLeadStatusT } from '@/types/dealer';
@@ -119,6 +119,7 @@ export default function DealerLeadsPage() {
                     <div className="flex items-center gap-2">
                       <span className="text-[14.5px] font-semibold text-gyment-text truncate">{l.gymName}</span>
                       <span className={`shrink-0 h-6 px-2 rounded-full text-[11px] font-semibold inline-flex items-center ${look(l.status).cls}`}>{look(l.status).label}</span>
+                      {l.note?.includes('Saw the demo') && <span className="shrink-0 h-6 px-2 rounded-full bg-sky-500/10 text-sky-700 dark:text-sky-400 text-[11px] font-semibold inline-flex items-center gap-1"><MonitorPlay className="w-3 h-3" /> Saw demo</span>}
                     </div>
                     <div className="text-[12.5px] text-gyment-muted truncate">{[l.ownerName, l.area].filter(Boolean).join(' · ') || '—'}</div>
                     {l.followUpOn && l.status === 'FOLLOW_UP' && (

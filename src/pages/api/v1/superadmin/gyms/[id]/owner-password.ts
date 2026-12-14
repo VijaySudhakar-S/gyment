@@ -5,6 +5,7 @@ import { adminDB } from '@loaders/prisma';
 import { hashPassword } from '@helpers/index';
 import LoggerInstance from '@loaders/logger';
 import { passwordProblem } from '@/lib/auth/password';
+import { DEMO_GYM_LOCKED, isDemoGym } from '@/lib/demo/ids';
 
 
 /** Readable generated password, e.g. Kp7mQx2vRt (no look-alike characters). */
@@ -41,6 +42,7 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
 
     if (req.method === 'GET') return res.status(200).json({ status: true, data: info });
 
+    if (req.method === 'POST' && (await isDemoGym(gymId))) return res.status(409).json({ status: false, message: DEMO_GYM_LOCKED });
     if (req.method === 'POST') {
       const mode = req.body?.mode === 'set' ? 'set' : 'generate';
       let password: string;

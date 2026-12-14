@@ -46,6 +46,15 @@ ok(/dealer\?\.status !== 'ACTIVE'|d\?\.status !== 'ACTIVE'/.test(read('lib/demo/
 ok(/resetAllDemoGyms/.test(read('pages/api/v1/cron/expire-subscriptions.ts')), 'demo gyms reset every night');
 ok(/member\\\/me\\\/\(pin\|switch\)/.test(read('lib/auth/memberAuth.ts')), 'demo member PIN stays locked');
 ok(/DROP SCHEMA IF EXISTS/.test(demo), 'a failed demo gym is cleaned up');
+// demo gyms: every feature, not customers, safe to share
+ok(/demo \? demoFeatures\(\)/.test(read('lib/auth/entitlements.ts')), 'demo gyms get every feature, no limits');
+ok(/scope !== 'full'/.test(read('pages/api/v1/demo/reset.ts')) && /scope !== 'full'/.test(read('pages/api/v1/demo/share.ts')), 'a shared (view) link cannot reset or re-share');
+ok(/VIEW_TTL = '24h'/.test(demo), 'shared demo links expire in 24 hours');
+ok(/#p=/.test(read('pages/api/v1/demo/share.ts')), 'shared pass stays out of server logs (#hash)');
+for (const f of ['lib/billing/revenue.ts', 'pages/api/v1/superadmin/gyms/index.ts', 'pages/api/v1/superadmin/subscriptions/index.ts', 'pages/api/v1/superadmin/reports/index.ts', 'pages/api/v1/superadmin/dashboard/index.ts']) ok(/demoGymIds\(\)/.test(read(f)), `demo gyms left out: ${f}`);
+ok(/isDemoGym\(id\)/.test(read('pages/api/v1/superadmin/gyms/[id].ts')), 'super admin cannot edit a demo gym as a customer');
+ok(/demoTap && |!demoTap/.test(read('pages/api/v1/member/attendance/checkin.ts')) && /req\.member\.demo/.test(read('pages/api/v1/member/attendance/checkin.ts')), 'tap check-in only for demo members');
+ok(/backupRealLogins\(\)/.test(read('lib/demo/client.ts')), 'a real login on the same phone is kept');
 ok(/price: 0/.test(demo) && /waivedReason: 'Demo gym'/.test(demo), 'demo gym is never billed');
 console.log(`${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

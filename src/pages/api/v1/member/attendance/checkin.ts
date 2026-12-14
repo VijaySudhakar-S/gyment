@@ -19,7 +19,9 @@ async function handler(req: MemberAuthRequest, res: NextApiResponse) {
     if (!qrToken || typeof qrToken !== 'string') {
       return res.status(400).json({ status: false, message: 'Scan the QR code at your gym entrance to check in.' });
     }
-    if (!verifyGymQrToken(qrToken, req.member.gymId)) {
+    // demo: the person showing it can't scan a QR on the same phone
+    const demoTap = req.member.demo && qrToken === 'demo';
+    if (!demoTap && !verifyGymQrToken(qrToken, req.member.gymId)) {
       return res.status(400).json({ status: false, message: "This QR code isn't for your gym. Please scan the code at your gym's entrance." });
     }
 

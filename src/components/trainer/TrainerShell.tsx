@@ -53,6 +53,11 @@ export function TrainerShell({ children }: { children: React.ReactNode }) {
 }
 
 const signOut = (router: ReturnType<typeof useRouter>) => {
+  // demo: back to the demo logins (there's no password to sign in again)
+  if (tokenStorage.getUser<{ demo?: boolean }>()?.demo) {
+    router.push('/demo/roles');
+    return;
+  }
   tokenStorage.clearSession();
   router.replace('/login');
 };

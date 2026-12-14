@@ -12,6 +12,7 @@ import { normalizePlanFeatures } from '@/constants/planFeatures';
 import { clearEntitlementsCache } from '@/lib/auth/entitlements';
 import { gymCodeFrom, schemaNameFor } from '@/lib/gyms/validate';
 import { DEMO_MEMBER_PHONE, seedDemoGym, wipeTenant } from './seed';
+import { clearDemoGymIds } from './ids';
 import type { DemoRole, DemoGymRow, DemoSession } from '@/types/demo';
 
 const DAY = 86_400_000;
@@ -107,6 +108,7 @@ export async function createDemoGym(opts: { dealerId: string | null; gymName?: s
     .create({ data: { type: 'CREATE', action: 'Demo gym created', details: `${plan.name} plan · sample data${opts.dealerId ? ' · partner demo' : ''}`, entityType: 'Gym', entityId: created.gym.id, gymId: created.gym.id, actorAdminId: opts.actor ?? null } })
     .catch(() => undefined);
   clearEntitlementsCache();
+  clearDemoGymIds();
   return created.gym;
 }
 
@@ -178,35 +180,53 @@ export async function deleteDemoGym(gymId: string, actor: string | null) {
   const g = await loadDemoGym(gymId);
   const links = await adminDB.gymUser.findMany({ where: { gymId }, select: { userId: true } });
   await dropDemoGym(g.id, g.schemaName, links.map((l) => l.userId));
+  clearDemoGymIds();
   await adminDB.auditLog.create({ data: { type: 'DELETE', action: 'Demo gym deleted', details: g.name, entityType: 'Gym', entityId: g.id, actorAdminId: actor } }).catch(() => undefined);
 }
 
 export async function listDemoGyms(): Promise<DemoGymRow[]> {
   const gyms = await adminDB.gym.findMany({ where: { meta: { path: ['demo'], equals: true } }, orderBy: { createdAt: 'desc' }, select: { id: true, name: true, createdAt: true, meta: true, schemaName: true } });
   const dealerIds = gyms.map((g) => metaOf(g.meta)?.dealerId).filter((x): x is string => !!x);
-  const dealers = dealerIds.length ? await adminDB.dealer.findMany({ where: { id: { in: dealerIds } }, select: { id: true, name: true, code: true } }) : [];
+  const [dealers, shown, signups] = dealerIds.length
+    ? await Promise.all([
+        adminDB.dealer.findMany({ where: { id: { in: dealerIds } }, select: { id: true, name: true, code: true } }),
+        // a lead is saved (or marked) every time a partner opens the demo for a gym
+        adminDB.dealerLead.groupBy({ by: ['dealerId'], where: { dealerId: { in: dealerIds }, note: { contains: DEMO_SEEN } }, _count: { _all: true } }),
+        adminDB.dealerGym.groupBy({ by: ['dealerId'], where: { dealerId: { in: dealerIds } }, _count: { _all: true } }),
+      ])
+    : [[], [], []];
   return gyms.map((g) => {
     const m = metaOf(g.meta)!;
     const d = dealers.find((x) => x.id === m.dealerId);
-    return { id: g.id, name: g.name, createdAt: g.createdAt.toISOString(), resetAt: m.resetAt ?? null, partner: d ? { id: d.id, name: d.name, code: d.code } : null };
+    const demos = shown.find((x) => x.dealerId === m.dealerId)?._count._all ?? 0;
+    const joined = signups.find((x) => x.dealerId === m.dealerId)?._count._all ?? 0;
+    return { id: g.id, name: g.name, createdAt: g.createdAt.toISOString(), resetAt: m.resetAt ?? null, partner: d ? { id: d.id, name: d.name, code: d.code } : null, demosShown: demos, signups: joined };
   });
 }
+
+/** Written in a partner's lead note when they open the demo for that gym. */
+export const DEMO_SEEN = 'Saw the demo';
 
 /* ───────── sessions ───────── */
 
 const PASS_TTL = '12h';
+const VIEW_TTL = '24h';
+export type DemoScope = 'full' | 'view';
 
-/** A demo pass lets the person showing the demo switch logins and reset — for this gym only. */
-export function signDemoPass(gymId: string, dealerId: string | null) {
-  return jwt.sign({ typ: 'demo_pass', gymId, dealerId }, config.adminkeys.private_key, { algorithm: 'RS256', expiresIn: PASS_TTL });
+/**
+ * A demo pass opens one demo gym. "full" (the partner): switch logins, reset, share.
+ * "view" (a link the partner sends the owner): switch logins only, for 24 hours.
+ */
+export function signDemoPass(gymId: string, dealerId: string | null, scope: DemoScope = 'full') {
+  return jwt.sign({ typ: 'demo_pass', gymId, dealerId, scope }, config.adminkeys.private_key, { algorithm: 'RS256', expiresIn: scope === 'view' ? VIEW_TTL : PASS_TTL });
 }
 
-export function verifyDemoPass(pass: unknown): { gymId: string; dealerId: string | null } {
+export function verifyDemoPass(pass: unknown): { gymId: string; dealerId: string | null; scope: DemoScope } {
   if (typeof pass !== 'string' || pass.length > 4000) throw new DemoError('This demo has ended. Open it again from the partner app.', 401, 'DEMO_EXPIRED');
   try {
-    const d = jwt.verify(pass, config.adminkeys.public_key, { algorithms: ['RS256'] }) as { typ?: string; gymId?: string; dealerId?: string | null };
+    const d = jwt.verify(pass, config.adminkeys.public_key, { algorithms: ['RS256'] }) as { typ?: string; gymId?: string; dealerId?: string | null; scope?: string };
     if (d.typ !== 'demo_pass' || !d.gymId) throw new Error('bad');
-    return { gymId: d.gymId, dealerId: d.dealerId ?? null };
+    return { gymId: d.gymId, dealerId: d.dealerId ?? null, scope: d.scope === 'view' ? 'view' : 'full' };
   } catch {
     throw new DemoError('This demo has ended. Open it again from the partner app.', 401, 'DEMO_EXPIRED');
   }
@@ -244,15 +264,19 @@ export async function demoRoleSession(gymId: string, role: DemoRole): Promise<De
   };
 }
 
-/** Who the four demo logins are (for the switch page). */
-export async function demoInfo(gymId: string) {
+/** Who the four demo logins are (for the switch page), and the details "Start free trial" carries. */
+export async function demoInfo(gymId: string, scope: DemoScope) {
   const g = await loadDemoGym(gymId);
+  const dealer = g.meta.dealerId ? await adminDB.dealer.findUnique({ where: { id: g.meta.dealerId }, select: { code: true, status: true } }) : null;
+  const lead = g.meta.dealerId ? await adminDB.dealerLead.findFirst({ where: { dealerId: g.meta.dealerId, gymName: { equals: g.name, mode: 'insensitive' } }, orderBy: { updatedAt: 'desc' }, select: { ownerName: true, phone: true } }) : null;
   const links = await adminDB.gymUser.findMany({ where: { gymId }, select: { role: true, user: { select: { name: true } } } });
   const nameOf = (r: string) => links.find((l) => l.role === r)?.user.name ?? '';
   const m = await getDBConnection(g.schemaName).member.findUnique({ where: { phone: DEMO_MEMBER_PHONE }, select: { firstName: true, lastName: true } });
   return {
     gymName: g.name,
+    scope,
     resetAt: g.meta.resetAt ?? null,
+    trial: { ref: dealer?.status === 'ACTIVE' ? dealer.code : null, ownerName: lead?.ownerName ?? null, phone: lead?.phone ?? null },
     people: { GYM_ADMIN: nameOf('GYM_ADMIN'), FRONT_DESK: nameOf('RECEPTIONIST'), TRAINER: nameOf('TRAINER'), MEMBER: m ? `${m.firstName} ${m.lastName}`.trim() : '' },
   };
 }

@@ -9,6 +9,7 @@
  */
 import { adminDB } from '@/lib/db/prisma';
 import { istDay } from './rules';
+import { demoGymIds } from '@/lib/demo/ids';
 
 const db = adminDB as any;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -33,22 +34,25 @@ export async function revenueSnapshot(now = new Date()) {
   const thirtyDaysAgo = new Date(now.getTime() - 30 * 86_400_000);
   const sixMonthsAgo = istMonthStart(-5, now).at;
 
+  // partners' demo gyms are not customers
+  const demo = await demoGymIds();
+  const notDemo = { gymId: { notIn: demo } };
   const [running, collectedAgg, unpaidAgg, recentPayments, cancelled30, new30, plans] = await Promise.all([
     db.gymSubscription.findMany({
-      where: { status: { in: ['ACTIVE', 'PAST_DUE'] }, startDate: { lte: now } },
+      where: { status: { in: ['ACTIVE', 'PAST_DUE'] }, startDate: { lte: now }, ...notDemo },
       include: { plan: true },
       orderBy: { startDate: 'desc' },
     }),
     db.subscriptionPayment.aggregate({ where: { status: 'CAPTURED' }, _sum: { amount: true } }),
     db.gymSubscription.aggregate({
-      where: { paymentStatus: { in: ['PENDING', 'PARTIAL'] }, status: { not: 'CANCELLED' } },
+      where: { paymentStatus: { in: ['PENDING', 'PARTIAL'] }, status: { not: 'CANCELLED' }, ...notDemo },
       _sum: { price: true, amountPaid: true },
     }),
     db.subscriptionPayment.findMany({ where: { status: 'CAPTURED', paidAt: { gte: sixMonthsAgo } }, select: { amount: true, paidAt: true } }),
     db.gymSubscription.count({
-      where: { status: 'CANCELLED', updatedAt: { gte: thirtyDaysAgo }, OR: [{ notes: null }, { NOT: { notes: { contains: UPGRADED_TO_NOTE } } }] },
+      where: { status: 'CANCELLED', updatedAt: { gte: thirtyDaysAgo }, ...notDemo, OR: [{ notes: null }, { NOT: { notes: { contains: UPGRADED_TO_NOTE } } }] },
     }),
-    db.gym.count({ where: { createdAt: { gte: thirtyDaysAgo } } }),
+    db.gym.count({ where: { createdAt: { gte: thirtyDaysAgo }, id: { notIn: demo } } }),
     db.plan.findMany({ orderBy: [{ sortOrder: 'asc' }, { monthlyPrice: 'asc' }] }),
   ]);
 
