@@ -1,10 +1,10 @@
 /** Dealer app data. Every query is scoped to the signed-in dealer. */
 import { adminDB } from '@/lib/db/prisma';
-import { generateLoginToken } from '@/lib/auth/jwt';
 import config from '@/lib/config';
 import { normalizePhone } from '@/lib/gyms/validate';
 import { DealerError } from './auth';
-import { seedDemoExtras } from './demo';
+import { createDemoGym, demoRoleSession, findDemoGym, renameDemoGym, signDemoPass } from '@/lib/demo/gyms';
+import type { DemoOpenResult } from '@/types/demo';
 import { getDealerSettings, payingGymsCount } from './commission';
 import { levelFor } from './rules';
 import type {
@@ -116,7 +116,7 @@ export async function dealerHome(dealerId: string): Promise<DealerHome> {
     attention: attention.slice(0, 5),
     recent: recent.map(toCommissionRow),
     hasUpi: Boolean(d.upiId),
-    demo: Boolean(s.demoGymId),
+    demo: true,
   };
 }
 
@@ -226,28 +226,36 @@ export async function deleteLead(dealerId: string, id: string) {
   return { id };
 }
 
-/* ───────── demo gym (read-only owner view) ───────── */
+/* ───────── demo gym (the partner's own, shown under the client's name) ───────── */
 
-export async function demoSession() {
-  const s = await getDealerSettings();
-  if (!s.demoGymId) throw new DealerError('The demo isn’t set up yet. Please ask the Gyment team.', 404, null, 'NO_DEMO');
-  const owner = await adminDB.gymUser.findFirst({
-    where: { gymId: s.demoGymId, role: 'GYM_ADMIN', status: 'ACTIVE', user: { status: 'ACTIVE' } },
-    orderBy: { isPrimary: 'desc' },
-    select: { user: { select: { id: true, email: true, name: true, phone: true } }, gym: { select: { id: true, name: true, code: true, status: true } } },
-  });
-  if (!owner || owner.gym.status === 'SUSPENDED' || owner.gym.status === 'INACTIVE') throw new DealerError('The demo gym isn’t available right now.', 404, null, 'NO_DEMO');
-  // safety: the demo login must belong to the demo gym only, so no real gym can be seen through it
-  const otherGyms = await adminDB.gymUser.count({ where: { userId: owner.user.id, gymId: { not: owner.gym.id }, status: 'ACTIVE' } });
-  if (otherGyms > 0) throw new DealerError('The demo isn’t set up correctly yet. Please ask the Gyment team.', 409, null, 'NO_DEMO');
-  // demo gyms made by the button get the full sample set (older ones are filled now)
-  const g = await adminDB.gym.findUnique({ where: { id: owner.gym.id }, select: { schemaName: true, meta: true } });
-  if (g && (g.meta as { demo?: boolean } | null)?.demo) await seedDemoExtras(g.schemaName).catch((e) => console.error('Demo extras:', e));
-  // demo: true → the gym API refuses every change (see withGymAuth)
-  const t = generateLoginToken({ id: owner.user.id, email: owner.user.email, name: owner.user.name, domain: owner.gym.id, role: 'GYM_ADMIN', demo: true });
-  return {
-    token: t.token,
-    refreshtoken: t.refreshtoken,
-    user: { id: owner.user.id, email: owner.user.email, name: owner.user.name, phone: owner.user.phone, role: 'GYM_ADMIN', gymId: owner.gym.id, gymName: owner.gym.name, gymCode: owner.gym.code, status: 'ACTIVE', demo: true },
-  };
+/**
+ * Opens the partner's demo gym under the client's gym name. The first time, the demo gym is
+ * created (takes a few seconds). The visit is saved as a lead so the partner can follow up.
+ */
+export async function openDemo(dealerId: string, body: Record<string, unknown>): Promise<DemoOpenResult> {
+  const gymName = String(body.gymName ?? '').replace(/\s+/g, ' ').trim().slice(0, 60);
+  if (gymName.length < 2) throw new DealerError('Enter the gym’s name.', 400, 'gymName');
+  const ownerName = String(body.ownerName ?? '').replace(/\s+/g, ' ').trim().slice(0, 60);
+  const rawPhone = String(body.phone ?? '').trim();
+  const phone = rawPhone ? normalizePhone(rawPhone) : null;
+  if (rawPhone && !phone) throw new DealerError('Enter a valid 10-digit mobile number, or leave it empty.', 400, 'phone');
+
+  let gym = await findDemoGym(dealerId);
+  if (!gym) {
+    const g = await createDemoGym({ dealerId, gymName, ownerName });
+    gym = { id: g.id, name: g.name, schemaName: g.schemaName, status: g.status, meta: g.meta };
+  } else {
+    await renameDemoGym(gym.id, { gymName, ownerName: ownerName || 'Owner' });
+  }
+
+  // remember the visit (one lead per gym name)
+  const lead = await adminDB.dealerLead.findFirst({ where: { dealerId, gymName: { equals: gymName, mode: 'insensitive' } }, select: { id: true, note: true } });
+  const seen = `Saw the demo on ${new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' })}`;
+  if (lead) {
+    await adminDB.dealerLead.update({ where: { id: lead.id }, data: { ...(ownerName ? { ownerName } : {}), ...(phone ? { phone } : {}), note: lead.note?.includes(seen) ? lead.note : [seen, lead.note].filter(Boolean).join('\n').slice(0, 2000) } });
+  } else {
+    await adminDB.dealerLead.create({ data: { dealerId, gymName, ownerName: ownerName || null, phone, status: 'VISITED', note: seen } });
+  }
+
+  return { pass: signDemoPass(gym.id, dealerId), gymName, session: await demoRoleSession(gym.id, 'GYM_ADMIN') };
 }

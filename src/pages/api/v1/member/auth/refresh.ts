@@ -16,7 +16,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   }
   if (d.role !== 'MEMBER' || !d.id || !d.domain) return res.status(401).json({ status: false, message: 'Please sign in again.' });
   try {
-    return okJson(res, await refreshMember({ id: d.id, domain: d.domain }));
+    return okJson(res, await refreshMember({ id: d.id, domain: d.domain, demo: d.demo === true }));
   } catch (e) {
     return sendMemberError(res, e, 'Please sign in again.');
   }

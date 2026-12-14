@@ -9,17 +9,18 @@ import { Topbar } from '@/components/super-admin/header/Topbar';
 import { dashItem, dashStagger } from '@/components/shared/DashboardKit';
 import { useApi } from '@/hooks/useApi';
 import { dealersApi } from '@/lib/api/superadmin/dealers.api';
+import { DemoGyms } from '@/components/super-admin/dealers/DemoGyms';
 import { PayModal, StatusPill, Tabs, WhatsAppIcon, inr, tdsHint, waPartner } from '@/components/super-admin/dealers/DealerKit';
 import type { DealerSettings, DealerStatusT, PayoutDue } from '@/types/dealer';
 
-type Tab = 'partners' | 'payouts' | 'report' | 'settings';
+type Tab = 'partners' | 'payouts' | 'report' | 'demos' | 'settings';
 
 /** Partner (dealer) program: applications, partners, monthly payouts and the rules. */
 export default function DealersPage() {
   const [tab, setTab] = useState<Tab>('partners');
   useEffect(() => {
     const t = new URLSearchParams(window.location.search).get('tab') as Tab | null;
-    if (t && ['partners', 'payouts', 'report', 'settings'].includes(t)) setTimeout(() => setTab(t), 0);
+    if (t && ['partners', 'payouts', 'report', 'demos', 'settings'].includes(t)) setTimeout(() => setTab(t), 0);
   }, []);
   return (
     <>
@@ -42,12 +43,13 @@ export default function DealersPage() {
               { value: 'partners', label: <span className="inline-flex items-center gap-2"><Users className="w-4 h-4" /> Partners</span> },
               { value: 'payouts', label: <span className="inline-flex items-center gap-2"><BadgeIndianRupee className="w-4 h-4" /> Payouts due</span> },
               { value: 'report', label: <span className="inline-flex items-center gap-2"><BarChart3 className="w-4 h-4" /> Report</span> },
+              { value: 'demos', label: <span className="inline-flex items-center gap-2"><MonitorPlay className="w-4 h-4" /> Demo gyms</span> },
               { value: 'settings', label: <span className="inline-flex items-center gap-2"><Settings2 className="w-4 h-4" /> Program rules</span> },
             ]}
           />
         </motion.div>
         <motion.div variants={dashItem}>
-          {tab === 'partners' ? <Partners /> : tab === 'payouts' ? <Payouts /> : tab === 'report' ? <Report /> : <Rules />}
+          {tab === 'partners' ? <Partners /> : tab === 'payouts' ? <Payouts /> : tab === 'report' ? <Report /> : tab === 'demos' ? <DemoGyms /> : <Rules />}
         </motion.div>
       </motion.main>
     </>
@@ -286,17 +288,6 @@ function Rules() {
         {field({ k: 'holdDays', label: 'Waiting period', suffix: 'days', hint: 'Commission becomes payable after this, in case the gym asks for a refund.' })}
         {field({ k: 'minPayout', label: 'Minimum payout', suffix: '₹', hint: 'Smaller amounts carry over to next month.' })}
       </section>
-      <section>
-        <label className="block">
-          <span className="text-[13px] font-medium text-gyment-text">Demo gym</span>
-          <select className={`${input()} mt-1`} value={s.demoGymId ?? ''} onChange={(e) => setS({ ...s, demoGymId: e.target.value || null })}>
-            <option value="">No demo</option>
-            {data.gyms.map((g) => <option key={g.id} value={g.id}>{g.name}{g.city ? ` · ${g.city}` : ''}</option>)}
-          </select>
-          <span className="block mt-1 text-[12px] text-gyment-muted">Partners open this gym read-only to show owners. Never pick a real customer’s gym.</span>
-        </label>
-        {!s.demoGymId && <DemoGymButton onCreated={() => { reload(); message.info('Set as the demo gym — partners can use “Show the demo” now.'); }} />}
-      </section>
       <div className="rounded-2xl bg-primary/[0.07] p-3 text-[13px] text-gyment-text">Example: a gym paying ₹1,000/month earns a Starter partner <b>₹{example}</b> every month{s.bonus ? <>, plus <b>₹{s.bonus}</b> on its first payment</> : null}.</div>
       {err && <p role="alert" className="m-0 text-[13px] text-red-600">{err.text}</p>}
       <div className="flex justify-end">
@@ -381,32 +372,3 @@ function Report() {
   );
 }
 
-/** One click: a demo gym with sample data and its own login, set as the demo. */
-function DemoGymButton({ onCreated }: { onCreated: (id: string) => void }) {
-  const { message, modal } = App.useApp();
-  const [busy, setBusy] = useState(false);
-  const create = () =>
-    modal.confirm({
-      title: 'Create the demo gym?',
-      content: 'A new gym “Gyment Demo Gym” with sample members, plans, payments and check-ins, and its own login. Partners open it read-only. It takes a few seconds.',
-      okText: 'Create demo gym',
-      centered: true,
-      onOk: async () => {
-        setBusy(true);
-        try {
-          const r = await dealersApi.createDemoGym();
-          if (r.data) onCreated(r.data.gymId);
-          message.success('Demo gym is ready');
-        } catch (e) {
-          message.error((e as Error).message);
-        } finally {
-          setBusy(false);
-        }
-      },
-    });
-  return (
-    <button type="button" onClick={create} disabled={busy} className="mt-2 h-10 px-4 rounded-xl bg-primary/10 text-primary-dark dark:text-primary text-[13.5px] font-semibold inline-flex items-center gap-2 cursor-pointer disabled:opacity-60">
-      {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <MonitorPlay className="w-4 h-4" />} Create a demo gym with sample data
-    </button>
-  );
-}

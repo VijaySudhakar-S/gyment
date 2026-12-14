@@ -1,0 +1,17 @@
+/** POST /api/v1/demo/switch { pass, role } → sign in as the demo gym's owner / front desk / trainer / member. */
+import type { NextApiRequest, NextApiResponse } from 'next';
+import { DemoError, demoRoleSession } from '@/lib/demo/gyms';
+import { gymFromPass, sendDemoError } from '@/lib/demo/http';
+import { DEMO_ROLES, type DemoRole } from '@/types/demo';
+
+export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+  if (req.method !== 'POST') return res.status(405).json({ status: false, message: 'Method Not Allowed' });
+  try {
+    const gymId = await gymFromPass(req.body?.pass);
+    const role = req.body?.role as DemoRole;
+    if (!DEMO_ROLES.includes(role)) throw new DemoError('Pick a login to open.', 400);
+    return res.status(200).json({ status: true, message: 'ok', data: await demoRoleSession(gymId, role) });
+  } catch (e) {
+    return sendDemoError(res, e, 'Could not switch. Please try again.');
+  }
+}

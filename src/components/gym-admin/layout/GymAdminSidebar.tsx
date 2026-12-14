@@ -3,6 +3,7 @@
 import type { StoredUser } from '@/types/user';
 import React, { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
+import { MonitorPlay } from 'lucide-react';
 import { useGymAdmin } from '@/context/GymAdminContext';
 import { tokenStorage } from '@/lib/auth/tokenStorage';
 import { getInitials } from '@/utils/gymAdminHelpers';
@@ -49,7 +50,11 @@ export const GymAdminSidebar: React.FC = () => {
   return (
     <AppSidebar
       portalId="gym-admin"
-      sections={GYM_ADMIN_NAV.map((sec) => ({ ...sec, items: sec.items.filter((i) => allowed(i.href) && routeAllowed(i.href, role, perm)) })).filter((sec) => sec.items.length > 0)}
+      sections={[
+        ...GYM_ADMIN_NAV.map((sec) => ({ ...sec, items: sec.items.filter((i) => allowed(i.href) && routeAllowed(i.href, role, perm)) })).filter((sec) => sec.items.length > 0),
+        // demo only: open the other logins (front desk, trainer, member)
+        ...((user as { demo?: boolean } | null)?.demo ? [{ items: [{ label: 'Demo logins', href: '/demo/roles', icon: MonitorPlay }] }] : []),
+      ]}
       isActive={(href) => isGymAdminRouteActive(pathname, href)}
       collapsed={isSidebarCollapsed}
       onToggleCollapsed={toggleSidebar}

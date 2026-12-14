@@ -10,6 +10,7 @@ import { useTheme } from '@/context/ThemeContext';
 import { useInstallApp } from '@/hooks/useInstallApp';
 import { AppBackdrop } from '@/components/layout/AppBackdrop';
 import { tokenStorage } from '@/lib/auth/tokenStorage';
+import { DemoSwitchPill } from '@/components/demo/DemoSwitchPill';
 import { TrainerProvider, useTrainer } from '@/context/TrainerContext';
 import { Avatar } from './TrainerKit';
 import { InstallSheet } from '@/components/pwa/InstallSheet';
@@ -45,6 +46,7 @@ export function TrainerShell({ children }: { children: React.ReactNode }) {
       <div className="relative min-h-dvh bg-gyment-bg text-gyment-text">
         <AppBackdrop />
         <Gate>{children}</Gate>
+        <DemoSwitchPill app="staff" />
       </div>
     </TrainerProvider>
   );

@@ -24,7 +24,6 @@ export const dealersApi = {
     (await apiClient.patch<ApiResponse<{ ok: boolean }>>(`/api/v1/superadmin/dealers/${id}`, body)).data,
   payoutSlip: (id: string) => get<DealerPayoutSlip>('/api/v1/superadmin/dealers/payout-slip', { id }),
   report: () => get<DealerPartnerReport>('/api/v1/superadmin/dealers/report'),
-  createDemoGym: async () => (await apiClient.post<ApiResponse<{ gymId: string; name: string }>>('/api/v1/superadmin/dealers/demo-gym')).data,
   /** downloads the payouts CSV (from / to as YYYY-MM-DD, both optional) */
   exportPayouts: async (from?: string, to?: string) => {
     const qs = new URLSearchParams({ ...(from ? { from } : {}), ...(to ? { to } : {}) });

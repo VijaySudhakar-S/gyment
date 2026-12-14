@@ -1,5 +1,6 @@
 'use client';
 
+import { DemoSwitchPill } from '@/components/demo/DemoSwitchPill';
 import React, { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -26,6 +27,7 @@ export function MemberShell({ children }: { children: React.ReactNode }) {
   return (
     <MemberAppProvider>
       <Frame>{children}</Frame>
+      <DemoSwitchPill app="member" />
     </MemberAppProvider>
   );
 }

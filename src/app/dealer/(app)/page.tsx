@@ -5,11 +5,11 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { App } from 'antd';
-import { AlertCircle, Award, CalendarDays, CheckCircle2, ChevronRight, Copy, Crown, Hourglass, Loader2, Medal, MonitorPlay, Share2, Wallet } from 'lucide-react';
+import { AlertCircle, Award, CalendarDays, CheckCircle2, ChevronRight, Copy, Crown, Hourglass, Medal, MonitorPlay, Share2, Wallet } from 'lucide-react';
 import { WhatsAppIcon } from '@/components/shared/WhatsAppIcon';
 import { Empty, Rise, Stagger, fmtDay } from '@/components/member/MemberKit';
 import { COMMISSION_LOOK, MintBanner, inr, useDealer } from '@/components/dealer/DealerShell';
-import { dealerApi } from '@/lib/api/dealer/dealer.api';
+import { DemoSheet } from '@/components/dealer/DemoSheet';
 import type { DealerHome } from '@/types/dealer';
 
 const shareText = (h: DealerHome) =>
@@ -160,7 +160,7 @@ function Level({ h }: { h: DealerHome }) {
 /** Ticket-style partner code with the link and the main share actions. */
 function Share({ h }: { h: DealerHome }) {
   const { message } = App.useApp();
-  const [opening, setOpening] = useState(false);
+  const [demoOpen, setDemoOpen] = useState(false);
   const copy = async (what: 'code' | 'link') => {
     try {
       await navigator.clipboard.writeText(what === 'code' ? h.code : h.link);
@@ -172,17 +172,6 @@ function Share({ h }: { h: DealerHome }) {
   const nativeShare = async () => {
     if (navigator.share) await navigator.share({ title: 'Gyment', text: shareText(h), url: h.link }).catch(() => undefined);
     else await copy('link');
-  };
-  const demo = async () => {
-    setOpening(true);
-    try {
-      const s = await dealerApi.demo();
-      window.open(`/demo#s=${encodeURIComponent(JSON.stringify(s))}`, '_blank', 'noopener');
-    } catch (e) {
-      message.error((e as Error).message);
-    } finally {
-      setOpening(false);
-    }
   };
   return (
     <section>
@@ -218,15 +207,16 @@ function Share({ h }: { h: DealerHome }) {
         </button>
       </div>
       {h.demo && (
-        <button type="button" onClick={demo} disabled={opening} className="mt-2 w-full flex items-center gap-3 rounded-2xl bg-white dark:bg-white/[0.05] border border-gyment-text/[0.06] px-4 py-3 text-left cursor-pointer disabled:opacity-70">
-          <span className="w-10 h-10 rounded-xl bg-primary/10 text-primary-dark dark:text-primary flex items-center justify-center">{opening ? <Loader2 className="w-5 h-5 animate-spin" /> : <MonitorPlay className="w-5 h-5" />}</span>
+        <button type="button" onClick={() => setDemoOpen(true)} className="mt-2 w-full flex items-center gap-3 rounded-2xl bg-white dark:bg-white/[0.05] border border-gyment-text/[0.06] px-4 py-3 text-left cursor-pointer disabled:opacity-70">
+          <span className="w-10 h-10 rounded-xl bg-primary/10 text-primary-dark dark:text-primary flex items-center justify-center"><MonitorPlay className="w-5 h-5" /></span>
           <span className="flex-1">
             <span className="block text-[14px] font-semibold text-gyment-text">Show the demo</span>
-            <span className="block text-[12px] text-gyment-muted">Open a sample gym to show an owner</span>
+            <span className="block text-[12px] text-gyment-muted">Open a demo with the owner’s gym name on it</span>
           </span>
           <ChevronRight className="w-4 h-4 text-gyment-muted" />
         </button>
       )}
+      <DemoSheet open={demoOpen} onClose={() => setDemoOpen(false)} />
     </section>
   );
 }

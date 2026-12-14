@@ -41,6 +41,10 @@ export function withMemberAuth(handler: Handler, options: { feature?: FeatureKey
       if (decoded?.role !== 'MEMBER' || !decoded.id || !decoded.domain) {
         return res.status(401).json({ status: false, message: 'Please sign in with your member account.' });
       }
+      // demo member: the PIN and gym switching stay as they are
+      if (decoded.demo === true && req.method !== 'GET' && /\/api\/v1\/member\/me\/(pin|switch)/.test(req.url || '')) {
+        return res.status(403).json({ status: false, code: 'DEMO_LOCKED', message: 'This can’t be changed in the demo.' });
+      }
 
       const gym = await adminDB.gym.findUnique({
         where: { id: decoded.domain },

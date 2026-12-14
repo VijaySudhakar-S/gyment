@@ -16,6 +16,7 @@ import type {
   DealerProfile,
   DealerSession,
 } from '@/types/dealer';
+import type { DemoOpenResult } from '@/types/demo';
 
 const TOKEN = 'gyment_dealer_token';
 const REFRESH = 'gyment_dealer_refresh';
@@ -125,5 +126,6 @@ export const dealerApi = {
     data<DealerLeadRow>(id ? client.put(`/api/v1/dealer/leads/${id}`, body) : client.post('/api/v1/dealer/leads', body)),
   deleteLead: (id: string) => data<{ id: string }>(client.delete(`/api/v1/dealer/leads/${id}`)),
   payoutSlip: (id: string) => data<DealerPayoutSlip>(client.get('/api/v1/dealer/payout-slip', { params: { id } })),
-  demo: () => data<{ token: string; refreshtoken: string; user: Record<string, unknown> }>(client.post('/api/v1/dealer/demo')),
+  /** the first demo creates the partner's demo gym (can take ~30 s) */
+  demo: (body: { gymName: string; ownerName?: string; phone?: string }) => data<DemoOpenResult>(client.post('/api/v1/dealer/demo', body, { timeout: 120_000 })),
 };

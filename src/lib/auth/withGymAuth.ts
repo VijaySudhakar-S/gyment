@@ -16,6 +16,18 @@ export interface GymAuthRequest extends NextApiRequest {
   db?: TenantPrismaClient;
 }
 
+/** What a demo session may not change: passwords, staff logins and the gym's Gyment plan. */
+const DEMO_LOCKED = [
+  '/api/v1/gymadmin/settings/password',
+  '/api/v1/gymadmin/settings/account',
+  '/api/v1/gymadmin/settings/subscription',
+  '/api/v1/gymadmin/billing',
+  '/api/v1/gymadmin/subscription',
+  '/api/v1/gymadmin/staff',
+  '/api/v1/gymadmin/team',
+  '/api/v1/gymadmin/unlock',
+];
+
 export function withGymAuth(handler: (req: GymAuthRequest, res: NextApiResponse) => unknown | Promise<unknown>) {
   return async (req: NextApiRequest, res: NextApiResponse) => {
     try {
@@ -46,9 +58,9 @@ export function withGymAuth(handler: (req: GymAuthRequest, res: NextApiResponse)
         return res.status(403).json({ status: false, message: 'Forbidden: Please sign in with your gym staff account.' });
       }
 
-      // demo gym (shown by partners): look around, change nothing
-      if (decoded?.demo === true && req.method !== 'GET' && req.method !== 'HEAD') {
-        return res.status(403).json({ status: false, code: 'DEMO_READ_ONLY', message: 'This is a demo — changes are switched off.' });
+      // demo gym (shown by partners): try everything, except logins, staff and Gyment billing
+      if (decoded?.demo === true && req.method !== 'GET' && req.method !== 'HEAD' && DEMO_LOCKED.some((p) => (req.url || '').startsWith(p))) {
+        return res.status(403).json({ status: false, code: 'DEMO_LOCKED', message: 'This can’t be changed in the demo.' });
       }
 
       // Check if user still exists and is active

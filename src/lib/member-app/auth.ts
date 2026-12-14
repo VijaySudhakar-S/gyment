@@ -55,7 +55,7 @@ async function clearGuard(phone: string) {
 }
 
 /** Issue a session for one gym (checks the gym's plan has the member app). */
-async function sessionFor(gymId: string, memberId: string): Promise<MemberSession> {
+async function sessionFor(gymId: string, memberId: string, demo = false): Promise<MemberSession> {
   const gym = await adminDB.gym.findUnique({ where: { id: gymId }, select: { id: true, name: true, schemaName: true, status: true } });
   if (!gym || gym.status === 'SUSPENDED' || gym.status === 'INACTIVE') throw new MemberAuthError('This gym isn’t available right now. Please contact the front desk.', 403);
   const ent = await getGymEntitlements(gym.id);
@@ -63,7 +63,7 @@ async function sessionFor(gymId: string, memberId: string): Promise<MemberSessio
   const m = await getDBConnection(gym.schemaName).member.findUnique({ where: { id: memberId }, select: { id: true, firstName: true, lastName: true, email: true, memberCode: true } });
   if (!m) throw new MemberAuthError('We couldn’t find your membership. Please contact the front desk.', 404);
   const name = `${m.firstName} ${m.lastName}`.trim();
-  const t = generateLoginToken({ id: m.id, email: m.email || `${m.memberCode}@member.gyment`, name, domain: gym.id, role: 'MEMBER' });
+  const t = generateLoginToken({ id: m.id, email: m.email || `${m.memberCode}@member.gyment`, name, domain: gym.id, role: 'MEMBER', ...(demo ? { demo: true } : {}) });
   await adminDB.memberDirectory.updateMany({ where: { gymId, memberId }, data: { lastSeenAt: new Date() } });
   return { token: t.token, refreshToken: t.refreshtoken, member: { id: m.id, firstName: m.firstName, name, gymId: gym.id, gymName: gym.name } };
 }
@@ -232,8 +232,9 @@ export async function switchMemberGym(gymId: string, memberId: string, toGymId: 
 }
 
 /** Refresh: re-checks the gym, plan and app access every time. */
-export async function refreshMember(details: { id: string; domain: string }) {
+export async function refreshMember(details: { id: string; domain: string; demo?: boolean }) {
   const row = await adminDB.memberDirectory.findUnique({ where: { gymId_memberId: { gymId: details.domain, memberId: details.id } }, select: { appAccess: true, pinHash: true } });
-  if (!row?.appAccess || !row.pinHash) throw new MemberAuthError('Please sign in again.', 401);
-  return sessionFor(details.domain, details.id);
+  // a demo member has no PIN: the demo opens the app directly
+  if (!row?.appAccess || (!row.pinHash && details.demo !== true)) throw new MemberAuthError('Please sign in again.', 401);
+  return sessionFor(details.domain, details.id, details.demo === true);
 }

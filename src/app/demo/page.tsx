@@ -1,23 +1,26 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { tokenStorage } from '@/lib/auth/tokenStorage';
+import { applyDemoSession, demoPass, rememberDemoGym } from '@/lib/demo/client';
+import type { DemoOpenResult } from '@/types/demo';
 
 /**
- * Opens the read-only demo gym that a partner shows to gym owners.
- * The session arrives in the URL hash (never sent to the server) and is removed right away.
+ * Opens a partner's demo gym. The session arrives in the URL hash (never sent to a server)
+ * and is removed from the address bar right away.
  */
 export default function DemoHandoffPage() {
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     const t = setTimeout(() => {
       try {
-        const raw = new URLSearchParams(window.location.hash.slice(1)).get('s');
+        const raw = new URLSearchParams(window.location.hash.slice(1)).get('d');
         history.replaceState(null, '', '/demo');
         if (!raw) throw new Error('missing');
-        const s = JSON.parse(raw) as { token: string; refreshtoken: string; user: unknown };
-        tokenStorage.setSession({ token: s.token, refreshToken: s.refreshtoken, user: s.user });
-        window.location.replace('/dashboard');
+        const d = JSON.parse(raw) as DemoOpenResult;
+        demoPass.set(d.pass);
+        const gymId = d.session.kind === 'member' ? d.session.session.member.gymId : d.session.user.gymId;
+        rememberDemoGym(gymId);
+        window.location.replace(applyDemoSession(d.session));
       } catch {
         setError('This demo link has expired. Open the demo again from the partner app.');
       }

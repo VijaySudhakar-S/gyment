@@ -106,16 +106,16 @@ export async function partnerReport(): Promise<DealerPartnerReport> {
   const since = new Date();
   since.setMonth(since.getMonth() - 11, 1);
   since.setHours(0, 0, 0, 0);
-  const [links, payments, gymsAll, commissions, dealers, cfg] = await Promise.all([
+  const [links, payments, gymsAll, commissions, dealers, demoGyms] = await Promise.all([
     adminDB.dealerGym.findMany({ select: { gymId: true, dealerId: true } }),
     adminDB.subscriptionPayment.findMany({ where: { status: 'CAPTURED', paidAt: { gte: since } }, select: { gymId: true, amount: true, paidAt: true } }),
     adminDB.gym.count(),
     adminDB.dealerCommission.groupBy({ by: ['dealerId'], where: { status: { not: 'REVERSED' } }, _sum: { amount: true } }),
     adminDB.dealer.findMany({ where: { status: 'ACTIVE' }, select: { id: true, name: true, code: true, city: true } }),
-    adminDB.platformConfig.findUnique({ where: { key: 'platform' }, select: { demoGymId: true } }),
+    adminDB.gym.count({ where: { meta: { path: ['demo'], equals: true } } }),
   ]);
-  // the demo gym is not a customer
-  const gymsTotal = gymsAll - (cfg?.demoGymId ? 1 : 0);
+  // demo gyms are not customers
+  const gymsTotal = gymsAll - demoGyms;
   const byGym = new Map(links.map((l) => [l.gymId, l.dealerId]));
   const months = Array.from({ length: 12 }, (_, i) => {
     const d = new Date(since);

@@ -2,6 +2,7 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import LoggerInstance from '@loaders/logger';
 import { runBillingCycle } from '@/lib/billing/service';
 import { releaseReadyCommissions } from '@/lib/dealer/commission';
+import { resetAllDemoGyms } from '@/lib/demo/gyms';
 
 /** Daily billing job (Vercel cron or any scheduler with CRON_SECRET). Idempotent. */
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
@@ -37,7 +38,12 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const billing = await runBillingCycle();
     // partner commissions past the refund window become payable
     const commissionsReady = await releaseReadyCommissions();
-    const data = { ...billing, commissionsReady };
+    // partners' demo gyms start every day fresh (runs at night; one failure never stops billing)
+    const demos = await resetAllDemoGyms().catch((e) => {
+      LoggerInstance.error('Demo reset error: %o', e?.message || e);
+      return null;
+    });
+    const data = { ...billing, commissionsReady, demos };
     LoggerInstance.info('Billing cycle: %d changes, %d gyms suspended', data.processedCount, data.suspendedGymCount);
     return res.status(200).json({ status: true, message: 'Billing cycle complete', data });
   } catch (error: any) {
